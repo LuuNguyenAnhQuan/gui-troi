@@ -4,6 +4,10 @@ extends RefCounted
 const MO_TU := 4                 # giai doan bat dau mo cong
 const HOI := [60.0, 65.0, 70.0, 75.0, 82.0, 90.0]      # boss hoi lai sau bao nhieu giay
 
+# chien tich: ha mot boss du chung nay lan thi duoc 1, 2, 3 sao; moi sao cong vinh vien
+const SAO := [1, 5, 15]
+const MOI_SAO := {"cong": 1.0, "mau": 2.0}
+
 # mau, dmg: nhan vao quai nho (va quai theo hau) trong vung; roi: dong gioi thieu tren the
 const VUNG := [
 	{"id": "sanmay", "boss": ["babi", "bamuoi"], "mau": 0.8, "dmg": 0.8, "roi": "2 món · Tốt, Quý"},
@@ -31,7 +35,7 @@ const BOSS := {
 	"hotinh": {"name": "Hồ Tinh", "ai": "sanb", "he": "Hỏa", "hp": 6800, "dmg": 50, "r": 19.0, "spd": 58.0, "col": Color("#ff9a5a"), "gan": 84.0, "nghi": [1.5, 1.1],
 		"don": ["lua", "xoe", "lan"], "gian": ["xoe", "lan", "lua"],
 		"tich": "Cáo chín đuôi sống nghìn năm, hang của nó sụp thành đầm Xác Cáo.", "chao": "Ta mặc áo người trắng, hát lẫn giữa đám đông. Ngươi nhận ra ta không?"},
-	"moctinh": {"name": "Mộc Tinh", "ai": "sanb", "he": "Mộc", "hp": 10500, "dmg": 58, "r": 26.0, "spd": 0.0, "col": Color("#76a852"), "gan": 0.0, "nghi": [1.6, 1.2],
+	"moctinh": {"name": "Mộc Tinh", "ai": "sanb", "he": "Mộc", "hp": 11200, "dmg": 76, "r": 26.0, "spd": 0.0, "col": Color("#76a852"), "gan": 0.0, "nghi": [1.6, 1.2],
 		"don": ["re", "quat", "la", "gai"], "gian": ["gai", "quat", "re", "la", "quat"],
 		"tich": "Cây chiên đàn khô héo thành Xương Cuồng, mỗi năm đòi tế một mạng người.", "chao": "Ba mươi tháng Chạp. Năm nay… ai nộp mạng?"},
 	"ngutinh": {"name": "Ngư Tinh", "ai": "sanb", "he": "Thủy", "hp": 9500, "dmg": 44, "r": 21.0, "spd": 70.0, "col": Color("#4a9aba"), "gan": 90.0, "nghi": [1.4, 1.1],
@@ -43,7 +47,7 @@ const BOSS := {
 	"nhaptrang": {"name": "Quỷ Nhập Tràng", "ai": "sanb", "he": "Thổ", "hp": 14000, "dmg": 100, "r": 18.0, "spd": 40.0, "col": Color("#9ab09a"), "gan": 56.0, "nghi": [1.4, 1.0],
 		"don": ["nhay", "vuot", "meo"], "gian": ["nhay", "khoi", "vuot", "meo"],
 		"tich": "Mèo đen nhảy qua quan tài thì xác bật dậy, cứ thế nhảy mà đuổi người.", "chao": "…Meo.   (Nắp hòm bật ra.)"},
-	"phamnhan": {"name": "Phạm Nhan", "ai": "sanb", "he": "Hỏa", "hp": 14500, "dmg": 88, "r": 19.0, "spd": 50.0, "col": Color("#b88ae0"), "gan": 84.0, "nghi": [1.4, 1.0],
+	"phamnhan": {"name": "Phạm Nhan", "ai": "sanb", "he": "Hỏa", "hp": 14500, "dmg": 76, "r": 19.0, "spd": 50.0, "col": Color("#b88ae0"), "gan": 84.0, "nghi": [1.4, 1.0],
 		"don": ["kiem", "dau", "an"], "gian": ["dau", "kiem", "an", "bamat"],
 		"tich": "Nguyễn Bá Linh, phù thủy theo giặc Nguyên, bị Đức Thánh Trần bắt chém.", "chao": "Chém đi. Đầu này rụng, đầu khác mọc. Ngươi chém được mấy lần?"},
 	"thienloi": {"name": "Thiên Lôi", "ai": "sanb", "he": "Kim", "hp": 16500, "dmg": 120, "r": 22.0, "spd": 56.0, "col": Color("#ffe14d"), "gan": 80.0, "nghi": [1.3, 0.9],

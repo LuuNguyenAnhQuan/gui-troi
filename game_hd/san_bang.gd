@@ -148,7 +148,7 @@ func _bam(b: int) -> void:
 func _so() -> void:
 	so_mo = true
 	var v := _khung()
-	_dau(v, "Sổ săn thần", "Sáu cổng", func() -> void: _the())
+	_dau(v, "Sổ săn thần · %d/36 sao" % s.tong_sao(), "Sáu cổng", func() -> void: _the())
 	var cuon := ScrollContainer.new()
 	cuon.custom_minimum_size = Vector2(448, 208)
 	cuon.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -168,7 +168,7 @@ func _so() -> void:
 		o.add_child(_anh(id, Rect2(4, 3, 52, 38), n > 0))
 		_chu(o, B["name"] if n > 0 else "???", Vector2(62, 3), 150, 11, Color("#ffe9a8"))
 		_chu(o, "%s · hệ %s" % [g.cb.MOC[b]["ten"], B["he"]], Vector2(214, 4), 130, 8, g.cb.MOC[b]["col"])
-		_chu(o, "Đã hạ %d lần" % n if n > 0 else "Chưa hạ: có thưởng thêm", Vector2(316, 4), 114, 8, Color("#8fe08f") if n > 0 else Color("#ffb27a"), 2)
+		_chu(o, ("Hạ %d lần · %s" % [n, "đủ 3 sao" if s.sao(id) >= 3 else "%d sao, tới %d lần thêm sao" % [s.sao(id), s.SO.SAO[s.sao(id)]]]) if n > 0 else "Chưa hạ: có thưởng thêm", Vector2(316, 4), 114, 8, Color("#8fe08f") if n > 0 else Color("#ffb27a"), 2)
 		var l: Label = g._wrap(B["tich"], Color("#d8e8ff") if n > 0 else Color("#8a849a"))
 		l.position = Vector2(62, 18)
 		l.custom_minimum_size = Vector2(366, 0)

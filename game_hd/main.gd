@@ -2799,6 +2799,7 @@ func _sum() -> void:
 	nv.cong_vao(gear)
 	nang.cong_vao(gear)
 	if arena != null:
+		arena.v9.cong_vao(gear)
 		arena.refresh()
 
 func give(id: String) -> void:
@@ -5870,6 +5871,10 @@ func _autotest() -> void:
 		return
 	if part.begins_with("nv"):
 		await load("res://thu_nv.gd").new().chay(self, part)
+		return
+	if part == "cb":
+		await load("res://thu_cb.gd").new().chay(self, part)
+		_finish()
 		return
 	if part.begins_with("rot") or part.begins_with("tui"):
 		await load("res://thu_rot.gd").new().chay(self, part)

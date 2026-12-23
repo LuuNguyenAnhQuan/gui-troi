@@ -54,6 +54,9 @@ func trang_bi(suc: int) -> int:
 	g.st["call"] += ban.slice(0, [0, 5, 14, 24, 36, 48][b])
 	g.st["bac"] = {}
 	g.st["bac"]["hoa"] = [1, 1, 2, 2, 3, 3][b]
+	for i in b + 1:                       # da san cac bac duoi moi boss 5 lan, bac nay moi 1 lan
+		for id in v.SO.VUNG[i]["boss"]:
+			v.so()[id] = 5 if i < b else 1
 	var rd := RandomNumberGenerator.new()
 	rd.seed = 5
 	var tot := INF
@@ -67,8 +70,8 @@ func trang_bi(suc: int) -> int:
 			w[o] = ds[rd.randi() % ds.size()]
 			var ks: Array = []
 			for i in g.nang.LO[all[w[o]]["cap"]]:
-				if b > 0:
-					ks.append((g.nang.DA.keys()[rd.randi() % 5] if b < 5 or rd.randf() < 0.3 else ["moc", "kim"][rd.randi() % 2]) + str(3 if b == 5 else rd.randi_range(1, [1, 1, 2, 2, 3, 3][b])))
+				if b > 0:                 # dung luat: mot mon khong hai vien cung mau
+					_them(ks, (g.nang.DA.keys()[rd.randi() % 5] if b < 5 or rd.randf() < 0.3 else ["moc", "kim"][rd.randi() % 2]) + str(3 if b == 5 else rd.randi_range(1, [1, 1, 2, 2, 3, 3][b])))
 			kh[w[o]] = ks
 		g.st["wear"] = w
 		g.st["kham"] = kh
@@ -86,6 +89,10 @@ func trang_bi(suc: int) -> int:
 	g._sum()
 	return g.pl.suc()
 var _kho := {}
+
+func _them(ks: Array, s: String) -> void:
+	if not ks.any(func(x: String) -> bool: return x.left(-1) == s.left(-1)):
+		ks.append(s)
 
 func vao(b: int) -> void:
 	a._end(false)
@@ -179,6 +186,8 @@ func _luat() -> void:
 	dat(g.room == "nui", "cho cu hong thi ve nui, khong ket")
 	# bai quai nho danh duoc va quay lai
 	trang_bi(75)
+	v.so().clear()                       # bai nay dem tu so trang
+	g._sum()
 	g.st["stage"] = 22
 	await v.vao(0)
 	var p: Array = g.packs[0]["pos"]
