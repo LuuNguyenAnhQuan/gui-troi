@@ -9,9 +9,12 @@ const VAN := 24                          # so nguoi choi gia lap
 const GD := [6, 14, 24, 36, 46, 47]      # giai doan cot truyen luc vao tung bac
 const BAN := [5, 8, 17, 27, 39, 46]      # so ban da ket luc do
 
-func chay(game, _part: String) -> void:
+func chay(game, part: String) -> void:
 	g = game
 	await g.get_tree().process_frame
+	if part.begins_with("cbleo"):
+		await _leo(int(part.right(1)))
+		return
 	seed(11)
 	var ha := []
 	for b in 6:
@@ -90,3 +93,48 @@ func do_tot() -> void:
 				g.st["kham"][id].append(v[1])
 				da[v[1]] -= 1
 	g._sum()
+
+# cbleo1..9: mot nguoi choi leo that tu Chan Dat len Bat Tu, danh that tung boss, chi mac do minh nhat duoc
+func _leo(so: int) -> void:
+	seed(so * 7)
+	var v = g.arena.v9
+	var mt = load("res://thu_aib.gd").new()
+	mt.g = g
+	mt.a = g.arena
+	mt.v = v
+	_moi()
+	var b := 0
+	var thua := 0
+	var tran := 0
+	var bat_dau: float = g.clock
+	g.nv.cho_moi = ""
+	while tran < 70 and v.lan("quychua") + v.lan("thienloi") < 2:
+		b = mini(5, g.cb.bac(suc()))
+		g.st["stage"] = maxi(int(g.st["stage"]), GD[b])
+		g.st["bac"]["hoa"] = [1, 1, 2, 2, 3, 3][b]
+		_ban(BAN[b])
+		do_tot()
+		if thua >= 2 and b > 0:           # thua hai lan lien thi ve bac duoi san them, nhu nguoi that
+			b -= 1
+		var ds: Array = v.SO.VUNG[b]["boss"]
+		var id: String = ds[tran % 2]
+		mt.vao(b)
+		g.arena.set_party(g.st["party"])
+		v.hoi.clear()
+		var t: float = g.clock
+		var truoc: int = v.lan(id)
+		await mt.vao_tran(id)
+		g.bot = true
+		v.khon = 1.0
+		while g.arena.fighting and g.clock - t < 240.0:
+			await g.get_tree().process_frame
+		await g.get_tree().create_timer(0.8).timeout
+		var duoc: bool = v.lan(id) > truoc
+		thua = 0 if duoc else thua + 1
+		tran += 1
+		print("LEO%d tran %d bac %d suc %d %s %s %ds" % [so, tran, b, suc(), id, "THANG" if duoc else "thua", roundi(g.clock - t)])
+		if g.arena.fighting:
+			g.arena._end(false)
+		g.busy = false
+	print("LEO%d XONG: %d tran, suc %d, %d sao, %d phut danh" % [so, tran, suc(), v.tong_sao(), roundi((g.clock - bat_dau) / 60.0)])
+	g._check(v.lan("quychua") + v.lan("thienloi") >= 2, "leo duoc toi Bat Tu va ha boss cuoi trong 70 tran")

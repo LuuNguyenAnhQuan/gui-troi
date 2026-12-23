@@ -55,7 +55,7 @@ Tên vùng, hình dáng và đòn đánh là game tự đặt.
 Lần đo đầu dùng bộ khảm có hai viên cùng màu trong một món, trái luật khảm. Đo lại đúng luật:
 
 - Sức mạnh cao nhất chỉ tới 240, nên bậc Bất Tử (250) không ai lên được.
-- Thêm **chiến tích**: hạ một boss 1, 5, 15 lần được 1, 2, 3 sao. Mỗi sao cộng vĩnh viễn 1% sát thương và 2 máu. Đủ 12 boss là 36 sao. Sửa ở `SAO`, `MOI_SAO` trong `san_so.gd`.
+- Thêm **chiến tích**: hạ một boss 1, 5, 10 lần được 1, 2, 3 sao. Mỗi sao cộng vĩnh viễn 1% sát thương và 2 máu. Đủ 12 boss là 36 sao. Sửa ở `SAO`, `MOI_SAO` trong `san_so.gd`.
 - Đồ Quý và Thần ở hai bậc đầu, và từ quái Tinh Anh, giảm bớt (`rot.gd`: `BOSS_ROI`, `ROI_TA`).
 - Mộc Tinh: máu 11200, đòn 76. Phạm Nhan: đòn 76.
 

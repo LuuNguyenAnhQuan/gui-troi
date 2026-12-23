@@ -4312,7 +4312,7 @@ func _ch2_test() -> void:
 	st["mon"] = "hoa"
 	st["party"] = ["coc", "gau", "cop"]
 	st["call"] = ["ong", "cua"]
-	st["items"].merge({"riu3": 1, "ao3": 1, "com2": 1}, true)
+	st["items"].merge({"riu3": 1, "ao3": 1, "chung2": 1}, true)
 	st["wear"].merge({"vu": "riu3", "ao": "ao3"}, true)
 	if part != "ch2":
 		await _ch2_play()
@@ -4419,7 +4419,7 @@ func _ch3_test() -> void:
 	st["mon"] = "hoa"
 	st["party"] = ["coc", "gau", "giong"]
 	st["call"] = ["ong", "cua", "cop", "son", "tiem", "vua", "my", "lieu"]
-	st["items"].merge({"riu4": 1, "to4": 1, "com3": 1}, true)
+	st["items"].merge({"riu4": 1, "to4": 1, "chung2": 1}, true)
 	st["wear"].merge({"vu": "riu4", "ao": "to4"}, true)
 	if part != "ch3":
 		await _ch3_play()
@@ -4619,7 +4619,7 @@ func _ch4_test() -> void:
 	st["mon"] = "hoa"
 	st["party"] = ["coc", "gau", "sanh"]
 	st["call"] = ["ong", "cua", "cop", "giong", "son", "tiem", "vua", "my", "so", "tam", "lieu", "chu", "tan", "su", "ly", "khoai", "vong", "cuoi"]
-	st["items"].merge({"riu4": 1, "to4": 1, "com3": 1}, true)
+	st["items"].merge({"riu4": 1, "to4": 1, "chung2": 1}, true)
 	st["wear"].merge({"vu": "riu4", "ao": "to4"}, true)
 	if part != "ch4":
 		await _ch4_play()
@@ -4924,7 +4924,7 @@ func _ch5_test() -> void:
 	st["mon"] = "hoa"
 	st["party"] = ["coc", "gau", "phuc"]
 	st["call"] = ["ong", "cua", "cop", "giong", "son", "tiem", "vua", "my", "so", "tam", "sanh", "lieu", "chu", "tan", "su", "ly", "khoai", "vong", "cuoi", "hanh", "tolich", "thandc", "nuong", "mye"]
-	st["items"].merge({"riu4": 1, "to4": 1, "com3": 1}, true)
+	st["items"].merge({"riu4": 1, "to4": 1, "chung2": 1}, true)
 	st["wear"].merge({"vu": "riu4", "ao": "to4"}, true)
 	if part != "ch5":
 		await _ch5_play()
@@ -5961,7 +5961,7 @@ func _autotest() -> void:
 	if part.begins_with("nv"):
 		await load("res://thu_nv.gd").new().chay(self, part)
 		return
-	if part == "cb":
+	if part.begins_with("cb"):
 		await load("res://thu_cb.gd").new().chay(self, part)
 		_finish()
 		return

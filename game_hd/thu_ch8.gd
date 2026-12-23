@@ -21,7 +21,7 @@ func chay(game, part: String) -> void:
 	g.st["mon"] = "hoa"
 	g.st["party"] = ["coc", "gau", "phuc"]
 	g.st["call"] = ["ong", "cua", "cop", "giong", "son", "tiem", "vua", "my", "so", "tam", "sanh", "lieu", "chu", "tan", "su", "ly", "khoai", "vong", "cuoi", "hanh", "tolich", "thandc", "nguulang", "manhkh", "moclan", "banha", "truongchi", "bachxa", "chucanh", "nuong", "mye", "thuta", "damsan", "om", "dit", "ailac", "tho", "dnoi", "nuoa", "banco", "khoaphu", "haunghe", "tinhve", "daivu", "hinhthien", "congc"]
-	g.st["items"].merge({"riu4": 1, "to4": 1, "com3": 1}, true)
+	g.st["items"].merge({"riu4": 1, "to4": 1, "chung2": 1}, true)
 	g.st["wear"].merge({"vu": "riu4", "ao": "to4"}, true)
 	if part != "ch8":
 		await _choi(part)

@@ -5,7 +5,7 @@ const MO_TU := 4                 # giai doan bat dau mo cong
 const HOI := [60.0, 65.0, 70.0, 75.0, 82.0, 90.0]      # boss hoi lai sau bao nhieu giay
 
 # chien tich: ha mot boss du chung nay lan thi duoc 1, 2, 3 sao; moi sao cong vinh vien
-const SAO := [1, 5, 15]
+const SAO := [1, 5, 10]
 const MOI_SAO := {"cong": 1.0, "mau": 2.0}
 
 # mau, dmg: nhan vao quai nho (va quai theo hau) trong vung; roi: dong gioi thieu tren the
