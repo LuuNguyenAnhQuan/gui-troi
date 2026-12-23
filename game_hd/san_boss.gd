@@ -1047,6 +1047,8 @@ func lai_bot() -> void:
 				if not a.ROOM.grow(-8).has_point(q) or g.blocked(q):
 					c += 9.0
 				c += nguy(q, b / 95.0) * (1.0 if b > 20.0 else 0.6)
+				if f["state"] == "bao" and f["move"] in ["vo", "zic", "lao", "xoay"] and q.distance_to(f["pos"]) < f["r"] + 26.0:
+					c += 6.0                 # boss sap lao: dung chui vao mieng no
 			c += (h() + d * 40.0).distance_to(moi["pos"]) * 0.006
 			if c < tot:
 				tot = c
