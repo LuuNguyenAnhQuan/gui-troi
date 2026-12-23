@@ -14,6 +14,16 @@ func image(n: String) -> Image:
 		push_error("Thieu hinh " + n)
 	return img
 
+# ban trang de chop khi trung don
+func trang(n: String) -> void:
+	var w := image(n)
+	w.convert(Image.FORMAT_RGBA8)
+	for y in w.get_height():
+		for x in w.get_width():
+			if w.get_pixel(x, y).a > 0.1:
+				w.set_pixel(x, y, Color.WHITE)
+	spr[n]["white"] = _tex(w)
+
 func load_all() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://hinh/hinh.json"))
 	maps = d["maps"]

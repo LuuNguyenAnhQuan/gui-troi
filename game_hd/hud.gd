@@ -225,7 +225,7 @@ func _sky() -> void:
 	if game.notice[1] > 0.0:
 		var c := Color("#9fe8c8")
 		c.a = minf(1.0, game.notice[1])
-		var s: String = game.notice[0]
+		var s: String = game.nv.ten_vao(game.notice[0])
 		var y := 78.0
 		draw_multiline_string_outline(game.font, Vector2(7, y), s, HORIZONTAL_ALIGNMENT_LEFT, 250, 9, 3, 4, Color(Color("#1d1a26"), c.a))
 		draw_multiline_string(game.font, Vector2(7, y), s, HORIZONTAL_ALIGNMENT_LEFT, 250, 9, 3, c)
@@ -239,15 +239,11 @@ func _draw() -> void:
 	# khung nhan vat
 	var hp: float = a.hero["hp"] / a.hero["max"]
 	draw_texture(game.art.spr["gd_mat"]["tex"], Vector2(3, 3))
-	var nv = game.get("nv")          # man chon nhan vat (neu co) cho biet hinh va o mat
-	if nv != null:
-		draw_texture_rect_region(game.art.spr[nv.hinh()]["tex"], Rect2(8, 8, 26, 26), nv.vung_mat())
-	else:
-		_face("khoi", Rect2(8, 8, 26, 26))
+	draw_texture_rect_region(game.art.spr[game.nv.hinh()]["tex"], Rect2(8, 8, 26, 26), game.nv.vung_mat())
 	if hp < 0.35:
 		draw_rect(Rect2(8, 8, 26, 26), Color(0.9, 0.15, 0.1, 0.2 + 0.16 * sin(game.clock * 7.0)))
 	var bac: Dictionary = game.cb.moc(game.pl.suc())
-	var tt: String = game.gdn.ten_toi()
+	var tt: String = game.nv.ten()
 	_text(Vector2(42, 12), tt, 8, Color("#fff4d8"))
 	var xb: float = 45.0 + game.font.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 	draw_colored_polygon(PackedVector2Array([Vector2(xb + 3, 6), Vector2(xb + 6, 9), Vector2(xb + 3, 12), Vector2(xb, 9)]), Color("#1d1a26"))

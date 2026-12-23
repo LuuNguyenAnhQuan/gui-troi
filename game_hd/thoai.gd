@@ -11,6 +11,7 @@ func xoa() -> void:
 	cho.clear()
 
 func noi(ten: String, loi: String) -> void:
+	loi = game.nv.doi(loi, ten)
 	var t := clampf(1.3 + loi.length() * 0.048, 1.8, 6.5)
 	var m := {"ten": ten, "loi": loi, "t": t, "max": t, "vung": game.room, "at": Vector2.INF}
 	if ten == "":
@@ -79,7 +80,7 @@ func do(s: String, w: float, co: int) -> Vector2:
 # khung bong thoai tren man hinh; ngoai tam nhin thi keo vao mep
 func bong(m: Dictionary) -> Rect2:
 	var sz := do(m["loi"], RONG, 9)
-	sz.x = maxf(sz.x, game.font.get_string_size(m["ten"], HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x)
+	sz.x = maxf(sz.x, game.font.get_string_size(game.nv.ten_vao(m["ten"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x)
 	var r := Rect2(Vector2.ZERO, sz + Vector2(12, 20))
 	var p := noi_dung(m)
 	r.position = Vector2(clampf(p.x - r.size.x / 2.0, 5, 475 - r.size.x), clampf(p.y - 30.0 - r.size.y, 34, 205 - r.size.y))
@@ -97,10 +98,10 @@ func _draw() -> void:
 		var al := clampf(minf(m["t"] * 4.0, (m["max"] - m["t"]) * 8.0 + 0.2), 0.0, 1.0)
 		var p := noi_dung(m)
 		if p == Vector2.INF:            # nguoi noi khong co o day: bao thanh loi dan
-			var w := do("%s: %s" % [m["ten"], m["loi"]], 270, 9)
+			var w := do("%s: %s" % [game.nv.ten_vao(m["ten"]), m["loi"]], 270, 9)
 			var r := Rect2(Vector2(105, 74), Vector2(270, w.y) + Vector2(12, 7))
 			_khung(r, Color("#1d1a26"), Color("#e0b04a"), al)
-			_chu(r.position + Vector2(6, 3), "%s: %s" % [m["ten"], m["loi"]], 270, 9, Color(Color("#ffe9a8"), al))
+			_chu(r.position + Vector2(6, 3), "%s: %s" % [game.nv.ten_vao(m["ten"]), m["loi"]], 270, 9, Color(Color("#ffe9a8"), al))
 		else:
 			var r := bong(m)
 			_khung(r, Color("#fff6de"), Color("#3a2a1c"), al)
@@ -108,7 +109,7 @@ func _draw() -> void:
 				var x := clampf(p.x, r.position.x + 8, r.end.x - 8)
 				draw_colored_polygon(PackedVector2Array([Vector2(x - 6, r.end.y + 1.5), Vector2(x + 6, r.end.y + 1.5), Vector2(x, r.end.y + 9)]), Color(Color("#3a2a1c"), al))
 				draw_colored_polygon(PackedVector2Array([Vector2(x - 4, r.end.y - 0.5), Vector2(x + 4, r.end.y - 0.5), Vector2(x, r.end.y + 5.5)]), Color(Color("#fff6de"), al))
-			_chu(r.position + Vector2(6, 2), m["ten"], -1, 8, Color(Color("#a8521e"), al))
+			_chu(r.position + Vector2(6, 2), game.nv.ten_vao(m["ten"]), -1, 8, Color(Color("#a8521e"), al))
 			_chu(r.position + Vector2(6, 13), m["loi"], RONG, 9, Color(Color("#2a2030"), al))
 	if not dan.is_empty():
 		var m: Dictionary = dan[0]

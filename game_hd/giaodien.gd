@@ -131,20 +131,12 @@ func dung() -> void:           # main goi cuoi _build_ui
 	game.dlg_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 
 # ---------- khung thoai ----------
-func hinh_toi() -> String:
-	var nv = game.get("nv")
-	return nv.hinh() if nv != null else "khoi"
-
-func ten_toi() -> String:
-	var nv = game.get("nv")
-	return nv.ten() if nv != null else "Khôi"
-
 # hinh cua nguoi dang noi, "" la loi ke
 func chan_dung(ten: String) -> String:
 	if ten == "":
 		return ""
-	if ten == "KHÔI" or ten == ten_toi().to_upper():
-		return hinh_toi()
+	if ten == "KHÔI" or ten == game.nv.ten().to_upper():
+		return game.nv.hinh()
 	if hinh_ten.is_empty():
 		for k in game.arena.FOES:
 			if game.art.spr.has(k):
@@ -223,6 +215,11 @@ func _ve_thoai() -> void:
 	if mat != "":
 		var r := Rect2(o + Vector2(10, sz.y - 72.0), Vector2(64, 64))
 		ve.draw_style_box(khung_san("gd_mat"), r)
+		if mat == game.nv.hinh():         # nhan vat chinh co chan dung rieng 64x80
+			var o2 := roundf(maxf(0.0, sin(game.clock * (9.0 if not het_chu() else 2.2))) * (0.8 if not het_chu() else 0.5))
+			ve.draw_texture_rect_region(game.art.spr[game.nv.mat()]["tex"], Rect2(r.position + Vector2(5, 5 + o2), Vector2(54, 54 - o2)), Rect2(5, 6, 54, 54 - o2))
+			_dau_cho(o + sz)
+			return
 		var s: Dictionary = game.art.spr[mat]
 		var cao: float = minf(s["h"], 21.0 if s["rows"] > 1 else s["h"])
 		var kk: float = clampf(floorf(minf(54.0 / cao, 54.0 / s["w"]) * 2.0) / 2.0, 0.5, 3.0) if s["rows"] == 1 else 2.5
@@ -232,8 +229,11 @@ func _ve_thoai() -> void:
 		d.position.y += maxf(0.0, noi)
 		d.size.y -= maxf(0.0, noi)
 		ve.draw_texture_rect_region(s["tex"], d, Rect2(Vector2((s["w"] - z.x) / 2.0, 0), z))
+	_dau_cho(o + sz)
+
+func _dau_cho(goc: Vector2) -> void:           # mui ten nhun: cau da het, bam de tiep
 	if het_chu() and game.overlay == null:
-		var p := o + sz + Vector2(-20, -15.0 + 1.5 * sin(game.clock * 6.0))
+		var p := goc + Vector2(-20, -15.0 + 1.5 * sin(game.clock * 6.0))
 		ve.draw_colored_polygon(PackedVector2Array([p + Vector2(-5, -1), p + Vector2(5, -1), p + Vector2(0, 5)]), Color("#1d1a26"))
 		ve.draw_colored_polygon(PackedVector2Array([p + Vector2(-3.5, 0), p + Vector2(3.5, 0), p + Vector2(0, 3.5)]), Color("#ffd86a"))
 

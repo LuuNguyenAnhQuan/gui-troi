@@ -884,7 +884,7 @@ func eat() -> void:
 		game.sfx("goi")
 
 func pop(p: Vector2, s: String, c: Color, t := 0.7, size := 10) -> void:
-	pops.append({"pos": p, "s": s, "c": c, "t": t, "size": size})
+	pops.append({"pos": p, "s": game.nv.doi(s), "c": c, "t": t, "size": size})
 
 func _nearest(p: Vector2, lim: float, skip := false) -> Dictionary:
 	var best := {}
@@ -3676,11 +3676,12 @@ func _draw_ally(a: Dictionary) -> void:
 
 # ten nho tren dau, ve de len moi thu de luc dong nguoi van nhan ra Khoi
 func _ten_khoi() -> void:
-	var p: Vector2 = Vector2(hero["pos"]).round() + Vector2(0, -21.0 - (12.0 if carrying or cuoi() else 0.0))
+	var ten: String = game.nv.ten()
+	var p: Vector2 = Vector2(hero["pos"]).round() + Vector2(0, -21.0 - game.nv.cao() - (12.0 if carrying or cuoi() else 0.0))
 	var col := Color("#8ff0ff")
-	var w: float = game.font.get_string_size("Khôi", HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-	draw_string_outline(game.font, p - Vector2(w / 2.0, 0), "Khôi", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 4, Color("#14202e"))
-	draw_string(game.font, p - Vector2(w / 2.0, 0), "Khôi", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
+	var w: float = game.font.get_string_size(ten, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	draw_string_outline(game.font, p - Vector2(w / 2.0, 0), ten, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 4, Color("#14202e"))
+	draw_string(game.font, p - Vector2(w / 2.0, 0), ten, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
 	if not fighting and (game.tu.chay or game.tu.san):      # dang tu dong: ba cham chay tren ten
 		for i in 3:
 			draw_circle(p + Vector2(-5.0 + 5.0 * i, -11.0 - 2.0 * maxf(0.0, sin(clock * 8.0 - i * 0.9))), 1.5, Color("#8fe08f"))
@@ -3703,7 +3704,7 @@ func _draw_hero() -> void:
 		hu.ve("a_" + game.st["wear"][o], {"pos": p}, clock)
 	if dash:
 		for i in 3:
-			game.art.draw(self, "khoi", p + Vector2(0, 11) - d * (9.0 + 9.0 * i), frame, row, side < 0.0 and row == 1, false, 1.0, Color(0.6, 0.85, 1, 0.45 - 0.13 * i) if not casting else Color(tone, 0.6 - 0.15 * i))
+			game.art.draw(self, game.nv.hinh(), p + Vector2(0, 11) - d * (9.0 + 9.0 * i), frame, row, side < 0.0 and row == 1, false, 1.0, Color(0.6, 0.85, 1, 0.45 - 0.13 * i) if not casting else Color(tone, 0.6 - 0.15 * i))
 	if fighting and game.st["mon"] != "":
 		hu.khi_vo(game.st["mon"], game.nang.bac(game.st["mon"]), p, clock)
 	if cuoi():
@@ -3714,7 +3715,7 @@ func _draw_hero() -> void:
 		var o := p - Vector2(0, nhay)
 		game.shadow(self, p + Vector2(0, 14), 2.4)
 		game.art.draw(self, "phuc", o + Vector2(9.0 if trai else -9.0, -3), 0, 1, trai)
-		game.art.draw(self, "khoi", o + Vector2(-4.0 if trai else 4.0, -4), 0, 1, trai, hero["flash"] > 0.0)
+		game.art.draw(self, game.nv.hinh(), o + Vector2(-4.0 if trai else 4.0, -4), 0, 1, trai, hero["flash"] > 0.0)
 		game.art.draw(self, "ngua", o + Vector2(0, 20), int(clock * 11.0) if walking else 0, 0, trai)
 		if job["da"] > 0.0:
 			for i in 5:
@@ -3728,7 +3729,7 @@ func _draw_hero() -> void:
 	if hero["dkr"] > 0.0 or hero["gan"] > 0.0:
 		draw_arc(p + Vector2(0, 8), 16.0, 0, TAU, 26, Color(1, 1, 1, 0.9 if hero["dkr"] > 0.0 else 0.4), 2.0)
 	game.shadow(self, p + Vector2(0, 9), 0.9)
-	game.art.draw(self, "khoi", p + Vector2(0, 11), frame, row, side < 0.0 and row == 1, hero["flash"] > 0.0)
+	game.art.draw(self, game.nv.hinh(), p + Vector2(0, 11), frame, row, side < 0.0 and row == 1, hero["flash"] > 0.0)
 	if hero["guard"] > 0.0:
 		hu.ve("g_" + hero["sid"], {"pos": p, "bac": int(hero["sk"].get("bac", 1)), "r": hero["sk"]["r"], "dir": d}, clock)
 	if hero["stun"] > 0.0:

@@ -214,7 +214,7 @@ func _ve_gan(c: Control) -> void:
 	c.draw_texture(sp["gd_tre2"]["tex"], Vector2(-96, -200))
 	c.draw_set_transform_matrix(Transform2D.IDENTITY)
 	if game.overlay == null:
-		_nguoi(c, game.gdn.hinh_toi(), Vector2(92, 256), 3.0, 1, false, 0.0)
+		_nguoi(c, game.nv.hinh(), Vector2(92, 256), 3.0, 1, false, 0.0)
 		_nguoi(c, "coc", Vector2(352, 253), 2.0, 0, true, 0.8)
 		_nguoi(c, "cop", Vector2(400, 258), 2.5, 0, true, 2.1)
 	for i in 26:                                    # dom dom, hat sang bay len

@@ -20,6 +20,7 @@ var gear := {}                  # tong chi so do dang deo
 var rieng: Array = []           # phep rieng cua do Vang dang deo
 var toasts: Array = []
 var nang = preload("res://nang.gd").new()      # kham da, che tao, bac vo, chi duong, ai su tich
+var nv = preload("res://nhan_vat.gd").new()    # nguoi choi chon: hinh, ten, net rieng
 var cb = preload("res://can_bang.gd").new()    # moc suc manh, cap bac
 var tu = preload("res://tu.gd").new()          # tu chay, tu san quai
 var gdn = preload("res://giaodien.gd").new()   # bo da giao dien, khung thoai, chuyen canh
@@ -75,6 +76,7 @@ func _ready() -> void:
 	nang.game = self
 	tu.game = self
 	cb.game = self
+	nv.game = self
 	pl.game = self
 	font = ThemeDB.fallback_font
 	for a in OS.get_cmdline_user_args():
@@ -134,6 +136,8 @@ func _player() -> void:
 			p.limit = float(a.substr(6))
 		elif a == "--che=pl":
 			p.che = "pl"
+		elif a.begins_with("--nv="):
+			p.nv = a.substr(5)
 		elif a == "--lieu":
 			p.lieu = true
 		elif a == "--loan":
@@ -232,14 +236,14 @@ func _style(bg: Color) -> StyleBoxFlat:
 
 func _label(text: String, size: int, col := Color("#efe3c6")) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = nv.ten_vao(text)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
 	return l
 
 func _button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
-	b.text = text
+	b.text = nv.ten_vao(text)
 	b.add_theme_font_size_override("font_size", 10)
 	gdn.nut(b)
 	b.pressed.connect(cb)
@@ -333,8 +337,8 @@ func noi(speaker: String, text: String, ngan := "") -> void:
 func say(speaker: String, text: String) -> void:
 	if st.get("che", "") == "pl":
 		return
-	dlg_name.text = speaker
-	dlg_text.text = text
+	dlg_name.text = nv.ten_vao(speaker)
+	dlg_text.text = nv.doi(text, speaker)
 	dlg.visible = true
 	gdn.bat_dau()
 	dlg_at = int(clock * 1000.0)
@@ -2388,7 +2392,7 @@ func _mo() -> void:
 	t.tween_property(fade, "modulate:a", 0.25, 0.6)
 	await t.finished
 	await say("", "(Trong mơ) Đỉnh Mù. Bà Lả ngồi khâu bên cửa, trước mặt là một tảng đá nứt.")
-	await say("BÀ LẢ", "Tôi nuôi nó mười sáu năm rồi. Nó giống người ấy lắm. Hỏi gì cũng hỏi cho tới cùng.")
+	await say("BÀ LẢ", "Tôi nuôi nó mười tám năm rồi. Nó giống người ấy lắm. Hỏi gì cũng hỏi cho tới cùng.")
 	await say("BÀ LẢ", "Tôi chưa dám kể đoạn cuối. Kể xong thì nó đi mất.")
 	await say("KHÔI", "Bà ơi! (gọi mà không ra tiếng)")
 	await say("", "Tảng đá nứt thêm một đường. Kim rơi xuống đất.")
@@ -2758,6 +2762,7 @@ func _sum() -> void:
 			gear[k] = gear.get(k, 0.0) + d["so"][k]
 		if d["rieng"] != "":
 			rieng.append(d["rieng"])
+	nv.cong_vao(gear)
 	nang.cong_vao(gear)
 	if arena != null:
 		arena.refresh()
@@ -3250,7 +3255,7 @@ func _open_book() -> void:
 	h.add_child(info)
 	var show := func(i: int) -> void:
 		var r: Dictionary = roster[i]
-		info.text = "%s\n%s · hệ %s\n\nTruyện: %s\n%s.\n\nKỹ năng %s: %s.\nVõ (%s): %s, %s.\nThu phục: %s.\n“%s”\n\nNguồn: %s %s" % [r["nhanvat"], r["vaitro"], r["he"], r["truyen"], r["tomtat"], r["kynang"], r["tacdung"], r["binhkhi"], r["thevo"], r["cachdanh"], r["thuphuc"], r["cauthoai"], r["nguon"], "" if r["kiem"] == "✔" else "(chưa đối chiếu)"]
+		info.text = nv.ten_vao("%s\n%s · hệ %s\n\nTruyện: %s\n%s.\n\nKỹ năng %s: %s.\nVõ (%s): %s, %s.\nThu phục: %s.\n“%s”\n\nNguồn: %s %s" % [r["nhanvat"], r["vaitro"], r["he"], r["truyen"], r["tomtat"], r["kynang"], r["tacdung"], r["binhkhi"], r["thevo"], r["cachdanh"], r["thuphuc"], r["cauthoai"], r["nguon"], "" if r["kiem"] == "✔" else "(chưa đối chiếu)"])
 	list.item_selected.connect(show)
 	overlay = p
 	ui.add_child(p)
@@ -3403,7 +3408,7 @@ func _roi_tran(kieu: String) -> void:
 func _new_state() -> Dictionary:
 	nang.dan = ""
 	nang.drops.clear()
-	return nang.fresh().merged({"che": che_moi, "san": [], "san_xong": 0, "bimat": [], "stage": 0, "party": [], "call": [], "met": [], "seen": [], "vo": [], "mon": "", "items": {"riu1": 1, "ao1": 1, "com1": 1}, "wear": DO.DAU.duplicate(), "xui": 0, "ruong": [], "com": [], "nghe": [], "cau": 0, "dake": [], "gio": 7.0, "ngay": 1, "tiet": "quang", "tiet_t": 60.0, "biet": [], "room": "nui", "x": 300.0, "y": 250.0})
+	return nang.fresh().merged({"nv": nv.cho_moi, "che": che_moi, "san": [], "san_xong": 0, "bimat": [], "stage": 0, "party": [], "call": [], "met": [], "seen": [], "vo": [], "mon": "", "items": {"riu1": 1, "ao1": 1, "com1": 1}, "wear": DO.DAU.duplicate(), "xui": 0, "ruong": [], "com": [], "nghe": [], "cau": 0, "dake": [], "gio": 7.0, "ngay": 1, "tiet": "quang", "tiet_t": 60.0, "biet": [], "room": "nui", "x": 300.0, "y": 250.0})
 
 func _chot(x := Vector2.INF) -> void:
 	st["room"] = room
@@ -3465,6 +3470,7 @@ func _load() -> bool:
 		return false
 	st = _new_state()
 	st["che"] = "truyen"          # file luu cu la che do cot truyen
+	st["nv"] = "khoi"
 	st.merge(d, true)
 	st["stage"] = int(st["stage"])
 	# file luu cu chua co vo: bu lai nhung mon da toi luot hoc
@@ -3513,6 +3519,7 @@ func _title() -> void:
 	room = ""
 	busy = true
 	arena.visible = false
+	nv.cho_moi = nv.doc_luu()
 	st = _new_state()
 	var pick := ""
 	while true:
@@ -3530,6 +3537,8 @@ func _title() -> void:
 			if k == 2:
 				continue
 			che_moi = ["pl", "truyen"][k]
+			if not await nv.chon():
+				continue
 			break
 		if pick == "Cách chơi":
 			gdn.mo_cach_choi()
@@ -5944,6 +5953,9 @@ func _autotest() -> void:
 	if part.begins_with("gd"):
 		await load("res://thu_gd.gd").new().chay(self, part)
 		_finish()
+		return
+	if part.begins_with("nv"):
+		await load("res://thu_nv.gd").new().chay(self, part)
 		return
 	if part.begins_with("tu"):
 		await preload("res://thu_tu.gd").new().chay(self, part)
