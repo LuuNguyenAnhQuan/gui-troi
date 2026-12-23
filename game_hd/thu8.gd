@@ -116,6 +116,7 @@ func _khuc1() -> void:
 	# vao choi, roi mot tran bai quai
 	await bam("Chơi mới")
 	await bam("Phiêu lưu")
+	await bam("Chọn")
 	dat(g.room == "nui" and not g.busy, "vao game")
 	g.st["stage"] = 5
 	g.enter("rung", Vector2(300, 250))

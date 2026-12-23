@@ -1559,5 +1559,7 @@ def world():
     g.rectangle([0, 0, w - 1, h - 1], outline=ink, width=3); save("thegioi", im)
 world()
 import ve_ai; san = ve_ai.tat_ca(globals())                        # vung san boss: ban do de rieng o khoa "san"
+import ve_nv; ve_nv.ve(save)      # nhan vat nguoi choi: hinh di lai va chan dung
 for i in range(3): os.remove(f"{OUT}/_hoa{i}.png")
+import ve_tui; ve_tui.ve(save)                                      # giao dien tui do
 json.dump({"spr": index, "maps": maps, "san": san}, open(f"{OUT}/hinh.json", "w"), ensure_ascii=False, separators=(",", ":"))

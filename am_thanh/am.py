@@ -138,9 +138,16 @@ S["b_hoabi"] = vang(mix((nhi(.7, 440, 660), 0, .5), (nhi(.8, 660, 415), .6, .5),
 S["d_hoabi"] = vang(mix((cuoi(.1, 860, 3), 0, .7), (ran(.35), 0, .35)), .5, .4)
 S["b_quy"] = vang(mix((chuong(130, 1.6), 0, .9), (boom(1.0, 40), 0, .9), (sao([N(12), N(7), N(3), N(0)], .3, .16), .1, .4)), 1.0, .4)
 S["b_xong"] = vang(mix(*[(hump(sw(1.7, N(i), N(i), "tri", vib=.006), .4), .05 * k, .4) for k, i in enumerate((0, 7, 12, 16, 19))], (sao([N(24), N(28), N(31), N(36)], .3, .16, "sin"), .5, .5)), 1.2, .5)
+# ---- do roi ra dat: 1 thuong, 2 tot, 3 quy, 4 than; nhat da, nhat vat lieu
+S["roi1"] = mix((go(300), 0, 1), (go(420), .07, .4))
+S["roi2"] = vang(mix((go(330), 0, .7), (sao([N(19), N(24)], .1, .06, "sin"), .02, .7)), .3, .25)
+S["roi3"] = vang(mix((boom(.3, 80), 0, .7), (bell(523, 1.0), .02, .6), (sao([N(12), N(19), N(24), N(31)], .2, .06, "sin"), .06, .7)), .8, .45)
+S["roi4"] = vang(mix((boom(.7, 48), 0, 1), (chuong(262, 1.8), .02, .8), (sao([N(12), N(17), N(19), N(24), N(29), N(36)], .3, .085), .12, .7), (hump(bp(nz(1.0), 4000, 10000), .3), .1, .18)), 1.2, .5)
+S["nhat_da"] = vang(mix((bell(1568, .4), 0, .7), (bell(2093, .5), .06, .6)), .3, .25)
+S["nhat_vl"] = mix((env(sw(.07, 420, 760, "sin"), .003, 2), 0, .8), (env(sw(.08, 620, 1050, "sin"), .003, 2), .05, .6))
 # ---- xuat
 TO = {"b_": .92, "k_": .66, "p_": .72, "v_": .42, "d_": .72, "g_": .62}
-RIENG = {"vung": .3, "trung": .5, "dau": .62, "ne": .26, "goi": .42, "tan": .36, "no": .6, "nhat": .3, "lien": .22, "tu": .4, "thang": .5, "ke": .5}
+RIENG = {"roi1": .3, "roi2": .4, "roi3": .6, "roi4": .8, "nhat_da": .3, "nhat_vl": .24, "vung": .3, "trung": .5, "dau": .62, "ne": .26, "goi": .42, "tan": .36, "no": .6, "nhat": .3, "lien": .22, "tu": .4, "thang": .5, "ke": .5}
 data = b""; muc = {}
 for n, x in S.items():
     x = np.nan_to_num(x - x.mean()); m = np.abs(x).max(); x = x / m

@@ -20,8 +20,11 @@ var gear := {}                  # tong chi so do dang deo
 var rieng: Array = []           # phep rieng cua do Vang dang deo
 var toasts: Array = []
 var nang = preload("res://nang.gd").new()      # kham da, che tao, bac vo, chi duong, ai su tich
+var nv = preload("res://nhan_vat.gd").new()    # nguoi choi chon: hinh, ten, net rieng
 var cb = preload("res://can_bang.gd").new()    # moc suc manh, cap bac
 var tu = preload("res://tu.gd").new()          # tu chay, tu san quai
+var rot = preload("res://rot.gd").new()        # do roi ra dat
+var tui = preload("res://tui.gd").new()        # giao dien tui do
 var loot_kind := "truyen"
 var sound_on := true
 var touch_only := false
@@ -71,12 +74,16 @@ func _ready() -> void:
 	nang.game = self
 	tu.game = self
 	cb.game = self
+	nv.game = self
 	pl.game = self
+	rot.game = self
+	tui.game = self
 	font = ThemeDB.fallback_font
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--auto="):
 			auto = true
 			shot_dir = a.substr(7)
+			rot.bat_ta = false      # bai thu: khong de may rui chen tinh anh vao
 		elif a.begins_with("--part="):
 			part = a.substr(7)
 		elif a == "--che=pl":
@@ -124,6 +131,8 @@ func _player() -> void:
 			p.limit = float(a.substr(6))
 		elif a == "--che=pl":
 			p.che = "pl"
+		elif a.begins_with("--nv="):
+			p.nv = a.substr(5)
 		elif a == "--lieu":
 			p.lieu = true
 		elif a == "--loan":
@@ -220,14 +229,14 @@ func _style(bg: Color) -> StyleBoxFlat:
 
 func _label(text: String, size: int, col := Color("#efe3c6")) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = nv.ten_vao(text)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
 	return l
 
 func _button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
-	b.text = text
+	b.text = nv.ten_vao(text)
 	b.add_theme_font_size_override("font_size", 10)
 	b.add_theme_stylebox_override("normal", _style(Color("#2b3a67")))
 	b.add_theme_stylebox_override("hover", _style(Color("#43589a")))
@@ -320,8 +329,8 @@ func noi(speaker: String, text: String, ngan := "") -> void:
 func say(speaker: String, text: String) -> void:
 	if st.get("che", "") == "pl":
 		return
-	dlg_name.text = speaker
-	dlg_text.text = text
+	dlg_name.text = nv.ten_vao(speaker)
+	dlg_text.text = nv.doi(text, speaker)
 	dlg.visible = true
 	dlg_at = int(clock * 1000.0)
 	if auto:
@@ -800,6 +809,8 @@ func _process(dt: float) -> void:
 		t["t"] -= dt
 		if t["t"] <= 0.0:
 			nang.drops.erase(t)
+	if overlay == null:
+		rot.buoc(minf(dt, 0.05))
 	var play: bool = room != "" and overlay == null and not dlg.visible and not arena.hoi
 	hud.visible = play
 	nut_dung.visible = room != "" and overlay == null and not play and not auto and fade.modulate.a < 0.05
@@ -921,7 +932,7 @@ func _draw() -> void:
 		draw_texture_rect(art.spr["thegioi"]["tex"], Rect2(-60, -20, 600, 310), false, Color(0.55, 0.55, 0.75))
 		draw_rect(Rect2(0, 0, 480, 270), Color(0.1, 0.08, 0.2, 0.45))
 		lop.ve_dau(self)
-		art.draw(self, "khoi", Vector2(70, 250), int(clock * 6.0), 1, false, false, 3.0)
+		art.draw(self, nv.hinh(), Vector2(70, 250), int(clock * 6.0), 1, false, false, 3.0)
 		beast(self, "coc", Vector2(400, 226), clock, true, 2.0)
 		beast(self, "cop", Vector2(440, 240), clock + 0.3, true, 2.0)
 		return
@@ -2368,7 +2379,7 @@ func _mo() -> void:
 	t.tween_property(fade, "modulate:a", 0.25, 0.6)
 	await t.finished
 	await say("", "(Trong mơ) Đỉnh Mù. Bà Lả ngồi khâu bên cửa, trước mặt là một tảng đá nứt.")
-	await say("BÀ LẢ", "Tôi nuôi nó mười sáu năm rồi. Nó giống người ấy lắm. Hỏi gì cũng hỏi cho tới cùng.")
+	await say("BÀ LẢ", "Tôi nuôi nó mười tám năm rồi. Nó giống người ấy lắm. Hỏi gì cũng hỏi cho tới cùng.")
 	await say("BÀ LẢ", "Tôi chưa dám kể đoạn cuối. Kể xong thì nó đi mất.")
 	await say("KHÔI", "Bà ơi! (gọi mà không ra tiếng)")
 	await say("", "Tảng đá nứt thêm một đường. Kim rơi xuống đất.")
@@ -2672,8 +2683,12 @@ func fight(waves: Array, job := {}) -> bool:
 	elif big == "ke":              # canh ba, luc con ga trang gay
 		troi.set_hour(0.0)
 		troi.turn("quang", 200.0)
+	var la_boss: bool = waves.any(func(w: Array) -> bool: return w.any(func(k: String) -> bool: return HOI.has(k)))
+	rot.vao(waves, "boss" if la_boss else loot_kind, not la_boss)
 	arena.begin(waves, job)
 	var won: bool = await arena.finished
+	if not won or training:
+		rot.ket(false)
 	if big == "han":
 		troi.turn("mua" if won else "nang", 120.0)
 	elif won and troi.on and not training and (big == "ke" or waves.any(func(w: Array) -> bool: return w.has("chan"))):
@@ -2702,21 +2717,22 @@ func fight(waves: Array, job := {}) -> bool:
 		await noi("", "Khôi ngã. Nghỉ một lát rồi thử lại.")
 	elif not training:
 		if waves.any(func(w: Array) -> bool: return w.has("han")):
-			give("riu4")
+			rot.ket(true, [{"loai": "do", "id": "riu4", "n": 1}])
 		elif waves.any(func(w: Array) -> bool: return w.has("ke")):
-			give("to4")
+			rot.ket(true, [{"loai": "do", "id": "to4", "n": 1}])
 		elif waves.any(func(w: Array) -> bool: return w.has("chan") or w.has("cocyem") or w.has("chudong") or w.has("congcong") or w.has("loiphong") or w.has("hoabi")):
-			loot("boss")
+			rot.ket(true, [{"loai": "do", "kieu": "boss"}])
 		elif waves.any(func(w: Array) -> bool: return w.has("dbang")):
-			give("nieu4")
+			rot.ket(true, [{"loai": "do", "id": "nieu4", "n": 1}])
 		else:
-			loot(loot_kind)
+			rot.ket(true)
 		if loot_kind == "bay":
 			var ha := 0
 			for w in waves:
 				ha += w.size()
 			pl.cong("diet", ha)
-		nang.thu(waves, "boss" if waves.any(func(w: Array) -> bool: return w.any(func(k: String) -> bool: return HOI.has(k))) else loot_kind)
+		nang.nhac()
+		_save()
 	return won
 
 # ---------- vat pham ----------
@@ -2738,21 +2754,30 @@ func _sum() -> void:
 			gear[k] = gear.get(k, 0.0) + d["so"][k]
 		if d["rieng"] != "":
 			rieng.append(d["rieng"])
+	nv.cong_vao(gear)
 	nang.cong_vao(gear)
 	if arena != null:
 		arena.refresh()
 
 func give(id: String) -> void:
+	nhap_do(id)
+	bao_do(id, DO.all[id]["cap"] >= 3)
+	if DO.all[id]["cap"] < 3:
+		sfx("nhat")
+	_save()
+
+func nhap_do(id: String) -> void:         # ghi vao gui
+	if not st["items"].has(id):
+		tui.moi[id] = true
 	st["items"][id] = int(st["items"].get(id, 0)) + 1
 	st["xui"] = 0 if DO.all[id]["cap"] >= 3 else int(st["xui"]) + 1
+
+func bao_do(id: String, lon: bool) -> void:      # bang ten mon; lon: them cot sang giua man
 	toasts.append({"id": id, "t": 3.5})
 	if toasts.size() > 3:
 		toasts.pop_front()
-	if DO.all[id]["cap"] >= 3:
+	if lon:
 		lop.tren_man("do_quy", 1.5, {"id": id, "col": DO.MAU[DO.all[id]["cap"]]})
-	else:
-		sfx("nhat")
-	_save()
 
 const HOI := {
 	"han": {"hoi": "Ba năm ta đốt đồng mà chẳng ai lên hỏi ta một câu. Rồi sao nữa?", "dung": "Rồi có con cóc lên hỏi, và mưa về đồng.", "sai": ["Rồi ngươi đốt nốt cả trời.", "Rồi ai cũng bỏ làng mà đi."],
@@ -2864,153 +2889,17 @@ func merge_up(cap: int) -> String:
 	give(got)
 	return got
 
-func _tile(id: String, size: float, cb: Callable, picked := false) -> Button:
-	var b := Button.new()
-	b.custom_minimum_size = Vector2(size, size)
-	b.pressed.connect(cb)
-	b.focus_mode = Control.FOCUS_NONE
-	var cap: int = DO.all[id]["cap"] if id != "" else 0
-	var s := _style(DO.NEN[cap] if cap > 0 else Color("#1d1a26"))
-	s.border_color = DO.MAU[cap] if cap > 0 else Color("#5a5060")
-	s.set_border_width_all(2)
-	s.set_content_margin_all(1)
-	if picked:
-		s.bg_color = s.bg_color.lightened(0.35)
-	for k in ["normal", "hover", "pressed"]:
-		b.add_theme_stylebox_override(k, s)
-	if id == "":
-		return b
-	var pic := TextureRect.new()
-	pic.texture = art.spr["vp_" + id]["tex"]
-	pic.position = Vector2(size / 2.0 - 11, size / 2.0 - 12)
-	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(pic)
-	# cham o goc: nguoi kho phan biet mau van doc duoc cap
-	for i in cap:
-		var dot := ColorRect.new()
-		dot.color = DO.MAU[cap]
-		dot.size = Vector2(3, 3)
-		dot.position = Vector2(4 + i * 5, size - 6)
-		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(dot)
-	var n := int(st["items"].get(id, 0))
-	if n > 1:
-		var l := _label("x%d" % n, 8)
-		l.position = Vector2(size - 14, -1)
-		b.add_child(l)
-	return b
-
 func _open_bag() -> void:
 	if overlay != null:
 		_close_overlay()
 		return
 	if busy or dlg.visible or room == "" or arena.fighting:
 		return
-	_window()
-	overlay.position.y = 4
+	tui.mo()
 	_fill_bag(st["wear"]["vu"], 0)
 
-func _fill_bag(view: String, sure: int) -> void:
-	if overlay == null:
-		return
-	var v: VBoxContainer = overlay.get_child(0)
-	for c in v.get_children():
-		v.remove_child(c)
-		c.queue_free()
-	var top: HBoxContainer = nang.the(v, "do")
-	top.add_child(_button("Sổ người", func() -> void:
-		_close_overlay()
-		_open_book()))
-	top.add_child(_label("  %d/%d món%s" % [st["items"].size(), DO.all.size(), "  Sức mạnh %d" % pl.suc() if pl.bat() else ""], 11, Color("#e0b04a")))
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
-	v.add_child(h)
-	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(262, 0)
-	h.add_child(left)
-	var worn := HBoxContainer.new()
-	left.add_child(worn)
-	for o in DO.O:
-		var id: String = st["wear"][o]
-		var box := VBoxContainer.new()
-		box.custom_minimum_size = Vector2(60, 0)
-		box.add_theme_constant_override("separation", 0)
-		box.add_child(_label(DO.TEN_O[o], 8))
-		var t := _tile(id, 32, func() -> void: _fill_bag(id if id != "" else view, 0), id == view and id != "")
-		t.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		box.add_child(t)
-		worn.add_child(box)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(262, 122)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 8
-	grid.add_theme_constant_override("h_separation", 3)
-	grid.add_theme_constant_override("v_separation", 3)
-	scroll.add_child(grid)
-	var ids: Array = st["items"].keys()
-	ids.sort_custom(func(a: String, b: String) -> bool:
-		var x: Dictionary = DO.all[a]
-		var y: Dictionary = DO.all[b]
-		return x["cap"] > y["cap"] if x["cap"] != y["cap"] else DO.O.find(x["o"]) < DO.O.find(y["o"]))
-	for k in ids:
-		var id: String = k
-		grid.add_child(_tile(id, 28, func() -> void: _fill_bag(id, 0), id == view))
-	# ben phai: chi tiet
-	var right := VBoxContainer.new()
-	right.custom_minimum_size = Vector2(172, 0)
-	right.add_theme_constant_override("separation", 1)
-	var cot := VBoxContainer.new()
-	h.add_child(cot)
-	var cuon := ScrollContainer.new()         # mo ta dai thi cuon, nut Deo luon nam duoi
-	cuon.custom_minimum_size = Vector2(184, 148)
-	cuon.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	cuon.add_child(right)
-	cot.add_child(cuon)
-	if view != "":
-		var d: Dictionary = DO.all[view]
-		var c: Color = DO.MAU[d["cap"]]
-		right.add_child(_label(d["ten"], 11, c))
-		right.add_child(_label("%s · %s" % [DO.CAP[d["cap"]], DO.TEN_O[d["o"]]], 8))
-		for l in DO.lines(view):
-			right.add_child(_label(l, 9))
-		if d["rieng"] != "":
-			right.add_child(_wrap("★ " + DO.RIENG[d["rieng"]], c))
-		if nang.tich(view) != "":
-			right.add_child(_wrap("◆ " + nang.tich(view) + ".", Color("#ffb27a")))
-		if not st["kham"].get(view, []).is_empty():
-			right.add_child(_wrap("Đá khảm: " + ", ".join(st["kham"][view].map(func(x: String) -> String: return nang.loi_da(x))), Color("#8fe08f")))
-		if arena.hu.DO_VAT.has(view) and nang.tich(view) == "":
-			right.add_child(_wrap("Hiệu ứng: " + arena.hu.DO_VAT[view] + ".", Color("#ffe9a8")))
-		right.add_child(_wrap(d["goc"] + ".", Color("#b8aa90")))
-		var cur: String = st["wear"][d["o"]]
-		if cur == view:
-			cot.add_child(_label("Đang đeo", 10, Color("#8fe08f")))
-		else:
-			if cur != "":
-				right.add_child(_wrap("Đang đeo %s: %s" % [DO.all[cur]["ten"], ", ".join(DO.lines(cur))], Color("#9fb0c8")))
-			cot.add_child(_button("Đeo", func() -> void:
-				wear(view)
-				_fill_bag(view, 0)))
-	# hang duoi: va do
-	var row := HBoxContainer.new()
-	v.add_child(row)
-	row.add_child(_label("Gùi vá đồ (3 món lấy 1): ", 9))
-	for cap in [1, 2, 3]:
-		var k: int = cap
-		var n := spare(k).size()
-		var b := _button("Chắc chưa?" if sure == k else "%d %s → %s" % [n, DO.CAP[k], DO.CAP[k + 1]], func() -> void:
-			if sure == k:
-				_fill_bag(merge_up(k), 0)
-			else:
-				_fill_bag(view, k))
-		b.add_theme_color_override("font_color", DO.MAU[k + 1])
-		b.disabled = n < 3
-		row.add_child(b)
-	if sure > 0:
-		var names: Array = spare(sure).slice(0, 3).map(func(x: String) -> String: return DO.all[x]["ten"])
-		v.add_child(_label("Sẽ mất: %s. Bấm lần nữa để vá." % ", ".join(names), 9, Color("#ffb27a")))
+func _fill_bag(view: String, sure: int) -> void:      # giao dien o tui.gd
+	tui.xem_do(view, sure)
 
 func _wrap(s: String, c: Color) -> Label:
 	var l := _label(s, 8, c)
@@ -3229,7 +3118,7 @@ func _open_book() -> void:
 	h.add_child(info)
 	var show := func(i: int) -> void:
 		var r: Dictionary = roster[i]
-		info.text = "%s\n%s · hệ %s\n\nTruyện: %s\n%s.\n\nKỹ năng %s: %s.\nVõ (%s): %s, %s.\nThu phục: %s.\n“%s”\n\nNguồn: %s %s" % [r["nhanvat"], r["vaitro"], r["he"], r["truyen"], r["tomtat"], r["kynang"], r["tacdung"], r["binhkhi"], r["thevo"], r["cachdanh"], r["thuphuc"], r["cauthoai"], r["nguon"], "" if r["kiem"] == "✔" else "(chưa đối chiếu)"]
+		info.text = nv.ten_vao("%s\n%s · hệ %s\n\nTruyện: %s\n%s.\n\nKỹ năng %s: %s.\nVõ (%s): %s, %s.\nThu phục: %s.\n“%s”\n\nNguồn: %s %s" % [r["nhanvat"], r["vaitro"], r["he"], r["truyen"], r["tomtat"], r["kynang"], r["tacdung"], r["binhkhi"], r["thevo"], r["cachdanh"], r["thuphuc"], r["cauthoai"], r["nguon"], "" if r["kiem"] == "✔" else "(chưa đối chiếu)"])
 	list.item_selected.connect(show)
 	overlay = p
 	ui.add_child(p)
@@ -3378,7 +3267,7 @@ func _roi_tran(kieu: String) -> void:
 func _new_state() -> Dictionary:
 	nang.dan = ""
 	nang.drops.clear()
-	return nang.fresh().merged({"che": che_moi, "san": [], "san_xong": 0, "bimat": [], "stage": 0, "party": [], "call": [], "met": [], "seen": [], "vo": [], "mon": "", "items": {"riu1": 1, "ao1": 1, "com1": 1}, "wear": DO.DAU.duplicate(), "xui": 0, "ruong": [], "com": [], "nghe": [], "cau": 0, "dake": [], "gio": 7.0, "ngay": 1, "tiet": "quang", "tiet_t": 60.0, "biet": [], "room": "nui", "x": 300.0, "y": 250.0})
+	return nang.fresh().merged({"nv": nv.cho_moi, "che": che_moi, "san": [], "san_xong": 0, "bimat": [], "stage": 0, "party": [], "call": [], "met": [], "seen": [], "vo": [], "mon": "", "items": {"riu1": 1, "ao1": 1, "com1": 1}, "wear": DO.DAU.duplicate(), "xui": 0, "ruong": [], "com": [], "nghe": [], "cau": 0, "dake": [], "gio": 7.0, "ngay": 1, "tiet": "quang", "tiet_t": 60.0, "biet": [], "room": "nui", "x": 300.0, "y": 250.0})
 
 func _chot(x := Vector2.INF) -> void:
 	st["room"] = room
@@ -3437,6 +3326,7 @@ func _load() -> bool:
 		return false
 	st = _new_state()
 	st["che"] = "truyen"          # file luu cu la che do cot truyen
+	st["nv"] = "khoi"
 	st.merge(d, true)
 	st["stage"] = int(st["stage"])
 	# file luu cu chua co vo: bu lai nhung mon da toi luot hoc
@@ -3485,6 +3375,7 @@ func _title() -> void:
 	room = ""
 	busy = true
 	arena.visible = false
+	nv.cho_moi = nv.doc_luu()
 	st = _new_state()
 	var t := _label("GÙI TRỜI", 30, Color("#e0b04a"))
 	t.position = Vector2(168, 40 if touch_only else 18)
@@ -3510,6 +3401,8 @@ func _title() -> void:
 			if k == 2:
 				continue
 			che_moi = ["pl", "truyen"][k]
+			if not await nv.chon():
+				continue
 			break
 		if pick != "Cài đặt":
 			break
@@ -4103,8 +3996,7 @@ func _do_test() -> void:
 	_fill_bag("ao4", 0)
 	await get_tree().create_timer(0.1).timeout
 	await _shot("gui_so")
-	var tall := 0.0
-	var who := ""
+	var loi := ""
 	for w in [["riu4", "ao3", "da3", "chung2"], ["dao3", "to3", "dao3b", "dua3"]]:
 		for id in w:
 			wear(id)
@@ -4112,11 +4004,12 @@ func _do_test() -> void:
 			_fill_bag(id, 1)
 			for _i in 2:
 				await get_tree().process_frame
-			var y: float = overlay.get_combined_minimum_size().y
-			if y > tall:
-				tall = y
-				who = id
-	_check(tall + overlay.position.y <= 268.0, "bang do vua man hinh, cao nhat %d (%s)" % [int(tall), who])
+			loi = tui.loi_bo_cuc() if loi == "" else loi
+			_fill_bag(id, 0)
+			for _i in 2:
+				await get_tree().process_frame
+			loi = tui.loi_bo_cuc() if loi == "" else loi
+	_check(loi == "", "tui do khong tran, khong de chu " + loi)
 	_close_overlay()
 
 # chay that tung chieu, tung mon do; dem hieu ung va chup thanh chuoi hinh
@@ -5601,26 +5494,25 @@ func _moi_kho() -> void:
 	nang.bang_kham("riu4", "hoa2")
 	await get_tree().create_timer(0.1).timeout
 	await _shot("the_kham")
-	var cao := 0.0
+	var loi := ""
 	for id in DO.all:
 		for s in ["", "moc3", "hoa2"]:
 			nang.bang_kham(id, s)
 			await get_tree().process_frame
 			await get_tree().process_frame
-			cao = maxf(cao, overlay.get_combined_minimum_size().y)
-	_check(cao + overlay.position.y <= 268.0, "bang kham vua man hinh: %d" % int(cao))
+			loi = tui.loi_bo_cuc() if loi == "" else loi
+	_check(loi == "", "bang kham khong tran, khong de chu " + loi)
 	await _bam(_nut("Chế tạo"))
 	nang.bang_che("gay4")
 	await get_tree().create_timer(0.1).timeout
 	await _shot("the_che")
-	cao = 0.0
 	for id in DO.all:
 		if DO.all[id]["cap"] >= 2:
 			nang.bang_che(id)
 			await get_tree().process_frame
 			await get_tree().process_frame
-			cao = maxf(cao, overlay.get_combined_minimum_size().y)
-	_check(cao + overlay.position.y <= 268.0, "bang che tao vua man hinh: %d" % int(cao))
+			loi = tui.loi_bo_cuc() if loi == "" else loi
+	_check(loi == "", "bang che tao khong tran, khong de chu " + loi)
 	nang.bang_che("dao3")
 	var truoc := int(st["items"]["dao3"])
 	var nut: Array = overlay.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Chế tạo" and not b.is_queued_for_deletion())
@@ -5631,7 +5523,7 @@ func _moi_kho() -> void:
 	await _tap(KEY_V)
 	await get_tree().create_timer(0.1).timeout
 	await _shot("bang_vo")
-	cao = overlay.get_combined_minimum_size().y
+	var cao: float = overlay.get_combined_minimum_size().y
 	_check(cao + overlay.position.y <= 268.0, "bang vo vua man hinh: %d" % int(cao))
 	await _bam(_nut("Nâng lên"))
 	_check(nang.bac("moc") == 2 and overlay == null, "bam nut Nang bac")
@@ -5917,6 +5809,13 @@ func _autotest() -> void:
 			await _shot("%s_%s" % [k[2], k[4]])
 		arena._end(false)
 		lock = Rect2()
+		_finish()
+		return
+	if part.begins_with("nv"):
+		await load("res://thu_nv.gd").new().chay(self, part)
+		return
+	if part.begins_with("rot") or part.begins_with("tui"):
+		await load("res://thu_rot.gd").new().chay(self, part)
 		_finish()
 		return
 	if part.begins_with("tu"):
