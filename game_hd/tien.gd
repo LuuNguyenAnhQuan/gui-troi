@@ -148,6 +148,11 @@ func xep() -> void:                # moi khung hinh: nut Bo qua va cac cau chon 
 	var tren: float = minf(194.0, 264.0 - game.dlg.size.y)
 	nut_bo.visible = game.dlg.visible and dang_doi and game.overlay == null
 	nut_bo.position.y = tren - 25.0
+	if game.overlay == null and game.get_viewport().gui_get_focus_owner() == null:      # cau chon ma mat o sang thi phim khong chon duoc
+		for b in game.choice_box.get_children():
+			if not b.is_queued_for_deletion() and b.is_inside_tree():
+				b.grab_focus()
+				break
 	if game.dlg.visible and not dang_doi and game.room != "":
 		var c: VBoxContainer = game.choice_box
 		var n: int = c.get_children().filter(func(b: Node) -> bool: return not b.is_queued_for_deletion()).size()

@@ -446,6 +446,27 @@ func _giao() -> void:
 			if g.pl.suc() != truoc:
 				lech.append([id, truoc, g.pl.suc()])
 		dat(lech.is_empty() and g.arena.v9.tong_sao() > 0, "%s: suc du tinh khop suc that %s" % [ai, lech.slice(0, 3)])
+	# dong bang roi bam tiep trong cung khung hinh (cong san than, chon vung cao hon minh): khong duoc loi
+	day()
+	g._sum()
+	await vao("rung")
+	g.arena.v9.mo_bang()
+	await cho(0.1)
+	var cu: Control = g.overlay
+	var the: Array = cu.find_children("*", "Button", true, false)
+	g._close_overlay()
+	dat(the.size() > 6 and the.all(func(b: Button) -> bool: return b.disabled), "bang vua dong: moi nut da tat")
+	await cho(0.2)
+	# dang chon cau ma mat o sang: tu sang lai
+	g.auto = false
+	g.choose(["Mot", "Hai"])
+	await cho(0.1)
+	g.get_viewport().gui_release_focus()
+	await cho(0.1)
+	dat(g.get_viewport().gui_get_focus_owner() in chon(), "cau chon mat o sang thi sang lai")
+	g.chosen.emit(0)
+	await cho(0.1)
+	g.auto = true
 	# trong vung san than: bang chon vung khong bay chuyen tu chay (khong co duong bo), di nhanh van duoc; nut toc do khong de len nut Tro ve
 	day()
 	g._sum()

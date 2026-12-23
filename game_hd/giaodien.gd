@@ -120,12 +120,12 @@ func keu_bang(cao: float) -> void:
 
 # bang dong: mo dan roi moi bo; trong luc do khong bam duoc nua
 func dong_bang(p: Control) -> void:
+	for b in p.find_children("*", "BaseButton", true, false):      # ke ca khi bo ngay: phim thu hai trong cung khung hinh khong con nut de bam
+		b.disabled = true
+		b.focus_mode = Control.FOCUS_NONE
 	if nhanh:
 		p.queue_free()
 		return
-	for b in p.find_children("*", "BaseButton", true, false):
-		b.disabled = true
-		b.focus_mode = Control.FOCUS_NONE
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.set_process(false)
 	p.pivot_offset = p.size / 2.0
