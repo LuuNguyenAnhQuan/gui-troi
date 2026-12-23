@@ -483,7 +483,7 @@ func ve_vien(c: CanvasItem, f: Dictionary, n: String, p: Vector2, khung: int, ro
 	if flip:
 		col = int(s["n"]) - 1 - col
 	var o := Vector2(s["w"], s["h"]) * k
-	var m := Color("#ffd23f").lerp(Color("#fff6c8"), 0.5 + 0.5 * sin(game.clock * 6.0))
+	var m := Color("#ffd23f").lerp(Color("#fff0a0"), 0.35 + 0.35 * sin(game.clock * 6.0))
 	for v in [Vector2(1.6, 0), Vector2(-1.6, 0), Vector2(0, 1.6), Vector2(0, -1.6), Vector2(1.1, 1.1), Vector2(-1.1, 1.1), Vector2(1.1, -1.1), Vector2(-1.1, -1.1)]:
 		c.draw_texture_rect_region(tr, Rect2((p - Vector2(o.x / 2.0, o.y)).round() + v, o), Rect2(col * s["w"], row * s["h"], s["w"], s["h"]), m)
 	for i in 4:
