@@ -1558,5 +1558,6 @@ def world():
         for i in range(0, 20, 2): t = i / 20; u = (i + 1) / 20; g.line([(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t), (p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u)], fill=C("#c8413c"), width=2)
     g.rectangle([0, 0, w - 1, h - 1], outline=ink, width=3); save("thegioi", im)
 world()
+import ve_ai; san = ve_ai.tat_ca(globals())                        # vung san boss: ban do de rieng o khoa "san"
 for i in range(3): os.remove(f"{OUT}/_hoa{i}.png")
-json.dump({"spr": index, "maps": maps}, open(f"{OUT}/hinh.json", "w"), ensure_ascii=False, separators=(",", ":"))
+json.dump({"spr": index, "maps": maps, "san": san}, open(f"{OUT}/hinh.json", "w"), ensure_ascii=False, separators=(",", ":"))
