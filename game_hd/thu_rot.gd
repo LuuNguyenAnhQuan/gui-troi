@@ -23,6 +23,8 @@ func chay(game, part: String) -> void:
 		"rot": await _so()
 		"rot2": await _hinh()
 		"rot3": await _tran()
+		"tui": await _tui()
+		"tui2": await _tui_hinh()
 
 func _dem() -> Dictionary:
 	var d := {"do": 0, "da": 0, "vl": 0, "trang": 0, "diem": 0.0}
@@ -233,3 +235,175 @@ func _cum(n: int, d: float) -> void:
 		for k in int(d * 60.0):
 			await g.get_tree().process_frame
 		await g._shot("roi")
+
+# ---------- tui do ----------
+func _day() -> void:
+	g.st["items"] = {}
+	var i := 0
+	for id in g.DO.all:
+		if g.DO.all[id]["cap"] < 4 or i % 3 == 0:
+			g.st["items"][id] = 1 + i % 3
+		i += 1
+	for id in ["riu1", "ao1", "com1", "riu4"]:
+		g.st["items"][id] = 1
+	g.st["wear"] = {"vu": "gay3", "ao": "ao2", "bua": "da3", "an": "com1"}
+	g.st["da"] = {"kim1": 5, "hoa2": 3, "moc3": 1, "thuy1": 12, "tho2": 2}
+	g.st["vl"] = {"go": 30, "dong": 60, "da": 9, "nep": 3, "hon": 5}
+	g.st["trang"] = {"hoa": 6, "moc": 3}
+	g.st["kham"] = {"gay3": ["kim1", "moc1"], "riu4": ["hoa2", "kim1", "thuy1"], "ao2": ["tho1"]}
+	g.st["cau"] = 20
+	g.st["xui"] = 5
+	g._sum()
+
+func _nhip(n := 3) -> void:
+	for i in n:
+		await g.get_tree().process_frame
+
+func _bam_o(i: int) -> void:
+	await g._cham(g.tui.luoi.global_position + g.tui.luoi.cho_o(i).get_center())
+	await _nhip()
+
+func _tui() -> void:
+	var t = g.tui
+	_day()
+	await g._tap(KEY_TAB)
+	await _nhip()
+	dat(g.overlay == t.man and t.kieu == "do", "Tab mo tui")
+	for i in t.LOC.size():
+		t.loc = t.LOC[i][0]
+		t.dung()
+		await _nhip()
+		dat(not t.luoi.ds.is_empty() and t.loi_bo_cuc() == "", "loc %s: %d o %s" % [t.LOC[i][1], t.luoi.ds.size(), t.loi_bo_cuc()])
+		if t.loc in ["da", "vl"]:
+			for k in t.luoi.ds.size():
+				await _bam_o(k)
+				dat(t.chon == t.luoi.ds[k] and t.loi_bo_cuc() == "", "  xem %s %s" % [t.chon["id"], t.loi_bo_cuc()])
+	t.loc = ""
+	t.dung()
+	await _nhip()
+	await _bam_o(7)
+	dat(t.chon == t.luoi.ds[7], "bam o trong luoi thi chon mon do")
+	# keo de cuon, khong bi chon nham
+	var truoc: Dictionary = t.chon
+	var p: Vector2 = t.luoi.global_position + Vector2(60, 130)
+	await _chuot(p, true)
+	for i in 8:
+		p.y -= 12.0
+		var e := InputEventMouseMotion.new()
+		e.position = g.get_viewport().get_screen_transform() * p
+		e.global_position = e.position
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT
+		Input.parse_input_event(e)
+		await _nhip(1)
+	await _chuot(p, false)
+	await _nhip(70)
+	dat(t.luoi.y > 60.0 and t.chon == truoc, "keo ngon tay thi luoi cuon %d, khong chon nham" % int(t.luoi.y))
+	var y0: float = t.luoi.y
+	await _bam_o(t.luoi.o_tai(Vector2(50, 60)))
+	dat(absf(t.luoi.y - y0) < 1.0 and t.chon != truoc, "bam mon o duoi: giu nguyen cho dang cuon")
+	# xep
+	t.xep = 1
+	var ds: Array = t._ds_do("vu")
+	dat(t.diem(ds[0]) >= t.diem(ds[-1]), "xep theo manh")
+	t.xep = 0
+	# deo bang nut
+	g._fill_bag("riu4", 0)
+	await g._bam(g._nut("Đeo"))
+	dat(g.st["wear"]["vu"] == "riu4" and g.overlay != null, "bam nut Deo")
+	var suc: int = g.pl.suc()
+	await g._bam(g._nut("Đeo đồ mạnh nhất"))
+	dat(g.pl.suc() > suc and t.manh_nhat().is_empty() and g._nut("Đeo đồ mạnh nhất").disabled, "Deo do manh nhat: %d len %d" % [suc, g.pl.suc()])
+	# va do: hoi lai roi moi mat
+	var n: int = g.spare(1).size()
+	await g._bam(g._nut("Vá ra Tốt"))
+	dat(t.sure == 1 and g.spare(1).size() == n and t.loi_bo_cuc() == "", "va do: hoi lai " + t.loi_bo_cuc())
+	await g._bam(g._nut("Thôi"))
+	dat(t.sure == 0 and g.spare(1).size() == n, "  Thoi thi khong mat gi")
+	await g._bam(g._nut("Vá ra Tốt"))
+	await g._bam(g._nut("Vá luôn"))
+	dat(g.spare(1).size() == n - 3, "  Va luon: mat ba mon")
+	# da: tu tui sang kham
+	t.chon = {"loai": "da", "id": "thuy1"}
+	t.dung()
+	await g._bam(g._nut("Ghép 3 lấy 1"))
+	dat(g.nang.n("da", "thuy2") == 1 and t.chon["id"] == "thuy2", "ghep da ngay trong tui")
+	await g._bam(g._nut("Khảm vào đồ"))
+	dat(t.kieu == "kham" and t.da == "thuy2", "sang the kham, giu vien da dang chon")
+	g.nang.bang_kham("ao3", "thuy2")
+	await g._bam(g._nut("Khảm vào"))
+	dat(g.st["kham"].get("ao3", []) == ["thuy2"], "kham bang nut")
+	await _nhip()
+	await g._cham(Vector2(347, 100))
+	await _nhip()
+	dat(not g.st["kham"].has("ao3") and g.nang.n("da", "thuy2") == 1, "bam lo tren mon do thi go da")
+	await g._cham(Vector2(66, 246))
+	await g._bam(g._nut("Sổ người"))
+	dat(g.overlay != null and g.overlay.name == "Book", "So nguoi")
+	g._close_overlay()
+	# mon moi co dau do, xem roi thi het
+	g.st["items"].erase("chung2")
+	g.nhap_do("chung2")
+	dat(t.moi.has("chung2"), "mon moi co dau")
+	g._open_bag()
+	g._fill_bag("chung2", 0)
+	dat(not t.moi.has("chung2"), "  xem roi thi het dau")
+	g._close_overlay()
+	# may cham that: khong bi loi khi tui trong
+	g.st["items"] = {"riu1": 1, "ao1": 1, "com1": 1}
+	g.st["wear"] = g.DO.DAU.duplicate()
+	g.st["da"] = {}
+	g.st["vl"] = {}
+	g.st["trang"] = {}
+	g.st["kham"] = {}
+	g._open_bag()
+	for i in t.LOC.size():
+		t.loc = t.LOC[i][0]
+		t.dung()
+		await _nhip()
+	t._sang("kham")
+	await _nhip()
+	t._sang("che")
+	await _nhip()
+	dat(t.loi_bo_cuc() == "", "tui gan nhu trong van mo du cac the")
+	g._close_overlay()
+	dat(t.hinh_chinh() != "", "hinh nhan vat: " + t.hinh_chinh())
+
+func _chuot(p: Vector2, xuong: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.position = g.get_viewport().get_screen_transform() * p
+	e.global_position = e.position
+	e.pressed = xuong
+	Input.parse_input_event(e)
+	await _nhip(2)
+
+func _tui_hinh() -> void:
+	var t = g.tui
+	_day()
+	g.nhap_do("ngoc4")
+	g._open_bag()
+	await _xem("mo", func() -> void: g._fill_bag("riu4", 0))
+	await _xem("so", func() -> void: g._fill_bag("nanh1", 0))
+	await _xem("va", func() -> void: g._fill_bag("nanh1", 1))
+	await _xem("da", func() -> void:
+		t.loc = "da"
+		t.chon = {"loai": "da", "id": "hoa2"}
+		t.sure = 0
+		t.dung())
+	await _xem("vl", func() -> void:
+		t.loc = "vl"
+		t.chon = {"loai": "vl", "id": "go"}
+		t.dung())
+	await _xem("kham0", func() -> void: g.nang.bang_kham("gay3", ""))
+	await _xem("kham", func() -> void: g.nang.bang_kham("gay3", "hoa2"))
+	await _xem("che", func() -> void: g.nang.bang_che("gay4"))
+	await _xem("manh", func() -> void:
+		t._sang("do")
+		t.deo_manh_nhat())
+	g._close_overlay()
+	dat(true, "chup")
+
+func _xem(ten: String, f: Callable) -> void:
+	f.call()
+	await _nhip(24)
+	await g._shot(ten)

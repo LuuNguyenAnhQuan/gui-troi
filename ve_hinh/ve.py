@@ -1559,4 +1559,5 @@ def world():
     g.rectangle([0, 0, w - 1, h - 1], outline=ink, width=3); save("thegioi", im)
 world()
 for i in range(3): os.remove(f"{OUT}/_hoa{i}.png")
+import ve_tui; ve_tui.ve(save)                                      # giao dien tui do
 json.dump({"spr": index, "maps": maps}, open(f"{OUT}/hinh.json", "w"), ensure_ascii=False, separators=(",", ":"))
