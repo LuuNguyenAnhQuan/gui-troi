@@ -731,7 +731,7 @@ func _ra_don(f: Dictionary, m: String) -> void:
 			f["t"] = 0.6
 		"songt":
 			f["t"] = 1.8
-			var trai := p.x > a.ROOM.get_center().x
+			var trai: bool = p.x > a.ROOM.get_center().x
 			var y := h().y
 			for i in (3 if gi else 2):
 				y = clampf(y + rd.randf_range(38.0, 62.0) * (1.0 if y < a.ROOM.get_center().y else -1.0), a.ROOM.position.y + 34.0, a.ROOM.end.y - 34.0)
@@ -1004,7 +1004,7 @@ func lai_bot(khon := 1.0) -> void:
 			var d := Vector2.ZERO if i == 16 else Vector2.from_angle(TAU * i / 16.0)
 			var c := 0.0
 			for b in [14.0, 34.0, 58.0]:
-				var q := h() + d * b
+				var q: Vector2 = h() + d * b
 				if not a.ROOM.grow(-8).has_point(q) or g.blocked(q):
 					c += 9.0
 				c += nguy(q, b / 95.0) * (1.0 if b > 20.0 else 0.6)
