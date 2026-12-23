@@ -197,7 +197,7 @@ func _odds(room: String) -> Dictionary:
 		return {"nang": 4, "gio": 1, "quang": 2}
 	if s < 8 and room == "troi":
 		return {"nang": 1}
-	return VUNG[room]
+	return VUNG[room] if VUNG.has(room) else game.maps[room].get("troi", {"quang": 1})
 
 func roll(again := true) -> void:
 	if not on or game.training:
@@ -245,6 +245,8 @@ func enter(fresh: bool) -> void:
 
 # ban dem co them mot dam ma troi lang thang
 func _night_pack() -> void:
+	if game.arena.v9.o():
+		return
 	var m: Dictionary = game.maps[game.room]
 	for i in 40:
 		var p := Vector2(randf_range(60, m["w"] - 60), randf_range(70, m["h"] - 60))

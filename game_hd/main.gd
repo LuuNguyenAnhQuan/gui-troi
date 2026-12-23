@@ -98,6 +98,7 @@ func _ready() -> void:
 	arena = preload("res://arena.gd").new()
 	arena.hu.setup(arena, art)
 	arena.game = self
+	arena.v9.g = self
 	arena.asked.connect(_ask_boss)
 	arena.visible = false
 	add_child(arena)
@@ -418,6 +419,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		if key == KEY_N:
 			nang.mo_viec()
 			return
+		if key == KEY_B:
+			arena.v9.mo_bang()
+			return
 		if key in [KEY_C, KEY_F] and hud.active():
 			press("chay" if key == KEY_C else "tu", false)
 			return
@@ -481,6 +485,8 @@ func press(id: String, down: bool) -> void:
 		"viec": nang.mo_viec()
 		"chay": tu.bam_chay()
 		"tu": tu.bam_danh()
+		"san": arena.v9.mo_bang()
+		"sanve": arena.v9.ve()
 
 # ---------- ban do ----------
 const LOOK := {"ba": ["Bà Lả", "ba"], "chim": ["Mỏ Vàng", "chim"], "suoi": ["Suối", ""], "manh": ["Mảnh đá xanh", "manh"], "coc": ["Cóc", "coc"], "cua": ["Cua", "cua"], "ong": ["Ong", "ong"],
@@ -532,6 +538,7 @@ func _cols() -> void:
 	arena.cols = COT.duplicate() if room == "loa" else []
 
 func enter(r: String, pos: Vector2) -> void:
+	arena.v9.nap(r)
 	var fresh := r != room
 	var moi: bool = not st["seen"].has(r)
 	room = r
@@ -547,7 +554,7 @@ func enter(r: String, pos: Vector2) -> void:
 	arena.ROOM = Rect2(6, 12, m["w"] - 12, m["h"] - 20)
 	arena.set_party(st["party"])
 	_sum()
-	if not st["seen"].has(r):
+	if not st["seen"].has(r) and not arena.v9.o():      # vung san khong tinh la vung cot truyen
 		st["seen"].append(r)
 	if fresh:
 		if not grounds.has(r):
@@ -582,6 +589,7 @@ func enter(r: String, pos: Vector2) -> void:
 	if not training:
 		nang.bay_bia()
 		pl.bay()
+		arena.v9.bay()
 	_update_goal()
 var _ground: Texture2D
 var grounds := {}
@@ -715,7 +723,7 @@ func _packs() -> void:
 			if not won:
 				arena.hero["pos"] = Vector2(s[0], s[1])
 				packs.append(p)
-			elif pl.bat() or tu.san:
+			elif pl.bat() or tu.san or arena.v9.o():
 				cho_ve.append([p, clock + 14.0])
 			busy = false
 			_tha()
@@ -783,6 +791,7 @@ func _update_goal() -> void:
 	if pl.bat() and pl.BOSS.has(int(st["stage"])):
 		g += "  ·  Sức mạnh %d/%d" % [pl.suc(), pl.BOSS[int(st["stage"])][1]]
 	goal = "Mục tiêu: " + g
+	arena.v9.nhip()
 
 func _near() -> Dictionary:
 	var best := {}
@@ -836,11 +845,15 @@ func _process(dt: float) -> void:
 		position = -(cam + jolt).round()
 	else:
 		position = Vector2.ZERO
+	arena.v9.nhip()
 	hud.queue_redraw()
 	arena.queue_redraw()
 	queue_redraw()
 
 func draw_thing(c: CanvasItem, t: Dictionary) -> void:
+	if t["id"] == "congsan" or t["id"].begins_with("sanboss"):
+		arena.v9.ve_san.vat(arena.v9, t)
+		return
 	var p: Vector2 = t["pos"]
 	var n: String = t["look"]
 	if t["id"] == "bimat":
@@ -984,6 +997,9 @@ func _talk(id: String) -> void:
 	thoai.xoa()
 	if id == "bimat":
 		pl.dao()
+		return
+	if id == "congsan" or id.begins_with("sanboss"):
+		await arena.v9.noi_vat(id)
 		return
 	if id.begins_with("ai_"):
 		await nang.vao_ai(id.substr(3))
@@ -2685,6 +2701,8 @@ func fight(waves: Array, job := {}) -> bool:
 		troi.turn("quang", 200.0)
 	var la_boss: bool = waves.any(func(w: Array) -> bool: return w.any(func(k: String) -> bool: return HOI.has(k)))
 	rot.vao(waves, "boss" if la_boss else loot_kind, not la_boss)
+	if job.get("kind", "") == "sanb":      # boss vung san: phan thuong do rot.boss lo, khong chia o day
+		rot.chia = []
 	arena.begin(waves, job)
 	var won: bool = await arena.finished
 	if not won or training:
@@ -3150,6 +3168,10 @@ func _open_map() -> void:
 	var row := HBoxContainer.new()
 	v.add_child(row)
 	row.add_child(_button("Đóng (M)", func() -> void: _close_overlay()))
+	if arena.v9.duoc_mo():
+		row.add_child(_button("Cổng Săn Thần", func() -> void:
+			_close_overlay()
+			arena.v9.mo_bang()))
 	if troi.on:
 		row.add_child(_button("Nghỉ tới sáng" if troi.is_night() or troi.gio() > 16.5 else "Nghỉ tới tối", func() -> void:
 			_close_overlay()
@@ -3351,6 +3373,7 @@ func _load() -> bool:
 			if DO.DAU[o] != "":
 				st["items"][DO.DAU[o]] = maxi(1, int(st["items"].get(DO.DAU[o], 0)))
 	# file luu cu co the dat Khoi vao cho nay da co nha hoac cay
+	arena.v9.nap(st["room"])      # luu luc dang o vung san
 	if not maps.has(st["room"]):
 		st["room"] = "nui"
 	room = st["room"]
@@ -3534,6 +3557,9 @@ func _bot() -> void:
 	a.hold_atk = false
 	a.move = Vector2.ZERO
 	var kind: String = a.job.get("kind", "")
+	if kind == "sanb":
+		a.v9.lai_bot()
+		return
 	if kind == "long" and (f.is_empty() or not a.job.has("dot")):
 		a.move = _loi(Vector2(a.job["pts"][mini(a.job["done"], a.job["pts"].size() - 1)]))
 		return
@@ -5820,6 +5846,10 @@ func _autotest() -> void:
 		return
 	if part.begins_with("tu"):
 		await preload("res://thu_tu.gd").new().chay(self, part)
+		_finish()
+		return
+	if part.begins_with("aib"):
+		await load("res://thu_aib.gd").new().chay(self, part)
 		_finish()
 		return
 	if part.begins_with("moi"):

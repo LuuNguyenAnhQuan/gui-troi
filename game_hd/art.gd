@@ -3,6 +3,7 @@ extends RefCounted
 
 var spr := {}
 var maps := {}
+var san := {}      # ban do vung san boss, san_boss.gd muon vao maps khi can
 
 func _tex(img: Image) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
@@ -27,6 +28,7 @@ func trang(n: String) -> void:
 func load_all() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://hinh/hinh.json"))
 	maps = d["maps"]
+	san = d["san"]
 	for n in d["spr"]:
 		var s: Dictionary = d["spr"][n]
 		var img := image(n)
@@ -35,7 +37,7 @@ func load_all() -> void:
 		var fl: Image = img.duplicate()
 		fl.flip_x()
 		s["flip"] = _tex(fl)
-		if n in ["dalan", "dacon", "nang", "qua", "han", "gau", "cop", "khoi", "matroi", "linhan", "ambinh", "song", "tom", "haiau", "chuot", "luong", "san", "ly", "ke", "ho", "ran", "khi", "bdao", "blua", "gian", "quyhang", "chan", "dbang", "vlac", "bua", "bongr", "marung", "horung", "phe", "rechu", "casau", "loan", "cocyem", "thu5", "tphuong", "cungky", "songdu", "hontron", "mtroi", "congcong", "saoroi", "caithanh", "gianhan", "thuytoc", "giatran", "loiphong", "hondoi", "remo", "quytrao", "gachoi", "damuc", "hoabi", "hoabi2", "tamda"]:
+		if s.has("trang") or n in ["dalan", "dacon", "nang", "qua", "han", "gau", "cop", "khoi", "matroi", "linhan", "ambinh", "song", "tom", "haiau", "chuot", "luong", "san", "ly", "ke", "ho", "ran", "khi", "bdao", "blua", "gian", "quyhang", "chan", "dbang", "vlac", "bua", "bongr", "marung", "horung", "phe", "rechu", "casau", "loan", "cocyem", "thu5", "tphuong", "cungky", "songdu", "hontron", "mtroi", "congcong", "saoroi", "caithanh", "gianhan", "thuytoc", "giatran", "loiphong", "hondoi", "remo", "quytrao", "gachoi", "damuc", "hoabi", "hoabi2", "tamda"]:
 			var w: Image = img.duplicate()
 			for y in w.get_height():
 				for x in w.get_width():

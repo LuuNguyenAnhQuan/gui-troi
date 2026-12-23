@@ -39,6 +39,10 @@ func buttons() -> Array:
 			out.append({"id": "goi%d" % i, "pos": at[i], "r": 16.0, "icon": id, "key": str(i + 1), "cd": cd / a.CALL_CD, "n": str(ceili(cd)) if cd > 0.0 else ""})
 	if not game.training and (not a.fighting or game.tu.duoc()):
 		out.append({"id": "tu", "pos": Vector2(24, 124), "r": 17.0, "icon": "i_tu", "key": "F", "hot": game.tu.danh, "ten": ("Đang săn" if game.tu.san else "Tự đánh") if game.tu.danh else "Tự săn"})
+	if not a.fighting and a.v9.o():
+		out.append({"id": "sanve", "pos": Vector2(68, 124), "r": 17.0, "icon": "i_ve", "key": "", "ten": "Trở về"})
+	elif not a.fighting and a.v9.duoc_mo():
+		out.append({"id": "san", "pos": Vector2(68, 124), "r": 17.0, "icon": "i_san", "key": "B", "ten": "Săn thần"})
 	out.append({"id": "doi", "pos": Vector2(462, 18), "r": 16.0, "icon": "i_doi", "key": "T"})
 	if not a.allies.is_empty():
 		out.append({"id": "lenh", "pos": Vector2(424, 18), "r": 16.0, "icon": "i_lenh", "key": "G"})
@@ -247,6 +251,9 @@ func _draw() -> void:
 			_text(Vector2(7, y), c[1], 9, Color(c[2]))
 			if c[3] >= 0.0:
 				_bar(Rect2(7, 56, 120, 6), c[3], Color(c[4]))
+		elif a.v9.co():
+			var c: Array = a.v9.chu_viec()
+			_text(Vector2(240, 72), c[1], 10, Color(c[2]), true)
 		elif kind == "cay":
 			var xanh: bool = a.foes.any(func(f: Dictionary) -> bool: return f["ai"] == "re" and f["state"] == "xanh")
 			_text(Vector2(7, 76), "Rễ XANH đã kẹt: chém đi!" if xanh else "Rễ ĐỎ sắp quật: né ra", 9, Color("#8fe08f") if xanh else Color("#ff9a7a"))
