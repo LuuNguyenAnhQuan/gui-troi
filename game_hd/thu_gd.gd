@@ -24,6 +24,7 @@ func chay(game, part: String) -> void:
 		"gdnhac": await _nhac()
 		"gdnhanh": await _nhanh()
 		"gddau": await _dau()
+		"gdbang": await _bang()
 		_:
 			await _dau()
 			await _thoai()
@@ -205,6 +206,7 @@ func _nhac() -> void:
 	dat(n.nap_ms < 60.0, "nap nhac khong khung hinh")
 
 func _nhanh() -> void:
+	print("  khoi dong toi luc chay duoc: %d ms ke tu khi mo may, bo nho %d MB" % [g.xong_nap, OS.get_static_memory_usage() / 1048576])
 	for r in ["lang", "rung", "bienbac", "trangvuong"]:
 		vao(r, 47)
 		await cho(0.6)
@@ -253,3 +255,19 @@ func _xem() -> void:
 	await g._shot("chuyen1")
 	await cho(0.16)
 	await g._shot("chuyen2")
+
+func _bang() -> void:                                # chup moi bang con lai, soi tran man
+	vao("lang", 30)
+	g.st["vo"] = ["hoa", "tho", "kim", "thuy", "moc"]
+	g.troi.on = true
+	g.st["seen"] = g.maps.keys()
+	for x in [["vo", g._open_vo], ["doi", g._open_team], ["so", g._open_book], ["viec", g.nang.mo_viec], ["dat", g._open_settings], ["ban_do", g._open_map]]:
+		x[1].call()
+		await cho(0.5)
+		dat(g.overlay != null, "mo duoc bang " + x[0])
+		if g.overlay != null:
+			var r: Rect2 = g.overlay.get_global_rect()
+			dat(Rect2(-1, -1, 482, 272).encloses(r) and r.end.y <= 270.0, "bang %s nam gon %s" % [x[0], r])
+			await g._shot("b_" + x[0])
+			g._close_overlay()
+		await cho(0.3)

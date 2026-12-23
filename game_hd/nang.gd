@@ -693,10 +693,7 @@ func bang_viec() -> void:
 	if game.overlay == null:
 		return
 	var v := _trong()
-	var top := HBoxContainer.new()
-	v.add_child(top)
-	top.add_child(game._button("Đóng (N)", func() -> void: game._close_overlay()))
-	top.add_child(game._label("  Nhiệm vụ. Bấm Chạy tới là Khôi tự chạy đến nơi.", 10, Color("#e0b04a")))
+	game.gdn.dau(v, "Nhiệm vụ", "N", [game._label(game.nv.ten_vao("Bấm Chạy tới là Khôi tự chạy đến nơi."), 9)])
 	var sc := ScrollContainer.new()
 	sc.custom_minimum_size = Vector2(448, 208)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

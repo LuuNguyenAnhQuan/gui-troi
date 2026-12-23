@@ -79,6 +79,31 @@ func to_nut(b: Button, co := 11) -> void:
 	b.add_theme_stylebox_override("pressed", khung("gd_to_bam", 0.0, 4.0))
 	b.add_theme_font_size_override("font_size", co)
 
+func dau(v: Control, ten: String, phim: String, giua: Array = []) -> void:      # dau bang: ten ben trai, nut dong do ben phai
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	v.add_child(h)
+	h.add_child(game._label(ten, 12, Color("#ffd86a")))
+	for x in giua:
+		h.add_child(x)
+	var trong := Control.new()
+	trong.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(trong)
+	var b: Button = nut(game._button("Đóng" + (" (%s)" % phim if phim != "" else ""), func() -> void: game._close_overlay()), "do")
+	b.custom_minimum_size.x = 64
+	h.add_child(b)
+
+func ds(l: ItemList) -> void:                                    # danh sach dai: nen toi, dong chon mau go
+	l.add_theme_stylebox_override("panel", game._style(Color("#1c1420")))
+	l.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	for k in ["selected", "selected_focus", "hovered_selected", "hovered_selected_focus"]:
+		var s := StyleBoxFlat.new()
+		s.bg_color = Color("#8a5426")
+		l.add_theme_stylebox_override(k, s)
+	l.add_theme_color_override("font_color", Color("#d8ccb4"))
+	l.add_theme_color_override("font_selected_color", Color("#fff2c8"))
+	l.add_theme_color_override("guide_color", Color(1, 0.85, 0.6, 0.1))
+
 func mo_bang(p: Control) -> void:
 	if nhanh:
 		return
@@ -304,14 +329,7 @@ const CACH := [["i_chay", "Đi", "WASD hoặc mũi tên", "Kéo ngón trái ở 
 func mo_cach_choi() -> void:
 	var v: VBoxContainer = game._window()
 	v.add_theme_constant_override("separation", 3)
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 10)
-	v.add_child(top)
-	var b: Button = game._button("Đóng", func() -> void: game._close_overlay())
-	b.custom_minimum_size.x = 70
-	top.add_child(b)
-	b.grab_focus.call_deferred()
-	top.add_child(game._label("Cách chơi", 14, Color("#ffd86a")))
+	dau(v, "Cách chơi", "")
 	var l := GridContainer.new()
 	l.columns = 2
 	l.add_theme_constant_override("h_separation", 10)

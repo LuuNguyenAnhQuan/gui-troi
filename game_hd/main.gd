@@ -61,6 +61,7 @@ var auto := false
 var thoai: Control             # bong thoai che do Phieu Luu
 var pl = preload("res://phieuluu.gd").new()
 var thua := 0
+var xong_nap := 0               # ms tu luc mo den luc nap xong (gdnhanh in ra)
 var che_moi := "truyen"         # che do cho van moi
 var cho_ve: Array = []          # bay quai doi quay lai (Phieu Luu)
 var troi                        # ngay dem, thoi tiet, trang thai xau
@@ -117,6 +118,7 @@ func _ready() -> void:
 	add_child(nhac)
 	add_child(gdn)
 	canh.dung()
+	xong_nap = Time.get_ticks_msec()
 	if auto:
 		_autotest()
 	else:
@@ -2960,7 +2962,7 @@ func _fill_vo(view: String) -> void:
 	for c in v.get_children():
 		v.remove_child(c)
 		c.queue_free()
-	v.add_child(_button("Đóng (V)", func() -> void: _close_overlay()))
+	gdn.dau(v, "Võ", "V")
 	var row := HBoxContainer.new()
 	v.add_child(row)
 	for k in VO.ORDER:
@@ -3034,11 +3036,12 @@ func _fill_team() -> void:
 		c.queue_free()
 	var v := VBoxContainer.new()
 	overlay.add_child(v)
-	v.add_child(_button("Đóng (T)", func() -> void: _close_overlay()))
+	v.add_theme_constant_override("separation", 2)
+	gdn.dau(v, "Đội hình", "T")
 	v.add_child(_label("Đi theo: %d/%d" % [st["party"].size(), arena.MAX_PARTY], 11, Color("#e0b04a")))
 	for id in st["party"]:
 		var k: String = id
-		var row := _row(v, k, "tự đánh giúp Khôi")
+		var row := _row(v, k, nv.ten_vao("tự đánh giúp Khôi"))
 		var b := _button("Vào danh sách", func() -> void: _swap(k, "party", "call"))
 		b.disabled = arena.fighting
 		row.add_child(b)
@@ -3121,10 +3124,7 @@ func _open_book() -> void:
 	p.custom_minimum_size = Vector2(460, 250)
 	var v := VBoxContainer.new()
 	p.add_child(v)
-	var top := HBoxContainer.new()
-	top.add_child(_label("Sổ Gùi: %d/%d người đã theo · %d Câu Kể   " % [st["met"].size(), roster.size(), int(st["cau"])], 11, Color("#e0b04a")))
-	top.add_child(_button("Đóng (Tab)", func() -> void: _close_overlay()))
-	v.add_child(top)
+	gdn.dau(v, "Sổ Gùi: %d/%d người đã theo · %d Câu Kể" % [st["met"].size(), roster.size(), int(st["cau"])], "Tab")
 	var h := HBoxContainer.new()
 	v.add_child(h)
 	var list := ItemList.new()
@@ -3132,6 +3132,7 @@ func _open_book() -> void:
 	list.add_theme_font_size_override("font_size", 9)
 	for r in roster:
 		list.add_item("%s. %s%s" % [r["id"], r["nhanvat"], "  ★" if st["met"].has(r["nhanvat"]) else ""])
+	gdn.ds(list)
 	h.add_child(list)
 	var info := _label("Chọn một người để đọc.", 10)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -3170,14 +3171,15 @@ func _open_map() -> void:
 	if busy or dlg.visible or room == "" or arena.fighting:
 		return
 	var v := _window()
-	var row := HBoxContainer.new()
-	v.add_child(row)
-	row.add_child(_button("Đóng (M)", func() -> void: _close_overlay()))
+	var giua: Array = []
 	if troi.on:
-		row.add_child(_button("Nghỉ tới sáng" if troi.is_night() or troi.gio() > 16.5 else "Nghỉ tới tối", func() -> void:
+		giua.append(_button("Nghỉ tới sáng" if troi.is_night() or troi.gio() > 16.5 else "Nghỉ tới tối", func() -> void:
 			_close_overlay()
 			_rest()))
-		row.add_child(_label("Ngày %d · %s · %s" % [int(st["ngay"]), troi.phase(), troi.TIET[troi.id()]["ten"]], 9, Color("#9fe8c8")))
+		giua.append(_label("Ngày %d · %s · %s" % [int(st["ngay"]), troi.phase(), troi.TIET[troi.id()]["ten"]], 9, Color("#9fe8c8")))
+	v.add_theme_constant_override("separation", 2)
+	gdn.dau(v, "Bản đồ", "M", giua)
+	if troi.on:
 		v.add_child(_label(troi.TIET[troi.id()]["luat"], 8, Color("#d8e8ff")))
 	v.add_child(_label("Bấm vào nơi đã tới để đi nhanh. Ô đỏ có ▶ là nơi nhiệm vụ đang cần tới.", 9))
 	var pic := TextureRect.new()
