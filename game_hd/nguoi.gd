@@ -28,6 +28,7 @@ var last_stage := -1
 var frame_us: Array = []
 var shot := 0
 var plan := ""
+var nv := "khoi"             # --nv=: nhan vat se chon
 var extra: Array = []
 var done := {}
 var hp_was := 0.0
@@ -239,6 +240,13 @@ func _process(dt: float) -> void:
 	if clock > limit:
 		finish("het gio")
 		return
+	if game.nv.man != null:                     # man chon nhan vat
+		if wait < 0.0:
+			wait = 0.3
+			var m = game.nv.man
+			var nu: bool = game.nv.DS[nv]["nu"]
+			tap(KEY_ENTER if m.dang == nv else (KEY_S if game.nv.DS[m.dang]["nu"] != nu else KEY_D))
+		return
 	if monkey and game.room == "" and game.choice_box.get_child_count() > 0:
 		for k in keys.keys(): key(k, false)
 		if game.overlay != null: game._close_overlay()
@@ -307,7 +315,7 @@ func _process(dt: float) -> void:
 			wait = 0.45
 			var lb: Label = game.dlg_text
 			if lb.get_line_count() * lb.get_line_height() > lb.size.y + 2.0 or lb.get_combined_minimum_size().y > game.dlg.size.y: fail("thoai tran khung: " + seen_say.left(40))
-			if seen_say.begins_with("Khôi ngã"): losses += 1; say("  THUA o " + game.room)
+			if seen_say.begins_with(game.nv.ten() + " ngã"): losses += 1; say("  THUA o " + game.room)
 		elif wait < 0.0:
 			tap(KEY_E); wait = 0.45; seen_say = ""
 		return

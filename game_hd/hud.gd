@@ -163,7 +163,7 @@ func _sky() -> void:
 	if game.notice[1] > 0.0:
 		var c := Color("#9fe8c8")
 		c.a = minf(1.0, game.notice[1])
-		var s: String = game.notice[0]
+		var s: String = game.nv.ten_vao(game.notice[0])
 		var y := 78.0
 		draw_multiline_string_outline(game.font, Vector2(7, y), s, HORIZONTAL_ALIGNMENT_LEFT, 250, 9, 3, 4, Color(Color("#1d1a26"), c.a))
 		draw_multiline_string(game.font, Vector2(7, y), s, HORIZONTAL_ALIGNMENT_LEFT, 250, 9, 3, c)
@@ -176,10 +176,10 @@ func _draw() -> void:
 	var a = game.arena
 	# khung nhan vat
 	_panel(Rect2(5, 5, 32, 32))
-	_face("khoi", Rect2(8, 8, 26, 26))
+	draw_texture_rect_region(game.art.spr[game.nv.hinh()]["tex"], Rect2(8, 8, 26, 26), game.nv.vung_mat())
 	var hp: float = a.hero["hp"] / a.hero["max"]
 	_bar(Rect2(41, 8, 96, 9), hp, Color("#5fbf5a") if hp > 0.35 else Color("#d9534f"))
-	_text(Vector2(44, 16), "Khôi  %d/%d" % [ceili(maxf(0.0, a.hero["hp"])), int(a.hero["max"])], 8)
+	_text(Vector2(44, 16), "%s  %d/%d" % [game.nv.ten(), ceili(maxf(0.0, a.hero["hp"])), int(a.hero["max"])], 8)
 	for i in a.allies.size():
 		_panel(Rect2(41 + i * 20, 20, 17, 17))
 		_face(a.allies[i]["id"], Rect2(43 + i * 20, 22, 13, 13))

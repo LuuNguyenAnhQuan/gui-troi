@@ -50,7 +50,7 @@ func tren_man(fn: String, t: float, more := {}) -> void:
 func bang(chu: String, phu := "", col := Color("#ffe9a8"), t := 2.0) -> void:
 	dem["bang"] = dem.get("bang", 0) + 1
 	if bien.size() < 3:
-		bien.append({"chu": chu, "phu": phu, "col": col, "t": t, "max": t})
+		bien.append({"chu": game.nv.ten_vao(chu), "phu": game.nv.ten_vao(phu), "col": col, "t": t, "max": t})
 
 func don() -> void:
 	ds.clear()
