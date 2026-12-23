@@ -107,9 +107,68 @@ func _input(e: InputEvent) -> void:
 		var v: Vector2 = (e.position - stick_at) / STICK_R
 		stick = Vector2.ZERO if v.length() < 0.16 else v.limit_length(1.0)
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
 	if not active():
 		release_all()
+	for k in tut:                 # vach nhat phia sau thanh mau tut theo tu tu
+		var q: Array = tut[k]
+		q[2] -= dt
+		if q[1] < q[0]:
+			q[1] = q[0]
+		elif q[2] <= 0.0:
+			q[1] = move_toward(q[1], q[0], dt * maxf(0.25, (q[1] - q[0]) * 2.5))
+	for k in xong:
+		xong[k] += dt
+
+var tut := {}                 # ten thanh -> [muc that, muc vach nhat, cho bao lau roi tut]
+var xong := {}                # nut vua hoi xong -> giay da qua
+var dang_hoi := {}
+
+func _tut(k: String, v: float) -> float:
+	if not tut.has(k):
+		tut[k] = [v, v, 0.0]
+	var q: Array = tut[k]
+	if v < q[0] - 0.001:
+		q[2] = 0.35
+	q[0] = v
+	return maxf(v, q[1])
+
+# thanh co vien dong, vach tut, anh chay qua
+func _thanh(r: Rect2, v: float, c: Color, k := "", vach := 0) -> void:
+	v = clampf(v, 0.0, 1.0)
+	draw_rect(r.grow(2), Color("#1d1a26"))
+	draw_rect(r.grow(1), Color("#b27c2c"))
+	draw_rect(Rect2(r.position - Vector2(1, 1), Vector2(r.size.x + 2, 1)), Color("#ffe9a8"))
+	_long(r, v, c, k, vach)
+
+func _long(r: Rect2, v: float, c: Color, k := "", vach := 0) -> void:
+	draw_rect(r, Color("#2a1a26"))
+	if k != "":
+		draw_rect(Rect2(r.position, Vector2(r.size.x * _tut(k, v), r.size.y)), Color("#ffe2b0"))
+	var w := r.size.x * v
+	draw_rect(Rect2(r.position, Vector2(w, r.size.y)), c)
+	draw_rect(Rect2(r.position, Vector2(w, ceilf(r.size.y * 0.3))), c.lightened(0.38))
+	draw_rect(Rect2(r.position + Vector2(0, r.size.y - ceilf(r.size.y * 0.25)), Vector2(w, ceilf(r.size.y * 0.25))), c.darkened(0.25))
+	var x := fposmod(game.clock * 70.0, r.size.x + 90.0) - 12.0
+	if x > 0.0 and x < w - 4.0:
+		draw_rect(Rect2(r.position + Vector2(x, 0), Vector2(4, r.size.y)), Color(1, 1, 1, 0.22))
+	for i in range(1, vach):
+		draw_rect(Rect2(r.position + Vector2(roundf(r.size.x * i / vach), 0), Vector2(1, r.size.y)), Color(0.08, 0.05, 0.1, 0.55))
+
+# thanh boss: khung canh chim lac, hai mat trong hai dau, ten o tren
+func _boss(f: Dictionary, c: Color) -> void:
+	var s: Dictionary = game.art.spr["gd_boss"]
+	var k := "b_" + String(f["name"])
+	var v: float = clampf(f["hp"] / f["max"], 0.0, 1.0)
+	if v > float(tut.get(k, [0.0])[0]) + 0.5:      # tran moi
+		tut.erase(k)
+	var g := Vector2(113, 47)
+	_long(Rect2(g + Vector2(17, 11), Vector2(220, 6)), v, c, k, 4)
+	if v < 0.35:
+		draw_rect(Rect2(g + Vector2(17, 11), Vector2(220.0 * v, 6)), Color(1, 0.8, 0.4, 0.25 + 0.25 * sin(game.clock * 9.0)))
+	draw_texture(s["tex"], g)
+	_text(Vector2(240, 46), f["name"], 12, Color("#ffe2a0"), true)
+	_text(Vector2(240, 80), "Hệ %s · sợ hệ %s · %d%%" % [f["he"], game.BEATS.find_key(f["he"]), ceili(v * 100.0)], 8, Color("#ffd0a8"), true)
 
 func _text(p: Vector2, s: String, size := 9, c := Color.WHITE, center := false) -> void:
 	if center:
@@ -128,10 +187,13 @@ func _covering(p: Vector2, r: float) -> bool:
 	return false
 
 func _panel(r: Rect2) -> void:
-	draw_rect(r.grow(1), Color("#1d1a26"))
-	draw_rect(r, Color("#a8702c"))
-	draw_rect(r.grow(-1), Color("#e0b04a"))
-	draw_rect(r.grow(-2), Color("#2a2233"))
+	draw_style_box(game.gdn.khung_san("gd_den"), r.grow(1))
+
+func _nen(r: Rect2, mau := Color.WHITE) -> void:
+	var s: StyleBoxTexture = game.gdn.khung_san("gd_den")
+	s.modulate_color = mau
+	draw_style_box(s, r)
+	s.modulate_color = Color.WHITE
 
 func _face(n: String, r: Rect2) -> void:
 	var s: Dictionary = game.art.spr[n]
@@ -179,16 +241,31 @@ func _icon(n: String, r: Rect2) -> void:
 func _draw() -> void:
 	var a = game.arena
 	# khung nhan vat
-	_panel(Rect2(5, 5, 32, 32))
-	draw_texture_rect_region(game.art.spr[game.nv.hinh()]["tex"], Rect2(8, 8, 26, 26), game.nv.vung_mat())
 	var hp: float = a.hero["hp"] / a.hero["max"]
-	_bar(Rect2(41, 8, 96, 9), hp, Color("#5fbf5a") if hp > 0.35 else Color("#d9534f"))
-	_text(Vector2(44, 16), "%s  %d/%d" % [game.nv.ten(), ceili(maxf(0.0, a.hero["hp"])), int(a.hero["max"])], 8)
+	draw_texture(game.art.spr["gd_mat"]["tex"], Vector2(3, 3))
+	draw_texture_rect_region(game.art.spr[game.nv.hinh()]["tex"], Rect2(8, 8, 26, 26), game.nv.vung_mat())
+	if hp < 0.35:
+		draw_rect(Rect2(8, 8, 26, 26), Color(0.9, 0.15, 0.1, 0.2 + 0.16 * sin(game.clock * 7.0)))
+	var bac: Dictionary = game.cb.moc(game.pl.suc())
+	var tt: String = game.nv.ten()
+	_text(Vector2(42, 12), tt, 8, Color("#fff4d8"))
+	var xb: float = 45.0 + game.font.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	draw_colored_polygon(PackedVector2Array([Vector2(xb + 3, 6), Vector2(xb + 6, 9), Vector2(xb + 3, 12), Vector2(xb, 9)]), Color("#1d1a26"))
+	draw_colored_polygon(PackedVector2Array([Vector2(xb + 3, 7), Vector2(xb + 5, 9), Vector2(xb + 3, 11), Vector2(xb + 1, 9)]), bac["col"])
+	_text(Vector2(xb + 8, 12), bac["ten"], 8, bac["col"])
+	_thanh(Rect2(42, 15, 96, 7), hp, Color("#4fb84e") if hp > 0.35 else Color("#d9433a"), "toi")
+	_text(Vector2(90, 22), "%d/%d" % [ceili(maxf(0.0, a.hero["hp"])), int(a.hero["max"])], 8, Color.WHITE, true)
+	draw_rect(Rect2(40, 22, 100, 6), Color("#1d1a26"))
+	draw_rect(Rect2(41, 22, 98, 5), Color("#b27c2c"))
+	_long(Rect2(42, 23, 96, 3), a.khi / 100.0, Color("#4aa8f0") if a.khi < 100.0 else Color("#ffd23f"))
 	for i in a.allies.size():
-		_panel(Rect2(41 + i * 20, 20, 17, 17))
-		_face(a.allies[i]["id"], Rect2(43 + i * 20, 22, 13, 13))
+		var o := Rect2(41 + i * 14, 28, 12, 11)
+		draw_rect(o, Color("#1d1a26"))
+		draw_rect(o.grow(-0.5), Color("#b27c2c"))
+		draw_rect(o.grow(-1), Color("#4a5a88"))
+		_face(a.allies[i]["id"], Rect2(o.position + Vector2(1.5, 1), Vector2(9, 9)))
 	if not a.allies.is_empty():
-		_text(Vector2(43 + a.allies.size() * 20, 32), a.MODES[a.mode], 8, Color("#ffe9a8"))
+		_text(Vector2(43 + a.allies.size() * 14, 37), a.MODES[a.mode], 8, Color("#ffe9a8"))
 	if game.troi.on and not game.training:
 		_sky()
 	if a.fighting:
@@ -276,22 +353,18 @@ func _draw() -> void:
 				_text(Vector2(7, 64), "Rễ bật: %d. Chạy tới giẫm xuống!" % up if up > 0 else "Rễ yên. Đuổi khỉ đi", 10, Color("#ff9a7a") if up > 0 else Color("#8fe08f"))
 		for f in a.foes:
 			if f.has("to"):
-				_text(Vector2(240, 48), "%s (hệ %s, sợ hệ %s)" % [f["name"], f["he"], game.BEATS.find_key(f["he"])], 10, Color("#ffd8a8"), true)
-				_bar(Rect2(150, 52, 180, 6), f["hp"] / f["max"], Color("#e08a2e"))
+				_boss(f, Color("#e08a2e"))
 			if f["ai"] in a.BOSS and f["ai"] != "re" and (f["ai"] != "yem" or a.dung_luot(f)):
-				_text(Vector2(240, 48), "%s (hệ %s, sợ hệ %s)" % [f["name"], f["he"], game.BEATS.find_key(f["he"])], 10, Color("#ffd8a8"), true)
-				_bar(Rect2(130, 52, 220, 7), f["hp"] / f["max"], Color("#d9432f"))
+				_boss(f, Color("#d9432f"))
 	else:
 		var r := goal_box()
 		var on := holding("chay")
 		var dang: bool = game.tu.chay
-		draw_rect(r.grow(1), Color(Color("#8fe08f") if dang else Color("#e0b04a"), 0.9 if game.nang.dan != "" else 0.45))
-		draw_rect(r, Color(Color("#43589a") if on else (Color("#1c3a2a") if dang else Color("#1d1a26")), 0.82))
+		_nen(r.grow(1), Color("#a8c8ff") if on else (Color("#98f0a8") if dang else Color.WHITE))
 		_icon("i_chay", Rect2(r.position + Vector2(3, 3 + (absf(sin(game.clock * 9.0)) * -2.0 if dang else 0.0)), Vector2(20, 20)))
 		if not game.training:
 			var r2 := viec_box()
-			draw_rect(r2.grow(1), Color(Color("#e0b04a"), 0.7))
-			draw_rect(r2, Color(Color("#43589a") if holding("viec") else Color("#1d1a26"), 0.82))
+			_nen(r2.grow(1), Color("#a8c8ff") if holding("viec") else Color.WHITE)
 			_icon("i_viec", Rect2(r2.position + Vector2(4, 3), Vector2(20, 20)))
 		_text(Vector2(30, 51), game.goal, 9, Color("#ffe9a8"))
 		var o: String = game.maps[game.room]["name"]
@@ -345,20 +418,40 @@ func _draw() -> void:
 		var r: float = b["r"]
 		var veil := 0.35 if _covering(b["pos"], r) else 1.0
 		var dim: bool = b.get("off", false) or b.get("cd", 0.0) > 0.0
-		draw_circle(p + Vector2(0, 2), r, Color(0.05, 0.04, 0.1, 0.5))
-		draw_circle(p, r, Color(Color("#1d1a26"), veil))
-		draw_arc(p, r - 2.0, 0, TAU, 40, Color(Color("#e0b04a"), veil), 2.0)
-		draw_circle(p, r - 3.0, Color(Color("#5a78c8") if on else Color("#33478a"), veil))
-		draw_arc(p, r - 5.0, PI * 1.1, PI * 1.9, 16, Color(1, 1, 1, 0.25), 1.5)
+		if on:
+			p.y -= 1.0
+		var nen := "gd_tron%d%s" % [int(r), "b" if on else ""]
+		if not game.art.spr.has(nen):
+			nen = "gd_tron16" + ("b" if on else "")
+		var tn: Texture2D = game.art.spr[nen]["tex"]
+		var kn := (2.0 * r + 5.0) / tn.get_width()
+		draw_texture_rect(tn, Rect2(p - Vector2(r + 2.0, r + 2.0), tn.get_size() * kn), false, Color(1, 1, 1, veil))
+		if on:
+			p.y += 1.0
 		var s: Dictionary = game.art.spr[b["icon"]]
-		var side: float = r * 1.25
+		var side: float = r * (1.25 if not on else 1.15)
 		var k: float = side / maxf(s["w"], s["h"])
 		var sz := Vector2(s["w"], s["h"]) * k
 		draw_texture_rect_region(s["tex"], Rect2(p - sz / 2.0, sz), Rect2(0, 0, s["w"], s["h"]), Color(1, 1, 1, (0.4 if dim else 1.0) * maxf(veil, 0.6)))
 		if b.get("hot", false):
 			draw_arc(p, r + 2.0 + sin(game.clock * 8.0) * 1.5, 0, TAU, 40, Color("#fff2b0"), 2.5)
-		if b.get("cd", 0.0) > 0.0:
-			draw_arc(p, r - 2.0, -PI / 2, -PI / 2 + TAU * (1.0 - b["cd"]), 32, Color("#9fe8ff"), 2.5)
+		var cd: float = clampf(b.get("cd", 0.0), 0.0, 1.0)
+		if cd > 0.0:                          # mieng toi quet vong, vien sang chay theo
+			var qu := PackedVector2Array([p])
+			var n := maxi(2, ceili(24.0 * cd))
+			for i in n + 1:
+				qu.append(p + Vector2.from_angle(-PI / 2 - TAU * cd * i / n) * (r - 5.0))
+			if cd > 0.02 and cd < 0.995:
+				draw_colored_polygon(qu, Color(0.04, 0.03, 0.09, 0.5 * veil))
+			draw_arc(p, r - 2.5, -PI / 2, -PI / 2 + TAU * (1.0 - cd), 32, Color("#9fe8ff"), 2.5)
+			dang_hoi[b["id"]] = true
+		elif dang_hoi.has(b["id"]):
+			dang_hoi.erase(b["id"])
+			xong[b["id"]] = 0.0
+		if xong.get(b["id"], 1.0) < 0.35:     # vua hoi xong: loe mot vong
+			var kx: float = xong[b["id"]] / 0.35
+			draw_arc(p, r + 9.0 * kx, 0, TAU, 32, Color(0.75, 0.95, 1, 1.0 - kx), 2.5 * (1.0 - kx) + 0.5)
+			draw_circle(p, r - 5.0, Color(1, 1, 1, 0.35 * (1.0 - kx)))
 		if b.has("ten"):
 			_text(p + Vector2(0, r + 9.0), b["ten"], 8, Color("#8fe08f") if game.tu.danh else Color("#d8e8ff"), true)
 			if game.tu.danh:                   # hai cung xoay: dang tu dong

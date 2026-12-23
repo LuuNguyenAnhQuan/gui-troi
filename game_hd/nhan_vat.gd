@@ -206,13 +206,9 @@ class Man extends Control:
 		queue_redraw()
 
 	func _khung(r: Rect2, nen: Color, vien := Color("#a8702c")) -> void:
-		draw_rect(r.grow(2), TOI)
-		draw_rect(r.grow(1), vien)
-		draw_rect(r, TOI)
-		draw_rect(r.grow(-1), nen)
-		for p in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:      # dinh dong bon goc
-			draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), TOI)
-			draw_rect(Rect2(p - Vector2(1, 1), Vector2(2, 2)), Color("#ffe08a"))
+		draw_style_box(game.gdn.khung_san("gd_den"), r.grow(3))
+		draw_rect(r, nen)
+		draw_rect(r.grow(1), vien, false, 1.0)
 
 	func _chu(p: Vector2, s: String, co: int, c: Color, giua := 0.0) -> void:
 		if giua > 0.0:
@@ -224,7 +220,8 @@ class Man extends Control:
 		var d: Dictionary = nv.DS[dang]
 		var col: Color = d["col"]
 		draw_rect(Rect2(0, 0, 480, 270), Color("#1a1626"))
-		draw_texture_rect(game.art.spr["thegioi"]["tex"], Rect2(-60 - 8.0 * sin(game.clock * 0.1), -20, 600, 310), false, Color(0.15, 0.13, 0.26))
+		draw_texture_rect(game.art.spr["gd_troi"]["tex"], Rect2(0, 0, 480, 270), false, Color(0.42, 0.4, 0.62))
+		draw_texture(game.art.spr["gd_nui1"]["tex"], Vector2(-60 - 20.0 * sin(game.clock * 0.07), 158), Color(0.3, 0.26, 0.45))
 		for i in 9:
 			draw_rect(Rect2(0, 30 * i, 480, 30), Color(0.06, 0.04, 0.12, 0.05 * i))
 		_chu(Vector2(10, 25), "CHỌN NHÂN VẬT", 17, VANG)

@@ -25,22 +25,15 @@ func _khung() -> VBoxContainer:
 	return v
 
 func _dau(v: VBoxContainer, ten: String, nut: String, cb: Callable) -> void:
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	v.add_child(h)
-	h.add_child(g._label(ten, 14, Color("#ffd23f")))
 	var suc: int = g.pl.suc()
 	var m: Dictionary = g.cb.moc(suc)
-	var l: Label = g._label("Sức mạnh %d · %s" % [suc, m["ten"]], 10, m["col"])
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	h.add_child(l)
+	var giua: Array = [g._label("Sức mạnh %d · %s" % [suc, m["ten"]], 10, m["col"])]
 	if s.o():
-		h.add_child(g._button("Về chỗ cũ", func() -> void:
+		giua.append(g._button("Về chỗ cũ", func() -> void:
 			g._close_overlay()
 			s.ve()))
-	h.add_child(g._button(nut, cb))
-	h.add_child(g._button("Đóng", func() -> void: g._close_overlay()))
+	giua.append(g._button(nut, cb))
+	g.gdn.dau(v, ten, "", giua)
 
 func _hop(col: Color, nen: Color) -> StyleBoxFlat:
 	var b: StyleBoxFlat = g._style(nen)
