@@ -168,7 +168,7 @@ func _so() -> void:
 		o.add_child(_anh(id, Rect2(4, 3, 52, 38), n > 0))
 		_chu(o, B["name"] if n > 0 else "???", Vector2(62, 3), 150, 11, Color("#ffe9a8"))
 		_chu(o, "%s · hệ %s" % [g.cb.MOC[b]["ten"], B["he"]], Vector2(214, 4), 130, 8, g.cb.MOC[b]["col"])
-		_chu(o, ("Hạ %d lần · %s" % [n, "đủ 3 sao" if s.sao(id) >= 3 else "%d sao, tới %d lần thêm sao" % [s.sao(id), s.SO.SAO[s.sao(id)]]]) if n > 0 else "Chưa hạ: có thưởng thêm", Vector2(316, 4), 114, 8, Color("#8fe08f") if n > 0 else Color("#ffb27a"), 2)
+		_chu(o, (("%d lần · đủ 3 sao" % n) if s.sao(id) >= 3 else "%d/%d lần · %d sao" % [n, s.SO.SAO[s.sao(id)], s.sao(id)]) if n > 0 else "Chưa hạ: có thưởng thêm", Vector2(316, 4), 114, 8, Color("#8fe08f") if n > 0 else Color("#ffb27a"), 2)
 		var l: Label = g._wrap(B["tich"], Color("#d8e8ff") if n > 0 else Color("#8a849a"))
 		l.position = Vector2(62, 18)
 		l.custom_minimum_size = Vector2(366, 0)
