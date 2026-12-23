@@ -47,6 +47,8 @@ func chay(game, part: String) -> void:
 	day()
 	if part == "choi_anh":
 		await _anh()
+	elif part == "choi3":
+		await _giao()
 	elif part == "choi2":
 		await _tu_dong()
 	else:
@@ -352,6 +354,101 @@ func _tu_dong() -> void:
 	g.tu.tat()
 	await cho(0.3)
 	dat(g.tien.phien.is_empty() and g.overlay == null, "san chua duoc tran nao: khong hien bang")
+
+# cho giao nhau: do roi, tui, nhac, thoai, luu, nguoi choi khac
+func _giao() -> void:
+	# do Than vua vao tui ma mo bang: cot sang khong ve de len bang, dong bang thi sang tiep
+	day()
+	await vao("rung")
+	g.lop.man.clear()
+	g.give("riutrau" if g.DO.all.has("riutrau") and g.DO.all["riutrau"]["cap"] >= 3 else g.DO.all.keys().filter(func(k: String) -> bool: return g.DO.all[k]["cap"] == 4)[0])
+	dat(g.lop.hien_man().any(func(e: Dictionary) -> bool: return e["fn"] == "do_quy"), "nhat do Than: co cot sang")
+	g._open_bag()
+	await cho(0.1)
+	dat(g.overlay != null and not g.lop.hien_man().any(func(e: Dictionary) -> bool: return e["fn"] == "do_quy"), "mo tui: cot sang khong de len bang")
+	g._close_overlay()
+	await cho(0.2)
+	# tui doi do thi da kham theo sang
+	day()
+	var ao: Array = g.DO.all.keys().filter(func(k: String) -> bool: return g.DO.all[k]["o"] == "ao")
+	ao.sort_custom(func(x: String, y: String) -> bool: return g.DO.all[x]["cap"] < g.DO.all[y]["cap"])
+	g.st["wear"]["ao"] = ao[0]
+	g._sum()
+	var da: String = g.nang.DA.keys()[0] + "1"
+	g.st["kham"] = {ao[0]: [da]}
+	g._open_bag()
+	g._fill_bag(ao[-1], 0)
+	await bam("Đeo")
+	dat(g.st["wear"]["ao"] == ao[-1] and g.st["kham"].get(ao[-1], []) == [da] and not g.st["kham"].has(ao[0]), "deo trong tui: da di theo %s" % [g.st["kham"]])
+	g._close_overlay()
+	await cho(0.2)
+	# do dang bay ma sang vung khac: vao tui du, dung mot lan
+	day()
+	g.st["items"] = {}
+	for o in g.DO.O:
+		g.st["wear"][o] = ""
+	g._sum()
+	await vao("rung")
+	var than: String = ao[-1]
+	g.tien.the.clear()
+	g.rot.tha(a.hero["pos"] + Vector2(60, 0), [{"loai": "do", "id": than, "n": 1}, {"loai": "vl", "id": "go", "n": 3}])
+	var go: int = g.nang.n("vl", "go")
+	dat(g.tien.the.is_empty(), "do con duoi dat thi chua bao deo")
+	await cho(0.15)
+	dat(not g.rot.ds.is_empty(), "do dang bay")
+	g.enter("nui", Vector2(g.maps["nui"]["start"][0], g.maps["nui"]["start"][1]))
+	await cho(0.3)
+	dat(g.rot.ds.is_empty() and int(g.st["items"].get(than, 0)) == 1 and g.nang.n("vl", "go") == go, "sang vung khac: do vao tui dung mot lan")
+	dat(g.tien.the.size() == 1 and g.tien.the[0]["id"] == than, "vao tui roi moi bao deo")
+	# deo mon do trong tui thi the bao tu mat
+	g.tien.deo(than)
+	await cho(0.3)
+	dat(g.tien.the.is_empty(), "da deo: the bao mat")
+	# luu, mo lai khi do dang bay: khong mat, khong nhan doi
+	g.rot.tha(a.hero["pos"] + Vector2(60, 0), [{"loai": "do", "id": than, "n": 1}])
+	g.st["nv"] = "thuc"
+	g._save()
+	dat(g._load() and int(g.st["items"][than]) == 2 and g.st["nv"] == "thuc" and g.st["wear"]["ao"] == than, "mo lai: du do, dung nguoi, dung ao dang mac")
+	g.rot.ds.clear()
+	# dang tu san, tu chay ma mo tui: dung lai, dong tui thi chay tiep
+	g.st = g._new_state()
+	g.st["nv"] = "thuc"
+	g.st["che"] = "pl"
+	g.st["stage"] = 3
+	g.nang.dan = ""
+	await vao("nui", Vector2(420, 260))
+	g.tu.bam_chay()
+	await cho(0.4)
+	var p0: Vector2 = a.hero["pos"]
+	dat(g.tu.chay, "dang tu chay")
+	g._open_bag()
+	await cho(0.3)
+	var p1: Vector2 = a.hero["pos"]
+	await cho(0.4)
+	dat(g.overlay != null and a.hero["pos"] == p1 and p1.distance_to(p0) < 30.0, "mo tui: dung yen")
+	g._close_overlay()
+	await cho(0.25)
+	dat(g.tu.chay and a.hero["pos"] != p1, "dong tui: chay tiep (%s %s -> %s)" % [g.tu.chay, p1, a.hero["pos"]])
+	g.tu.tat()
+	# nguoi choi khac: khong bang nao con ghi Khoi
+	day()
+	g.st["nv"] = "thuc"
+	g.st["che"] = "pl"
+	var mo := {"tien ich": func() -> void: g.tien.bang(false), "tui": g._open_bag, "nhiem vu": func() -> void: g.press("viec", false), "vo": func() -> void: g.press("vo", false), "doi": func() -> void: g.press("doi", false), "ban do": func() -> void: g.press("bando", false), "so": g._open_book, "cai dat": func() -> void: g._open_settings(false)}
+	for k in mo:
+		if g.overlay != null:
+			g._close_overlay()
+			await cho(0.2)
+		g.busy = false
+		mo[k].call()
+		await cho(0.15)
+		var sai: Array = [] if g.overlay == null else (g.overlay.find_children("*", "Label", true, false) + g.overlay.find_children("*", "Button", true, false)).map(func(x: Control) -> String: return x.text).filter(func(s: String) -> bool: return s.containsn("khôi"))
+		dat(sai.is_empty(), "bang %s, nguoi khac: %s" % [k, sai])
+		if g.overlay == null:
+			print("  (khong mo duoc ", k, ")")
+	if g.overlay != null:
+		g._close_overlay()
+	g.st["nv"] = "khoi"
 
 func _anh() -> void:
 	g.troi.on = true

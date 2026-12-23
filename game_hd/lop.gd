@@ -40,6 +40,9 @@ func hien(fn: String, p: Vector2, t: float, more := {}) -> void:
 	if ds.size() > TOI_DA:
 		ds.pop_front()
 
+func hien_man() -> Array:      # dang mo bang: cot sang, chu lon khong ve de len bang
+	return man if game.overlay == null else man.filter(func(e: Dictionary) -> bool: return e["fn"] == "loe")
+
 func tren_man(fn: String, t: float, more := {}) -> void:
 	_keu(fn)
 	dem[fn] = dem.get(fn, 0) + 1
@@ -297,9 +300,7 @@ func _draw() -> void:
 			_chu(Vector2(240, y), e["chu"], 17, Color(e["col"], al))
 			if e["phu"] != "":
 				_chu(Vector2(240, y + 16), e["phu"], 9, Color(1, 1, 1, 0.9 * al))
-	for e in man:
-		if game.overlay != null and e["fn"] != "loe":      # dang mo bang: cot sang, chu lon khong ve de len bang
-			continue
+	for e in hien_man():
 		call(e["fn"], e, 1.0 - e["t"] / e["max"])
 
 # danh trung lien tiep: con so nay len o mep phai, cang dai cang ruc

@@ -123,7 +123,7 @@ func noi_xong() -> void:           # main._interact goi sau khi noi xong
 		game.tu.bat_chay()
 
 # ---------- tua thoai ----------
-const GIU := ["Học được môn", "HẾT CHƯƠNG", "Khôi nhặt được", "Khắc thêm"]      # bo qua cung van hien
+const GIU := ["Học được môn", "HẾT CHƯƠNG", "nhặt được Mảnh", "Khắc thêm"]      # bo qua cung van hien
 var bo := false                    # dang bo qua toi het doan
 var da := {}                       # cau da doc
 var _da_moi := false
@@ -163,7 +163,7 @@ func bo_qua() -> void:
 var dang_doi := false              # dang doi bam o mot cau thoai
 # thay cho `await advance` trong say(); true = khong hien cau nay
 func luot(loi: String) -> bool:
-	return bo and not GIU.any(func(x: String) -> bool: return loi.begins_with(x))
+	return bo and not GIU.any(func(x: String) -> bool: return loi.contains(x))
 
 func doi_bam(loi: String) -> void:
 	var h := loi.hash()
@@ -265,6 +265,9 @@ func co_do(id: String) -> void:    # main.give goi
 			the.erase(t)
 	the.push_front({"id": id, "hon": h, "t": 14.0})
 
+func loc() -> void:                # vua doi do (o tui): bo cac the khong con manh hon nua
+	the = the.filter(func(t: Dictionary) -> bool: return hon(t["id"]) > 0)
+
 func deo_ngay() -> void:
 	if the.is_empty() or game.arena.fighting:
 		return
@@ -293,7 +296,7 @@ func deo(id: String) -> int:       # deo va chuyen da kham tu mon cu sang; tra v
 	game.wear(id)
 	return maxi(0, n) if cu != id else 0
 
-const THE := Rect2(302, 148, 172, 42)
+const THE := Rect2(304, 142, 172, 54)
 func co_the() -> bool:
 	return not the.is_empty() and cd["bao"] == 1 and not game.arena.fighting and not game.busy and not game.training
 
@@ -308,22 +311,19 @@ func ve(h: Control) -> void:       # hud._draw goi
 	var t: Dictionary = the[0]
 	var d: Dictionary = game.DO.all[t["id"]]
 	var c: Color = game.DO.MAU[d["cap"]]
-	h.draw_rect(THE.grow(1), Color("#1d1a26"))
-	h.draw_rect(THE, c)
-	h.draw_rect(THE.grow(-1), Color("#241d30"))
-	h.draw_texture_rect(game.art.spr["vp_" + t["id"]]["tex"], Rect2(THE.position + Vector2(5, 5), Vector2(22, 22)), false)
+	h.draw_style_box(game.gdn.khung_san("gd_toi"), THE)
+	h.draw_texture_rect(game.art.spr["vp_" + t["id"]]["tex"], Rect2(THE.position + Vector2(8, 9), Vector2(22, 22)), false)
 	var w := THE.size.x - 60.0
-	h.draw_string(game.font, THE.position + Vector2(32, 14), d["ten"], HORIZONTAL_ALIGNMENT_LEFT, w, 10, c)
-	h.draw_string(game.font, THE.position + Vector2(32, 25), ("Hồi thêm %d máu mỗi trận" if d["o"] == "an" else "Mạnh hơn +%d sức mạnh") % t["hon"], HORIZONTAL_ALIGNMENT_LEFT, w + 4.0, 8, Color("#8fe08f"))
-	var b := Rect2(THE.position + Vector2(32, 28), Vector2(112, 12))
-	h.draw_rect(b, Color("#43589a") if h.holding("deo_ngay") else Color("#33478a"))
-	h.draw_rect(b, Color("#e0b04a"), false, 1.0)
+	h.draw_string(game.font, THE.position + Vector2(34, 17), d["ten"], HORIZONTAL_ALIGNMENT_LEFT, w, 10, c)
+	h.draw_string(game.font, THE.position + Vector2(34, 28), ("Hồi thêm %d máu mỗi trận" if d["o"] == "an" else "Mạnh hơn +%d sức mạnh") % t["hon"], HORIZONTAL_ALIGNMENT_LEFT, w + 4.0, 8, Color("#8fe08f"))
+	var b := Rect2(THE.position + Vector2(34, 31), Vector2(110, 17))
+	h.draw_style_box(game.gdn.khung_san("gd_nut_bam" if h.holding("deo_ngay") else "gd_nut_xanh"), b)
 	var s := "Đeo ngay" if game.touch_only else "Đeo ngay (X)"
-	h.draw_string(game.font, Vector2(b.position.x, b.position.y + 9.5), s, HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 9, Color.WHITE)
-	var q := Vector2(THE.end.x - 13.0, THE.position.y + 13.0)
+	h.draw_string(game.font, Vector2(b.position.x, b.position.y + 11.5), s, HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 9, Color.WHITE)
+	var q := Vector2(THE.end.x - 14.0, THE.position.y + 15.0)
 	h.draw_line(q - Vector2(4, 4), q + Vector2(4, 4), Color("#b8aa90"), 2.0)
 	h.draw_line(q + Vector2(-4, 4), q + Vector2(4, -4), Color("#b8aa90"), 2.0)
-	h.draw_rect(Rect2(THE.position.x + 1, THE.end.y - 2, (THE.size.x - 2.0) * clampf(t["t"] / 14.0, 0.0, 1.0), 1), Color(c, 0.7))
+	h.draw_rect(Rect2(THE.position.x + 5, THE.end.y - 4, (THE.size.x - 10.0) * clampf(t["t"] / 14.0, 0.0, 1.0), 1), Color(c, 0.7))
 
 # ---------- cham do: nut nao co viec lam duoc ----------
 var _cham := {}
@@ -502,8 +502,7 @@ func bang_tong() -> void:
 		_o(g, game.nang.hinh("trang", game.st["mon"]), "×%d" % x["trang"], Color("#e0b04a"), "Trang bí kíp")
 	var h := HBoxContainer.new()
 	v.add_child(h)
-	var dong: Button = game._button("Đóng", func() -> void: game._close_overlay())
-	h.add_child(dong)
+	var dong: Button = game._nut("Đóng")
 	if not x["nga"]:
 		h.add_child(game._button("Săn tiếp", func() -> void:
 			game._close_overlay()
@@ -518,12 +517,13 @@ func bang_tong() -> void:
 			while not the.is_empty():
 				deo_ngay()
 			game._close_overlay()))
-	dong.grab_focus.call_deferred()
+	if dong != null:
+		dong.grab_focus.call_deferred()
 
 # ---------- cau chu theo may: dien thoai khong co phim, may tinh khong co nut NE ----------
 const CHAM := [["bấm 1 trong trận để gọi giúp", "trong trận bấm hình bạn ấy ở mép phải để gọi giúp"], [" (bấm T)", " (nút đội ở góc phải)"], ["Bấm T để", "Bấm nút đội ở góc phải để"],
 	["bấm U, I, L để tung chiêu", "bấm ba nút quanh nút đánh để tung chiêu"], ["bấm R ra tuyệt chiêu", "bấm nút tuyệt chiêu"], ["Bấm V để", "Bấm nút nắm đấm ở góc trên để"], ["Bấm Tab để đeo", "Mở gùi để đeo"],
-	["(ba người đầu là phím 1, 2, 3)", "(ba người đầu có nút gọi trong trận)"], ["Gọi bạn (1, 2, 3)", "Gọi bạn"], ["E: kể nốt    J: chém tiếp", "Nút hình nói: kể nốt    Nút rìu: chém tiếp"],
+	["Bấm 1, 2, 3 gọi bạn tới", "Bấm mặt bạn ở mép phải gọi tới"], ["(ba người đầu là phím 1, 2, 3)", "(ba người đầu có nút gọi trong trận)"], ["Gọi bạn (1, 2, 3)", "Gọi bạn"], ["E: kể nốt    J: chém tiếp", "Nút hình nói: kể nốt    Nút rìu: chém tiếp"],
 	["chiêng bấm E", "chiêng, bấm nút trống"], ["trống bấm E để gõ", "trống, bấm nút trống để gõ"], ["bấm E", "bấm nút trống"],
 	[" (Tab)", ""], [" (M)", ""], [" (N)", ""], [" (V)", ""], [" (T)", ""]]
 const PHIM := [["bấm NÉ", "bấm K"], ["Bấm NÉ", "Bấm K"]]

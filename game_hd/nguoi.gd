@@ -306,6 +306,18 @@ func _process(dt: float) -> void:
 				if f["ng"] > 6.0: fail("quai %s ngoai man hinh %s" % [f["kind"], game.room])
 			else: f["ng"] = 0.0
 	if game.room != "" and game.blocked(a.hero["pos"]): fail("Khoi dung trong vat can %s %s" % [game.room, Vector2(a.hero["pos"]).round()])
+	soi_t -= dt
+	if soi_t < 0.0 and nv != "khoi" and nv != "":      # chon nguoi khac thi khong cho nao con goi la Khoi
+		soi_t = 0.2
+		var cs: Array = [game.dlg_name.text, game.dlg_text.text] if game.dlg.visible else []
+		for m in game.thoai.cho + game.thoai.dan: cs.append("%s: %s" % [game.nv.ten_vao(m["ten"]), m["loi"]])
+		for p in a.pops: cs.append(p["s"])
+		for b in game.lop.bien: cs.append("%s %s" % [b["chu"], b["phu"]])
+		for b in game.choice_box.get_children(): cs.append(b.text)
+		if game.overlay != null:
+			for x in game.overlay.find_children("*", "Label", true, false) + game.overlay.find_children("*", "Button", true, false): cs.append(x.text)
+		for c in cs:
+			if String(c).containsn("khôi"): fail("con goi la Khoi: " + String(c).left(90))
 	if game.thua > thua0:
 		thua0 = game.thua
 		if game.st["che"] == "pl": losses += 1; say("  THUA o " + game.room)
@@ -430,6 +442,7 @@ func walk(dt: float) -> void:
 
 # --luoi: choi bang nut tu chay (C), tu san (F), deo do bang nut bao (X), tu noi chuyen; khong tu re toi nguoi phu
 var luoi := false
+var soi_t := 0.0
 var luoi_t := 0.0
 func _luoi(dt: float) -> void:
 	luoi_t -= dt

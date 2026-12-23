@@ -2852,12 +2852,12 @@ func nhap_do(id: String) -> void:         # ghi vao gui
 	st["items"][id] = int(st["items"].get(id, 0)) + 1
 	st["xui"] = 0 if DO.all[id]["cap"] >= 3 else int(st["xui"]) + 1
 	tien.ghi("do", id, 1)
-	tien.co_do(id)
 
 func bao_do(id: String, lon: bool) -> void:      # bang ten mon; lon: them cot sang giua man
 	toasts.append({"id": id, "t": 3.5})
 	if toasts.size() > 3:
 		toasts.pop_front()
+	tien.co_do(id)
 	if lon:
 		lop.tren_man("do_quy", 1.5, {"id": id, "col": DO.MAU[DO.all[id]["cap"]]})
 
@@ -2941,6 +2941,7 @@ func wear(id: String) -> void:
 	if DO.all[id]["cap"] >= 3:
 		loe(DO.MAU[DO.all[id]["cap"]])
 	_sum()
+	tien.loc()
 	_update_goal()
 	_save()
 

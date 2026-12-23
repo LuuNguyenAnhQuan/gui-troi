@@ -67,7 +67,7 @@ func deo_manh_nhat() -> int:
 	var m := manh_nhat()
 	_cu = game.pl.suc()
 	for o in m:
-		game.wear(m[o])
+		game.tien.deo(m[o])
 	if not m.is_empty():
 		_nhay = 1.6
 		game.sfx("goi")
@@ -410,7 +410,7 @@ func _the_do() -> void:
 	else:
 		nut(man, "Đeo", Rect2(330, 236, 52, 21), "do", func() -> void:
 			_cu = game.pl.suc()
-			game.wear(id)
+			game.tien.deo(id)      # da kham theo sang mon moi
 			_nhay = 1.6
 			game.sfx("nhat")
 			dung(), co_do, 11)

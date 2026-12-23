@@ -170,7 +170,7 @@ func _boss(f: Dictionary, c: Color) -> void:
 	_text(Vector2(240, 80), "Hệ %s · sợ hệ %s · %d%%" % [f["he"], game.BEATS.find_key(f["he"]), ceili(v * 100.0)], 8, Color("#ffd0a8"), true)
 
 func _text(p: Vector2, s: String, size := 9, c := Color.WHITE, center := false) -> void:
-	s = game.tien.theo_may(s)
+	s = game.nv.ten_vao(game.tien.theo_may(s))
 	if center:
 		p.x -= game.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x / 2.0
 	draw_string_outline(game.font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color("#1d1a26"))
