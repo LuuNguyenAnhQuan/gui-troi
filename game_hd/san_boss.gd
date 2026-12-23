@@ -780,9 +780,9 @@ func _ra_don(f: Dictionary, m: String) -> void:
 		"set": f["t"] = 1.6 if gi else 0.9
 		"bua": f["t"] = 1.5
 		"trong":
-			f["t"] = 1.9
+			f["t"] = 2.4
 			for i in 3:
-				vong(p, 150.0, 270.0, D * 0.8, {"hinh": "sam", "cho": 0.62 * i})
+				vong(p, 150.0, 270.0, D * 0.8, {"hinh": "sam", "cho": 0.85 * i})
 			if gi:
 				tron(h(), 24.0, 0.9, D, {"theo": 0.45, "cho": 0.3, "hinh": "set"})
 		"mong": f["t"] = 1.7 if gi else 0.9
