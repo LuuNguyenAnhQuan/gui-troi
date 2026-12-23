@@ -374,7 +374,7 @@ func bang_vung(pic: Control, r: String) -> void:
 		cu.queue_free()
 	var p := PanelContainer.new()
 	p.name = "vung"
-	p.add_theme_stylebox_override("panel", game.gdn.khung("gd_toi", 0.0, 9.0))
+	p.add_theme_stylebox_override("panel", game.gdn.khung("gd_toi", 0.0, 13.0))
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
 	var v := VBoxContainer.new()
 	p.add_child(v)
