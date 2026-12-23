@@ -224,7 +224,9 @@ func suc_neu(id: String) -> int:
 			g[k] = g.get(k, 0.0) + game.DO.all[w]["so"][k]
 		if game.DO.all[w]["rieng"] != "":
 			r.append(game.DO.all[w]["rieng"])
+	game.nv.cong_vao(g)            # cung thu tu voi main._sum
 	game.nang.cong_vao(g)
+	game.arena.v9.cong_vao(g)
 	game.gear = g
 	game.rieng = r
 	var s: int = game.pl.suc()

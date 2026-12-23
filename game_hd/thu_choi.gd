@@ -430,6 +430,22 @@ func _giao() -> void:
 	await cho(0.25)
 	dat(g.tu.chay and a.hero["pos"] != p1, "dong tui: chay tiep (%s %s -> %s)" % [g.tu.chay, p1, a.hero["pos"]])
 	g.tu.tat()
+	# so "manh hon" tren the bao phai dung bang suc that sau khi deo, voi moi nguoi va khi co sao chien tich
+	for ai in g.nv.DS:
+		day()
+		g.st["nv"] = ai
+		for b in g.arena.v9.SO.BOSS:
+			g.st["san_than"] = g.st.get("san_than", {})
+			g.st["san_than"][b] = 99
+		g.st["kham"] = {g.st["wear"]["vu"]: [da]}
+		g._sum()
+		var lech: Array = []
+		for id in g.DO.all:
+			var truoc: int = g.tien.suc_neu(id)
+			g.tien.deo(id)
+			if g.pl.suc() != truoc:
+				lech.append([id, truoc, g.pl.suc()])
+		dat(lech.is_empty() and g.arena.v9.tong_sao() > 0, "%s: suc du tinh khop suc that %s" % [ai, lech.slice(0, 3)])
 	# trong vung san than: bang chon vung khong bay chuyen tu chay (khong co duong bo), di nhanh van duoc; nut toc do khong de len nut Tro ve
 	day()
 	g._sum()
