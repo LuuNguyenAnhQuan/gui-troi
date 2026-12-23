@@ -145,9 +145,10 @@ func _process(dt: float) -> void:
 			if not loa.has(b):
 				_nap(b)
 			if loa.has(b):
-				if not loa[b].playing:
+				if loa[b].stream_paused:        # dang nam cho: hat tiep, khong play() lai tu dau
+					loa[b].stream_paused = false
+				elif not loa[b].playing:
 					loa[b].play()
-				loa[b].stream_paused = false
 			dang = b
 	# thoai, tieng boss, tam dung: nhac lui xuong nhuong cho
 	var dich := 1.0

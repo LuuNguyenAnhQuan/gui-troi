@@ -235,7 +235,7 @@ def xong(m, maps):                                               # mat na nuoc: 
         while z.any() and k < 15: k += 1; d[z] = k * 16; q = np.pad(z, 1, constant_values=True); z = z & q[:-2, 1:-1] & q[2:, 1:-1] & q[1:-1, :-2] & q[1:-1, 2:]
         Image.fromarray(d).save(f"{OUT}/nuoc_{m.id}.png"); maps[m.id]["nuoc"] = 1
     elif os.path.exists(f"{OUT}/nuoc_{m.id}.png"): os.remove(f"{OUT}/nuoc_{m.id}.png")
-    r = random.Random(len(m.id) * 31 + m.w); co = []; la = (a[..., 1] > a[..., 0] + 14) & (a[..., 1] > a[..., 2] + 14); ne = m.clear()
+    r = random.Random(len(m.id) * 31 + m.w); co = []; la = (a[..., 0] < 146) & (a[..., 1] > a[..., 0] + 14) & (a[..., 1] > a[..., 2] + 14); ne = m.clear()
     for _ in range(int(m.w * m.h / 700)):
         x, y = r.randrange(8, m.w - 8), r.randrange(14, m.h - 4)
         if la[y - 5:y + 1, x - 5:x + 6].all() and not m.solid[y, x] and not any(abs(x - q[0]) < 18 and abs(y - q[1]) < 16 for q in ne): c = [min(255, int(v * 1.32 + 14)) for v in a[y, x]]; co.append([x, y, "%02x%02x%02x" % tuple(c)])

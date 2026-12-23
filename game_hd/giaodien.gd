@@ -176,12 +176,12 @@ func _xep() -> void:
 	var trai := 80.0 if mat != "" else 14.0
 	var s := khung("gd_toi", 0.0, 8.0)
 	s.content_margin_left = trai
-	s.content_margin_right = 14.0
-	s.content_margin_top = 8.0 if mat_ten != "" else 10.0
+	s.content_margin_right = 22.0
+	s.content_margin_top = 9.0 if mat_ten != "" else 10.0
 	s.content_margin_bottom = 9.0
 	game.dlg.add_theme_stylebox_override("panel", s)
 	game.dlg_name.visible = mat_ten != ""
-	game.dlg_text.custom_minimum_size = Vector2(440.0 - trai - 14.0, 34)
+	game.dlg_text.custom_minimum_size = Vector2(440.0 - trai - 22.0, 34)
 
 func _process(dt: float) -> void:
 	var k: float = game.fade.modulate.a
@@ -211,7 +211,7 @@ func _ve_thoai() -> void:
 	var sz: Vector2 = game.dlg.size
 	if mat_ten != "":
 		var w: float = game.font.get_string_size(mat_ten, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		ve.draw_style_box(khung_san("gd_nut_do"), Rect2(o + Vector2(game.dlg_name.position.x - 9.0, game.dlg_name.position.y - 1.0), Vector2(w + 18.0, 17)))
+		ve.draw_style_box(khung_san("gd_nut_do"), Rect2(o + game.dlg_name.global_position - game.dlg.global_position + Vector2(-8, -2), Vector2(w + 16.0, 18)))
 	if mat != "":
 		var r := Rect2(o + Vector2(10, sz.y - 72.0), Vector2(64, 64))
 		ve.draw_style_box(khung_san("gd_mat"), r)
@@ -233,7 +233,7 @@ func _ve_thoai() -> void:
 
 func _dau_cho(goc: Vector2) -> void:           # mui ten nhun: cau da het, bam de tiep
 	if het_chu() and game.overlay == null:
-		var p := goc + Vector2(-20, -15.0 + 1.5 * sin(game.clock * 6.0))
+		var p := goc + Vector2(-17, -15.0 + 1.5 * sin(game.clock * 6.0))
 		ve.draw_colored_polygon(PackedVector2Array([p + Vector2(-5, -1), p + Vector2(5, -1), p + Vector2(0, 5)]), Color("#1d1a26"))
 		ve.draw_colored_polygon(PackedVector2Array([p + Vector2(-3.5, 0), p + Vector2(3.5, 0), p + Vector2(0, 3.5)]), Color("#ffd86a"))
 
@@ -278,6 +278,18 @@ func keo(ten: String, gia: float, doi: Callable) -> HBoxContainer:
 	h.add_child(s)
 	return h
 
+# bang nho o giua man (cai dat, tam dung)
+func gon(rong := 340.0) -> void:
+	var p: Control = game.overlay
+	p.custom_minimum_size = Vector2(rong, 0)
+	p.reset_size()
+	p.set_deferred("size", Vector2(rong, 0))
+	(func() -> void:
+		if is_instance_valid(p):
+			p.size = Vector2(rong, 0)
+			p.position = ((Vector2(480, 270) - p.size) / 2.0).round()
+			p.pivot_offset = p.size / 2.0).call_deferred()
+
 func hang_am() -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
@@ -291,7 +303,7 @@ const CACH := [["i_chay", "Đi", "WASD hoặc mũi tên", "Kéo ngón trái ở 
 	["i_noi", "Nói", "E", "Lại gần ai, nút đánh thành nút nói"], ["i_doi", "Bạn", "1 2 3 gọi giúp, T đội, G lệnh", "Bấm mặt bạn ở mép phải để gọi"], ["i_com", "Ăn", "H", "Nút đồ ăn: hồi máu"], ["i_gui", "Gùi, võ", "Tab, V", "Nút gùi và nút võ ở hàng trên"], ["i_bando", "Bản đồ", "M, nhiệm vụ N", "Bấm bản đồ để đi nhanh"], ["i_tu", "Tự động", "C tự chạy, F tự săn", "Bấm dòng mục tiêu để tự chạy"]]
 func mo_cach_choi() -> void:
 	var v: VBoxContainer = game._window()
-	v.add_theme_constant_override("separation", 6)
+	v.add_theme_constant_override("separation", 3)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
 	v.add_child(top)
@@ -303,7 +315,7 @@ func mo_cach_choi() -> void:
 	var l := GridContainer.new()
 	l.columns = 2
 	l.add_theme_constant_override("h_separation", 10)
-	l.add_theme_constant_override("v_separation", 4)
+	l.add_theme_constant_override("v_separation", 1)
 	v.add_child(l)
 	for c in CACH:
 		var h := HBoxContainer.new()

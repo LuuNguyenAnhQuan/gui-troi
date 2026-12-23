@@ -3386,6 +3386,7 @@ func _fill_settings(from_title: bool) -> void:
 	bat.call("Rung", shake_on, func() -> void: shake_on = not shake_on)
 	bat.call("Cần ảo", hud.pad_on, func() -> void: hud.pad_on = not hud.pad_on)
 	v.add_child(gdn.hang_am())
+	gdn.gon()
 	if from_title:
 		return
 	if not training:

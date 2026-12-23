@@ -163,7 +163,7 @@ func _boss(f: Dictionary, c: Color) -> void:
 	if v < 0.35:
 		draw_rect(Rect2(g + Vector2(17, 11), Vector2(220.0 * v, 6)), Color(1, 0.8, 0.4, 0.25 + 0.25 * sin(game.clock * 9.0)))
 	draw_texture(s["tex"], g)
-	_text(Vector2(240, 47), f["name"], 12, Color("#ffe2a0"), true)
+	_text(Vector2(240, 46), f["name"], 12, Color("#ffe2a0"), true)
 	_text(Vector2(240, 80), "Hệ %s · sợ hệ %s · %d%%" % [f["he"], game.BEATS.find_key(f["he"]), ceili(v * 100.0)], 8, Color("#ffd0a8"), true)
 
 func _text(p: Vector2, s: String, size := 9, c := Color.WHITE, center := false) -> void:
@@ -249,17 +249,19 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(xb + 3, 6), Vector2(xb + 6, 9), Vector2(xb + 3, 12), Vector2(xb, 9)]), Color("#1d1a26"))
 	draw_colored_polygon(PackedVector2Array([Vector2(xb + 3, 7), Vector2(xb + 5, 9), Vector2(xb + 3, 11), Vector2(xb + 1, 9)]), bac["col"])
 	_text(Vector2(xb + 8, 12), bac["ten"], 8, bac["col"])
-	_thanh(Rect2(42, 16, 96, 7), hp, Color("#4fb84e") if hp > 0.35 else Color("#d9433a"), "toi")
-	_text(Vector2(90, 23), "%d/%d" % [ceili(maxf(0.0, a.hero["hp"])), int(a.hero["max"])], 8, Color.WHITE, true)
-	_thanh(Rect2(42, 26, 78, 2), a.khi / 100.0, Color("#4aa8f0") if a.khi < 100.0 else Color("#ffd23f"))
+	_thanh(Rect2(42, 15, 96, 7), hp, Color("#4fb84e") if hp > 0.35 else Color("#d9433a"), "toi")
+	_text(Vector2(90, 22), "%d/%d" % [ceili(maxf(0.0, a.hero["hp"])), int(a.hero["max"])], 8, Color.WHITE, true)
+	draw_rect(Rect2(40, 22, 100, 6), Color("#1d1a26"))
+	draw_rect(Rect2(41, 22, 98, 5), Color("#b27c2c"))
+	_long(Rect2(42, 23, 96, 3), a.khi / 100.0, Color("#4aa8f0") if a.khi < 100.0 else Color("#ffd23f"))
 	for i in a.allies.size():
-		var o := Rect2(41 + i * 14, 30, 12, 11)
+		var o := Rect2(41 + i * 14, 28, 12, 11)
 		draw_rect(o, Color("#1d1a26"))
 		draw_rect(o.grow(-0.5), Color("#b27c2c"))
 		draw_rect(o.grow(-1), Color("#4a5a88"))
 		_face(a.allies[i]["id"], Rect2(o.position + Vector2(1.5, 1), Vector2(9, 9)))
 	if not a.allies.is_empty():
-		_text(Vector2(43 + a.allies.size() * 14, 38), a.MODES[a.mode], 8, Color("#ffe9a8"))
+		_text(Vector2(43 + a.allies.size() * 14, 37), a.MODES[a.mode], 8, Color("#ffe9a8"))
 	if game.troi.on and not game.training:
 		_sky()
 	if a.fighting:

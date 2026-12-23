@@ -93,6 +93,8 @@ func _dau() -> void:
 	await g._shot("phong_tap")
 	nut("Quay lại").pressed.emit()
 	await cho(0.4)
+	for c in g.choice_box.get_children():
+		c.queue_free()
 	g.auto = true
 
 func _thoai() -> void:

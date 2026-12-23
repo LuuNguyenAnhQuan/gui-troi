@@ -92,11 +92,11 @@ func _process(dt: float) -> void:
 		vao_t += dt
 		tg += dt
 	var chinh: bool = game.choice_box.get_child_count() == 0 or game.choice_box.position.y > 90.0
-	ten.visible = game.overlay == null
+	ten.visible = game.overlay == null and chinh
 	duoi.visible = ten.visible and chinh
 	var k := minf(1.0, vao_t * 1.6)
 	ten.position.y = 6.0 - 34.0 * pow(1.0 - k, 3.0) + sin(tg * 1.1) * 1.2
-	ten.modulate.a = k * (1.0 if chinh else 0.25)
+	ten.modulate.a = k
 	duoi.modulate.a = clampf(vao_t * 1.6 - 0.8, 0.0, 1.0)
 	ten.material.set_shader_parameter("t", tg)
 	nut_t += dt
@@ -143,7 +143,7 @@ func h(i: float, s := 0.0) -> float:
 func _draw() -> void:
 	var sp: Dictionary = game.art.spr
 	draw_texture(sp["gd_troi"]["tex"], Vector2.ZERO)
-	for i in 42:                                    # sao sap tan
+	for i in range(1, 42):                                    # sao sap tan
 		var p := Vector2(h(i) * 480.0, h(i, 1.0) * h(i, 1.0) * 92.0)
 		var a := (0.35 + 0.65 * absf(sin(tg * (0.6 + h(i, 2.0)) + i))) * (1.0 - p.y / 100.0)
 		draw_rect(Rect2(p.round(), Vector2(1, 1) * (2.0 if i % 9 == 0 else 1.0)), Color(1, 0.96, 0.85, a))
