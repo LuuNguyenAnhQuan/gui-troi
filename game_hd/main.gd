@@ -641,6 +641,8 @@ func _cam_goal() -> Vector2:
 		var at: Vector2 = arena.hero["pos"] - lock.position
 		var m: Dictionary = maps[room]
 		var to := lock.position + Vector2(maxf(0.0, at.x - 300.0), maxf(0.0, at.y - 150.0) if at.x > 250.0 else 0.0)
+		if arena.v9.co():
+			to.y = arena.v9.khung_y(to.y)
 		return to.clamp(Vector2.ZERO, Vector2(maxf(0.0, m["w"] - 480.0), maxf(0.0, m["h"] - 270.0)))
 	return _cam_at(arena.hero["pos"])
 

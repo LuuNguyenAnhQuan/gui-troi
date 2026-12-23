@@ -266,8 +266,15 @@ func chu_viec() -> Array:
 	if f["stun"] > 0.3:
 		return ["", "Nó đang choáng: chém đi!", "#8fe08f", -1.0, ""]
 	if f["state"] in ["bao", "danh"] and SO.TEN_DON.has(f["move"]):
-		return ["", SO.TEN_DON[f["move"]][1], "#ffd86a", -1.0, ""]
+		return ["", "%s %s" % SO.TEN_DON[f["move"]], "#ffd86a", -1.0, ""]
 	return ["", "Nó đang nghỉ: áp vào chém", "#8fe08f", -1.0, ""]
+
+# khung nhin: dau boss khong chui vao thanh mau, nguoi choi van con trong man
+func khung_y(y: float) -> float:
+	var f := con_boss()
+	if f.is_empty():
+		return y
+	return maxf(minf(y, f["pos"].y - minf(cao(f), 78.0) - 84.0), h().y - 226.0)
 
 func cao(f: Dictionary) -> float:
 	return g.art.spr[f["kind"]]["h"] * 0.82
@@ -482,7 +489,6 @@ func _lay_da(f: Dictionary, m: String) -> void:
 	f["vt"] = Vector2.ZERO
 	f["cham_nghi"] = 0.0
 	f["qua"] = to.x < 0.0
-	noi(p + Vector2(0, -cao(f) - 4.0), SO.TEN_DON[m][0], "#ffb27a", 1.1, 11)
 	match m:
 		"vung":
 			f["t"] = 0.85

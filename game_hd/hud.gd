@@ -330,7 +330,9 @@ func _draw() -> void:
 				_bar(Rect2(7, 56, 120, 6), c[3], Color(c[4]))
 		elif a.v9.co():
 			var c: Array = a.v9.chu_viec()
-			_text(Vector2(186, 262), c[1], 10, Color(c[2]), true)
+			var rong: float = game.font.get_string_size(c[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 14.0
+			draw_rect(Rect2(160.0 - rong / 2.0, 251, rong, 15), Color(0.09, 0.07, 0.13, 0.72))
+			_text(Vector2(160, 262), c[1], 9, Color(c[2]), true)
 		elif kind == "cay":
 			var xanh: bool = a.foes.any(func(f: Dictionary) -> bool: return f["ai"] == "re" and f["state"] == "xanh")
 			_text(Vector2(7, 76), "Rễ XANH đã kẹt: chém đi!" if xanh else "Rễ ĐỎ sắp quật: né ra", 9, Color("#8fe08f") if xanh else Color("#ff9a7a"))
