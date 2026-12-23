@@ -48,3 +48,15 @@ Bài kiểm: `aib` luật; `aib1`..`aib6` từng đòn báo trước và né đ�
 - Ma Da, Quỷ Nhập Tràng, linh miêu (nguồn yếu): thesmartlocal.com/vietnam/vietnamese-ghosts-demons/; goodreads.com/author_blog_posts/21332788-week-2-linh-mi-u-necromancer-cat
 
 Tên vùng, hình dáng và đòn đánh là game tự đặt.
+
+
+## Cân bằng lại sau khi gộp
+
+Lần đo đầu dùng bộ khảm có hai viên cùng màu trong một món, trái luật khảm. Đo lại đúng luật:
+
+- Sức mạnh cao nhất chỉ tới 240, nên bậc Bất Tử (250) không ai lên được.
+- Thêm **chiến tích**: hạ một boss 1, 5, 15 lần được 1, 2, 3 sao. Mỗi sao cộng vĩnh viễn 1% sát thương và 2 máu. Đủ 12 boss là 36 sao. Sửa ở `SAO`, `MOI_SAO` trong `san_so.gd`.
+- Đồ Quý và Thần ở hai bậc đầu, và từ quái Tinh Anh, giảm bớt (`rot.gd`: `BOSS_ROI`, `ROI_TA`).
+- Mộc Tinh: máu 11200, đòn 76. Phạm Nhan: đòn 76.
+
+Số lần hạ boss để lên bậc, giả lập 24 người chơi (bài `cb`): 2, 4, 3, 7, 10 lần (giữa). Người xui nhất: 3, 10, 11, 11, 19 lần. San thêm 40 lần ở bậc cuối thì sức mạnh khoảng 261 đến 266.

@@ -138,6 +138,22 @@ func so() -> Dictionary:
 func lan(id: String) -> int:
 	return int(so().get(id, 0))
 
+func sao(id: String) -> int:            # chien tich cua mot boss, 0..3 sao
+	var n := lan(id)
+	return SO.SAO.filter(func(x: int) -> bool: return n >= x).size()
+
+func tong_sao() -> int:
+	var t := 0
+	for id in SO.BOSS:
+		t += sao(id)
+	return t
+
+func cong_vao(gear: Dictionary) -> void:      # main._sum goi
+	var t := tong_sao()
+	if t > 0:
+		for k in SO.MOI_SAO:
+			gear[k] = gear.get(k, 0.0) + SO.MOI_SAO[k] * t
+
 func noi_vat(id: String) -> void:       # bam E canh cong hoac boss
 	if id == "congsan":
 		mo_bang()
@@ -178,10 +194,15 @@ func thach(id: String) -> bool:
 		return false
 	hoi[id] = g.clock + SO.HOI[b]
 	var dau: bool = lan(id) == 0
+	var truoc := sao(id)
 	so()[id] = lan(id) + 1
+	if sao(id) > truoc:
+		g._sum()
+		if not dau:
+			g.lop.bang("Chiến tích %s: %d sao" % [SO.BOSS[id]["name"], sao(id)], "Mỗi sao: mạnh thêm 1%, máu thêm 2, giữ mãi mãi", Color("#ffd23f"), 2.6)
 	g.rot.boss(c, b)
 	if dau:                              # lan dau: thuong them
-		g.lop.bang("Hạ được %s!" % SO.BOSS[id]["name"], "Lần đầu: thưởng thêm, ghi vào sổ săn thần", Color("#ffd23f"), 2.6)
+		g.lop.bang("Hạ được %s!" % SO.BOSS[id]["name"], "Lần đầu: thưởng thêm, được 1 sao chiến tích", Color("#ffd23f"), 2.6)
 		var he: String = g.rot.da_he(SO.BOSS[id]["he"])
 		g.rot.tha(c + Vector2(0, 20), [{"loai": "do", "id": g.rot.chon([2, 3, 3, 3, 4, 4][b]), "n": 1}, {"loai": "da", "id": he + ("1" if b < 1 else ("2" if b < 4 else "3")), "n": 1}, {"loai": "vl", "id": "hon", "n": 2 + b}])
 	g._save()
@@ -1026,6 +1047,8 @@ func lai_bot() -> void:
 				if not a.ROOM.grow(-8).has_point(q) or g.blocked(q):
 					c += 9.0
 				c += nguy(q, b / 95.0) * (1.0 if b > 20.0 else 0.6)
+				if f["state"] == "bao" and f["move"] in ["vo", "zic", "lao", "xoay"] and q.distance_to(f["pos"]) < f["r"] + 26.0:
+					c += 6.0                 # boss sap lao: dung chui vao mieng no
 			c += (h() + d * 40.0).distance_to(moi["pos"]) * 0.006
 			if c < tot:
 				tot = c

@@ -6,10 +6,10 @@ var game
 # ---------- bang roi ----------
 # o do ma tung ho quai hay danh roi (nhan 2.5 lan)
 const O_QUEN := {"go": ["vu", "bua"], "dong": ["vu", "ao"], "da": ["ao", "bua"], "nep": ["an", "bua"]}
-const ROI_TA := [0, 70, 26, 4]           # quai tinh anh: ti le Thuong, Tot, Quy, Than
+const ROI_TA := [0, 76, 22, 2]           # quai tinh anh: ti le Thuong, Tot, Quy, Than
 const CO_TA := 0.025                     # moi con trong bai co chung nay co hoi la tinh anh, moi tran toi da mot con
 const DA_BAY := 0.36                     # bay quai: co hoi roi mot vien da
-const BOSS_ROI := [[0, 58, 40, 2], [0, 42, 53, 5], [0, 28, 62, 10], [0, 14, 68, 18], [0, 5, 67, 28], [0, 0, 60, 40]]
+const BOSS_ROI := [[0, 72, 27, 1], [0, 55, 41, 4], [0, 28, 62, 10], [0, 14, 68, 18], [0, 5, 67, 28], [0, 0, 60, 40]]
 const BOSS_MON := [2, 2, 3, 3, 3, 4]     # so mon do moi lan ha boss, theo bac
 const BOSS_DA := [[2, 0.1], [2, 0.25], [3, 0.4], [3, 0.55], [4, 0.7], [4, 0.85]]     # so da, phan da bac cao
 const XUI_THAN := 12                     # chung nay boss bac 2 tro len khong ra do Than thi lan sau chac chan ra
