@@ -39,6 +39,7 @@ func buttons() -> Array:
 			out.append({"id": "goi%d" % i, "pos": at[i], "r": 16.0, "icon": id, "key": str(i + 1), "cd": cd / a.CALL_CD, "n": str(ceili(cd)) if cd > 0.0 else ""})
 	if not game.training and (not a.fighting or game.tu.duoc()):
 		out.append({"id": "tu", "pos": Vector2(24, 124), "r": 17.0, "icon": "i_tu", "key": "F", "hot": game.tu.danh, "ten": ("Đang săn" if game.tu.san else "Tự đánh") if game.tu.danh else "Tự săn"})
+	out.append_array(game.tien.nut())
 	out.append({"id": "doi", "pos": Vector2(462, 18), "r": 16.0, "icon": "i_doi", "key": "T"})
 	if not a.allies.is_empty():
 		out.append({"id": "lenh", "pos": Vector2(424, 18), "r": 16.0, "icon": "i_lenh", "key": "G"})
@@ -56,6 +57,8 @@ func at(p: Vector2) -> String:
 	for b in buttons():
 		if p.distance_to(b["pos"]) < b["r"] + 3.0:
 			return b["id"]
+	if game.tien.bam(p) != "":
+		return game.tien.bam(p)
 	if not game.arena.fighting and viec_box().has_point(p):
 		return "viec"
 	if not game.arena.fighting and goal_box().has_point(p):
@@ -321,6 +324,7 @@ func _draw() -> void:
 		draw_string(game.font, r.position + Vector2(31, 25), "%s · %s" % [game.DO.CAP[d["cap"]], game.DO.TEN_O[d["o"]]], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 1, 1, a1))
 	if a.fighting and not a.can_tell().is_empty() and int(game.st["cau"]) < 6 and not game.training:
 		_text(Vector2(258, 200), "E: kể nốt    J: chém tiếp", 10, Color("#ffe9a8"), true)
+	game.tien.ve(self)
 	if pad_on:
 		var c := stick_at if stick_id >= 0 else Vector2(58, 212)
 		var k := 1.0 if stick_id >= 0 else 0.55
@@ -343,7 +347,12 @@ func _draw() -> void:
 		var side: float = r * 1.25
 		var k: float = side / maxf(s["w"], s["h"])
 		var sz := Vector2(s["w"], s["h"]) * k
-		draw_texture_rect_region(s["tex"], Rect2(p - sz / 2.0, sz), Rect2(0, 0, s["w"], s["h"]), Color(1, 1, 1, (0.4 if dim else 1.0) * maxf(veil, 0.6)))
+		if b.has("chu"):
+			_text(p + Vector2(0, 4), b["chu"], 10, Color("#fff2b0"), true)
+		else:
+			draw_texture_rect_region(s["tex"], Rect2(p - sz / 2.0, sz), Rect2(0, 0, s["w"], s["h"]), Color(1, 1, 1, (0.4 if dim else 1.0) * maxf(veil, 0.6)))
+		if game.tien.cham(b["id"]):
+			game.tien.ve_cham(self, p + Vector2(r * 0.72, -r * 0.72))
 		if b.get("hot", false):
 			draw_arc(p, r + 2.0 + sin(game.clock * 8.0) * 1.5, 0, TAU, 40, Color("#fff2b0"), 2.5)
 		if b.get("cd", 0.0) > 0.0:

@@ -148,6 +148,8 @@ func _chay(dt: float) -> void:
 			dem["toi"] += 1
 			game.arena.hero["dir"] = (to - me).normalized()
 			game.am("tu")
+			if game.tien.toi_noi(d[1]):
+				return
 			bao("Tới nơi rồi." + (" Bấm nút nói chuyện." if not n.is_empty() else ""), 3.0)
 			return
 	_di(to, dt, d[1] != "bay" or d[0] != game.room)
@@ -238,9 +240,6 @@ func _danh(dt: float) -> void:
 	goi_t -= dt
 	if h["state"] == "noi" or a.foes.is_empty():
 		return
-	if h["hp"] < h["max"] * 0.45 and a.rice > 0 and an_t <= 0.0:
-		an_t = 2.0
-		a.eat()
 	# tranh vung nguy hiem
 	for z in a.zones:
 		if z["dmg"] > 0.0 and z["t"] > 0.0 and me.distance_to(z["pos"]) < z["r"] + 9.0:

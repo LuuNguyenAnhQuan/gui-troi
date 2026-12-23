@@ -1,0 +1,358 @@
+extends RefCounted
+# Kiem loi vat va tien ich. choi = luat; choi_anh = chup moi bang de soi bang mat.
+var g
+var a
+
+func dat(ok: bool, s: String) -> void:
+	g._check(ok, s)
+
+func cho(s: float) -> void:
+	var t: float = g.clock
+	while g.clock - t < s:
+		await g.get_tree().process_frame
+
+func vao(r: String, p := Vector2.INF) -> void:
+	if a.fighting:
+		a._end(false)
+		await cho(0.2)
+	g.room = ""
+	g.enter(r, p if p != Vector2.INF else Vector2(g.maps[r]["start"][0], g.maps[r]["start"][1]))
+	g.busy = false
+	g.lock = Rect2()
+	g.tu.tat()
+	g.packs.clear()
+
+func day() -> void:                # mot van choi gan cuoi, du thu
+	g.st = g._new_state()
+	g.st["vo"] = g.VO.ORDER.duplicate()
+	g.st["mon"] = "hoa"
+	g.st["stage"] = 44
+	g.st["party"] = ["coc", "gau", "cop"]
+	g.st["call"] = a.FRIENDS.keys().filter(func(k: String) -> bool: return not k in ["coc", "gau", "cop"])
+	g.st["seen"] = g.maps.keys()
+	g.st["cau"] = 60
+	for id in g.DO.all:
+		g.st["items"][id] = 2
+	for d in g.nang.DA:
+		g.st["da"][d + "1"] = 5
+	for v in g.nang.VL:
+		g.st["vl"][v] = 12
+	for m in g.VO.ORDER:
+		g.st["trang"][m] = 50
+
+func chay(game, part: String) -> void:
+	g = game
+	a = g.arena
+	g.bot = false
+	day()
+	if part == "choi_anh":
+		await _anh()
+	elif part == "choi2":
+		await _tu_dong()
+	else:
+		await _luat()
+
+func bam(chu: String) -> void:
+	var b: Button = g._nut(chu)
+	dat(b != null and not b.disabled, "  co nut " + chu)
+	await g._bam(b)
+
+func chon() -> Array:
+	return g.choice_box.get_children().filter(func(b: Node) -> bool: return not b.is_queued_for_deletion())
+
+func _luat() -> void:
+	g.auto = false                 # doi bam that nhu nguoi choi
+	g.tien.da.clear()
+	await vao("trangvuong")
+	# Tab dong duoc bang du dang co nut sang
+	for m in [g._open_bag, g._open_book, g._open_map]:
+		m.call()
+		await cho(0.1)
+		var bs: Array = g.overlay.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.focus_mode != Control.FOCUS_NONE and not b.disabled)
+		bs[0].grab_focus()
+		await g._tap(KEY_TAB)
+		await cho(0.05)
+		dat(g.overlay == null, "Tab dong bang khi co nut dang sang")
+		g._close_overlay()
+	# dang chon cau tra loi, mo cai dat roi dong: phim van chon duoc
+	g.st["che"] = "truyen"
+	g.busy = true
+	var kq := [-1]
+	var hoi := func() -> void:
+		await g.say("BÀ LẢ", "Mai đi, hay hôm nay đi?")
+		kq[0] = await g.choose(["Mai.", "Hôm nay."])
+	hoi.call()
+	await cho(0.4)
+	await g._shot("thoai")
+	dat(g.tien.nut_bo.visible and not chon().size() > 0, "dang nghe thoai co nut Bo qua")
+	await g._tap(KEY_E)
+	await cho(0.5)
+	dat(g.dlg.visible and g.dlg_text.text.begins_with("Mai đi") and chon().size() == 2, "luc chon van thay cau hoi")
+	await g._shot("chon")
+	dat(chon()[-1].get_global_rect().end.y <= g.dlg.position.y, "  nut chon khong de len cau hoi")
+	await g._tap(KEY_ESCAPE)
+	await cho(0.2)
+	dat(g.overlay != null, "  mo cai dat giua luc chon")
+	await g._shot("cai_dat")
+	await g._tap(KEY_ESCAPE)
+	await cho(0.2)
+	dat(g.get_viewport().gui_get_focus_owner() == chon()[0], "dong cai dat: o chon sang lai")
+	await cho(0.3)
+	await g._tap(KEY_DOWN)
+	await g._tap(KEY_ENTER)
+	await cho(0.2)
+	dat(kq[0] == 1 and not g.dlg.visible, "chon duoc bang phim (%d)" % kq[0])
+	# bo qua ca doan, dung lai o cau chon; cau hoc vo van hien
+	var toi := [0]
+	kq[0] = -1
+	var doan := func() -> void:
+		for i in 6:
+			await g.say("BÀ LẢ", "Câu thử số %d." % i)
+			toi[0] = i + 1
+		kq[0] = await g.choose(["Ừ.", "Thôi."])
+		await g.say("BÀ LẢ", "Câu sau khi chọn.")
+		toi[0] = 7
+	doan.call()
+	await cho(0.4)
+	await g._bam(g.tien.nut_bo)
+	await cho(0.3)
+	dat(toi[0] == 6 and chon().size() == 2 and g.dlg_text.text == "Câu thử số 5.", "Bo qua: nhay toi cau chon (%d)" % toi[0])
+	await cho(0.3)
+	await g._tap(KEY_ENTER)
+	await cho(0.5)
+	dat(toi[0] == 6 and g.dlg.visible, "  sau cau chon thi lai doi bam")
+	await g._tap(KEY_X)
+	await cho(0.2)
+	dat(toi[0] == 7, "  phim X cung bo qua")
+	g.tien.bo = true
+	dat(not g.tien.luot("Học được môn Vật") and g.tien.luot("Ừ."), "  cau hoc vo khong bi bo qua")
+	g.tien.bo = false
+	# thoai da doc tu tua, cau moi van doi
+	g.tien.cd["tua"] = 1
+	toi[0] = 0
+	var hai := func() -> void:
+		await g.say("BÀ LẢ", "Câu chưa ai nghe.")
+		toi[0] = 1
+		await g.say("BÀ LẢ", "Câu chưa ai nghe.")
+		toi[0] = 2
+	hai.call()
+	await cho(1.5)
+	dat(toi[0] == 0, "tua: cau moi van doi bam")
+	await g._tap(KEY_E)
+	await cho(1.0)
+	dat(toi[0] == 2, "  cau da doc tu qua (%d)" % toi[0])
+	g.tien.cd["tua"] = 0
+	g.busy = false
+	# luu: file hong thi lay ban lan truoc
+	g.save_path = "user://test_choi.json"
+	g.st["cau"] = 77
+	g._save()
+	dat(g._load() and int(g.st["cau"]) == 77, "luu roi doc lai")
+	var f := FileAccess.open(g.save_path, FileAccess.WRITE)
+	f.store_string("{\"stage\": 4, \"par")
+	f.close()
+	dat(g._load() and int(g.st["cau"]) == 77, "file luu hong: lay ban lan choi truoc")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(g.save_path + ".cu"))
+	dat(not g._load(), "  khong con ban nao thi bao khong doc duoc")
+	day()
+	await vao("trangvuong")
+	# cai dat: doi, doc lai, gia tri la thi giu mac dinh
+	g._open_settings()
+	await cho(0.1)
+	await bam("Tiện ích")
+	await cho(0.1)
+	await g._shot("tien_ich")
+	dat(g.overlay.get_combined_minimum_size().y + g.overlay.position.y <= 268.0, "bang tien ich vua man")
+	await bam("45%")
+	dat(g.tien.cd["nguong"] == 60, "doi nguong an")
+	g._close_overlay()
+	g.tien.doc({"tien": {"an": 2.0, "toc": 1.5, "nguong": 999, "noi": "x"}})
+	dat(g.tien.cd["an"] == 2 and g.tien.cd["toc"] == 1.5 and g.tien.cd["nguong"] == 60, "doc cai dat, bo gia tri la")
+	g.tien.cd.merge({"an": 1, "nguong": 45, "noi": 1, "toc": 1.0, "bao": 1, "tua": 0}, true)
+	# do manh hon: the bao, bam deo ngay, da chuyen theo
+	g.st["che"] = "pl"
+	g.st["items"] = {"riu1": 1, "ao1": 1, "com1": 1}
+	g.st["wear"] = g.DO.DAU.duplicate()
+	g.st["kham"] = {"riu1": ["hoa1"]}
+	g._sum()
+	g.give("riu4")
+	await cho(0.6)
+	dat(g.tien.the.size() == 1 and g.tien.co_the(), "nhat do manh hon: hien the")
+	await g._shot("do_hon")
+	var hon: int = g.tien.the[0]["hon"]
+	var s0: int = g.pl.suc()
+	await g._cham(g.tien.THE.get_center() + Vector2(0, 14))
+	dat(g.st["wear"]["vu"] == "riu4" and g.st["kham"].get("riu4", []) == ["hoa1"] and not g.st["kham"].has("riu1"), "Deo ngay: deo va chuyen da sang")
+	dat(g.pl.suc() - s0 == hon and hon > 0, "  so tang bao dung: %d, that %d" % [hon, g.pl.suc() - s0])
+	dat(g.tien.the.is_empty(), "  the tat")
+	g.give("riu1")
+	dat(g.tien.the.is_empty(), "do yeu hon thi khong bao")
+	g.give("ao3" if g.DO.all.has("ao3") else "ao4")
+	await cho(0.2)
+	await g._cham(Vector2(g.tien.THE.end.x - 12, g.tien.THE.position.y + 12))
+	dat(g.tien.the.is_empty() and g.st["wear"]["ao"] == "ao1", "bam dau X: bo qua, khong deo")
+	# cham do
+	g.st["da"] = {}
+	g.st["vl"] = {}
+	g.st["trang"] = {}
+	g.st["items"] = {"riu1": 1, "ao1": 1, "com1": 1}
+	g.st["wear"] = g.DO.DAU.duplicate()
+	g.st["kham"] = {}
+	g._sum()
+	await cho(0.7)
+	dat(not g.tien.cham("vo") and not g.tien.cham("gui"), "khong co viec: khong cham do")
+	g.st["trang"] = {"hoa": 50}
+	g.st["da"] = {"hoa1": 1}
+	await cho(0.7)
+	dat(g.tien.cham("vo") and g.tien.cham("gui"), "du bi kip, co da: cham do o nut vo va nut gui")
+	await g._shot("cham_do")
+	# tu an: theo cai dat
+	g.busy = true
+	for x in [[1, false, false], [2, false, true], [0, true, false], [1, true, true]]:
+		g.tien.cd["an"] = x[0]
+		g.tien.an_t = 0.0
+		a.begin([["bdao"]])
+		g.tu.danh = x[1]
+		a.foes[0]["hp"] = 9999.0
+		a.foes[0]["stun"] = 9.0
+		a.allies.clear()
+		a.rice = 3
+		a.hero["hp"] = a.hero["max"] * 0.4
+		await cho(0.3)
+		dat((a.rice < 3) == x[2], "tu an che do %d, tu san %s: %s" % [x[0], x[1], "an" if x[2] else "khong an"])
+		a._end(false)
+	g.tu.tat()
+	g.tien.cd["an"] = 1
+	g.busy = false
+	g.auto = true
+
+func _tu_dong() -> void:
+	g.st["stage"] = 23
+	g.st["che"] = "pl"
+	# toc do: chi khi tu san, khong khi mo bang hay danh boss
+	await vao("nui", Vector2(300, 250))
+	g.tien.cd["toc"] = 2.0
+	dat(g.tien.nhip() == 1.0, "khong tu san: toc do thuong")
+	g.tu.danh = true
+	dat(g.tien.nhip() == 2.0, "tu san: nhanh gap doi")
+	await cho(0.3)
+	await g._shot("toc_do")
+	await g._cham(Vector2(61, 124))
+	dat(g.tien.cd["toc"] == 1.0, "bam nut doi toc do")
+	g.tien.cd["toc"] = 2.0
+	g._open_map()
+	dat(g.tien.nhip() == 1.0, "mo bang: ve toc do thuong")
+	await cho(0.1)
+	# ban do: chon vung roi tu chay toi
+	var n: Array = g.overlay.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text.ends_with(g.maps["lang"]["name"]))
+	await g._bam(n[0])
+	await cho(0.1)
+	await g._shot("chon_vung")
+	dat(g.overlay != null and g._nut("Đi nhanh") != null, "bam vung: hien hai cach di")
+	for r in g.NODES:                 # khung chon luon nam gon trong ban do, khong de len chinh no
+		if r != g.room:
+			g.tien.bang_vung(n[0].get_parent(), r)
+			var p: Control = n[0].get_parent().get_node("vung")
+			var k := Rect2(p.position, p.get_combined_minimum_size())
+			if not Rect2(0, 0, 440, 186).encloses(k):
+				dat(false, "khung chon tran: %s %s" % [r, k])
+			await g.get_tree().process_frame
+	g.tien.bang_vung(n[0].get_parent(), "lang")
+	await cho(0.1)
+	await bam("Tự chạy tới")
+	dat(g.tu.chay and g.nang.dan == "vung:lang" and g.overlay == null, "bat dau tu chay")
+	g.tu.danh = false
+	await cho(0.3)
+	await g._shot("chay_vung")
+	var t0: float = g.clock
+	while g.clock - t0 < 120.0 and g.room != "lang":
+		await g.get_tree().process_frame
+		if not g.busy:
+			g.packs.clear()
+	await cho(0.6)
+	dat(g.room == "lang" and not g.tu.chay and g.nang.dan == "", "toi Lang Giong thi dung (%d giay)" % (g.clock - t0))
+	# chay toi noi la noi chuyen; che do 2 thi noi xong chay tiep
+	for x in [[0, false], [1, false], [2, true]]:
+		g.st = g._new_state()
+		g.st["che"] = "pl"
+		g.st["stage"] = 3
+		g.tien.cd["noi"] = x[0]
+		await vao("nui", Vector2(420, 260))
+		g.nang.dan = ""
+		g.tu.bam_chay()
+		t0 = g.clock
+		while g.clock - t0 < 20.0 and int(g.st["stage"]) == 3 and (g.tu.chay or g.busy):
+			await g.get_tree().process_frame
+		await cho(0.5)
+		dat((int(g.st["stage"]) > 3) == (x[0] > 0) and g.tu.chay == x[1], "toi noi, che do %d: buoc %d, chay tiep %s" % [x[0], g.st["stage"], g.tu.chay])
+		g.tu.tat()
+	g.tien.cd["noi"] = 0
+	# tong ket buoi san
+	day()
+	g.st["stage"] = 23
+	g.st["che"] = "pl"
+	for o in g.DO.O:
+		for id in g.DO.all:
+			if g.DO.all[id]["o"] == o and g.DO.all[id]["cap"] == 4:
+				g.st["wear"][o] = id
+	await vao("rung")
+	g.packs = g.maps["rung"]["packs"].duplicate(true)
+	g.tien._thu = true
+	g.tu.bam_danh()
+	t0 = g.clock
+	while g.clock - t0 < 150.0 and (int(g.tien.phien.get("tran", 0)) < 4 or a.fighting):
+		await g.get_tree().process_frame
+		a.hero["hp"] = a.hero["max"]
+	var ph: Dictionary = g.tien.phien.duplicate(true)
+	await cho(0.3)
+	g.tu.bam_danh()
+	await cho(0.4)
+	await g._shot("tong_ket")
+	dat(g.overlay != null and g._nut("Săn tiếp") != null and int(ph.get("tran", 0)) >= 4 and int(ph["quai"]) >= 4 and ph["do"].size() >= 4, "tong ket: %s" % [ph])
+	await bam("Săn tiếp")
+	dat(g.overlay == null and g.tu.san, "san tiep")
+	g.tu.tat()
+	await cho(0.3)
+	dat(g.tien.phien.is_empty() and g.overlay == null, "san chua duoc tran nao: khong hien bang")
+
+func _anh() -> void:
+	g.troi.on = true
+	for che in ["pl", "truyen"]:
+		g.st["che"] = che
+		await vao("trangvuong")
+		await cho(2.6)
+		await g._shot("hud_" + che)
+		for x in [["ban_do", g._open_map], ["cai_dat", g._open_settings], ["doi", g._open_team], ["vo", g._open_vo], ["viec", g.nang.mo_viec], ["so", g._open_book], ["gui", g._open_bag]]:
+			x[1].call()
+			await cho(0.2)
+			await g._shot(x[0] + "_" + che)
+			g._close_overlay()
+	g.st["che"] = "truyen"
+	# chu dai nhat o dong muc tieu
+	var dai := ["", 0.0]
+	for s in 48:
+		g.st["stage"] = s
+		for r in g.maps:
+			g.room = r
+			for c in ["pl", "truyen"]:
+				g.st["che"] = c
+				g._update_goal()
+				var w: float = g.font.get_string_size(g.goal, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+				if w > 380.0:
+					print("  muc tieu dai ", int(w), " ", s, " ", g.goal)
+				if w > dai[1]:
+					dai = [g.goal, w]
+	print("  dai nhat ", dai)
+	g.st["stage"] = 44
+	await vao("trangvuong")
+	g.busy = true
+	g.fight([["quyhang", "quyhang", "quyhang"], ["quyhang"]])
+	await cho(0.7)
+	await g._shot("tran")
+	g._open_team()
+	await cho(0.2)
+	await g._shot("doi_tran")
+	g._close_overlay()
+	a._end(false)
+	await cho(0.3)
+	g.busy = false

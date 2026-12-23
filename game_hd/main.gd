@@ -22,6 +22,7 @@ var toasts: Array = []
 var nang = preload("res://nang.gd").new()      # kham da, che tao, bac vo, chi duong, ai su tich
 var cb = preload("res://can_bang.gd").new()    # moc suc manh, cap bac
 var tu = preload("res://tu.gd").new()          # tu chay, tu san quai
+var tien = preload("res://tien.gd").new()      # tien ich: tu an, tua thoai, bao do, tong ket...
 var loot_kind := "truyen"
 var sound_on := true
 var touch_only := false
@@ -72,6 +73,8 @@ func _ready() -> void:
 	tu.game = self
 	cb.game = self
 	pl.game = self
+	tien.game = self
+	Engine.time_scale = 1.0
 	font = ThemeDB.fallback_font
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--auto="):
@@ -126,6 +129,9 @@ func _player() -> void:
 			p.che = "pl"
 		elif a == "--lieu":
 			p.lieu = true
+		elif a == "--luoi":
+			p.luoi = true
+			tien.cd.merge({"noi": 2, "toc": 1.5, "an": 2}, true)
 		elif a == "--loan":
 			p.monkey = true
 		elif a.begins_with("--luu="):
@@ -299,6 +305,7 @@ func _build_ui() -> void:
 	lop.z_index = 5
 	lop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(lop)
+	tien.mo()
 	_doc_cai_dat()
 
 const TEN_KHAC := {"MẸ GIÓNG": "me", "GIÓNG": "me", "ĐỨA BÉ": "me", "THÁNH GIÓNG": "ren", "CỤ TỪ": "gia4", "ÔNG KHÁCH": "k1", "CHỊ KHÁCH": "k2", "ANH KHÁCH": "k3", "ÔNG BỤT": "butu"}
@@ -320,6 +327,11 @@ func noi(speaker: String, text: String, ngan := "") -> void:
 func say(speaker: String, text: String) -> void:
 	if st.get("che", "") == "pl":
 		return
+	noi_cuoi = [speaker, text, clock]
+	if tien.luot(text):
+		await get_tree().process_frame
+		noi_cuoi[2] = clock
+		return
 	dlg_name.text = speaker
 	dlg_text.text = text
 	dlg.visible = true
@@ -329,9 +341,11 @@ func say(speaker: String, text: String) -> void:
 			await _shot("thoai")
 		await get_tree().create_timer(0.02).timeout
 	else:
-		await advance
+		await tien.doi_bam(text)
 	dlg.visible = false
+	noi_cuoi[2] = clock
 
+var noi_cuoi := ["", "", -9.0]     # cau vua nghe: giu tren man hinh trong luc chon cau tra loi
 var dlg_at := 0
 var pick_at := 0
 var auto_picks: Array = []      # cau tra loi dat truoc cho bai thu
@@ -349,8 +363,14 @@ func choose(options: Array) -> int:
 		if i == 0:
 			b.grab_focus.call_deferred()
 	pick_at = int(clock * 1000.0)
-	choice_box.position.y = minf(110.0, 262.0 - 28.0 * options.size())      # danh sach dai thi day len cho du
-	lui = options.size() - 1 if options[-1] == "Quay lại" else -1
+	tien.bo = false
+	var nhac: bool = options.size() <= 3 and room != "" and st.get("che", "") != "pl" and clock - noi_cuoi[2] < 0.3
+	if nhac:
+		dlg_name.text = noi_cuoi[0]
+		dlg_text.text = noi_cuoi[1]
+		dlg.visible = true
+	choice_box.position.y = minf(110.0, (192.0 if nhac else 262.0) - 28.0 * options.size())      # danh sach dai thi day len cho du
+	lui = options.find("Quay lại")
 	var pick := 0
 	if auto:
 		await get_tree().create_timer(0.02).timeout
@@ -358,6 +378,8 @@ func choose(options: Array) -> int:
 	else:
 		pick = await chosen
 	lui = -1
+	if nhac:
+		dlg.visible = false
 	for c in choice_box.get_children():
 		c.queue_free()
 	return pick
@@ -373,6 +395,16 @@ func _notification(what: int) -> void:
 			Input.parse_input_event(e)
 	elif what == NOTIFICATION_APPLICATION_PAUSED and hud != null:
 		hud.release_all()
+		if room != "" and not auto:      # an nut Home: may co the tat game luc nao khong hay, luu ngay
+			_save()
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST and hud != null and room != "" and not auto:
+		_save()
+
+# dang mo bang ma co nut sang thi Tab bi giao dien lay mat: dong bang truoc
+func _input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_TAB and overlay != null:
+		_close_overlay()
+		get_viewport().set_input_as_handled()
 
 func _unhandled_input(e: InputEvent) -> void:
 	var ok := false
@@ -408,6 +440,15 @@ func _unhandled_input(e: InputEvent) -> void:
 			return
 		if key == KEY_N:
 			nang.mo_viec()
+			return
+		if key == KEY_X and overlay == null:
+			if dlg.visible:
+				tien.bo_qua()
+			elif hud.active():
+				tien.deo_ngay()
+			return
+		if key == KEY_B and hud.active() and not tien.nut().is_empty():
+			press("toc", false)
 			return
 		if key in [KEY_C, KEY_F] and hud.active():
 			press("chay" if key == KEY_C else "tu", false)
@@ -472,6 +513,9 @@ func press(id: String, down: bool) -> void:
 		"viec": nang.mo_viec()
 		"chay": tu.bam_chay()
 		"tu": tu.bam_danh()
+		"toc": tien.doi("toc")
+		"deo_ngay": tien.deo_ngay()
+		"boqua_do": tien.the.pop_front()
 
 # ---------- ban do ----------
 const LOOK := {"ba": ["Bà Lả", "ba"], "chim": ["Mỏ Vàng", "chim"], "suoi": ["Suối", ""], "manh": ["Mảnh đá xanh", "manh"], "coc": ["Cóc", "coc"], "cua": ["Cua", "cua"], "ong": ["Ong", "ong"],
@@ -792,6 +836,8 @@ func _down(a: Key, b: Key) -> float:
 
 func _process(dt: float) -> void:
 	clock += dt
+	Engine.time_scale = tien.nhip()
+	tien.nut_bo.visible = dlg.visible and tien.dang_doi and overlay == null
 	for t in toasts.duplicate():
 		t["t"] -= dt
 		if t["t"] <= 0.0:
@@ -811,6 +857,7 @@ func _process(dt: float) -> void:
 		else:
 			arena.move = Vector2(_down(KEY_D, KEY_RIGHT) - _down(KEY_A, KEY_LEFT), _down(KEY_S, KEY_DOWN) - _down(KEY_W, KEY_UP)) + hud.stick
 			arena.hold_atk = Input.is_physical_key_pressed(KEY_J) or hud.holding("danh")
+			tien.tick(minf(dt, 0.05))
 			tu.lai(minf(dt, 0.05))
 		notice[1] = maxf(0.0, notice[1] - dt)
 		troi.tick(minf(dt, 0.05))
@@ -953,10 +1000,13 @@ func _interact() -> void:
 	if t.is_empty():
 		return
 	busy = true
+	tien.bo = false
 	_chot()
 	await _talk(t["id"])
 	busy = false
 	_tha()
+	tien.ghi_da()
+	tien.noi_xong()
 
 func _stage(n: int) -> void:
 	if n > int(st["stage"]):
@@ -2672,6 +2722,7 @@ func fight(waves: Array, job := {}) -> bool:
 	elif big == "ke":              # canh ba, luc con ga trang gay
 		troi.set_hour(0.0)
 		troi.turn("quang", 200.0)
+	tien.bo = false
 	arena.begin(waves, job)
 	var won: bool = await arena.finished
 	if big == "han":
@@ -2716,6 +2767,7 @@ func fight(waves: Array, job := {}) -> bool:
 			for w in waves:
 				ha += w.size()
 			pl.cong("diet", ha)
+			tien.thang(waves)
 		nang.thu(waves, "boss" if waves.any(func(w: Array) -> bool: return w.any(func(k: String) -> bool: return HOI.has(k))) else loot_kind)
 	return won
 
@@ -2752,6 +2804,8 @@ func give(id: String) -> void:
 		lop.tren_man("do_quy", 1.5, {"id": id, "col": DO.MAU[DO.all[id]["cap"]]})
 	else:
 		sfx("nhat")
+	tien.ghi("do", id, 1)
+	tien.co_do(id)
 	_save()
 
 const HOI := {
@@ -3196,6 +3250,10 @@ func _close_overlay() -> void:
 		overlay.queue_free()
 		overlay = null
 		closed.emit()
+		for b in choice_box.get_children():      # dang chon cau do dang thi sang lai o dau, khong thi phim khong chon duoc nua
+			if not b.is_queued_for_deletion():
+				b.grab_focus.call_deferred()
+				break
 
 # ---------- gui (so nhan vat) ----------
 func _open_book() -> void:
@@ -3267,7 +3325,7 @@ func _open_map() -> void:
 			_rest()))
 		row.add_child(_label("Ngày %d · %s · %s" % [int(st["ngay"]), troi.phase(), troi.TIET[troi.id()]["ten"]], 9, Color("#9fe8c8")))
 		v.add_child(_label(troi.TIET[troi.id()]["luat"], 8, Color("#d8e8ff")))
-	v.add_child(_label("Bấm vào nơi đã tới để đi nhanh. Ô đỏ có ▶ là nơi nhiệm vụ đang cần tới.", 9))
+	v.add_child(_label("Bấm vào nơi đã tới để đi nhanh hoặc tự chạy tới. Ô đỏ có ▶ là nơi nhiệm vụ đang cần tới.", 9))
 	var pic := TextureRect.new()
 	pic.texture = art.spr["thegioi"]["tex"]
 	pic.stretch_mode = TextureRect.STRETCH_KEEP
@@ -3278,8 +3336,7 @@ func _open_map() -> void:
 		var known: bool = st["seen"].has(k)
 		var can: bool = not dich.is_empty() and dich[0] == k
 		var b := _button(("● " if k == room else ("▶ " if can else "")) + (maps[k]["name"] if known else "?"), func() -> void:
-			_close_overlay()
-			_jump(to))
+			tien.bang_vung(pic, to))
 		b.disabled = not known or k == room
 		b.add_theme_stylebox_override("disabled", _style(Color("#8a5a2c") if k == room else Color("#5a5060")))
 		b.add_theme_color_override("font_disabled_color", Color.WHITE)
@@ -3356,6 +3413,7 @@ func _fill_settings(from_title: bool) -> void:
 	bat.call("Âm thanh", sound_on, func() -> void: sound_on = not sound_on)
 	bat.call("Rung màn hình", shake_on, func() -> void: shake_on = not shake_on)
 	bat.call("Cần ảo", hud.pad_on, func() -> void: hud.pad_on = not hud.pad_on)
+	v.add_child(_button("Tiện ích: tự ăn, tự nói chuyện, tốc độ tự săn, tua thoại…", func() -> void: tien.bang(from_title)))
 	if from_title:
 		return
 	if not training:
@@ -3403,7 +3461,7 @@ func _ghi_cai_dat() -> void:
 		return
 	var f := FileAccess.open("user://cai_dat.json", FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"tieng": sound_on, "rung": shake_on, "can": hud.pad_on}))
+		f.store_string(JSON.stringify({"tieng": sound_on, "rung": shake_on, "can": hud.pad_on, "tien": tien.cd}))
 
 func _doc_cai_dat() -> void:
 	if auto or not FileAccess.file_exists("user://cai_dat.json"):
@@ -3413,28 +3471,46 @@ func _doc_cai_dat() -> void:
 		sound_on = bool(d.get("tieng", true))
 		shake_on = bool(d.get("rung", true))
 		hud.pad_on = bool(d.get("can", touch_only))
+		tien.doc(d)
 
 func _save() -> void:
 	if training:
 		return
 	if not chot.is_empty():        # dang giua cau chuyen: chi giu ban luc bat dau, de khong bao gio ket nua chung
-		var o := FileAccess.open(save_path, FileAccess.WRITE)
-		if o:
-			o.store_string(JSON.stringify(chot))
+		_ghi_luu(chot)
 		return
 	st["room"] = room
 	st["x"] = arena.hero["pos"].x
 	st["y"] = arena.hero["pos"].y
-	var f := FileAccess.open(save_path, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(st))
+	_ghi_luu(st)
+
+# ghi ra file tam roi moi thay file cu: may tat giua luc ghi thi van con ban cu nguyen ven
+func _ghi_luu(d: Dictionary) -> void:
+	var f := FileAccess.open(save_path + ".tam", FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(JSON.stringify(d))
+	var ok := f.get_error() == OK
+	f.close()
+	if ok:
+		DirAccess.rename_absolute(save_path + ".tam", save_path)
+
+func _doc_luu(p: String) -> Dictionary:
+	if not FileAccess.file_exists(p):
+		return {}
+	var j := JSON.new()
+	if j.parse(FileAccess.get_file_as_string(p)) != OK or typeof(j.data) != TYPE_DICTIONARY or not j.data.has("stage"):
+		return {}
+	return j.data
 
 func _load() -> bool:
-	if not FileAccess.file_exists(save_path):
-		return false
-	var d = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-	if typeof(d) != TYPE_DICTIONARY or not d.has("stage"):
-		return false
+	var d := _doc_luu(save_path)
+	if d.is_empty():               # file hong: lay ban cua lan choi truoc
+		d = _doc_luu(save_path + ".cu")
+		if d.is_empty():
+			return false
+	else:
+		DirAccess.copy_absolute(save_path, save_path + ".cu")
 	st = _new_state()
 	st["che"] = "truyen"          # file luu cu la che do cot truyen
 	st.merge(d, true)
@@ -3508,6 +3584,8 @@ func _title() -> void:
 		if pick == "Chơi mới":
 			var k := await choose(["Phiêu lưu: thoại ngắn, săn đồ, đánh boss", "Cốt truyện: đọc đủ lời thoại", "Quay lại"])
 			if k == 2:
+				continue
+			if not _doc_luu(save_path).is_empty() and await choose(["Quay lại", "Bỏ ván cũ, chơi lại từ đầu"]) == 0:
 				continue
 			che_moi = ["pl", "truyen"][k]
 			break
@@ -5921,6 +5999,10 @@ func _autotest() -> void:
 		return
 	if part.begins_with("tu"):
 		await preload("res://thu_tu.gd").new().chay(self, part)
+		_finish()
+		return
+	if part.begins_with("choi"):
+		await load("res://thu_choi.gd").new().chay(self, part)
 		_finish()
 		return
 	if part.begins_with("moi"):

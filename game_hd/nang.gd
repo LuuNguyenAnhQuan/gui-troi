@@ -105,6 +105,7 @@ func add(kho: String, id: String, k: int, show := true) -> void:
 		game.st[kho].erase(id)
 	if k > 0 and kho == "vl":
 		game.pl.cong("nhat", k, id)
+	game.tien.ghi(kho, id, k)
 	if k > 0 and show:
 		var ten := ten_cua(kho, id)
 		for d in drops:
@@ -341,6 +342,8 @@ func o_dau(id: String) -> String:
 	return ""
 
 func dich(gi := "chinh") -> Array:      # [vung, vat] hoac []
+	if gi.begins_with("vung:"):          # chon tren ban do
+		return [gi.substr(5), "vung"]
 	if gi.begins_with("ban:"):
 		return [] if co(gi.substr(4)) else [o_dau(gi.substr(4)), gi.substr(4)]
 	if gi.begins_with("ai:"):
@@ -414,6 +417,8 @@ func cho(r: String, id: String) -> Vector2:
 			if int(game.st["stage"]) >= int(p.get("min", 0)) and (gan == Vector2.INF or q.distance_to(game.arena.hero["pos"]) < gan.distance_to(game.arena.hero["pos"])):
 				gan = q
 		return gan
+	if id == "vung":
+		return Vector2(game.maps[r]["start"][0], game.maps[r]["start"][1])
 	if not game.maps[r]["spots"].has(id):
 		return Vector2.INF
 	var p: Array = game.maps[r]["spots"][id]
@@ -422,6 +427,8 @@ func cho(r: String, id: String) -> Vector2:
 func ten_dich(d: Array) -> String:
 	if d[1] == "bay":
 		return "bãi săn"
+	if d[1] == "vung":
+		return game.maps[d[0]]["name"]
 	return AI[d[1].substr(3)]["ten"] if d[1].begins_with("ai_") else game.LOOK[d[1]][0]
 
 # cac vung phai di qua, tinh ca vung dang dung

@@ -300,7 +300,7 @@ func _process(dt: float) -> void:
 	if game.thua > thua0:
 		thua0 = game.thua
 		if game.st["che"] == "pl": losses += 1; say("  THUA o " + game.room)
-	if game.dlg.visible:
+	if game.dlg.visible and game.choice_box.get_child_count() == 0:
 		go(Vector2.ZERO); key(KEY_J, false)
 		if game.dlg_text.text != seen_say:
 			seen_say = game.dlg_text.text
@@ -378,6 +378,9 @@ func walk(dt: float) -> void:
 			go(Vector2.ZERO)
 			sam()
 			return
+	if luoi:
+		_luoi(dt)
+		return
 	if stuck > 3.0: fail("Khoi di khong nhuc nhich o %s %s" % [game.room, me.round()])
 	var t := target()
 	if game.pl.bat():
@@ -411,6 +414,24 @@ func walk(dt: float) -> void:
 				go(route(th["pos"]) if me.distance_to(th["pos"]) > 34.0 else Vector2(th["pos"]) - me)
 			return
 	fail("khong thay %s o %s giai doan %d" % [t[1], t[0], last_stage])
+
+# --luoi: choi bang nut tu chay (C), tu san (F), deo do bang nut bao (X), tu noi chuyen; khong tu re toi nguoi phu
+var luoi := false
+var luoi_t := 0.0
+func _luoi(dt: float) -> void:
+	luoi_t -= dt
+	go(Vector2.ZERO)
+	if luoi_t > 0.0: return
+	luoi_t = 1.2
+	if not game.tien.the.is_empty() and game.tien.co_the(): tap(KEY_X); return
+	var s: int = game.st["stage"]
+	var yeu: bool = game.pl.bat() and game.pl.BOSS.has(s) and game.pl.suc() < game.pl.BOSS[s][1] and clock - goal_t < 300.0
+	if yeu and game.tu.co_bay():
+		if not game.tu.san: tap(KEY_F)
+	elif not game.tu.chay:
+		if not game._near().is_empty() and game.nang.dich("chinh") == [game.room, game._near()["id"]] and game.tien.cd["noi"] == 0: tap(KEY_E)
+		else: tap(KEY_C)
+	elif not game.tu.danh: tap(KEY_F)
 
 var t_begin := 0
 var slow := 4.0
@@ -571,7 +592,7 @@ func fight(_dt: float) -> void:
 
 # bam loan: moi phim, moi luc, ke ca Esc va nut tren man hinh
 var monkey := false
-const ALL := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_J, KEY_K, KEY_SPACE, KEY_E, KEY_ENTER, KEY_U, KEY_I, KEY_L, KEY_R, KEY_1, KEY_2, KEY_3, KEY_G, KEY_H, KEY_T, KEY_V, KEY_M, KEY_O, KEY_TAB, KEY_ESCAPE, KEY_DOWN, KEY_UP, KEY_LEFT, KEY_RIGHT]
+const ALL := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_J, KEY_K, KEY_SPACE, KEY_E, KEY_ENTER, KEY_U, KEY_I, KEY_L, KEY_R, KEY_1, KEY_2, KEY_3, KEY_G, KEY_H, KEY_T, KEY_V, KEY_M, KEY_O, KEY_TAB, KEY_F, KEY_C, KEY_N, KEY_X, KEY_B, KEY_ESCAPE, KEY_DOWN, KEY_UP, KEY_LEFT, KEY_RIGHT]
 var idle := 0.0
 var mashed := false
 func mash() -> void:
