@@ -513,3 +513,23 @@ func bang_tong() -> void:
 				deo_ngay()
 			game._close_overlay()))
 	dong.grab_focus.call_deferred()
+
+# ---------- cau chu theo may: dien thoai khong co phim, may tinh khong co nut NE ----------
+const CHAM := [["bấm 1 trong trận để gọi giúp", "trong trận bấm hình bạn ấy ở mép phải để gọi giúp"], [" (bấm T)", " (nút đội ở góc phải)"], ["Bấm T để", "Bấm nút đội ở góc phải để"],
+	["bấm U, I, L để tung chiêu", "bấm ba nút quanh nút đánh để tung chiêu"], ["bấm R ra tuyệt chiêu", "bấm nút tuyệt chiêu"], ["Bấm V để", "Bấm nút nắm đấm ở góc trên để"], ["Bấm Tab để đeo", "Mở gùi để đeo"],
+	["(ba người đầu là phím 1, 2, 3)", "(ba người đầu có nút gọi trong trận)"], ["Gọi bạn (1, 2, 3)", "Gọi bạn"], ["E: kể nốt    J: chém tiếp", "Nút hình nói: kể nốt    Nút rìu: chém tiếp"],
+	["chiêng bấm E", "chiêng, bấm nút trống"], ["trống bấm E để gõ", "trống, bấm nút trống để gõ"], ["bấm E", "bấm nút trống"],
+	[" (Tab)", ""], [" (M)", ""], [" (N)", ""], [" (V)", ""], [" (T)", ""]]
+const PHIM := [["bấm NÉ", "bấm K"], ["Bấm NÉ", "Bấm K"]]
+var _nho := {}
+
+func theo_may(s: String) -> String:
+	if _nho.has(s):
+		return _nho[s]
+	var r := s
+	for x in (CHAM if game.touch_only else PHIM):
+		r = r.replace(x[0], x[1])
+	if _nho.size() > 400:          # cau co so dem doi lien tuc
+		_nho.clear()
+	_nho[s] = r
+	return r

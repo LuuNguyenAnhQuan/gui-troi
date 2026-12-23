@@ -111,6 +111,7 @@ func _process(_dt: float) -> void:
 		release_all()
 
 func _text(p: Vector2, s: String, size := 9, c := Color.WHITE, center := false) -> void:
+	s = game.tien.theo_may(s)
 	if center:
 		p.x -= game.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x / 2.0
 	draw_string_outline(game.font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color("#1d1a26"))
@@ -166,7 +167,7 @@ func _sky() -> void:
 	if game.notice[1] > 0.0:
 		var c := Color("#9fe8c8")
 		c.a = minf(1.0, game.notice[1])
-		var s: String = game.notice[0]
+		var s: String = game.tien.theo_may(game.notice[0])
 		var y := 78.0
 		draw_multiline_string_outline(game.font, Vector2(7, y), s, HORIZONTAL_ALIGNMENT_LEFT, 250, 9, 3, 4, Color(Color("#1d1a26"), c.a))
 		draw_multiline_string(game.font, Vector2(7, y), s, HORIZONTAL_ALIGNMENT_LEFT, 250, 9, 3, c)

@@ -134,6 +134,7 @@ func _player() -> void:
 			tien.cd.merge({"noi": 2, "toc": 1.5, "an": 2}, true)
 		elif a == "--loan":
 			p.monkey = true
+			touch_only = true      # khong co nut thoat game de bam nham
 		elif a.begins_with("--luu="):
 			DirAccess.copy_absolute(a.substr(6), save_path)
 			p.plan = "Chơi tiếp"
@@ -226,14 +227,14 @@ func _style(bg: Color) -> StyleBoxFlat:
 
 func _label(text: String, size: int, col := Color("#efe3c6")) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = tien.theo_may(text)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
 	return l
 
 func _button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
-	b.text = text
+	b.text = tien.theo_may(text)
 	b.add_theme_font_size_override("font_size", 10)
 	b.add_theme_stylebox_override("normal", _style(Color("#2b3a67")))
 	b.add_theme_stylebox_override("hover", _style(Color("#43589a")))
@@ -320,7 +321,7 @@ func noi(speaker: String, text: String, ngan := "") -> void:
 		lop.hien("nhat_manh", arena.hero["pos"], 2.2)
 		sfx("goi")
 	if st.get("che", "") == "pl":
-		thoai.noi(speaker, ngan if ngan != "" else text)
+		thoai.noi(speaker, tien.theo_may(ngan if ngan != "" else text))
 	else:
 		await say(speaker, text)
 
@@ -328,6 +329,7 @@ func noi(speaker: String, text: String, ngan := "") -> void:
 func say(speaker: String, text: String) -> void:
 	if st.get("che", "") == "pl":
 		return
+	text = tien.theo_may(text)
 	noi_cuoi = [speaker, text, clock]
 	if tien.luot(text):
 		await get_tree().process_frame

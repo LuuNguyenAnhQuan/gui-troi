@@ -120,6 +120,25 @@ func _luat() -> void:
 	dat(g.dlg.size.y < 75.0, "  cau ngan thi khung thu lai (%d)" % g.dlg.size.y)
 	await g._tap(KEY_E)
 	await cho(0.3)
+	# dien thoai: khong cau nao con nhac phim; may tinh: khong nhac nut NE
+	for may in [true, false]:
+		g.touch_only = may
+		g.tien._nho.clear()
+		var sai: Array = []
+		var tim := RegEx.create_from_string("([Bb]ấm (E|V|K|J|R|T|G|H|U|N|M|Tab|1)(?=[ .,;:)]|$)|\\((Tab|[A-Z])\\)|1, 2, 3|\\bE:)" if may else "[Bb]ấm NÉ")
+		var trich := RegEx.create_from_string("\"([^\"]*)\"")
+		for f in ["main.gd", "arena.gd", "nang.gd", "phieuluu.gd", "tu.gd", "hud.gd", "viec6.gd", "viec7.gd", "viec8.gd", "troi.gd", "lop.gd"]:
+			var n := 0
+			for l in FileAccess.get_file_as_string("res://" + f).split("\n"):
+				n += 1
+				if l.contains("_check(") or l.contains("WASD") or l.contains("(phím") or not (l.contains(" ") and l.length() > 12):
+					continue
+				for m in trich.search_all(l):
+					if tim.search(g.tien.theo_may(m.get_string(1))) != null:
+						sai.append("%s:%d %s" % [f, n, m.get_string(1)])
+		dat(sai.is_empty(), "cau chu hop may %s: %s" % ["cam ung" if may else "tinh", sai])
+	g.touch_only = false
+	g.tien._nho.clear()
 	# bo qua ca doan, dung lai o cau chon; cau hoc vo van hien
 	var toi := [0]
 	kq[0] = -1

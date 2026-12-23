@@ -884,7 +884,7 @@ func eat() -> void:
 		game.sfx("goi")
 
 func pop(p: Vector2, s: String, c: Color, t := 0.7, size := 10) -> void:
-	pops.append({"pos": p, "s": s, "c": c, "t": t, "size": size})
+	pops.append({"pos": p, "s": game.tien.theo_may(s), "c": c, "t": t, "size": size})
 
 func _nearest(p: Vector2, lim: float, skip := false) -> Dictionary:
 	var best := {}
