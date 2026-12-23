@@ -281,6 +281,7 @@ func _build_ui() -> void:
 	dlg.add_child(v)
 	dlg.visible = false
 	dlg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dlg.resized.connect(func() -> void: dlg.position.y = 264.0 - dlg.size.y)      # cau ba dong thi khung cao len, khong tut xuong duoi man
 	ui.add_child(dlg)
 	fade = ColorRect.new()
 	fade.color = Color("#1d1a26")
@@ -335,6 +336,7 @@ func say(speaker: String, text: String) -> void:
 	dlg_name.text = speaker
 	dlg_text.text = text
 	dlg.visible = true
+	dlg.reset_size.call_deferred()
 	dlg_at = int(clock * 1000.0)
 	if auto:
 		if shot_n < 2 and speaker != "":
@@ -369,6 +371,16 @@ func choose(options: Array) -> int:
 		dlg_name.text = noi_cuoi[0]
 		dlg_text.text = noi_cuoi[1]
 		dlg.visible = true
+	var rong := 280.0
+	for o in options:                # cau dai thi khung rong ra hai ben, khong tran mep phai
+		rong = maxf(rong, font.get_string_size(o, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 14.0)
+	choice_box.custom_minimum_size.x = rong
+	choice_box.position.x = 240.0 - rong / 2.0
+	choice_box.reset_size.call_deferred()
+	if nhac:                         # nam ngay tren khung cau hoi, ke ca khi cau hoi ba dong
+		(func() -> void:
+			dlg.reset_size()
+			choice_box.position.y = minf(110.0, dlg.position.y - 29.0 * options.size())).call_deferred()
 	choice_box.position.y = minf(110.0, (192.0 if nhac else 262.0) - 28.0 * options.size())      # danh sach dai thi day len cho du
 	lui = options.find("Quay lại")
 	var pick := 0
@@ -3229,10 +3241,14 @@ func _mode() -> void:
 func _row(v: VBoxContainer, id: String, text: String) -> HBoxContainer:
 	var d: Dictionary = arena.FRIENDS[id]
 	var row := HBoxContainer.new()
-	var l := _label("  %s (%s)  %s" % [d["name"], d["he"], text], 10)
-	l.custom_minimum_size = Vector2(300, 0)
+	var c := VBoxContainer.new()
+	c.custom_minimum_size = Vector2(300, 0)
+	c.add_theme_constant_override("separation", -2)
+	c.add_child(_label("  %s (%s)" % [d["name"], d["he"]], 10))
+	var l := _label("   " + text, 8, Color("#cfc4ae"))
 	l.clip_text = true
-	row.add_child(l)
+	c.add_child(l)
+	row.add_child(c)
 	v.add_child(row)
 	return row
 

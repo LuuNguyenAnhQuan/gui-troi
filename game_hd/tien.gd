@@ -139,6 +139,7 @@ func mo() -> void:                 # goi mot lan khi dung giao dien
 	nut_bo.focus_mode = Control.FOCUS_NONE
 	nut_bo.visible = false
 	game.ui.add_child(nut_bo)
+	game.dlg.resized.connect(func() -> void: nut_bo.position.y = 238.0 - game.dlg.size.y)
 	if game.auto:                  # bai thu cu tu bam noi chuyen
 		cd["noi"] = 0
 		return

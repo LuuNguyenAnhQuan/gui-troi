@@ -102,6 +102,24 @@ func _luat() -> void:
 	await g._tap(KEY_ENTER)
 	await cho(0.2)
 	dat(kq[0] == 1 and not g.dlg.visible, "chon duoc bang phim (%d)" % kq[0])
+	# cau ba dong va cau chon dai nhat: van nam gon trong man
+	var dai := func() -> void:
+		await g.say("BÀ LẢ", "Ba ngọn đèn trên ba cây dầu. Phe đào ao tới tắt đèn: đuổi họ ra. Đèn nào tắt thì tới gốc cây đứng một nhịp cho sáng lại. Càng nhiều đèn sáng, họ càng tin là sao Mai.")
+		await g.choose([g.HOI["congcong"]["dung"]] + g.HOI["congcong"]["sai"])
+		await g.say("BÀ LẢ", "Ngắn.")
+	dai.call()
+	await cho(0.4)
+	dat(g.dlg.get_global_rect().end.y <= 268.0 and g.dlg_text.get_visible_line_count() == 3, "thoai ba dong khong tut khoi man")
+	await g._shot("ba_dong")
+	await g._tap(KEY_E)
+	await cho(0.5)
+	dat(chon().all(func(b: Control) -> bool: return Rect2(0, 0, 480, g.dlg.position.y).encloses(b.get_global_rect())), "cau chon dai nam gon trong man")
+	await g._shot("chon_dai")
+	await g._tap(KEY_ENTER)
+	await cho(0.4)
+	dat(g.dlg.size.y < 75.0, "  cau ngan thi khung thu lai (%d)" % g.dlg.size.y)
+	await g._tap(KEY_E)
+	await cho(0.3)
 	# bo qua ca doan, dung lai o cau chon; cau hoc vo van hien
 	var toi := [0]
 	kq[0] = -1
@@ -343,6 +361,7 @@ func _anh() -> void:
 				if w > dai[1]:
 					dai = [g.goal, w]
 	print("  dai nhat ", dai)
+	_soi_chu()
 	g.st["stage"] = 44
 	await vao("trangvuong")
 	g.busy = true
@@ -356,3 +375,33 @@ func _anh() -> void:
 	a._end(false)
 	await cho(0.3)
 	g.busy = false
+
+# moi cau chon, moi cau thoai trong ma nguon: khong duoc rong qua khung
+func _soi_chu() -> void:
+	var r := RegEx.create_from_string("choose\\(\\[(.*?)\\]\\)")
+	var c := RegEx.create_from_string("\"([^\"]*)\"")
+	var n := 0
+	for f in ["main.gd", "nang.gd", "phieuluu.gd"]:
+		for l in FileAccess.get_file_as_string("res://" + f).split("\n"):
+			for m in r.search_all(l):
+				for x in c.search_all(m.get_string(1)):
+					n += 1
+					var w: float = g.font.get_string_size(x.get_string(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+					if w > 352.0:
+						print("  cau chon rong ", int(w), ": ", x.get_string(1))
+			if l.contains(" say(") or l.contains(" noi("):
+				var cc := c.search_all(l)
+				if cc.size() >= 2:
+					var t: String = cc[1].get_string(1)
+					if g.font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, 428, 11).y > 34.0:
+						print("  thoai 3 dong: ", t)
+	for k in a.FRIENDS:
+		var d: Dictionary = a.FRIENDS[k]
+		var t := "   %s: %s" % [d["call"], d["info"]]
+		if g.font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x > 300.0:
+			print("  ban dai: ", t)
+	for k in g.HOI:
+		for t in [g.HOI[k]["dung"]] + g.HOI[k]["sai"]:
+			if g.font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x > 352.0:
+				print("  tra loi rong: ", t)
+	print("  da soi ", n, " cau chon")

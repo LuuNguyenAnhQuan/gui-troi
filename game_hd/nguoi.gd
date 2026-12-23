@@ -101,6 +101,7 @@ func route(to: Vector2) -> Vector2:
 						if not astar.is_point_solid(w): return w
 			return q
 		path = astar.get_point_path(c.call(me), c.call(to), true)
+		if path.size() > 1 and me.distance_to(path[1]) < path[0].distance_to(path[1]) + 4.0: path.remove_at(0)      # khoi quay lai tam o dang dung
 		for i in path.size(): path[i] = path[i].clamp(a.ROOM.position, a.ROOM.end)      # mep san bi khoa: diem ngoai mep thi khong toi duoc
 	while path.size() > 1 and me.distance_to(path[0]) < 6.0: path.remove_at(0)
 	if path.is_empty():
@@ -315,6 +316,10 @@ func _process(dt: float) -> void:
 		go(Vector2.ZERO); key(KEY_J, false)
 		if wait < 0.0: answer_choice()
 		return
+	if luoi and game.overlay != null and wait < 0.0:      # bang tong ket buoi san tu hien: xem roi dong
+		say("  bang: %s" % " | ".join(game.overlay.find_children("*", "Label", true, false).slice(0, 2).map(func(x: Label) -> String: return x.text)))
+		tap(KEY_ENTER)
+		wait = 1.0
 	if game.room == "" or game.overlay != null: go(Vector2.ZERO); return
 	var me0: Vector2 = a.hero["pos"]
 	stuck = stuck + dt if me0.distance_to(last) < 20.0 * dt and (keys.get(KEY_A) or keys.get(KEY_D) or keys.get(KEY_W) or keys.get(KEY_S)) else 0.0
