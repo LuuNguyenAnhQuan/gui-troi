@@ -390,3 +390,8 @@ func ve_dau(c: CanvasItem) -> void:
 	for i in 22:
 		var t := fposmod(h(i) + tg * (0.05 + 0.05 * h(i, 1.0)), 1.0)
 		hat(c, "lua" if i % 3 else "sao", Vector2(480.0 * h(i, 2.0) + sin(tg + i) * 10.0, 280.0 - 260.0 * t), sin(tg + i) * 0.5, 0.6 + 0.5 * h(i, 3.0), Color(1, 0.8, 0.45, 0.55 * sin(PI * t)))
+
+func nhat_len(e: Dictionary, k: float) -> void:      # vat roi vua vao gui: vai hat sang bay len vai
+	for i in 5:
+		var a: float = TAU * i / 5.0 + e["pos"].x
+		hat(game.arena, "sao", Vector2(game.arena.hero["pos"]) + Vector2(cos(a) * 9.0 * (1.0 - k), -4.0 - 20.0 * k + sin(a) * 4.0), a + k * 4.0, 0.9 * (1.0 - k), Color(e["col"], 1.0 - k))

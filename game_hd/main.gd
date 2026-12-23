@@ -22,6 +22,8 @@ var toasts: Array = []
 var nang = preload("res://nang.gd").new()      # kham da, che tao, bac vo, chi duong, ai su tich
 var cb = preload("res://can_bang.gd").new()    # moc suc manh, cap bac
 var tu = preload("res://tu.gd").new()          # tu chay, tu san quai
+var rot = preload("res://rot.gd").new()        # do roi ra dat
+var tui = preload("res://tui.gd").new()        # giao dien tui do
 var loot_kind := "truyen"
 var sound_on := true
 var touch_only := false
@@ -72,11 +74,14 @@ func _ready() -> void:
 	tu.game = self
 	cb.game = self
 	pl.game = self
+	rot.game = self
+	tui.game = self
 	font = ThemeDB.fallback_font
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--auto="):
 			auto = true
 			shot_dir = a.substr(7)
+			rot.bat_ta = false      # bai thu: khong de may rui chen tinh anh vao
 		elif a.begins_with("--part="):
 			part = a.substr(7)
 		elif a == "--che=pl":
@@ -800,6 +805,8 @@ func _process(dt: float) -> void:
 		t["t"] -= dt
 		if t["t"] <= 0.0:
 			nang.drops.erase(t)
+	if overlay == null:
+		rot.buoc(minf(dt, 0.05))
 	var play: bool = room != "" and overlay == null and not dlg.visible and not arena.hoi
 	hud.visible = play
 	nut_dung.visible = room != "" and overlay == null and not play and not auto and fade.modulate.a < 0.05
@@ -2672,8 +2679,12 @@ func fight(waves: Array, job := {}) -> bool:
 	elif big == "ke":              # canh ba, luc con ga trang gay
 		troi.set_hour(0.0)
 		troi.turn("quang", 200.0)
+	var la_boss: bool = waves.any(func(w: Array) -> bool: return w.any(func(k: String) -> bool: return HOI.has(k)))
+	rot.vao(waves, "boss" if la_boss else loot_kind, not la_boss)
 	arena.begin(waves, job)
 	var won: bool = await arena.finished
+	if not won or training:
+		rot.ket(false)
 	if big == "han":
 		troi.turn("mua" if won else "nang", 120.0)
 	elif won and troi.on and not training and (big == "ke" or waves.any(func(w: Array) -> bool: return w.has("chan"))):
@@ -2702,21 +2713,22 @@ func fight(waves: Array, job := {}) -> bool:
 		await noi("", "Khôi ngã. Nghỉ một lát rồi thử lại.")
 	elif not training:
 		if waves.any(func(w: Array) -> bool: return w.has("han")):
-			give("riu4")
+			rot.ket(true, [{"loai": "do", "id": "riu4", "n": 1}])
 		elif waves.any(func(w: Array) -> bool: return w.has("ke")):
-			give("to4")
+			rot.ket(true, [{"loai": "do", "id": "to4", "n": 1}])
 		elif waves.any(func(w: Array) -> bool: return w.has("chan") or w.has("cocyem") or w.has("chudong") or w.has("congcong") or w.has("loiphong") or w.has("hoabi")):
-			loot("boss")
+			rot.ket(true, [{"loai": "do", "kieu": "boss"}])
 		elif waves.any(func(w: Array) -> bool: return w.has("dbang")):
-			give("nieu4")
+			rot.ket(true, [{"loai": "do", "id": "nieu4", "n": 1}])
 		else:
-			loot(loot_kind)
+			rot.ket(true)
 		if loot_kind == "bay":
 			var ha := 0
 			for w in waves:
 				ha += w.size()
 			pl.cong("diet", ha)
-		nang.thu(waves, "boss" if waves.any(func(w: Array) -> bool: return w.any(func(k: String) -> bool: return HOI.has(k))) else loot_kind)
+		nang.nhac()
+		_save()
 	return won
 
 # ---------- vat pham ----------
@@ -2743,16 +2755,22 @@ func _sum() -> void:
 		arena.refresh()
 
 func give(id: String) -> void:
+	nhap_do(id)
+	bao_do(id, DO.all[id]["cap"] >= 3)
+	if DO.all[id]["cap"] < 3:
+		sfx("nhat")
+	_save()
+
+func nhap_do(id: String) -> void:         # ghi vao gui
 	st["items"][id] = int(st["items"].get(id, 0)) + 1
 	st["xui"] = 0 if DO.all[id]["cap"] >= 3 else int(st["xui"]) + 1
+
+func bao_do(id: String, lon: bool) -> void:      # bang ten mon; lon: them cot sang giua man
 	toasts.append({"id": id, "t": 3.5})
 	if toasts.size() > 3:
 		toasts.pop_front()
-	if DO.all[id]["cap"] >= 3:
+	if lon:
 		lop.tren_man("do_quy", 1.5, {"id": id, "col": DO.MAU[DO.all[id]["cap"]]})
-	else:
-		sfx("nhat")
-	_save()
 
 const HOI := {
 	"han": {"hoi": "Ba năm ta đốt đồng mà chẳng ai lên hỏi ta một câu. Rồi sao nữa?", "dung": "Rồi có con cóc lên hỏi, và mưa về đồng.", "sai": ["Rồi ngươi đốt nốt cả trời.", "Rồi ai cũng bỏ làng mà đi."],
@@ -5921,6 +5939,10 @@ func _autotest() -> void:
 		return
 	if part.begins_with("tu"):
 		await preload("res://thu_tu.gd").new().chay(self, part)
+		_finish()
+		return
+	if part.begins_with("rot") or part.begins_with("tui"):
+		await load("res://thu_rot.gd").new().chay(self, part)
 		_finish()
 		return
 	if part.begins_with("moi"):

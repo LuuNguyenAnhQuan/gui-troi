@@ -106,15 +106,18 @@ func add(kho: String, id: String, k: int, show := true) -> void:
 	if k > 0 and kho == "vl":
 		game.pl.cong("nhat", k, id)
 	if k > 0 and show:
-		var ten := ten_cua(kho, id)
-		for d in drops:
-			if d["ten"] == ten:
-				d["n"] += k
-				d["t"] = 4.5
-				return
-		drops.append({"icon": hinh(kho, id), "ten": ten, "n": k, "t": 4.5})
-		if drops.size() > 5:
-			drops.pop_front()
+		bao(kho, id, k)
+
+func bao(kho: String, id: String, k: int) -> void:      # dong "+2 Go Tre" o canh phai
+	var ten := ten_cua(kho, id)
+	for d in drops:
+		if d["ten"] == ten:
+			d["n"] += k
+			d["t"] = 4.5
+			return
+	drops.append({"icon": hinh(kho, id), "ten": ten, "n": k, "t": 4.5})
+	if drops.size() > 5:
+		drops.pop_front()
 
 func ten_cua(kho: String, id: String) -> String:
 	match kho:
@@ -254,42 +257,18 @@ func doi_cau() -> bool:
 	_xong("goi")
 	return true
 
-# ---------- vat roi sau tran ----------
-func thu(waves: Array, kieu: String) -> void:      # kieu: bay | truyen | boss
-	var dem := {}
-	var ds: Array = []
-	for w in waves:
-		for k in w:
-			ds.append(k)
-	if ds.is_empty():               # viec khong co quai (hai co, dua thu) van co phan
-		ds.append("gianhan")
-	for k in ds:
-		var vl := "da"
-		for v in TU:
-			if TU[v].has(k):
-				vl = v
-		dem[vl] = dem.get(vl, 0.0) + (4.0 if kieu == "boss" else 0.7)
-	for v in dem:
-		add("vl", v, ceili(dem[v]))
-	if kieu == "boss" or randf() < (0.45 if kieu == "bay" else 0.75):
-		var he: String = game.arena.FOES[ds.pick_random()]["he"]
-		var m: String = DA.keys().filter(func(x: String) -> bool: return DA[x]["he"] == he)[0] if randf() < 0.5 else DA.keys().pick_random()
-		add("da", m + ("2" if kieu == "boss" or randf() < 0.1 else "1"), 2 if kieu == "boss" else 1)
-	if kieu == "boss":
-		add("vl", "hon", 2)
-	if not game.st["vo"].is_empty() and (kieu != "bay" or randf() < 0.5):
-		trang({"bay": 1, "truyen": 2, "boss": 4}[kieu])
+# ---------- vat roi sau tran: ban tinh o rot.gd ----------
+func thu(waves: Array, kieu: String) -> void:      # kieu: bay | truyen | boss; cong thang vao gui, khong roi ra dat
+	for p in game.rot.tinh(waves, kieu, false):
+		for x in p["mon"]:
+			add(x["loai"], x["id"], x["n"])
 	nhac()
 	game._save()
 
 func trang(k: int) -> void:
-	var m: String = game.st["mon"] if randf() < 0.7 else game.st["vo"].pick_random()
-	if bac(m) == 3:                    # mon da toi dinh thi trang roi sang mon con hoc duoc
-		var con: Array = game.st["vo"].filter(func(x: String) -> bool: return bac(x) < 3)
-		if con.is_empty():
-			return
-		m = con.pick_random()
-	add("trang", m, k)
+	var x: Dictionary = game.rot.trang(k)
+	if not x.is_empty():
+		add("trang", x["id"], k)
 
 # nhac mot lan cho moi thu moi co
 func nhac() -> void:
