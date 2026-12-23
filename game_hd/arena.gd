@@ -472,6 +472,7 @@ func _spawn(k: String, p: Vector2) -> void:
 	f["hp"] = float(f["hp"])
 	if k == "thu5":                 # nam mau, nam he
 		f["he"] = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"].pick_random()
+	game.rot.sinh(f)
 	foes.append(f)
 	game.lop.hien("hien_quai", p, 0.55, {"r": minf(f["r"], 30.0), "col": MAU_HE[f["he"]]})
 
@@ -1598,6 +1599,7 @@ func _hurt(f: Dictionary, dmg: float, he: String, knock: Vector2) -> void:
 		return
 	if f["hp"] <= 0.0:
 		foes.erase(f)
+		game.rot.ha(f)
 		if job.get("kind", "") == "lo":
 			v6.roi_da(f)
 		elif job.get("kind", "") == "chin":
@@ -1644,6 +1646,7 @@ func can_tell() -> Dictionary:
 
 func _tell(f: Dictionary) -> void:
 	foes.erase(f)
+	game.rot.ha(f)
 	told += 1
 	stats["ke"] = stats.get("ke", 0) + 1
 	hero["db"].erase("via")
@@ -1678,6 +1681,7 @@ func answer(f: Dictionary, right: bool) -> void:
 	f.erase("quy")
 	if right:
 		foes.erase(f)
+		game.rot.cuoi = f["pos"]
 		_sig("k_noi", f["pos"], 90.0, 1.2)
 		game.lop.hien("hoa_giai", f["pos"], 2.4, {"kind": f["kind"]})
 		return
@@ -3330,6 +3334,7 @@ func _draw() -> void:
 	if job.get("kind", "") == "sap":
 		order.append([job["ban"].y + 9.0, "b", job["ban"]])
 	order.append([hero["pos"].y + 9.0, "h", hero])
+	game.rot.xep(order)
 	order.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
 	for o in order:
 		match o[1]:
@@ -3348,6 +3353,7 @@ func _draw() -> void:
 			"a": _draw_ally(o[2])
 			"f": _draw_foe(o[2])
 			"h": _draw_hero()
+			"roi": game.rot.ve(self, o[2])
 	_ten_khoi()
 	for e in fx:
 		if e["kind"] == "rieng":
@@ -3359,6 +3365,7 @@ func _draw() -> void:
 		v6.ve_tren()
 		v7.ve_tren()
 		v8.ve_tren()
+	game.rot.ve_ten(self)
 	game.nang.ve_mui(self)
 	for g in guests:
 		draw_circle(g["pos"], 24.0, Color(1, 0.95, 0.6, 0.35 * minf(1.0, g["t"])))
@@ -3608,7 +3615,9 @@ func _draw_foe(f: Dictionary) -> void:
 		for i in 5:
 			hu.spr("da", p + Vector2((i - 2) * 6.0, 4.0 - absf(i - 2) * -1.5 + sin(clock * 20.0 + i)), i, 1.3, Color("#d8a070"))
 	else:
-		game.art.draw(self, hinh, p + Vector2(0, r * 0.85 + 2.0 - lift), int(clock * (7.0 if human else 5.0) + f["side"]), row, v.x < 0.0 and row != 2 and (not human or row == 1), f["flash"] > 0.0, f.get("to", 1.35 if f["kind"] in ["hoabi", "hoabi2"] else 1.0), tint)
+		if f.has("ta"):
+			game.rot.ve_vien(self, f, hinh, p + Vector2(0, r * 0.85 + 2.0 - lift), int(clock * (7.0 if human else 5.0) + f["side"]), row, v.x < 0.0 and row != 2 and (not human or row == 1))
+		game.art.draw(self, hinh, p + Vector2(0, r * 0.85 + 2.0 - lift), int(clock * (7.0 if human else 5.0) + f["side"]), row, v.x < 0.0 and row != 2 and (not human or row == 1), f["flash"] > 0.0, f.get("to", f.get("ta", 1.35 if f["kind"] in ["hoabi", "hoabi2"] else 1.0)), tint)
 	if f.has("khien") and f["stun"] <= 0.0 and f["state"] != "rest":
 		var a := v.angle()
 		draw_arc(p, 14.0, a - 0.8, a + 0.8, 10, Color("#5a3a1c"), 6.0)

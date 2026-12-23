@@ -375,7 +375,7 @@ func _draw() -> void:
 		var al := clampf(t["t"], 0.0, 1.0)
 		var s := "+%d %s" % [t["n"], t["ten"]]
 		var w: float = game.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 24.0
-		var r := Rect2(476.0 - w, 44 + i * 19, w, 17)
+		var r := Rect2(476.0 - w, 44 + game.toasts.size() * 26 + i * 19, w, 17)
 		draw_rect(r, Color(0.11, 0.1, 0.15, 0.8 * al))
 		draw_texture_rect(game.art.spr[t["icon"]]["tex"], Rect2(r.position + Vector2(1, 0), Vector2(17, 17)), false, Color(1, 1, 1, al))
 		draw_string(game.font, r.position + Vector2(20, 12), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(Color("#ffe9a8"), al))
@@ -385,13 +385,15 @@ func _draw() -> void:
 		var d: Dictionary = game.DO.all[t["id"]]
 		var c: Color = game.DO.MAU[d["cap"]]
 		var a1 := clampf(t["t"], 0.0, 1.0)
-		var w: float = maxf(120.0, game.font.get_string_size(d["ten"], HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 40.0)
-		var r := Rect2(240 - w / 2.0, 74 + i * 34, w, 30)
-		draw_rect(r.grow(2), Color(c, a1))
+		var vao := 1.0 - clampf((t["t"] - 3.3) * 5.0, 0.0, 1.0)      # truot tu mep phai vao, khong che giua man
+		var w: float = maxf(96.0, game.font.get_string_size(d["ten"], HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 34.0)
+		var r := Rect2(476.0 - w + (1.0 - vao) * 60.0, 44 + i * 26, w, 23)
+		draw_rect(r.grow(1), Color(c, a1))
 		draw_rect(r, Color(game.DO.NEN[d["cap"]], a1))
-		draw_texture_rect(game.art.spr["vp_" + t["id"]]["tex"], Rect2(r.position + Vector2(4, 4), Vector2(22, 22)), false, Color(1, 1, 1, a1))
-		draw_string(game.font, r.position + Vector2(31, 14), d["ten"], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(c, a1))
-		draw_string(game.font, r.position + Vector2(31, 25), "%s · %s" % [game.DO.CAP[d["cap"]], game.DO.TEN_O[d["o"]]], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 1, 1, a1))
+		draw_rect(Rect2(r.position, Vector2(3, 23)), Color(c, a1))
+		draw_texture_rect(game.art.spr["vp_" + t["id"]]["tex"], Rect2(r.position + Vector2(5, 1), Vector2(22, 22)), false, Color(1, 1, 1, a1))
+		draw_string(game.font, r.position + Vector2(30, 11), d["ten"], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(c, a1))
+		draw_string(game.font, r.position + Vector2(30, 20), "%s · %s" % [game.DO.CAP[d["cap"]], game.DO.TEN_O[d["o"]]], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 1, 1, a1))
 	if a.fighting and not a.can_tell().is_empty() and int(game.st["cau"]) < 6 and not game.training:
 		_text(Vector2(258, 200), "E: kể nốt    J: chém tiếp", 10, Color("#ffe9a8"), true)
 	if pad_on:
