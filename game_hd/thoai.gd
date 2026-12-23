@@ -65,8 +65,10 @@ func _process(dt: float) -> void:
 	queue_redraw()
 
 func _khung(r: Rect2, nen: Color, vien: Color, al: float) -> void:
-	draw_rect(r.grow(1.5), Color(vien, al))
-	draw_rect(r, Color(nen, al * 0.96))
+	var s: StyleBoxTexture = game.gdn.khung_san("gd_giay" if nen.v > 0.6 else "gd_den")
+	s.modulate_color = Color(1, 1, 1, al)
+	draw_style_box(s, r.grow(3.0))
+	s.modulate_color = Color.WHITE
 
 func _chu(p: Vector2, s: String, w: float, co: int, mau: Color) -> void:
 	draw_multiline_string(game.font, p + Vector2(0, game.font.get_ascent(co)), s, HORIZONTAL_ALIGNMENT_LEFT, w, co, -1, mau)

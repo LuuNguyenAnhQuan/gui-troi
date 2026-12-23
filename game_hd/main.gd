@@ -22,6 +22,10 @@ var toasts: Array = []
 var nang = preload("res://nang.gd").new()      # kham da, che tao, bac vo, chi duong, ai su tich
 var cb = preload("res://can_bang.gd").new()    # moc suc manh, cap bac
 var tu = preload("res://tu.gd").new()          # tu chay, tu san quai
+var gdn = preload("res://giaodien.gd").new()   # bo da giao dien, khung thoai, chuyen canh
+var nhac = preload("res://nhac.gd").new()      # nhac nen
+var canh = preload("res://canh.gd").new()      # nuoc chay, co lay, khoi bep, chim, bong may
+var dau                          # man_dau.gd: man hinh dau
 var loot_kind := "truyen"
 var sound_on := true
 var touch_only := false
@@ -98,8 +102,14 @@ func _ready() -> void:
 	troi.game = self
 	troi.on = not auto or part == "troi"      # cac bai thu cu chay trong troi quang
 	add_child(troi)
+	gdn.game = self
+	nhac.game = self
+	canh.game = self
 	_build_ui()
 	_build_sounds()
+	add_child(nhac)
+	add_child(gdn)
+	canh.dung()
 	if auto:
 		_autotest()
 	else:
@@ -216,6 +226,8 @@ func _style(bg: Color) -> StyleBoxFlat:
 	s.set_border_width_all(1)
 	s.set_corner_radius_all(3)
 	s.set_content_margin_all(5)
+	s.shadow_color = Color(0.05, 0.03, 0.09, 0.6)
+	s.shadow_size = 1
 	return s
 
 func _label(text: String, size: int, col := Color("#efe3c6")) -> Label:
@@ -229,10 +241,7 @@ func _button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.add_theme_font_size_override("font_size", 10)
-	b.add_theme_stylebox_override("normal", _style(Color("#2b3a67")))
-	b.add_theme_stylebox_override("hover", _style(Color("#43589a")))
-	b.add_theme_stylebox_override("focus", _style(Color("#43589a")))
-	b.add_theme_stylebox_override("pressed", _style(Color("#8c6a3f")))
+	gdn.nut(b)
 	b.pressed.connect(cb)
 	return b
 
@@ -262,11 +271,10 @@ func _build_ui() -> void:
 	thoai.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(thoai)
 	dlg = PanelContainer.new()
-	dlg.add_theme_stylebox_override("panel", _style(Color(0.08, 0.07, 0.1, 0.95)))
 	dlg.position = Vector2(20, 196)
 	dlg.custom_minimum_size = Vector2(440, 68)
 	var v := VBoxContainer.new()
-	dlg_name = _label("", 10, Color("#e0b04a"))
+	dlg_name = _label("", 10, Color("#ffe9a8"))
 	dlg_text = _label("", 11)
 	dlg_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dlg_text.custom_minimum_size = Vector2(428, 34)
@@ -299,6 +307,11 @@ func _build_ui() -> void:
 	lop.z_index = 5
 	lop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(lop)
+	gdn.dung()
+	dau = preload("res://man_dau.gd").new()
+	dau.game = self
+	ui.add_child(dau)
+	ui.move_child(dau, 0)
 	_doc_cai_dat()
 
 const TEN_KHAC := {"MẸ GIÓNG": "me", "GIÓNG": "me", "ĐỨA BÉ": "me", "THÁNH GIÓNG": "ren", "CỤ TỪ": "gia4", "ÔNG KHÁCH": "k1", "CHỊ KHÁCH": "k2", "ANH KHÁCH": "k3", "ÔNG BỤT": "butu"}
@@ -323,6 +336,7 @@ func say(speaker: String, text: String) -> void:
 	dlg_name.text = speaker
 	dlg_text.text = text
 	dlg.visible = true
+	gdn.bat_dau()
 	dlg_at = int(clock * 1000.0)
 	if auto:
 		if shot_n < 2 and speaker != "":
@@ -350,6 +364,12 @@ func choose(options: Array) -> int:
 			b.grab_focus.call_deferred()
 	pick_at = int(clock * 1000.0)
 	choice_box.position.y = minf(110.0, 262.0 - 28.0 * options.size())      # danh sach dai thi day len cho du
+	if room == "":
+		dau.xep(choice_box, options)
+	else:
+		choice_box.custom_minimum_size = Vector2(280, 0)
+		choice_box.size.x = 280
+		choice_box.position.x = 100
 	lui = options.size() - 1 if options[-1] == "Quay lại" else -1
 	var pick := 0
 	if auto:
@@ -421,7 +441,11 @@ func _unhandled_input(e: InputEvent) -> void:
 		rclick = false
 	if dlg.visible:
 		if overlay == null and (ok or click) and int(clock * 1000.0) - dlg_at > 250:      # dang bam danh lien tay thi khong lo mat cau thoai
-			advance.emit()
+			if gdn.het_chu():
+				advance.emit()
+			else:
+				gdn.hien_het()      # chu dang chay: bam lan dau thi hien het cau
+				dlg_at = int(clock * 1000.0) - 120
 		return
 	if overlay != null or room == "" or arena.hoi or (busy and not arena.fighting):
 		return
@@ -628,6 +652,8 @@ func draw_prop(c: CanvasItem, q: Array) -> void:
 	elif n == "guongup" and st["stage"] >= 46:
 		n = "guongsang"
 	if n in ["trudat", "guongup", "dongcui", "bepnui"] and arena.fighting and arena.v8.co():      # dang lam viec thi viec tu ve
+		return
+	if canh.cay(c, n, Vector2(q[1], q[2]), Color(1, 1, 1, 0.45 if hide else 1.0)):
 		return
 	art.draw(c, n, Vector2(q[1], q[2]), 0, 0, false, false, 1.0, Color(1, 1, 1, 0.45 if hide else 1.0))
 
@@ -848,7 +874,7 @@ func draw_thing(c: CanvasItem, t: Dictionary) -> void:
 		var near := d.length() < 60.0
 		var row := 1 if near and absf(d.x) > absf(d.y) else (2 if near and d.y < 0.0 else 0)
 		shadow(c, p + Vector2(0, 9), 0.9)
-		art.draw(c, n, p + Vector2(0, 11), 0, row, d.x < 0.0 and row == 1)
+		canh.tho(c, n, p + Vector2(0, 11), row, d.x < 0.0 and row == 1)
 	elif n != "":
 		beast(c, n, p, clock * 0.5)
 	elif t["id"] == "trai":
@@ -918,12 +944,6 @@ func left_side() -> Array:
 
 func _draw() -> void:
 	if room == "":
-		draw_texture_rect(art.spr["thegioi"]["tex"], Rect2(-60, -20, 600, 310), false, Color(0.55, 0.55, 0.75))
-		draw_rect(Rect2(0, 0, 480, 270), Color(0.1, 0.08, 0.2, 0.45))
-		lop.ve_dau(self)
-		art.draw(self, "khoi", Vector2(70, 250), int(clock * 6.0), 1, false, false, 3.0)
-		beast(self, "coc", Vector2(400, 226), clock, true, 2.0)
-		beast(self, "cop", Vector2(440, 240), clock + 0.3, true, 2.0)
 		return
 	draw_texture(_ground, Vector2.ZERO)
 	if room == "chudong" and st["stage"] >= 31:      # than cay do bac len may
@@ -3060,7 +3080,7 @@ func _fill_vo(view: String) -> void:
 		var b := _button(("● " if id == st["mon"] else "") + (VO.MON[id]["ten"] if known else "?"), func() -> void: _fill_vo(id))
 		b.custom_minimum_size = Vector2(86, 22)
 		if id == view:
-			b.add_theme_stylebox_override("normal", _style(Color("#8a5a2c")))
+			b.add_theme_stylebox_override("normal", gdn.khung("gd_nut_go"))
 		row.add_child(b)
 	var m: Dictionary = VO.MON[view]
 	if not st["vo"].has(view):
@@ -3109,11 +3129,12 @@ func _open_team() -> void:
 	if dlg.visible or room == "" or (busy and not arena.fighting):
 		return
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", _style(Color("#1a1622")))
+	p.add_theme_stylebox_override("panel", gdn.khung("gd_go", 0.0, 6.0, 4.0))
 	p.position = Vector2(10, 10)
 	p.custom_minimum_size = Vector2(460, 250)
 	overlay = p
 	ui.add_child(p)
+	gdn.mo_bang(p)
 	_fill_team()
 
 func _fill_team() -> void:
@@ -3193,7 +3214,7 @@ func _swap(id: String, from: String, to: String) -> void:
 
 func _close_overlay() -> void:
 	if overlay != null:
-		overlay.queue_free()
+		gdn.dong_bang(overlay)
 		overlay = null
 		closed.emit()
 
@@ -3206,7 +3227,7 @@ func _open_book() -> void:
 		return
 	var p := PanelContainer.new()
 	p.name = "Book"
-	p.add_theme_stylebox_override("panel", _style(Color("#1a1622")))
+	p.add_theme_stylebox_override("panel", gdn.khung("gd_go", 0.0, 6.0, 4.0))
 	p.position = Vector2(10, 10)
 	p.custom_minimum_size = Vector2(460, 250)
 	var v := VBoxContainer.new()
@@ -3233,6 +3254,7 @@ func _open_book() -> void:
 	list.item_selected.connect(show)
 	overlay = p
 	ui.add_child(p)
+	gdn.mo_bang(p)
 	list.grab_focus()
 	list.select(0)
 	show.call(0)
@@ -3242,13 +3264,14 @@ const NODES := {"nui": Vector2(60, 93), "rung": Vector2(140, 93), "dong": Vector
 
 func _window() -> VBoxContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", _style(Color("#2a2233")))
+	p.add_theme_stylebox_override("panel", gdn.khung("gd_go", 0.0, 6.0, 4.0))
 	p.position = Vector2(10, 10)
 	p.custom_minimum_size = Vector2(460, 250)
 	var v := VBoxContainer.new()
 	p.add_child(v)
 	overlay = p
 	ui.add_child(p)
+	gdn.mo_bang(p)
 	return v
 
 func _open_map() -> void:
@@ -3281,12 +3304,12 @@ func _open_map() -> void:
 			_close_overlay()
 			_jump(to))
 		b.disabled = not known or k == room
-		b.add_theme_stylebox_override("disabled", _style(Color("#8a5a2c") if k == room else Color("#5a5060")))
+		b.add_theme_stylebox_override("disabled", gdn.khung("gd_nut_go" if k == room else "gd_nut_tat"))
 		b.add_theme_color_override("font_disabled_color", Color.WHITE)
 		pic.add_child(b)
 		if can:
 			for o in ["normal", "hover", "disabled"]:
-				b.add_theme_stylebox_override(o, _style(Color("#a8322a")))
+				b.add_theme_stylebox_override(o, gdn.khung("gd_nut_do"))
 		b.position = NODES[k] - Vector2(b.get_combined_minimum_size().x / 2.0, 10)
 
 func _rest() -> void:
@@ -3353,9 +3376,11 @@ func _fill_settings(from_title: bool) -> void:
 			_fill_settings(from_title))
 		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hang.add_child(n)
-	bat.call("Âm thanh", sound_on, func() -> void: sound_on = not sound_on)
-	bat.call("Rung màn hình", shake_on, func() -> void: shake_on = not shake_on)
+	bat.call("Nhạc", nhac.bat, func() -> void: nhac.bat = not nhac.bat)
+	bat.call("Tiếng", sound_on, func() -> void: sound_on = not sound_on)
+	bat.call("Rung", shake_on, func() -> void: shake_on = not shake_on)
 	bat.call("Cần ảo", hud.pad_on, func() -> void: hud.pad_on = not hud.pad_on)
+	v.add_child(gdn.hang_am())
 	if from_title:
 		return
 	if not training:
@@ -3403,7 +3428,7 @@ func _ghi_cai_dat() -> void:
 		return
 	var f := FileAccess.open("user://cai_dat.json", FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"tieng": sound_on, "rung": shake_on, "can": hud.pad_on}))
+		f.store_string(JSON.stringify({"tieng": sound_on, "rung": shake_on, "can": hud.pad_on, "nhac": nhac.bat, "to_nhac": nhac.to_nhac, "to_tieng": nhac.to_tieng}))
 
 func _doc_cai_dat() -> void:
 	if auto or not FileAccess.file_exists("user://cai_dat.json"):
@@ -3413,6 +3438,9 @@ func _doc_cai_dat() -> void:
 		sound_on = bool(d.get("tieng", true))
 		shake_on = bool(d.get("rung", true))
 		hud.pad_on = bool(d.get("can", touch_only))
+		nhac.bat = bool(d.get("nhac", true))
+		nhac.to_nhac = clampf(float(d.get("to_nhac", 0.7)), 0.0, 1.0)
+		nhac.to_tieng = clampf(float(d.get("to_tieng", 1.0)), 0.0, 1.0)
 
 func _save() -> void:
 	if training:
@@ -3486,17 +3514,9 @@ func _title() -> void:
 	busy = true
 	arena.visible = false
 	st = _new_state()
-	var t := _label("GÙI TRỜI", 30, Color("#e0b04a"))
-	t.position = Vector2(168, 40 if touch_only else 18)
-	ui.add_child(t)
-	var sub := _label("WASD: chạy  ·  J, chuột trái: đánh  ·  K, chuột phải: né  ·  U I L: chiêu  ·  R: tuyệt chiêu\nE: nói chuyện  ·  1 2 3: gọi giúp  ·  T: đội  ·  G: lệnh  ·  H: ăn  ·  V: võ  ·  M: bản đồ  ·  Tab: đồ  ·  N: nhiệm vụ\nC: tự chạy tới nhiệm vụ  ·  F: tự săn quái (boss thì tự tay đánh)" if not touch_only else "Kéo ngón trái trên màn hình: chạy  ·  Nút bên phải: đánh, né, ra chiêu\nLại gần ai thì nút đánh thành nút nói chuyện  ·  Bấm dòng mục tiêu góc trái: chỉ đường", 9)
-	sub.position = Vector2(0, 76 if touch_only else 56)
-	sub.custom_minimum_size = Vector2(480, 0)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ui.add_child(sub)
 	var pick := ""
 	while true:
-		var opts := ["Chơi mới", "Phòng tập", "Cài đặt", "Thoát"]
+		var opts := ["Chơi mới", "Phòng tập", "Cách chơi", "Cài đặt", "Thoát"]
 		if FileAccess.file_exists(save_path):
 			opts.push_front("Chơi tiếp")
 		if touch_only:               # dien thoai thoat bang nut Home; bot mot dong cho vua man hinh
@@ -3511,12 +3531,14 @@ func _title() -> void:
 				continue
 			che_moi = ["pl", "truyen"][k]
 			break
+		if pick == "Cách chơi":
+			gdn.mo_cach_choi()
+			await closed
+			continue
 		if pick != "Cài đặt":
 			break
 		_open_settings(true)
 		await closed
-	t.queue_free()
-	sub.queue_free()
 	if pick == "Thoát":
 		get_tree().quit()
 	elif pick.begins_with("Phòng"):
@@ -5917,6 +5939,10 @@ func _autotest() -> void:
 			await _shot("%s_%s" % [k[2], k[4]])
 		arena._end(false)
 		lock = Rect2()
+		_finish()
+		return
+	if part.begins_with("gd"):
+		await load("res://thu_gd.gd").new().chay(self, part)
 		_finish()
 		return
 	if part.begins_with("tu"):

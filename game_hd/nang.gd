@@ -731,7 +731,7 @@ func the(v: VBoxContainer, cur: String) -> HBoxContainer:
 		var k: String = t[0]
 		var b: Button = game._button(t[1], func() -> void: _sang_the(k))
 		if k == cur:
-			b.add_theme_stylebox_override("normal", game._style(Color("#8a5a2c")))
+			b.add_theme_stylebox_override("normal", game.gdn.khung("gd_nut_go"))
 		top.add_child(b)
 	return top
 
