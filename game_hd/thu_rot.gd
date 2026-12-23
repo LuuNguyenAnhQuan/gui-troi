@@ -211,23 +211,25 @@ func _check_roi_khi_danh() -> void:
 	g.rot.ket(true)
 
 func _hinh() -> void:
-	var a = g.arena
-	g.enter("nui", Vector2(300, 250))
+	var c := Vector2(300, 250)
+	g.enter("nui", c)
 	g.cam = g._cam_goal()
 	g.lop.bien.clear()
-	g.rot.tha(Vector2(300, 200), [{"loai": "do", "id": "dao1"}, {"loai": "do", "id": "gay2"}, {"loai": "do", "id": "riu3"}, {"loai": "do", "id": "ao4"}, {"loai": "da", "id": "hoa1"}, {"loai": "da", "id": "thuy3"}, {"loai": "vl", "id": "go", "n": 3}, {"loai": "vl", "id": "hon"}])
-	for i in 5:
-		await cho([0.25, 0.25, 0.45, 0.5, 0.45][i])
-		await g._shot("roi%d" % i)
-	await cho(1.0)
-	await g._shot("nhan")
+	g.rot.tha(Vector2(300, 290), [{"loai": "do", "id": "dao1"}, {"loai": "do", "id": "gay2"}, {"loai": "do", "id": "riu3"}, {"loai": "do", "id": "ao4"}, {"loai": "da", "id": "hoa1"}, {"loai": "vl", "id": "go"}])
+	await _cum(3, 0.3)
+	await cho(1.7)
+	await _cum(2, 0.4)
 	await cho(3.0)
 	g.enter("dong", Vector2(600, 330))
 	g.cam = g._cam_goal()
 	g.lop.bien.clear()
 	g.st["items"] = {"riu1": 1}
-	g.rot.boss(Vector2(640, 300), 5)
-	for i in 4:
-		await cho([0.6, 0.5, 0.6, 0.7][i])
-		await g._shot("boss%d" % i)
+	g.rot.boss(Vector2(600, 350), 5)
+	await _cum(6, 0.5)
 	dat(true, "chup")
+
+func _cum(n: int, d: float) -> void:
+	for i in n:
+		for k in int(d * 60.0):
+			await g.get_tree().process_frame
+		await g._shot("roi")

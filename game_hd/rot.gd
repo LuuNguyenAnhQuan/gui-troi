@@ -7,7 +7,7 @@ var game
 # o do ma tung ho quai hay danh roi (nhan 2.5 lan)
 const O_QUEN := {"go": ["vu", "bua"], "dong": ["vu", "ao"], "da": ["ao", "bua"], "nep": ["an", "bua"]}
 const ROI_TA := [0, 70, 26, 4]           # quai tinh anh: ti le Thuong, Tot, Quy, Than
-const CO_TA := 0.03                      # moi con trong bai co chung nay co hoi la tinh anh, moi tran toi da mot con
+const CO_TA := 0.025                     # moi con trong bai co chung nay co hoi la tinh anh, moi tran toi da mot con
 const DA_BAY := 0.36                     # bay quai: co hoi roi mot vien da
 const BOSS_ROI := [[0, 58, 40, 2], [0, 42, 53, 5], [0, 28, 62, 10], [0, 14, 68, 18], [0, 5, 67, 28], [0, 0, 60, 40]]
 const BOSS_MON := [2, 2, 3, 3, 3, 4]     # so mon do moi lan ha boss, theo bac
@@ -120,7 +120,7 @@ func _mo(x: Dictionary, quai: String) -> Dictionary:      # phan "do" chua biet 
 	var cap: int = _cap(ROI_TA) if x["kieu"] == "ta" else game.DO.roll_cap(x["kieu"], xui)
 	if xui >= game.DO.XUI:
 		cap = maxi(cap, 3)
-	if cap == 1 and randf() < minf(chuoi, 25.0) * 0.01:      # chuoi ha quai cang dai, do Thuong cang de hoa Tot
+	if cap == 1 and randf() < minf(chuoi, 25.0) * 0.004:      # chuoi ha quai cang dai, do Thuong cang de hoa Tot
 		cap = 2
 	return {"loai": "do", "id": chon(cap, quai), "n": 1}
 
@@ -253,7 +253,7 @@ func _tha(p: Vector2, mon: Array, quai: String) -> void:
 	for x in manh:
 		var s := sang(x)
 		dem["roi"] += 1
-		x.merge({"tu": p, "den": _cho(p, 26.0 + (minf(70.0, manh.size() * 4.0) if to else 10.0)), "p": p, "z": 6.0, "t": -i * (0.07 if to else 0.05), "bay": 0.5 + 0.05 * s, "cao": 26.0 + 6.0 * s, "nam": false, "hut": false, "v": 40.0, "g": _r.randf() * 9.0, "sang": s})
+		x.merge({"tu": p, "den": _cho(p, 26.0 + (minf(70.0, manh.size() * 4.0) if to else 10.0)), "p": p, "z": 6.0, "t": -i * (0.07 if to else 0.05), "bay": 0.5 + 0.05 * s, "cao": 26.0 + 6.0 * s, "nam": false, "hut": false, "v": 40.0, "g": _r.randf() * 9.0, "sang": s, "giu": (0.6 + (manh.size() - i) * 0.07 if to else (0.9 if s >= 3 else 0.4))})
 		ds.append(x)
 		i += 1
 	_vung = game.room
@@ -304,7 +304,7 @@ func buoc(dt: float) -> void:
 		var d: float = me.distance_to(x["p"])
 		if not x["hut"]:
 			# mon quy nam lai lau hon mot chut cho kip nhin
-			if t > x["bay"] + 0.4 and d < HUT or _yen > 1.0 + 0.3 * x["sang"] + i * 0.04:
+			if t > x["bay"] + x["giu"] and d < HUT or _yen > (2.0 if ds.size() > 8 else 1.0) + 0.3 * x["sang"] + i * 0.04:
 				x["hut"] = true
 				x["t0"] = t
 			continue
@@ -341,7 +341,7 @@ func _bay(x: Dictionary, t: float) -> void:      # vong cung, roi nay hai cai
 func _nhat(x: Dictionary, keu: bool) -> void:    # toi tay Khoi: hien ten, keu mot tieng
 	dem["nhat"] += 1
 	if x["loai"] == "do":
-		var lon: bool = keu and x["cap"] >= 3 and _quy_t <= 0.0 and not game.arena.fighting
+		var lon: bool = keu and x["cap"] >= 4 and _quy_t <= 0.0 and not game.arena.fighting
 		if lon:
 			_quy_t = 1.6
 		game.bao_do(x["id"], lon)
@@ -377,7 +377,10 @@ func _tam(c: CanvasItem, a: Vector2, w: float, h: float, col: Color, day: float)
 	var m := Color(col, day)
 	var o := Color(col, 0.0)
 	for s in [-1.0, 1.0]:
-		c.draw_polygon(PackedVector2Array([a, a + Vector2(w * s, 0), a + Vector2(w * s * 0.8, -h), a + Vector2(0, -h)]), PackedColorArray([m, o, o, o]))
+		var g := a + Vector2(0, -h * 0.55)          # nua duoi dam, nua tren tan dan
+		var n := Color(col, day * 0.62)
+		c.draw_polygon(PackedVector2Array([a, a + Vector2(w * s, 0), g + Vector2(w * s * 0.9, 0), g]), PackedColorArray([m, o, o, n]))
+		c.draw_polygon(PackedVector2Array([g, g + Vector2(w * s * 0.9, 0), a + Vector2(w * s * 0.8, -h), a + Vector2(0, -h)]), PackedColorArray([n, o, o, o]))
 
 func ve(c: CanvasItem, x: Dictionary) -> void:
 	var p: Vector2 = x["p"]
@@ -394,17 +397,17 @@ func ve(c: CanvasItem, x: Dictionary) -> void:
 		var len_ := clampf(t * 5.0, 0.0, 1.0)
 		var tho := 0.85 + 0.15 * sin(g * 1.7)
 		if la_do or s >= 3:
-			var cao: float = [0.0, 0.0, 30.0, 74.0, 150.0][s] * len_
+			var cao: float = [0.0, 0.0, 30.0, 84.0, 190.0][s] * len_
 			var w: float = [0.0, 0.0, 6.0, 10.0, 14.0][s]
-			_tam(c, p, w * 1.7, cao, col, 0.34 * tho)
-			_tam(c, p, w * 0.7, cao * 0.92, col.lightened(0.35), 0.62 * tho)
-			_tam(c, p, w * 0.22, cao * 0.8, Color(1, 1, 0.94), 0.85 * tho)
+			_tam(c, p, w * 2.4, cao, col.darkened(0.25), 0.5 * tho)
+			_tam(c, p, w * 1.1, cao * 0.95, col, 0.85 * tho)
+			_tam(c, p, w * 0.45, cao * 0.88, Color(1, 1, 0.94), 1.0 * tho)
 		c.draw_set_transform(p + Vector2(0, 2), 0.0, Vector2(1.0, 0.45))
 		if s == 4:                               # do Than: tia nang xoay tren dat
 			for i in 8:
 				var a := g * 0.35 + TAU * i / 8.0
 				var r := 26.0 + 5.0 * sin(g * 2.0 + i * 2.0)
-				c.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2.from_angle(a - 0.13) * r, Vector2.from_angle(a + 0.13) * r]), PackedColorArray([Color(col, 0.75 * len_), Color(col, 0.0), Color(col, 0.0)]))
+				c.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2.from_angle(a - 0.13) * r, Vector2.from_angle(a + 0.13) * r]), PackedColorArray([Color(col.lightened(0.3), 0.95 * len_), Color(col, 0.1), Color(col, 0.1)]))
 		c.draw_arc(Vector2.ZERO, 10.0 + s + sin(g * 2.0), 0, TAU, 28, Color(col, 0.8 * len_), 1.5)
 		var k := fposmod(g * 0.32, 1.0)
 		c.draw_arc(Vector2.ZERO, 9.0 + 14.0 * k, 0, TAU, 28, Color(col, 0.55 * (1.0 - k) * len_), 1.2)
@@ -450,7 +453,7 @@ func ve_ten(c: CanvasItem) -> void:              # ten mon, tranh de len nhau
 	var da: Array = []
 	for i in range(ds.size() - 1, -1, -1):
 		var x: Dictionary = ds[i]
-		if not x["nam"] or x["hut"] or (x["sang"] < 2 if x["loai"] == "do" else x["sang"] < 3 and x["id"] != "hon"):
+		if not x["nam"] or x["hut"] or (x["sang"] < 2 if x["loai"] == "do" else x["sang"] < 3):
 			continue
 		var s := ten(x)
 		var w: float = game.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
