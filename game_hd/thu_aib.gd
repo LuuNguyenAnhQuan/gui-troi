@@ -35,7 +35,7 @@ func chay(game, part: String) -> void:
 	elif part.begins_with("aibx"):
 		await _anh(int(part.right(1)) - 1)
 	elif part.begins_with("aibd"):
-		await _do(int(part.right(1)) - 1)
+		await _do(int(part.substr(4, 1)) - 1, int(part.right(1)) - 1 if part.length() > 5 else -1)
 	else:
 		await _tung_don(int(part.right(1)) - 1)
 
@@ -62,13 +62,13 @@ func trang_bi(suc: int) -> int:
 		var w := {}
 		var kh := {}
 		for o in g.DO.O:
-			var ds: Array = all.keys().filter(func(k: String) -> bool: return all[k]["o"] == o and all[k]["cap"] <= [2, 3, 3, 4, 4, 4][b] and all[k]["cap"] >= [1, 1, 2, 2, 3, 3][b]) if lan < 1 or not _kho.has(o + str(b)) else _kho[o + str(b)]
+			var ds: Array = all.keys().filter(func(k: String) -> bool: return all[k]["o"] == o and all[k]["cap"] <= [2, 3, 3, 4, 4, 4][b] and all[k]["cap"] >= [1, 1, 2, 2, 3, 4][b]) if lan < 1 or not _kho.has(o + str(b)) else _kho[o + str(b)]
 			_kho[o + str(b)] = ds
 			w[o] = ds[rd.randi() % ds.size()]
 			var ks: Array = []
 			for i in g.nang.LO[all[w[o]]["cap"]]:
 				if b > 0:
-					ks.append(g.nang.DA.keys()[rd.randi() % 5] + str(rd.randi_range(1, [1, 1, 2, 2, 3, 3][b])))
+					ks.append((g.nang.DA.keys()[rd.randi() % 5] if b < 5 or rd.randf() < 0.3 else ["moc", "kim"][rd.randi() % 2]) + str(3 if b == 5 else rd.randi_range(1, [1, 1, 2, 2, 3, 3][b])))
 			kh[w[o]] = ks
 		g.st["wear"] = w
 		g.st["kham"] = kh
@@ -310,11 +310,13 @@ func _tung_don(b: int) -> void:
 		await cho(0.5)
 
 # ---------- do so ----------
-func _do(b: int) -> void:
+func _do(b: int, chi := -1) -> void:
 	var suc := trang_bi(GIUA[b])
 	var ban := [g.st["party"].duplicate(), g.st["call"].duplicate()]
 	print("DO bac %d suc %d do %s mau %d cong %d giam %d" % [b, suc, g.st["wear"].values(), 100 + g.g("mau"), g.g("cong"), g.g("do")])
 	for id in v.SO.VUNG[b]["boss"]:
+		if chi >= 0 and v.SO.VUNG[b]["boss"][chi] != id:
+			continue
 		for khon in [1.0, 0.0]:
 			var tg: Array = []
 			var th := 0
@@ -339,7 +341,7 @@ func _do(b: int) -> void:
 					mau = a.hero["hp"] / a.hero["max"]
 					await g.get_tree().process_frame
 				var thang: bool = a.fighting == false and v.con_hoi(id) > 0.0
-				tg.append("%d%s" % [roundi(g.clock - t), "" if thang else "x(boss con %d%%)" % roundi(han * 100)])
+				tg.append("%d%s/hp%d%%/an%d" % [roundi(g.clock - t), "" if thang else "x(boss con %d%%)" % roundi(han * 100), roundi(mau * 100), a.rice])
 				th += int(thang)
 				a._end(false)
 				await cho(0.4)
