@@ -63,7 +63,7 @@ const PHU := {
 # ten don hien tren dau boss luc lay da, va cau nhac cach ne
 const TEN_DON := {
 	"vung": ["Vung bị!", "Vòng đỏ quanh lão: chạy ra ngoài"], "nem": ["Ném bị!", "Bị rơi chỗ vòng đỏ: đừng đứng lại"], "chup": ["Chụp!", "Bị chụp là choáng: tránh khỏi trước mặt"], "mat": ["Mười hai con mắt!", "Tìm khe hở giữa các tia mà đứng"],
-	"vo": ["Vồ!", "Hổ lao theo vệt đỏ: né NGANG"], "cao": ["Tát!", "Lùi ra khỏi trước mặt"], "gam": ["Gầm!", "Vòng gầm lan tới: bấm NÉ xuyên qua"], "goi": ["Gọi tay chân!", "Hạ tay chân trước cho đỡ rối"],
+	"vo": ["Vồ!", "Hổ lao theo vệt đỏ: né NGANG"], "cao": ["Tát!", "Lùi ra khỏi trước mặt"], "gam": ["Gầm!", "Vòng gầm lan tới: bấm NÉ lao vào xuyên qua"], "goi": ["Gọi tay chân!", "Hạ tay chân trước cho đỡ rối"],
 	"tay": ["Tay dưới nước!", "Bàn tay đuổi theo chân: chạy liền, đừng dừng"], "toc": ["Tóc kéo!", "Bước khỏi vệt đỏ, dính là bị kéo"], "lan": ["Biến mất!", "Nhìn vòng đỏ dưới chân: ra ngay"],
 	"tap": ["Táp hai lần!", "Vòng ra SAU lưng nó"], "duoi": ["Quật đuôi!", "Đừng đứng sau đuôi"], "xoay": ["Xoáy mình!", "Né vệt lăn, rồi lách khe sóng"],
 	"lua": ["Lửa ma!", "Chín đốm bay ra từng đốm: đi vòng tròn"], "xoe": ["Chín đuôi!", "Đứng giữa hai vệt đuôi"],

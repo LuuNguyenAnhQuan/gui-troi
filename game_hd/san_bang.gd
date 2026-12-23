@@ -49,10 +49,6 @@ func _hop(col: Color, nen: Color) -> StyleBoxFlat:
 	b.set_content_margin_all(0)
 	return b
 
-func khoang(b: int) -> String:
-	var M: Array = g.cb.MOC
-	return "dưới %d" % M[1]["tu"] if b == 0 else ("từ %d" % M[b]["tu"] if b == M.size() - 1 else "%d – %d" % [M[b]["tu"], M[b + 1]["tu"] - 1])
-
 func _anh(id: String, r: Rect2, sang: bool) -> TextureRect:
 	var d: Dictionary = g.art.spr[id]
 	var t := AtlasTexture.new()
@@ -69,16 +65,16 @@ func _anh(id: String, r: Rect2, sang: bool) -> TextureRect:
 		x.modulate = Color(0.12, 0.1, 0.18)
 	return x
 
-func _chu(cha: Control, t: String, p: Vector2, w: float, co: int, col: Color, giua := false) -> void:
+func _chu(cha: Control, t: String, p: Vector2, w: float, co: int, col: Color, giua := 0) -> void:
 	var l: Label = g._label(t, co, col)
-	l.position = p
-	l.size = Vector2(w, co + 4)
 	l.clip_text = true
+	l.position = p
+	l.custom_minimum_size = Vector2(w, co + 4)
+	l.size = Vector2(w, co + 4)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_color_override("font_outline_color", Color("#1d1a26"))
 	l.add_theme_constant_override("outline_size", 3)
-	if giua:
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.horizontal_alignment = [HORIZONTAL_ALIGNMENT_LEFT, HORIZONTAL_ALIGNMENT_CENTER, HORIZONTAL_ALIGNMENT_RIGHT][giua]
 	cha.add_child(l)
 
 func _the() -> void:
@@ -108,7 +104,7 @@ func _the() -> void:
 		c.pressed.connect(func() -> void: _bam(bac))
 		luoi.add_child(c)
 		_chu(c, M["ten"], Vector2(6, 2), 90, 11, M["col"] if mo_ else Color("#8a849a"))
-		_chu(c, khoang(b), Vector2(82, 4), 58, 8, Color("#efe3c6") if mo_ else Color("#8a849a"))
+		_chu(c, s.khoang(b), Vector2(82, 4), 57, 8, Color("#efe3c6") if mo_ else Color("#8a849a"), 2)
 		_chu(c, g.art.san[V["id"]]["name"], Vector2(6, 16), 134, 8, Color("#d8e8ff") if mo_ else Color("#8a849a"))
 		for i in 2:
 			var id: String = V["boss"][i]
@@ -117,7 +113,7 @@ func _the() -> void:
 			var n: int = s.lan(id)
 			if n > 0:
 				_chu(c, "x%d" % n, Vector2(o.position.x + 44, 56), 24, 8, Color("#ffd23f"))
-		_chu(c, V["roi"], Vector2(4, 69), 137, 8, Color("#ffe9a8") if mo_ else Color("#8a849a"), true)
+		_chu(c, V["roi"], Vector2(4, 69), 137, 8, Color("#ffe9a8") if mo_ else Color("#8a849a"), 1)
 		var tt := ""
 		var mau := Color("#8fe08f")
 		if day:
@@ -130,7 +126,7 @@ func _the() -> void:
 			mau = Color("#ffb27a")
 		else:
 			tt = "Vào săn"
-		_chu(c, tt, Vector2(4, 82), 137, 9, mau, true)
+		_chu(c, tt, Vector2(4, 82), 137, 9, mau, 1)
 
 func _bam(b: int) -> void:
 	if b <= g.cb.bac(g.pl.suc()):
@@ -139,7 +135,7 @@ func _bam(b: int) -> void:
 		return
 	var v := _khung()                    # cao hon minh mot bac: hoi lai
 	v.add_child(g._label(g.cb.MOC[b]["ten"] + " · " + g.art.san[s.SO.VUNG[b]["id"]]["name"], 14, g.cb.MOC[b]["col"]))
-	v.add_child(g._label("Vùng này dành cho sức mạnh %s, bạn mới có %d." % [khoang(b), g.pl.suc()], 10))
+	v.add_child(g._label("Vùng này dành cho sức mạnh %s, bạn mới có %d." % [s.khoang(b), g.pl.suc()], 10))
 	v.add_child(g._label("Boss đánh đau hơn sức chịu của mình. Thua thì về cổng, không mất đồ.", 10, Color("#ffb27a")))
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
@@ -148,7 +144,7 @@ func _bam(b: int) -> void:
 		var x := Control.new()
 		x.custom_minimum_size = Vector2(110, 100)
 		x.add_child(_anh(s.SO.VUNG[b]["boss"][i], Rect2(0, 0, 110, 86), true))
-		_chu(x, s.SO.BOSS[s.SO.VUNG[b]["boss"][i]]["name"], Vector2(0, 86), 110, 9, Color("#ffe9a8"), true)
+		_chu(x, s.SO.BOSS[s.SO.VUNG[b]["boss"][i]]["name"], Vector2(0, 86), 110, 9, Color("#ffe9a8"), 1)
 		h.add_child(x)
 	v.add_child(h)
 	v.add_child(g._button("Vẫn vào, liều một phen", func() -> void:
@@ -179,7 +175,7 @@ func _so() -> void:
 		o.add_child(_anh(id, Rect2(4, 3, 52, 38), n > 0))
 		_chu(o, B["name"] if n > 0 else "???", Vector2(62, 3), 150, 11, Color("#ffe9a8"))
 		_chu(o, "%s · hệ %s" % [g.cb.MOC[b]["ten"], B["he"]], Vector2(214, 4), 130, 8, g.cb.MOC[b]["col"])
-		_chu(o, "Đã hạ %d lần" % n if n > 0 else "Chưa hạ: có thưởng thêm", Vector2(320, 4), 110, 8, Color("#8fe08f") if n > 0 else Color("#ffb27a"))
+		_chu(o, "Đã hạ %d lần" % n if n > 0 else "Chưa hạ: có thưởng thêm", Vector2(316, 4), 114, 8, Color("#8fe08f") if n > 0 else Color("#ffb27a"), 2)
 		var l: Label = g._wrap(B["tich"], Color("#d8e8ff") if n > 0 else Color("#8a849a"))
 		l.position = Vector2(62, 18)
 		l.custom_minimum_size = Vector2(366, 0)

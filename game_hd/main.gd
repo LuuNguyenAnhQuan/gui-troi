@@ -547,7 +547,7 @@ func enter(r: String, pos: Vector2) -> void:
 		lop.bien.clear()
 		lop.cho = pos
 		if not training:
-			lop.bang(maps[r]["name"], "Vùng đất mới" if moi and int(st["stage"]) > 0 else "", Color("#ffe9a8"), 2.4 if moi else 1.6)
+			lop.bang(maps[r]["name"], arena.v9.ten_bac() if arena.v9.nap_o(r) else ("Vùng đất mới" if moi and int(st["stage"]) > 0 else ""), Color("#ffe9a8"), 2.4 if moi else 1.6)
 	var m: Dictionary = maps[r]
 	arena.visible = true
 	arena.hero["pos"] = pos

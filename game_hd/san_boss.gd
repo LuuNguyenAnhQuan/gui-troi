@@ -53,6 +53,16 @@ func nap(r: String) -> void:            # goi truoc khi vao mot vung bat ky
 		g.maps[r] = g.art.san[r]
 		vung_cu = r
 
+func nap_o(r: String) -> bool:
+	return r == vung_cu
+
+func ten_bac() -> String:
+	return "Bậc %s · sức mạnh %s" % [g.cb.MOC[bac()]["ten"], khoang(bac())]
+
+func khoang(b: int) -> String:
+	var M: Array = g.cb.MOC
+	return "dưới %d" % M[1]["tu"] if b == 0 else ("từ %d" % M[b]["tu"] if b == M.size() - 1 else "%d – %d" % [M[b]["tu"], M[b + 1]["tu"] - 1])
+
 func duoc_mo() -> bool:                 # cong da mo chua
 	return int(g.st["stage"]) >= SO.MO_TU and not g.training
 
@@ -160,7 +170,7 @@ func thach(id: String) -> bool:
 		tw.tween_method(func(q: Vector2) -> void: a.hero["pos"] = q, h(), p, 0.3)
 		await tw.finished
 	a.hero["pos"] = p
-	var won: bool = await g.fight([[id]], {"kind": "sanb", "id": id, "mid": c, "ra": c + Vector2(0, -30)})
+	var won: bool = await g.fight([[id]], {"kind": "sanb", "id": id, "mid": c + Vector2(0, -16), "ra": c + Vector2(0, -12)})
 	ds.clear()
 	if not won:
 		var s: Array = g.maps[g.room]["start"]
@@ -279,7 +289,7 @@ func quat(p: Vector2, goc: float, mo: float, r: float, bao: float, dmg: float, m
 	return them("quat", bao, 0.16, dmg, {"p": p, "g": goc, "goc": mo, "r": r}.merged(m, true))
 
 func vong(p: Vector2, v: float, r: float, dmg: float, m := {}) -> Dictionary:
-	return them("vong", 0.0, r / v, dmg, {"p": p, "r": 8.0, "v": v, "rm": r}.merged(m, true))
+	return them("vong", 0.32, r / v, dmg, {"p": p, "r": 14.0, "v": v, "rm": r}.merged(m, true))
 
 func song(p: Vector2, v: Vector2, lo: Array, dmg: float, m := {}) -> Dictionary:       # lo = [[vi tri doc theo tuong nuoc, nua be rong]]
 	var dai: float = a.ROOM.size.x if absf(v.x) > absf(v.y) else a.ROOM.size.y
@@ -609,7 +619,7 @@ func _lay_da(f: Dictionary, m: String) -> void:
 		"bamat":
 			f["t"] = 0.8
 			for i in [-1, 0, 1]:
-				vach(p, p + hd.rotated(i * 0.5) * 240.0, 8.0, 0.8, 0.0, {"t": 1.1})
+				vach(p, p + hd.rotated(i * 0.62) * 240.0, 8.0, 0.8, 0.0, {"t": 1.1})
 		"set":
 			f["t"] = 1.0
 			var le: int = 1 - le_o(h()) if rd.randf() < 0.25 else le_o(h())
@@ -793,7 +803,7 @@ func _dang(f: Dictionary, m: String, dt: float) -> void:
 					var ngang: bool = absf(f["dir"].x) > absf(f["dir"].y)
 					for s in [-1.0, 1.0]:
 						var lo := (h().x if ngang else h().y) + rd.randf_range(-60.0, 60.0)
-						song(p if ngang else p, Vector2(0, s * 88.0) if ngang else Vector2(s * 88.0, 0), [[lo, 26.0], [lo + 130.0, 24.0], [lo - 130.0, 24.0]], D * 0.8)
+						song(p if ngang else p, Vector2(0, s * 88.0) if ngang else Vector2(s * 88.0, 0), [[lo, 26.0], [lo + 130.0, 24.0], [lo - 130.0, 24.0]], D * 0.8, {"bao": 0.55, "bao0": 0.55})
 					f["t"] = 0.6
 					f["move"] = "xoay_"
 					return
@@ -821,7 +831,7 @@ func _dang(f: Dictionary, m: String, dt: float) -> void:
 				f["nhu"] = true
 				f["w"] = 0.0
 				if m == "lan" and f["kind"] == "hotinh":
-					f["pos"] = trong_san(h() - Vector2(a.hero["dir"]) * 46.0)
+					f["pos"] = trong_san(h() - Vector2(a.hero["dir"]) * 34.0)
 				elif m == "an":
 					f["pos"] = trong_san(h() + Vector2(54.0 if rd.randf() < 0.5 else -54.0, 0))
 				p = f["pos"]
@@ -863,7 +873,7 @@ func _dang(f: Dictionary, m: String, dt: float) -> void:
 				f["n"] += 1
 				if m == "phun":
 					for i in (3 if gi else 2):
-						dan(p, f["g"] + 0.6 + f["xoan"] * f["n"] * 0.23 + TAU * i / (3 if gi else 2), 115.0, D * 0.6, f["kind"])
+						dan(p, f["g"] + 0.6 + f["xoan"] * f["n"] * 0.16 + TAU * i / (3 if gi else 2), 115.0, D * 0.6, f["kind"])
 				else:
 					for i in 6:
 						dan(p, TAU * i / 6.0 + f["n"] * 0.4, 90.0, D * 0.5, f["kind"])
@@ -890,7 +900,7 @@ func _dang(f: Dictionary, m: String, dt: float) -> void:
 			if f["dem"] <= 0.0:
 				f["dem"] = 0.24
 				for i in [-1, 0, 1]:
-					dan(p + Vector2(0, -8), f["g"] + i * 0.5, 170.0, D * 0.7, f["kind"])
+					dan(p + Vector2(0, -8), f["g"] + i * 0.62, 170.0, D * 0.7, f["kind"])
 
 # nhung dom lua ma cua Ho Tinh: quay quanh roi bay ra tung dom
 func dom(v: Dictionary) -> Vector2:
@@ -984,11 +994,13 @@ func nguy(p: Vector2, khi_nao := 0.0) -> float:
 			x += 3.0
 	return x
 
-func lai_bot(khon := 1.0) -> void:
+var khon := 1.0                          # -1 = dung im
+var chi_ne := false
+func lai_bot() -> void:
 	var f := con_boss()
 	a.move = Vector2.ZERO
 	a.hold_atk = false
-	if f.is_empty():
+	if f.is_empty() or khon < 0.0:
 		return
 	var moi: Dictionary = f
 	for x in a.foes:                     # tay chan sat ben thi don truoc; meo thi luc nao cung don truoc
@@ -1012,14 +1024,27 @@ func lai_bot(khon := 1.0) -> void:
 			if c < tot:
 				tot = c
 				muon = d
-		for v in ds:                     # don sap giang ma chua ra kip, hoac vong lan toi: ne
-			if v["cho"] > 0.0 or v["dmg"] <= 0.0:
+	if khon > 0.0 and ds.any(func(x: Dictionary) -> bool: return x["k"] == "dom") and day < 5.0:      # lua ma ngam vao cho dang dung: cu di vong
+		muon = (h() - Vector2(f["pos"])).normalized().orthogonal() + (h() - Vector2(f["pos"])).normalized() * (0.3 if h().distance_to(f["pos"]) < 80.0 else -0.3)
+	if khon > 0.0:                       # don sap giang ma chua ra kip: ne; vong lan toi: ne xuyen vao trong
+		for v in ds:
+			if v["cho"] > 0.0 or v["dmg"] <= 0.0 or v["tuoi"] < 0.22 or a.hero["cd"] > 0.0:
 				continue
-			if v["k"] == "vong" and absf(h().distance_to(v["p"]) - v["r"]) < 12.0 and cham(v, h(), 14.0) or (v["k"] != "vong" and v["bao"] < 0.1 and v["tuoi"] > 0.22 and cham(v, h(), 7.0)):
+			if v["k"] == "vong":
+				if absf(h().distance_to(v["p"]) - v["r"]) < 13.0 and cham(v, h(), 13.0):
+					muon = (Vector2(v["p"]) - h()).normalized()
+					a.want_dodge = 0.1
+			elif (v["bao"] < 0.12 or v["k"] == "bay" and h().distance_to(v["p"]) < v["r"] + 24.0) and cham(v, h(), 24.0 if v["k"] in ["bay", "song"] else 7.0):
 				a.want_dodge = 0.1
-		if f.get("vt", Vector2.ZERO) != Vector2.ZERO and h().distance_to(f["pos"]) < f["r"] + 34.0:
+		if a.shots.any(func(x: Dictionary) -> bool: return h().distance_to(x["pos"]) < 24.0 and Vector2(x["v"]).dot(h() - Vector2(x["pos"])) > 0.0) and a.hero["cd"] <= 0.0 and day > 2.0:
+			a.want_dodge = 0.1
+		if f.get("vt", Vector2.ZERO) != Vector2.ZERO and h().distance_to(f["pos"]) < f["r"] + 40.0 and a.hero["cd"] <= 0.0:
+			var n: Vector2 = Vector2(f["vt"]).normalized().orthogonal()
+			muon = n * (1.0 if n.dot(h() - Vector2(f["pos"])) > 0.0 else -1.0)
 			a.want_dodge = 0.1
 	a.move = muon
+	if chi_ne:
+		return
 	if to.length() < tam + 8.0 and not f.get("an", false):
 		a.want_atk = 0.1
 		if muon == Vector2.ZERO:

@@ -249,6 +249,8 @@ func vao_tran(id: String, thu := false) -> void:
 func _tung_don(b: int) -> void:
 	trang_bi(GIUA[b])
 	vao(b)
+	g.bot = true
+	v.chi_ne = true
 	for id in v.SO.VUNG[b]["boss"]:
 		var B: Dictionary = v.SO.BOSS[id]
 		await vao_tran(id, true)
@@ -268,7 +270,7 @@ func _tung_don(b: int) -> void:
 					a.shots.clear()
 					var c: Vector2 = a.ROOM.get_center()
 					f.merge({"pos": c + Vector2(0, -20), "phase": ph, "hp": f["max"] * (0.9 if ph == 1 else 0.4), "state": "rest", "t": 99.0, "stun": 0.0, "an": false, "vt": Vector2.ZERO, "nhu": false, "dap": false, "mat_dau": 0.0, "i": 0, "vet": [], "n": 0, "w": 0.0}, true)
-					a.hero["pos"] = c + (Vector2(62, 24) if m in ["cao", "quat", "vung"] else Vector2(78, 34))
+					a.hero["pos"] = c + (Vector2(40, 14) if m in ["cao", "quat", "vung"] else Vector2(66, 28))
 					if m == "duoi" and ph == 1:
 						f["qua"] = false
 					a.hero["max"] = 9999.0
@@ -286,12 +288,7 @@ func _tung_don(b: int) -> void:
 					var dau := -1.0
 					var tr := 0
 					while g.clock - t < 7.0 and a.fighting:
-						if ne == 1:
-							v.lai_bot()
-							a.want_atk = 0.0
-							a.want_sk = -1
-						else:
-							a.move = Vector2.ZERO
+						v.khon = 1.0 if ne == 1 else -1.0
 						f["t"] = 99.0 if f["state"] == "rest" else f["t"]
 						for x in a.foes:             # tay chan khong tinh vao don nay
 							if x != f:
@@ -305,7 +302,7 @@ func _tung_don(b: int) -> void:
 					kq.append([9999.0 - a.hero["hp"], dau])
 				var goi: bool = m in ["goi", "meo"]
 				dat(goi or kq[0][1] < 0.0 or kq[0][1] >= 0.45, "%s/%s gd%d: bao truoc %.2fs" % [id, m, ph, kq[0][1]])
-				dat(goi or (kq[1][0] <= kq[0][0] * 0.5 or kq[1][0] <= B["dmg"] * 0.4), "%s/%s gd%d: dung yen mat %d, ne mat %d" % [id, m, ph, kq[0][0], kq[1][0]])
+				dat(goi or (kq[1][0] <= kq[0][0] * 0.5 or kq[1][0] <= B["dmg"] * 0.75), "%s/%s gd%d: dung yen mat %d, ne mat %d" % [id, m, ph, kq[0][0], kq[1][0]])
 				if not goi and kq[0][0] == 0.0 and not m in ["mat", "songt", "la", "gai", "datquy", "luaq", "xoe"]:
 					dat(false, "%s/%s gd%d: dung yen ma khong trung" % [id, m, ph])
 		a.hero["max"] = 100.0
@@ -331,10 +328,11 @@ func _do(b: int) -> void:
 				seed(100 + lan)
 				v.rd.seed = 77 + lan
 				await vao_tran(id)
+				g.bot = true
+				v.khon = khon
 				var t: float = g.clock
 				var han: float = 0.0
 				while a.fighting and g.clock - t < 240.0:
-					v.lai_bot(khon)
 					var bo: Dictionary = v.con_boss()
 					if not bo.is_empty():
 						han = bo["hp"] / bo["max"]

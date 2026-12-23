@@ -170,7 +170,7 @@ func _song(s, v: Dictionary) -> void:
 	var x := t0
 	while x < t1:
 		var ho: bool = v["lo"].any(func(l: Array) -> bool: return absf(x + 5.0 - l[0]) < l[1])
-		if not ho:
+		if not ho and (v["bao"] <= 0.0 or fmod(v["bao"], 0.2) > 0.08):      # sap chay: song nhap nhay tai cho
 			var p := Vector2(v["p"].x, x + 5.0) if doc else Vector2(x + 5.0, v["p"].y)
 			if r.grow(8.0).has_point(p):
 				var l := sin(s.a.clock * 9.0 + x * 0.2) * 2.0
@@ -188,6 +188,8 @@ func _vong(s, v: Dictionary) -> void:
 	var c: CanvasItem = s.a
 	var h: String = v.get("hinh", "")
 	var col: Color = {"gam": Color("#ffd8a0"), "la": Color("#8fe05a"), "sam": Color("#ffe14d")}.get(h, _mau(s))
+	if v["bao"] > 0.0:                           # sap no ra: nhap nhay quanh boss
+		col.a = 0.35 + 0.65 * float(fmod(v["bao"], 0.12) > 0.05)
 	var g0: float = v["khe"] + v["mo"] if v.has("khe") else 0.0
 	var g1: float = v["khe"] - v["mo"] + TAU if v.has("khe") else TAU
 	c.draw_arc(v["p"], v["r"], g0, g1, 60, Color("#1d1a26", 0.6), 9.0)
@@ -338,6 +340,8 @@ func vat(s, t: Dictionary) -> void:
 	var gan: bool = s.h().distance_to(p) < 30.0
 	if t["id"] == "congsan":
 		_ten(a, g, p + Vector2(0, 14), t["name"], Color("#ffe14d") if gan else Color.WHITE)
+		return
+	if a.fighting:
 		return
 	var id: String = s.SO.VUNG[s.bac()]["boss"][int(t["id"].right(1))]
 	var con: float = s.con_hoi(id)
