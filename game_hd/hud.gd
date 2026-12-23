@@ -40,6 +40,10 @@ func buttons() -> Array:
 	if not game.training and (not a.fighting or game.tu.duoc()):
 		out.append({"id": "tu", "pos": Vector2(24, 124), "r": 17.0, "icon": "i_tu", "key": "F", "hot": game.tu.danh, "ten": ("Đang săn" if game.tu.san else "Tự đánh") if game.tu.danh else "Tự săn"})
 	out.append_array(game.tien.nut())
+	if not a.fighting and a.v9.o():
+		out.append({"id": "sanve", "pos": Vector2(68, 124), "r": 17.0, "icon": "i_ve", "key": "", "ten": "Trở về"})
+	elif not a.fighting and a.v9.duoc_mo():
+		out.append({"id": "san", "pos": Vector2(68, 124), "r": 17.0, "icon": "i_san", "key": "B", "ten": "Săn thần"})
 	out.append({"id": "doi", "pos": Vector2(462, 18), "r": 16.0, "icon": "i_doi", "key": "T"})
 	if not a.allies.is_empty():
 		out.append({"id": "lenh", "pos": Vector2(424, 18), "r": 16.0, "icon": "i_lenh", "key": "G"})
@@ -328,6 +332,11 @@ func _draw() -> void:
 			_text(Vector2(7, y), c[1], 9, Color(c[2]))
 			if c[3] >= 0.0:
 				_bar(Rect2(7, 56, 120, 6), c[3], Color(c[4]))
+		elif a.v9.co():
+			var c: Array = a.v9.chu_viec()
+			var rong: float = game.font.get_string_size(c[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 14.0
+			draw_rect(Rect2(160.0 - rong / 2.0, 251, rong, 15), Color(0.09, 0.07, 0.13, 0.72))
+			_text(Vector2(160, 262), c[1], 9, Color(c[2]), true)
 		elif kind == "cay":
 			var xanh: bool = a.foes.any(func(f: Dictionary) -> bool: return f["ai"] == "re" and f["state"] == "xanh")
 			_text(Vector2(7, 76), "Rễ XANH đã kẹt: chém đi!" if xanh else "Rễ ĐỎ sắp quật: né ra", 9, Color("#8fe08f") if xanh else Color("#ff9a7a"))
@@ -370,6 +379,8 @@ func _draw() -> void:
 			o += "  →  %s" % (game.nang.ten_dich(d) if d[0] == game.room else game.maps[d[0]]["name"])
 		elif not game.training:
 			o += "  (bấm để tự chạy tới)" if game.touch_only else "  (bấm hoặc C: tự chạy tới)"
+		if a.v9.o():
+			o = "%s  ·  bấm TRỞ VỀ để về chỗ cũ" % game.maps[game.room]["name"]
 		if dang:
 			o = "Đang chạy" + ".".repeat(1 + int(game.clock * 3.0) % 3) + o.trim_prefix(game.maps[game.room]["name"])
 		_text(Vector2(30, 62), o, 8, Color("#ffd23f") if not d.is_empty() else Color("#d8e8ff"))

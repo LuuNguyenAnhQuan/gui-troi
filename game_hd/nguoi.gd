@@ -618,7 +618,7 @@ func fight(_dt: float) -> void:
 
 # bam loan: moi phim, moi luc, ke ca Esc va nut tren man hinh
 var monkey := false
-const ALL := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_J, KEY_K, KEY_SPACE, KEY_E, KEY_ENTER, KEY_U, KEY_I, KEY_L, KEY_R, KEY_1, KEY_2, KEY_3, KEY_G, KEY_H, KEY_T, KEY_V, KEY_M, KEY_O, KEY_TAB, KEY_F, KEY_C, KEY_N, KEY_X, KEY_B, KEY_ESCAPE, KEY_DOWN, KEY_UP, KEY_LEFT, KEY_RIGHT]
+const ALL := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_J, KEY_K, KEY_SPACE, KEY_E, KEY_ENTER, KEY_U, KEY_I, KEY_L, KEY_R, KEY_1, KEY_2, KEY_3, KEY_G, KEY_H, KEY_T, KEY_V, KEY_M, KEY_O, KEY_TAB, KEY_F, KEY_C, KEY_N, KEY_X, KEY_B, KEY_Z, KEY_ESCAPE, KEY_DOWN, KEY_UP, KEY_LEFT, KEY_RIGHT]
 var idle := 0.0
 var mashed := false
 func mash() -> void:

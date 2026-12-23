@@ -102,7 +102,7 @@ func nhip() -> float:              # Engine.time_scale can co luc nay
 func nut() -> Array:               # nut them tren man hinh, hud.buttons() goi
 	if not game.tu.danh or game.training or (game.arena.fighting and not game.tu.duoc()):
 		return []
-	return [{"id": "toc", "pos": Vector2(61, 124), "r": 14.0, "icon": "i_tu", "chu": chu("toc"), "key": "B", "hot": false}]
+	return [{"id": "toc", "pos": Vector2(108, 124), "r": 14.0, "icon": "i_tu", "chu": chu("toc"), "key": "Z", "hot": false}]
 
 # ---------- tu noi chuyen khi chay toi noi ----------
 var _tu_noi := []                  # [dich, so lan thua] luc bat dau noi
@@ -380,7 +380,8 @@ func bang_vung(pic: Control, r: String) -> void:
 	p.add_child(v)
 	var w: Array = game.nang.qua(r)
 	v.add_child(game._label(game.maps[r]["name"], 12, Color("#ffd86a")))
-	v.add_child(game._label("Cách đây %d vùng%s" % [w.size() - 1, "" if w.size() < 3 else ", qua " + game.maps[w[1]]["name"] + ("…" if w.size() > 3 else "")], 8, Color("#d8e8ff")))
+	if w.size() > 1:
+		v.add_child(game._label("Cách đây %d vùng%s" % [w.size() - 1, "" if w.size() < 3 else ", qua " + game.maps[w[1]]["name"] + ("…" if w.size() > 3 else "")], 8, Color("#d8e8ff")))
 	var them: Array = []
 	if game.pl.bat() and game.pl.BIMAT.has(r) and game.pl.mo_chua(r) and not game.st["bimat"].has(r):
 		them.append("còn một bí mật ở %s" % game.pl.huong(r))

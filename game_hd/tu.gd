@@ -37,6 +37,9 @@ func bam_chay() -> void:
 		return
 	if game.busy or game.arena.fighting or game.training or game.overlay != null:
 		return
+	if game.arena.v9.o():
+		bao("Đang ở vùng săn. Bấm Trở về để đi tiếp cốt truyện.")
+		return
 	if game.nang.dan == "" or game.nang.dich(game.nang.dan).is_empty():
 		game.nang.dan = ""
 		game.nang.bat("chinh")

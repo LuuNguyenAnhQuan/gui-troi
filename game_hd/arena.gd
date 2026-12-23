@@ -13,7 +13,7 @@ const DODGE_SAFE := 0.20
 
 # dmg/cd/range: danh theo; call: chieu khi duoc goi
 const MODES := ["Tấn công", "Bảo vệ", "Đi sát"]
-const BOSS := ["boss", "ke", "chan", "bang", "yem", "cay", "re", "cong", "thap", "hoabi"]
+const BOSS := ["boss", "ke", "chan", "bang", "yem", "cay", "re", "cong", "thap", "hoabi", "sanb"]
 const FRIENDS := {
 	"coc": {"name": "Cóc", "he": "Thủy", "col": Color("#6f9a3a"), "dmg": 7, "cd": 1.5, "range": 95.0, "call": "Nghiến Răng Gọi Mưa", "info": "mưa trúng mọi quái, dập lửa", "the": "Cóc Nhảy"},
 	"cua": {"name": "Cua", "he": "Thủy", "col": Color("#c8553d"), "dmg": 9, "cd": 1.4, "range": 24.0, "call": "Kẹp Chặt", "info": "giữ con khỏe nhất đứng im 3 giây", "the": "Càng Khóa Tay"},
@@ -76,7 +76,7 @@ const FRIENDS := {
 	"thanhdanh": {"name": "Thành Danh", "he": "Mộc", "col": Color("#a8b86a"), "dmg": 10, "cd": 1.2, "range": 80.0, "call": "Dế Chiến", "info": "con dế nhảy đá sáu cái, trúng con nào con ấy khựng", "the": "Dế Đá Càng"},
 	"duoinien": {"name": "Người Đuổi Niên", "he": "Hỏa", "col": Color("#e8482e"), "dmg": 13, "cd": 1.6, "range": 60.0, "call": "Pháo Đỏ", "info": "pháo nổ quanh Khôi, hất văng mọi quái", "the": "Pháo Dưới Chân"}}
 
-const FOES := {
+static var FOES := {
 	"dalan": {"name": "Đá Lăn", "ai": "lao", "he": "Thổ", "hp": 170, "dmg": 16, "r": 15.0, "spd": 38.0, "col": Color("#8d8d94")},
 	"dacon": {"name": "Đá Con", "ai": "bay", "he": "Thổ", "hp": 34, "dmg": 7, "r": 8.0, "spd": 62.0, "col": Color("#a5a5ad")},
 	"nang": {"name": "Nắng Con", "ai": "bay", "he": "Hỏa", "hp": 40, "dmg": 8, "r": 8.0, "spd": 70.0, "col": Color("#f08a3c")},
@@ -179,6 +179,7 @@ var hu = preload("res://hieuung.gd").new()
 var v6 = preload("res://viec6.gd").new()
 var v7 = preload("res://viec7.gd").new()
 var v8 = preload("res://viec8.gd").new()
+var v9 = preload("res://san_boss.gd").new()      # vung san boss
 var hits := 0                   # dem nhat trung cho Luoi Tam Set
 var revived := false
 var ally_hit := false
@@ -232,6 +233,8 @@ func _init() -> void:
 	v6.a = self
 	v7.a = self
 	v8.a = self
+	v9.a = self
+	v9.nhap(FOES)
 
 # ---------- vao / ra tran ----------
 var ap := 1.0            # Phieu Luu: con thieu suc manh thi boss danh dau va dai suc hon
@@ -266,6 +269,7 @@ func begin(ws: Array, j := {}) -> void:
 	v6.bat()
 	v7.bat()
 	v8.bat()
+	v9.bat()
 	fighting = true
 	move = Vector2.ZERO
 	_next_wave()
@@ -461,6 +465,8 @@ func _spawn(k: String, p: Vector2) -> void:
 			lv = [maxf(lv[0], 1.7), minf(lv[1], 1.25)]
 		if f["ai"] in BOSS:
 			lv[0] *= minf(ap, 1.35)
+		if not v9.lv(k).is_empty():             # vung san: he so theo bac vung, khong theo cot truyen
+			lv = v9.lv(k)
 		f["max"] = roundf(f["hp"] * lv[0])
 		f["hp"] = f["max"]
 		if game.troi.on and k in game.troi.AM:       # quai am manh ban dem, quai nang yeu ban dem
@@ -982,6 +988,9 @@ func step(dt: float) -> void:
 			"lo", "duoi", "lap", "khoi", "chong", "chin", "nhip", "cong": v6.step(dt)
 			"qua", "thanh", "dan", "cotien", "dotrang", "kieu", "tran", "thap": v7.step(dt)
 			"domo", "soibong", "ganhcui", "batde", "nien", "guong", "hoabi": v8.step(dt)
+			"sanb":
+				v9.step(dt)
+				v9.sau_buoc()
 			"long":
 				if job.has("ngam"):
 					_da_ngam(dt)
@@ -1478,6 +1487,11 @@ func _hurt(f: Dictionary, dmg: float, he: String, knock: Vector2) -> void:
 		if k8 < 0.0:
 			return
 		dmg *= k8
+	if v9.co():
+		var k9: float = v9.nhan(f)
+		if k9 < 0.0:
+			return
+		dmg *= k9
 	if f["ai"] == "yem":
 		knock = Vector2.ZERO
 		if not dung_luot(f):
@@ -1585,6 +1599,9 @@ func _hurt(f: Dictionary, dmg: float, he: String, knock: Vector2) -> void:
 	if f["ai"] == "yem" and f["hp"] <= 0.0 and f["stt"] < 7:
 		_nho(f)
 		return
+	if f["ai"] == "sanb" and f["hp"] <= 0.0:
+		v9.ha(f)
+		return
 	if f["ai"] in BOSS and f["hp"] <= 0.0 and not game.training:
 		_kneel(f)
 		return
@@ -1600,6 +1617,7 @@ func _hurt(f: Dictionary, dmg: float, he: String, knock: Vector2) -> void:
 	if f["hp"] <= 0.0:
 		foes.erase(f)
 		game.rot.ha(f)
+		v9.meo_chet(f)
 		if job.get("kind", "") == "lo":
 			v6.roi_da(f)
 		elif job.get("kind", "") == "chin":
@@ -1623,6 +1641,8 @@ func _hurt(f: Dictionary, dmg: float, he: String, knock: Vector2) -> void:
 		v7.pha(f)
 	elif f["ai"] == "hoabi":
 		v8.pha(f)
+	elif f["ai"] == "sanb":
+		v9.pha(f)
 	if f.get("phase", 1) != pha0:
 		_noi_gian(f)
 
@@ -2235,6 +2255,8 @@ func _foes(dt: float) -> void:
 				v7.boss(f, dt)
 			elif f["ai"] in ["hoabi", "hoagia"]:
 				v8.boss(f, dt)
+			elif f["ai"] == "sanb":
+				v9.boss(f, dt)
 			elif f["ai"] == "truy":
 				var v: Vector2 = Vector2(hero["pos"]) - Vector2(f["pos"])
 				f["pos"] += v.normalized() * (f["spd"] if not cuoi() or v.length() < 170.0 else 260.0) * dt
@@ -3258,6 +3280,7 @@ func _draw() -> void:
 		v6.ve_duoi()
 		v7.ve_duoi()
 		v8.ve_duoi()
+		v9.ve_duoi()
 	if job.has("re"):
 		for r in job["re"]:
 			if r["bat"]:
@@ -3365,6 +3388,7 @@ func _draw() -> void:
 		v6.ve_tren()
 		v7.ve_tren()
 		v8.ve_tren()
+		v9.ve_tren()
 	game.rot.ve_ten(self)
 	game.nang.ve_mui(self)
 	for g in guests:
@@ -3488,6 +3512,8 @@ func _draw_tell(f: Dictionary) -> void:
 	if f["ai"] in ["hoabi", "hoagia"]:
 		v8.ve_bao(f)
 		return
+	if f["ai"] == "sanb":
+		return
 	if f["ai"] == "thap":
 		v7.ve_bao(f)
 		return
@@ -3559,6 +3585,9 @@ func _draw_coc() -> void:
 			draw_colored_polygon(PackedVector2Array([q + h, q + h.orthogonal() * 0.7 - h * 0.5, q - h.orthogonal() * 0.7 - h * 0.5]), Color("#ffe14d"))
 
 func _draw_foe(f: Dictionary) -> void:
+	if f["ai"] == "sanb":
+		v9.ve_san.boss(v9, f)
+		return
 	var p: Vector2 = f["pos"]
 	var r: float = f["r"]
 	if f["ai"] == "cay":             # than cay la canh vat; luc quy chi hien chu

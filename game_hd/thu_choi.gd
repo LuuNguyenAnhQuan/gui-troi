@@ -277,7 +277,7 @@ func _tu_dong() -> void:
 	dat(g.tien.nhip() == 2.0, "tu san: nhanh gap doi")
 	await cho(0.3)
 	await g._shot("toc_do")
-	await g._cham(Vector2(61, 124))
+	await g._cham(g.tien.nut()[0]["pos"])
 	dat(g.tien.cd["toc"] == 1.0, "bam nut doi toc do")
 	g.tien.cd["toc"] = 2.0
 	g._open_map()
@@ -430,6 +430,27 @@ func _giao() -> void:
 	await cho(0.25)
 	dat(g.tu.chay and a.hero["pos"] != p1, "dong tui: chay tiep (%s %s -> %s)" % [g.tu.chay, p1, a.hero["pos"]])
 	g.tu.tat()
+	# trong vung san than: bang chon vung khong bay chuyen tu chay (khong co duong bo), di nhanh van duoc; nut toc do khong de len nut Tro ve
+	day()
+	g._sum()
+	g.arena.v9.vao(0)
+	await cho(0.6)
+	dat(g.arena.v9.o(), "vao vung san: " + g.room)
+	g.tu.danh = true
+	var nb: Array = g.hud.buttons()
+	for i in nb.size():
+		for k in i:
+			if Vector2(nb[i]["pos"]).distance_to(nb[k]["pos"]) < nb[i]["r"] + nb[k]["r"] - 3.0:
+				dat(false, "nut %s de len nut %s" % [nb[i]["id"], nb[k]["id"]])
+	g.tu.danh = false
+	g._open_map()
+	await cho(0.1)
+	var pic: Control = g.overlay.find_children("*", "TextureRect", true, false)[-1]
+	g.tien.bang_vung(pic, "rung")
+	dat(g._nut("Tự chạy tới") == null and g._nut("Đi nhanh") != null, "vung san: chi co di nhanh")
+	await bam("Đi nhanh")
+	await cho(0.8)
+	dat(g.room == "rung" and g.overlay == null, "di nhanh ra khoi vung san: " + g.room)
 	# nguoi choi khac: khong bang nao con ghi Khoi
 	day()
 	g.st["nv"] = "thuc"

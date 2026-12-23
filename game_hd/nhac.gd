@@ -5,7 +5,8 @@ extends Node
 
 var VUNG := {"nui": "lang", "rung": "rung", "dong": "lang", "troi": "troi", "lang": "lang", "dam": "bien", "dao": "bien", "loa": "den", "doi": "rung", "xom": "lang", "goc": "rung", "hang": "ma",
 	"duong": "den", "songto": "bien", "dongco": "den", "coso": "lang", "muong": "rung", "sapden": "ma", "aobaom": "bien", "chudong": "rung", "congmay": "troi", "dongnang": "troi", "bienbac": "bien", "batchu": "troi",
-	"benngan": "bac", "chanthanh": "bac", "bentrang": "bac", "tayho": "bac", "chuadem": "ma", "truongthi": "ma", "nuilao": "ma", "trangvuong": "ma"}
+	"benngan": "bac", "chanthanh": "bac", "bentrang": "bac", "tayho": "bac", "chuadem": "ma", "truongthi": "ma", "nuilao": "ma", "trangvuong": "ma",
+	"sandam": "bien", "sanhang": "ma", "sandao": "bien", "santhanh": "den", "sandinh": "troi"}
 const DOI := 1.3              # chuyen bai mat bay nhieu giay
 const SAU_TRAN := 1.2         # het tran con giu nhac tran mot nhip
 
