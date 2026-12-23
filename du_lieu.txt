@@ -1,0 +1,128 @@
+# Q1|Trời Đất Buổi Đầu (Việt)
+Thần Trụ Trời|Dựng cột chống trời|Đội trời lên, đắp cột, rồi phá cột thành núi đá và đảo|Thần thoại Việt|H|Tho|0
+Ông Đùng|Ông Đùng bà Đà|Đôi khổng lồ khơi sông đắp đất, làm dở vì mải vui|Truyền thuyết vùng trung du|H|Tho|0
+Nữ thần Mặt Trời|Hai chị em Mặt Trời, Mặt Trăng|Hai chị em thay nhau soi đất, lúc nóng lúc dịu|Thần thoại Việt|S|Hoa|0
+Thần Mưa|Thần Mưa và thi vượt Vũ Môn|Thần mải làm mưa thiếu chỗ, trời mở hội thi cho loài nước hóa rồng|Thần thoại Việt|T|Thuy|0
+Cóc|Cóc kiện Trời|Hạn hán, cóc rủ bạn lên trời đánh trống đòi mưa|Cổ tích|P|Thuy|0
+Thần Lúa|Lúa không tự bò về nhà|Lúa vốn tự về, bị người quét đập nên dỗi, từ đó phải gặt|Thần thoại Việt|Y|Moc|0
+Bà Mụ|Mười hai bà mụ|Các bà nặn hình và dạy trẻ sơ sinh biết cười, biết lẫy|Tín ngưỡng dân gian|Y|Tho|0
+Âu Cơ|Bọc trăm trứng|Sinh trăm con, chia nửa lên núi nửa xuống biển|Lĩnh Nam chích quái|Y|Moc|1
+Lạc Long Quân|Diệt Hồ Tinh|Dâng nước phá hang cáo chín đuôi thành đầm Xác Cáo|Lĩnh Nam chích quái|P|Thuy|1
+Ông Thu Tha|Đẻ đất đẻ nước|Mường: đất trời, người, mường được sinh ra qua lời mo|Sử thi Mường|S|Tho|1
+Dịt Dàng|Chặt cây Chu Đồng|Mường: vua Dịt Dàng cho chặt cây thần dựng nhà chu, sinh tai họa|Sử thi Mường|P|Kim|1
+Chử Làu|Nặn người đầu tiên|H'Mông: vua Trời nặn hình người, thổi hơi cho sống|Truyện H'Mông|S|Kim|1
+# Q2|Thời Hùng Vương và Âu Lạc
+Sơn Tinh|Sơn Tinh – Thủy Tinh|Dâng núi chống nước dâng, năm nào cũng đánh|Lĩnh Nam chích quái|H|Tho|1
+Thánh Gióng|Đứa trẻ làng Phù Đổng|Ba tuổi vươn vai đánh giặc Ân rồi bay về trời|Lĩnh Nam chích quái|P|Kim|1
+Lang Liêu|Bánh chưng bánh giầy|Người con nghèo dâng bánh từ gạo nếp, được truyền ngôi|Lĩnh Nam chích quái|T|Moc|1
+Mai An Tiêm|Quả dưa đỏ|Bị đày ra đảo, trồng dưa, khắc tên thả biển|Lĩnh Nam chích quái|T|Moc|1
+Chử Đồng Tử|Nhất Dạ Trạch|Chàng nghèo nên duyên công chúa, thành quách một đêm|Lĩnh Nam chích quái|S|Thuy|1
+Tân Lang|Trầu cau|Hai anh em và người vợ hóa cau, đá, dây trầu|Lĩnh Nam chích quái|H|Moc|1
+Sứ Việt Thường|Chim trĩ trắng|Sứ giả đem chim trĩ trắng đi xa, qua nhiều lần dịch mới hiểu nhau|Lĩnh Nam chích quái|T|Kim|1
+Lý Ông Trọng|Người khổng lồ giữ ải|Người Việt cao lớn làm tướng phương Bắc, sau đúc tượng để thị uy|Lĩnh Nam chích quái|H|Kim|0
+An Dương Vương|Rùa Vàng xây thành|Thành đắp mãi đổ, nhờ thần trừ tinh gà trắng|Lĩnh Nam chích quái|H|Tho|1
+Mỵ Châu|Áo lông ngỗng|Tin chồng mà mất nỏ thần, máu hóa ngọc|Lĩnh Nam chích quái|Y|Thuy|1
+# Q3|Cổ tích trong bếp lửa
+Tấm|Tấm Cám|Cô gái mồ côi qua nhiều kiếp hóa thân giành lại đời mình|Kho tàng cổ tích|S|Moc|1
+Thạch Sanh|Tiếng đàn gốc đa|Diệt chằn tinh, đại bàng; đàn giải oan|Kho tàng cổ tích|P|Moc|1
+Sọ Dừa|Chàng Sọ Dừa|Hình hài tròn lăn, tài thổi sáo, cưới cô út|Kho tàng cổ tích|S|Moc|1
+Anh Khoai|Cây tre trăm đốt|Hô khắc nhập khắc xuất trị phú ông nuốt lời|Cổ tích|S|Moc|1
+Tô Thị|Đá Vọng Phu|Bồng con chờ chồng đến hóa đá|Kho tàng cổ tích|H|Tho|1
+Chú Cuội|Cuội cung trăng|Cây đa thần bay lên trời, kéo theo Cuội|Kho tàng cổ tích|Y|Moc|1
+Từ Thức|Động Từ Thức|Lấy vợ tiên, về trần thì mấy đời đã qua|Truyền kỳ mạn lục|T|Kim|1
+Trương Chi|Trương Chi – Mỵ Nương|Tiếng hát đẹp, mối tình hóa chén ngọc|Cổ tích|T|Thuy|1
+Táo Quân|Hai ông một bà|Ba người giữ bếp, cuối năm về trời|Tín ngưỡng dân gian|Y|Hoa|0
+Thị Kính|Quan Âm Thị Kính|Chịu oan, giả trai đi tu, nuôi con người đổ tội cho mình|Truyện thơ / chèo|H|Kim|1
+Tích Chu|Bà hóa chim|Cháu mải chơi, bà khát hóa chim; cháu đi tìm nước tiên|Cổ tích|Y|Thuy|0
+Người Em|Ăn khế trả vàng|May túi ba gang theo chim ra đảo vàng|Cổ tích|T|Kim|0
+Dã Tràng|Viên ngọc nghe tiếng loài vật|Được ngọc hiểu tiếng chim thú, mất ngọc xe cát biển|Cổ tích|S|Tho|0
+Em bé thông minh|Giải câu đố của vua|Lấy đố trị đố, cứu làng và thắng sứ thử tài|Cổ tích|S|Kim|0
+Cậu bé vú sữa|Sự tích cây vú sữa|Bỏ nhà đi, về thì mẹ đã hóa cây|Cổ tích|Y|Moc|0
+Chàng Dê|Lấy chồng dê|Cô út lấy chồng đội lốt dê, đằng sau là chàng trai tài|Cổ tích|T|Hoa|0
+Ngọc Tâm|Sự tích con muỗi|Chồng cứu vợ sống lại bằng ba giọt máu, bị phụ, đòi lại|Cổ tích|P|Hoa|0
+# Q4|Tiên, Mẫu và thần linh
+Liễu Hạnh|Công chúa Liễu Hạnh|Tiên giáng trần nhiều lần, mở quán, thử lòng người|Kho tàng cổ tích; Vân Cát thần nữ|T|Moc|1
+Man Nương|Sự tích Tứ Pháp|Nàng gửi con vào cây, gỗ tạc thành Mây Mưa Sấm Chớp|Lĩnh Nam chích quái|Y|Thuy|0
+Thiên Y A Na|Bà Mẹ Xứ Sở|Nữ thần Chăm dạy dân làm ruộng, dệt vải|Truyền thuyết Chăm–Việt|Y|Tho|1
+Bà Chúa Xứ|Tượng Bà núi Sam|Tượng trai tráng khiêng không nổi, chín cô gái khiêng thì nhẹ|Truyền thuyết Nam Bộ|H|Tho|0
+Từ Đạo Hạnh|Báo thù cha và đầu thai|Luyện phép, trả thù, hóa kiếp làm vua|Lĩnh Nam chích quái; Thiền uyển|S|Hoa|0
+Không Lộ|Góp đồng đúc chuông|Một túi thu hết đồng, chuông kêu gọi trâu vàng|Truyền thuyết Phật giáo dân gian|S|Kim|0
+Tô Lịch|Thần sông Tô|Thần giữ đất Thăng Long, chống phù phép trấn yểm|Việt điện u linh|H|Thuy|1
+Linh Lang|Hoàng tử giao long|Đứa con thần nhận cờ ra trận rồi hóa rồng rắn|Thần tích Thăng Long|P|Thuy|0
+Lý Phục Man|Vị thành hoàng phi ngựa về làng|Bị chém vẫn đặt đầu lên, phi ngựa về Cổ Sở|Việt điện u linh|P|Kim|1
+Thần Đồng Cổ|Trống đồng báo mộng|Thần núi Trống Đồng báo trước phản loạn|Việt điện u linh|T|Kim|1
+Mỵ Ê|Nàng gieo mình xuống sông|Hoàng hậu Chăm giữ tiết, hiện về báo mộng|Việt điện u linh|Y|Thuy|1
+Lê Lợi|Trả gươm hồ Hoàn Kiếm|Mượn gươm thần, xong việc trả Rùa Vàng|Truyền thuyết Lam Sơn|P|Kim|0
+# Q5|Núi rừng và phương Nam
+Ải Lậc Cậc|Người khai cánh đồng|Thái: khổng lồ vỡ ruộng Tây Bắc|Thần thoại Thái|H|Tho|1
+Nàng Ủa|Chàng Lú nàng Ủa|Thái: đôi trẻ bị chia lìa vì sính lễ|Truyện thơ Thái|Y|Hoa|0
+Anh Yêu|Tiễn dặn người yêu|Thái: chờ nhau qua hai cuộc hôn nhân ép buộc|Truyện thơ Thái|T|Moc|0
+Nàng Dâu H'Mông|Tiếng hát làm dâu|Cô dâu dùng lời hát chống phận bị mua bán|Dân ca H'Mông|S|Kim|0
+Báo Luông|Báo Luông – Slao Cải|Tày: đôi đầu tiên tìm ra lửa, giống lúa|Truyện Tày|T|Hoa|1
+Đăm Săn|Đi bắt Nữ thần Mặt Trời|Ê Đê: anh hùng vượt giới hạn, chết trong rừng Sáp Đen|Sử thi Ê Đê|P|Hoa|1
+Xinh Nhã|Xinh Nhã trả thù cha|Ê Đê: lớn lên đòi lại mẹ và buôn làng|Sử thi Ê Đê|P|Kim|1
+Đăm Noi|Sử thi Đăm Noi|Ba Na: chàng mồ côi thành người che chở buôn|Sử thi Ba Na|H|Moc|1
+Giông|Sử thi Giông|Ba Na: anh hùng đi qua nhiều làng trừ ác, kết bạn|Sử thi Ba Na|P|Tho|1
+Tiăng|Ot Ndrong|M'Nông: anh hùng văn hóa mở mang cho dân|Sử thi M'Nông|T|Tho|1
+Dăm Duông|Sử thi Dăm Duông|Xơ Đăng: anh hùng nhiều phép, nhiều phen chết đi sống lại|Sử thi Xơ Đăng|H|Hoa|1
+Hơbia Drang|Nàng Hơbia Drang|Jrai: nhân vật nữ trung tâm của h'ri|Sử thi Jrai|S|Moc|1
+Po Klong Garai|Vua đắp đập|Chăm: chàng ghẻ lở được rồng liếm, làm vua, dạy thủy lợi|Truyền thuyết Chăm|T|Thuy|0
+Thỏ Thần|Thỏ và cá sấu|Khmer: thỏ dùng mẹo qua sông, trị kẻ mạnh|Truyện Khmer|S|Kim|0
+Bà Om|Ao Bà Om|Khmer: thi đào ao, phái nữ thắng bằng mưu|Truyện Khmer Nam Bộ|T|Thuy|0
+# Q6|Khai thiên Trung Hoa
+Bàn Cổ|Khai thiên lập địa|Tách trời đất, thân hóa núi sông|Từ Chỉnh (thế kỷ 3)|H|Tho|1
+Nữ Oa|Vá trời|Luyện đá năm màu, chặt chân rùa chống trời|Hoài Nam Tử|Y|Tho|1
+Phục Hy|Vạch bát quái|Nhìn trời đất mà vạch quẻ, dạy đan lưới|Chu Dịch hệ từ|S|Moc|0
+Thần Nông|Nếm trăm cỏ|Nếm cây tìm thuốc, trúng độc nhiều lần|Hoài Nam Tử|Y|Moc|0
+Toại Nhân|Khoan gỗ lấy lửa|Dạy người dùng lửa nấu chín|Hàn Phi Tử|T|Hoa|0
+Hoàng Đế|Đại chiến Si Vưu|Dùng xe chỉ nam ra khỏi sương mù|Sử ký; truyền thuyết|T|Tho|0
+Luy Tổ|Phát hiện tơ tằm|Kén rơi chén nước nóng, kéo ra sợi|Truyền thuyết|Y|Moc|0
+Thương Hiệt|Tạo chữ|Chữ thành, trời mưa thóc, quỷ khóc đêm|Hoài Nam Tử|S|Kim|0
+Cộng Công|Húc đổ núi Bất Chu|Tranh ngôi thua, làm trời lệch đất nghiêng|Hoài Nam Tử|P|Thuy|1
+Tinh Vệ|Lấp biển|Cô gái chết đuối hóa chim ngậm đá lấp biển|Sơn Hải Kinh|P|Thuy|1
+Khoa Phụ|Đuổi mặt trời|Chạy theo mặt trời đến chết khát, gậy hóa rừng đào|Sơn Hải Kinh|P|Hoa|1
+Hình Thiên|Múa búa không đầu|Mất đầu vẫn lấy ngực làm mắt mà chiến|Sơn Hải Kinh|H|Kim|1
+Hậu Nghệ|Bắn chín mặt trời|Cứu đất khỏi mười mặt trời|Hoài Nam Tử|P|Hoa|1
+Hằng Nga|Bay lên cung trăng|Uống thuốc trường sinh, sống một mình trên trăng|Hoài Nam Tử|T|Thuy|1
+Ngô Cương|Chặt cây quế|Bị phạt chặt cây chặt mãi lại liền|Dậu Dương tạp trở|H|Moc|0
+Cổn|Trộm đất trị thủy|Lấy đất tự sinh chặn lũ, bị trời phạt|Sơn Hải Kinh|H|Tho|1
+Đại Vũ|Trị thủy|Khơi dòng thay vì chặn, qua cửa nhà ba lần không vào|Thượng Thư; truyền thuyết|T|Thuy|1
+Tây Vương Mẫu|Vườn đào và thuốc bất tử|Chúa núi Côn Luân, giữ thuốc trường sinh|Sơn Hải Kinh|Y|Kim|1
+# Q7|Tình và nghĩa
+Ngưu Lang|Ngưu Lang – Chức Nữ|Cầu Ô Thước mỗi năm một lần|Tứ đại dân gian truyện|H|Moc|1
+Mạnh Khương Nữ|Khóc đổ Trường Thành|Đi tìm chồng phu dịch, tiếng khóc làm sập thành|Tứ đại dân gian truyện|S|Thuy|1
+Bạch Tố Trinh|Bạch Xà truyện|Rắn trắng yêu người, bị trấn dưới tháp Lôi Phong|Tứ đại dân gian truyện|Y|Thuy|1
+Chúc Anh Đài|Lương Sơn Bá – Chúc Anh Đài|Giả trai đi học, hóa đôi bướm|Tứ đại dân gian truyện|T|Moc|1
+Đổng Vĩnh|Bán thân chôn cha|Người con hiếu được tiên nữ dệt lụa trả nợ|Sưu Thần Ký|H|Tho|0
+Hàn Bằng|Cây tương tư|Vợ chồng bị ép chia, mộ mọc hai cây quấn nhau|Sưu Thần Ký|S|Moc|0
+Liễu Nghị|Liễu Nghị truyền thư|Thư sinh đem thư cứu công chúa hồ Động Đình|Truyền kỳ đời Đường|T|Thuy|0
+Bá Nha|Cao sơn lưu thủy|Mất tri âm Chung Tử Kỳ thì đập đàn|Liệt Tử; Lã Thị Xuân Thu|S|Kim|0
+Mộc Lan|Thay cha tòng quân|Giả trai đi lính mười hai năm|Mộc Lan từ|P|Kim|0
+Ngu Công|Dời núi|Ông già cùng con cháu đào núi chắn cửa|Liệt Tử|H|Tho|0
+Đỗ Vũ|Đỗ quyên khóc nước|Vua Thục mất ngôi hóa chim kêu ra máu|Truyền thuyết Thục|Y|Hoa|0
+Ngư phủ Vũ Lăng|Suối hoa đào|Lạc vào làng ẩn, ra rồi không tìm lại được|Đào Uyên Minh|T|Moc|0
+# Q8|Trừ yêu
+Lý Ký|Chém đại xà|Cô gái tình nguyện làm vật tế rồi giết rắn|Sưu Thần Ký|P|Kim|1
+Mạc Tà|Can Tương – Mạc Tà|Đúc đôi kiếm bằng cả đời mình|Sưu Thần Ký; Ngô Việt Xuân Thu|P|Hoa|0
+Tây Môn Báo|Trị tục cưới Hà Bá|Ném đồng cốt xuống sông để chấm dứt hiến người|Sử ký|T|Kim|0
+Lý Băng|Hàng phục rồng sông|Đắp đập Đô Giang, đấu thủy quái|Truyền thuyết Thục|H|Thuy|0
+Chung Quỳ|Vua trừ quỷ|Thi hỏng tự vẫn, thành thần bắt quỷ|Truyền thuyết đời Đường|P|Hoa|1
+Nhiếp Tiểu Thiến|Thiến nữ u hồn|Hồn ma bị ép hại người được thư sinh cứu|Liêu Trai|S|Thuy|1
+Vương Sinh|Họa bì|Rước người đẹp về, hóa ra quỷ vẽ da|Liêu Trai|H|Tho|0
+Vương Thất|Đạo sĩ núi Lao|Học phép vội, khoe phép thì đụng tường|Liêu Trai|S|Kim|0
+Thành Danh|Dế chọi|Đứa con hóa dế cứu nhà khỏi nạn cống nạp|Liêu Trai|T|Moc|0
+Người Đuổi Niên|Niên thú và đêm Tết|Dùng màu đỏ, tiếng nổ đuổi thú dữ|Truyện dân gian|H|Hoa|0
+# Q9|Tiên và thần
+Na Tra|Náo biển|Đánh con Long Vương, trả xương thịt, tái sinh từ sen|Phong thần diễn nghĩa|P|Hoa|1
+Dương Tiễn|Bổ núi cứu mẹ|Phá núi Đào đưa mẹ ra|Truyền thuyết Nhị Lang|P|Kim|0
+Trầm Hương|Bảo Liên đăng|Lớn lên chẻ Hoa Sơn cứu mẹ|Truyện dân gian, hí khúc|P|Moc|0
+Khương Tử Nha|Câu cá lưỡi thẳng|Ngồi câu đợi thời, sau phong thần|Phong thần diễn nghĩa|T|Thuy|0
+Tôn Ngộ Không|Đại náo thiên cung|Khỉ đá học phép, chống trời|Tây Du Ký|P|Kim|0
+Ma Tổ|Cứu người trên biển|Cô gái họ Lâm xuất hồn cứu thuyền|Tín ngưỡng Phúc Kiến|Y|Thuy|1
+Tế Công|Hòa thượng điên|Ăn thịt uống rượu mà cứu người|Truyện dân gian|Y|Hoa|1
+Lã Động Tân|Giấc mộng kê vàng|Tỉnh mộng một đời, bỏ công danh theo đạo|Bát Tiên|S|Kim|1
+Lý Thiết Quải|Hồn mượn xác ăn mày|Xuất hồn về muộn, xác bị đốt|Bát Tiên|Y|Tho|0
+Hà Tiên Cô|Ăn mẫu vân|Cô gái thành tiên, cầm sen|Bát Tiên|Y|Moc|0
+Trương Quả Lão|Lừa giấy|Cưỡi lừa ngược, gấp lừa bỏ túi|Bát Tiên|T|Tho|0
+Hàn Tương Tử|Tiếng sáo nở hoa|Làm hoa nở trái mùa, độ chú mình|Bát Tiên|S|Moc|0
+Lam Thái Hòa|Khúc hát rong|Đi một chân giày, hát giữa chợ rồi bay đi|Bát Tiên|T|Hoa|0

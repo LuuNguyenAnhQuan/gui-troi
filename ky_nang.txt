@@ -1,0 +1,120 @@
+# tên nhân vật|kỹ năng|tác dụng|cách thu phục|câu nói
+Thần Trụ Trời|Cột Chống Trời|cả đội không thể bị hạ trong 4 giây|Dựng lại ba cột đá bị đổ|Trời thấp thì ta đội, có gì mà kêu.
+Ông Đùng|Gánh Đất|khiên lớn cho cả đội|Giúp ông làm nốt một quãng đê bỏ dở|Để mai làm… mà thôi, làm luôn.
+Nữ thần Mặt Trời|Nắng Gắt|bỏng toàn địch|Gõ nhịp nhắc hai chị em đổi ca đúng giờ|Em ta hiền, còn ta thì không.
+Thần Mưa|Mưa Rào|dập bỏng, hồi nhẹ cả đội|Chỉ cho thần ba cánh đồng bị quên tưới|Ơ, còn chỗ đấy nữa à?
+Cóc|Nghiến Răng|gọi mưa, địch hệ Hỏa yếu đi|Rủ đủ cua, gấu, cọp, ong đi kiện|Bé thì bé, đi kiện vẫn đi.
+Thần Lúa|Hạt Trở Về|hồi máu cho Khôi và giảm nửa thời gian chờ gọi|Quét sân sạch trước khi mời lúa về|Lần này đừng đập ta.
+Bà Mụ|Nặn Lại|xóa mọi trạng thái xấu|Tìm lại tiếng cười cho một đứa bé|Con nhà ai khóc dai thế.
+Âu Cơ|Lời Ru Trăm Con|hồi máu dần trong 6 giây|Gom đủ tin từ con trên núi và con dưới biển|Đứa nào cũng là con.
+Lạc Long Quân|Dâng Nước|sát thương Thủy toàn địch|Gọi đúng tiếng Bố ơi giữa đầm|Khi nguy thì gọi ta.
+Ông Thu Tha|Kể Mo|vệt báo đòn của quái hiện sớm gấp đôi trong 8 giây|Ngồi nghe trọn một đêm mo|Ngồi xuống, chuyện còn dài.
+Dịt Dàng|Rìu Chu Đồng|đánh mạnh, tự mất ít máu|Giúp ông trả nợ cái cây đã chặt|Cây đổ rồi mới biết nó che gì.
+Chử Làu|Hơi Thở|hồi sinh một đồng đội|Tìm đất sét đúng màu cho ngài nặn|Đất có hơi là thành người.
+Sơn Tinh|Dời Non|hạ tốc toàn địch, tăng thủ đội|Giữ đê qua ba đợt lũ|Nước lên đến đâu, núi cao đến đấy.
+Thánh Gióng|Tre Đằng Ngà|đánh quét toàn địch|Gom cơm năm nhà và đúc ngựa sắt|Mẹ ơi, con đói.
+Lang Liêu|Bánh Chưng Bánh Giầy|hồi máu và tăng thủ|Gói bánh qua một đêm canh lửa|Ta chỉ có ruộng nếp thôi.
+Mai An Tiêm|Dưa Đỏ|hồi máu và giảm thời gian chờ gọi|Khắc tên thả ba quả đúng con nước|Chim ăn được thì người ăn được.
+Chử Đồng Tử|Nón Gậy|chặn một đòn toàn đội|Dựng lại phiên chợ bến sông|Cái lạnh ấy tôi còn nhớ.
+Tân Lang|Cau Trầu Vôi|liên kết ba người chia sẻ sát thương|Ghép ba lời kể của đá, cau, dây|Giá mà ta nói ra.
+Sứ Việt Thường|Chim Trĩ Trắng|cả đội chạy nhanh hơn trong 6 giây|Tìm đủ ba người thông ngôn|Nói chậm thôi, còn phải dịch.
+Lý Ông Trọng|Tượng Đồng|khiêu khích, tăng thủ|Đo giáp cho người không giáp nào vừa|Ta đứng đây, không ai qua.
+An Dương Vương|Thành Ốc|khiên xoáy phản đòn|Trừ tiếng gà canh ba rồi đắp thành|Thành đứng được, lòng người thì sao.
+Mỵ Châu|Ngọc Trai|hồi máu lớn một người|Nhặt hết lông ngỗng và rửa ngọc giếng|Ta đã tin.
+Tấm|Bống Bang|hồi sinh một lần cho bản thân|Đi qua bốn lần hóa thân|Ta không làm quả thị mãi.
+Thạch Sanh|Tiếng Đàn|quái đứng im 3 giây nghe đàn|Mở đường xuống hang đại bàng|Cơm một niêu, chia vẫn ăn được.
+Sọ Dừa|Sáo Trúc|ru ngủ một địch|Nghe tiếng sáo lúc trưa bên đồi|Đừng nhìn cái vỏ.
+Anh Khoai|Khắc Nhập Khắc Xuất|trói hai địch vào nhau|Đếm đủ trăm đốt tre|Đếm kỹ rồi hãy chê.
+Tô Thị|Chờ Đợi|càng lâu thủ càng cao|Đem tin người đi biển về núi|Chàng về chưa?
+Chú Cuội|Lá Đa Thần|cứu đồng đội vừa gục|Giữ gốc đa không cho bay mất|Đừng tưới nước bẩn đấy.
+Từ Thức|Một Ngày Cõi Tiên|làm chậm toàn địch|Tìm cửa động đã khép|Làng ta đâu rồi?
+Trương Chi|Tiếng Hát Bến Sông|câm phép địch|Đưa chén ngọc và lời xin lỗi|Hát cho ai cũng là hát.
+Táo Quân|Lửa Ba Ông Đầu Rau|buff công cả đội|Dọn bếp và thả cá chép|Chuyện nhà này ta biết hết.
+Thị Kính|Nhẫn|Khôi không mất máu trong 3 giây|Tìm người làm chứng cho bà|Oan thì oan, con trẻ vẫn phải bú.
+Tích Chu|Nước Suối Tiên|hồi máu và giải độc|Vượt suối lấy nước cho bà|Lần này cháu không mải chơi.
+Người Em|Túi Ba Gang|tăng phần thưởng sau trận|Biết dừng khi túi đầy|Ba gang là đủ.
+Dã Tràng|Ngọc Nghe Muông Thú|lộ điểm yếu|Tìm ngọc giữa bãi cát|Con quạ vừa nói xấu ngươi đấy.
+Em bé thông minh|Đố Lại|trả ngược kỹ năng địch|Giải ba câu đố của quan|Thế ông đếm hộ cháu trước.
+Cậu bé vú sữa|Bóng Cây Mẹ|khiên và hồi nhẹ|Chăm cây đến khi ra quả|Con về muộn quá.
+Chàng Dê|Lột Da|đổi dạng, đổi hệ|Giữ bí mật cùng cô út|Đừng đốt vội tấm da.
+Ngọc Tâm|Ba Giọt Máu|hút máu địch|Phân xử món nợ máu|Cho đi rồi đòi lại có được không.
+Liễu Hạnh|Quán Bên Đường|đổi vật phẩm giữa trận|Qua ba lần thử lòng|Khách ăn gì, quán có cả.
+Man Nương|Tứ Pháp|mây mưa sấm chớp luân phiên|Vớt khúc gỗ thần và tạc bốn tượng|Con ta ở trong gỗ.
+Thiên Y A Na|Mẹ Xứ Sở|hồi máu lớn cả đội|Dệt lại tấm vải và gieo vụ mới|Đất này ai cũng được ăn.
+Bà Chúa Xứ|Ngồi Vững|cả đội không bị đẩy lùi|Tìm chín người khiêng đúng lễ|Ta muốn ngồi ở đây.
+Từ Đạo Hạnh|Gậy Trôi Ngược Sông|phá phép thuật|Chọn giữa trả thù và buông|Trả xong rồi, sao còn nặng.
+Không Lộ|Một Túi Đồng|đánh Kim diện rộng|Đúc chuông và giữ trâu vàng|Túi này còn rộng.
+Tô Lịch|Giữ Đất|hóa giải bẫy, trấn yểm|Nhổ cọc yểm dưới sông|Đất có thần của đất.
+Linh Lang|Cờ Lệnh|tăng công và tốc|Đem cờ và voi cho hoàng tử|Đưa ta lá cờ.
+Lý Phục Man|Đầu Không Rơi|gục rồi vẫn đánh tiếp 4 giây|Dẫn đường ngựa về làng Cổ Sở|Đầu còn thì ta còn về.
+Thần Đồng Cổ|Trống Báo|chống đánh lén|Lau và gõ trống đá trên núi|Đêm nay đừng ngủ say.
+Mỵ Ê|Khúc Sông|rửa trạng thái xấu, giảm thời gian chờ gọi|Lập đàn bên sông và lắng nghe|Ta chọn dòng nước.
+Lê Lợi|Gươm Thần|đòn kết liễu mạnh|Vớt lưỡi và tìm chuôi gươm|Mượn thì phải trả.
+Ải Lậc Cậc|Cày Núi|đánh Thổ diện rộng|Cùng cày cho xong cánh đồng|Một đường cày bằng một con suối.
+Nàng Ủa|Sính Lễ Trả Lại|giải trói, hồi máu|Đòi lại phần sính lễ bất công|Ta không phải món hàng.
+Anh Yêu|Lời Dặn|mạnh dần trong 10 giây|Chăm người ốm qua ba mùa|Chờ nhau đến mùa nước đỏ.
+Nàng Dâu H'Mông|Khúc Hát Làm Dâu|giảm công toàn địch|Đưa lời hát về đến bản mẹ|Ta hát để còn là ta.
+Báo Luông|Lửa Đầu Tiên|đốt và soi ẩn thân|Tìm giống lúa trong bụng chim|Có lửa thì có bữa.
+Đăm Săn|Chặt Cây Thần|đòn cực mạnh, mất phòng thủ|Đi cùng đến nhà Mặt Trời|Ta không quay lại.
+Xinh Nhã|Trả Nợ Cha|công tăng khi đồng đội gục|Tìm lại mẹ giữa buôn địch|Ta đã đủ lớn.
+Đăm Noi|Mồ Côi Đứng Dậy|càng ít máu càng mạnh|Dựng lại nhà rông|Không cha mẹ thì có buôn.
+Giông|Bạn Đường|đánh phối hợp|Kết nghĩa sau một trận thử sức|Đánh xong thì ăn chung.
+Tiăng|Mở Đất|phá địa hình, lộ lối|Nghe đủ một đoạn Ot Ndrong|Đất mở cho người biết hỏi.
+Dăm Duông|Sống Lại|tự hồi sinh|Ba lần cứu trong một đêm|Chết mãi cũng quen.
+Hơbia Drang|Khung Dệt|trói bằng sợi|Gỡ rối tấm vải tổ|Sợi nào cũng có đầu.
+Po Klong Garai|Đắp Đập|chắn đòn Thủy, giảm thời gian chờ gọi|Đắp đập dẫn nước về ruộng khô|Nước phải biết đường đi.
+Thỏ Thần|Mẹo Qua Sông|đổi chỗ hai địch|Thắng một cuộc đấu trí|Đếm hộ tôi xem đủ cá sấu chưa.
+Bà Om|Đào Ao Sao Mai|buff tốc cả đội|Thắp đèn đúng lúc trong cuộc thi đào ao|Sao mọc chưa, hay đèn đấy.
+Bàn Cổ|Khai Thiên|tách đôi đội hình địch|Giữ trời đất qua một đêm hỗn mang|Nhẹ lên trên, nặng xuống dưới.
+Nữ Oa|Đá Ngũ Sắc|hồi đầy một người, khiên cả đội|Luyện đủ đá năm màu|Trời thủng thì vá.
+Phục Hy|Bát Quái|đổi hệ địch|Đan tấm lưới đầu tiên|Nhìn kỹ, trời có vạch.
+Thần Nông|Nếm Cỏ|giải mọi độc, học đòn độc|Phân biệt trăm lá|Đắng này chữa được, đắng kia thì không.
+Toại Nhân|Khoan Lửa|đòn Hỏa và mở đường tối|Tìm gỗ khô trong mưa|Kiên nhẫn là có lửa.
+Hoàng Đế|Xe Chỉ Nam|cả đội không bị mù|Ra khỏi sương của Si Vưu|Phương nam ở kia.
+Luy Tổ|Tơ Tằm|giáp tơ cho cả đội|Nuôi một lứa tằm|Đừng đứt sợi.
+Thương Hiệt|Chữ Đầu Tiên|phong một kỹ năng địch|Đọc dấu chân chim thú|Đã viết thì khó chối.
+Cộng Công|Húc Núi|đòn phá giáp, rung cả sân|Giúp ông nhìn lại đống đổ|Ta thua, nên ta húc.
+Tinh Vệ|Ngậm Đá|đánh nhiều lần liên tiếp|Nhặt đủ đá và cành cho chim|Một viên nữa.
+Khoa Phụ|Đuổi Nắng|chạy và chém nhanh gấp rưỡi trong 5 giây|Đem nước đến trước khi ông gục|Sắp kịp rồi.
+Hình Thiên|Múa Can Thích|không chịu khống chế|Đấu với ông bằng nhịp búa|Mất đầu chứ chưa mất ý.
+Hậu Nghệ|Xạ Nhật|xuyên giáp một mục tiêu|Đếm mặt trời và giữ lại một|Chín mũi là đủ.
+Hằng Nga|Ánh Trăng|hồi nhẹ, giảm công địch|Đem một lời nhắn lên trăng|Trên này yên quá.
+Ngô Cương|Chặt Quế|đòn lặp tăng dần|Cùng ông chặt rồi dạy ông nghỉ|Lại liền rồi.
+Cổn|Tức Nhưỡng|tường đất tự mọc|Tìm đất biết lớn|Chặn mãi nước vẫn lên.
+Đại Vũ|Khơi Dòng|giải hết khiên địch|Mở ba nhánh sông đúng chỗ|Đừng chặn, hãy dẫn.
+Tây Vương Mẫu|Đào Tiên|hồi sinh cả đội một lần|Giữ vườn đào qua hội|Ăn một quả thôi.
+Ngưu Lang|Cầu Ô Thước|đổi chỗ, cứu người hàng sau|Gọi quạ bắc cầu|Một năm một ngày cũng đợi.
+Mạnh Khương Nữ|Tiếng Khóc|phá mọi tường và khiên|Tìm áo rét đến tận chân thành|Chàng nằm ở đâu.
+Bạch Tố Trinh|Dâng Kim Sơn|sóng Thủy toàn địch|Hái cỏ tiên cứu chồng|Ta là rắn, ta vẫn thương.
+Chúc Anh Đài|Hóa Bướm|né đòn, tăng né cả đội|Đưa thư đúng trước ngày cưới|Huynh ngốc thật.
+Đổng Vĩnh|Hiếu Hạnh|chia máu cho đồng đội|Dệt đủ trăm tấm lụa|Nợ thì phải trả.
+Hàn Bằng|Cành Quấn Cành|liên kết hai người hồi máu|Trồng hai cây cạnh nhau|Chết cũng không rời.
+Liễu Nghị|Thư Hồ Động Đình|gọi viện binh rồng|Đem thư qua cửa nước|Việc thấy bất bình thì giúp.
+Bá Nha|Cao Sơn Lưu Thủy|buff theo đúng nhịp người chơi|Tìm người nghe ra tiếng đàn|Không ai nghe thì đàn làm gì.
+Mộc Lan|Giả Trai Ra Trận|đòn chí mạng cao|Tập trận cùng nàng|Đừng hỏi ta là trai hay gái.
+Ngu Công|Đời Con Đời Cháu|mỗi nhát sau mạnh hơn nhát trước|Khiêng đá cùng ba đời|Núi không mọc thêm được.
+Đỗ Vũ|Tiếng Quyên|thức tỉnh người bị ngủ|Đưa tiếng chim về đất cũ|Nước ơi.
+Ngư phủ Vũ Lăng|Lối Hoa Đào|thoát trận không mất gì|Đi lạc mà không đánh dấu|Đừng kể cho ai nhé.
+Lý Ký|Chó Săn Và Kiếm|đòn diệt rắn mạnh|Chuẩn bị bánh và chó cùng cô|Để ta đi.
+Mạc Tà|Song Kiếm|đánh đôi|Giữ lò cho đến khi sắt chảy|Kiếm phải có đôi.
+Tây Môn Báo|Mời Đồng Cốt Xuống Hỏi|vạch trần địch giả|Lật mặt bọn thu tiền cưới Hà Bá|Phiền bà xuống hỏi giúp.
+Lý Băng|Đập Đô Giang|chia đôi đòn Thủy|Đắp mỏ cá rẽ nước|Đào sâu, đắp thấp.
+Chung Quỳ|Bắt Quỷ|kết liễu quỷ yếu máu|Trả lại công bằng cho kỳ thi của ông|Quỷ đâu, ra đây.
+Nhiếp Tiểu Thiến|Tiếng Đêm|hoảng sợ địch|Dời mộ cốt về nơi lành|Đừng nhận vàng của ta.
+Vương Sinh|Lột Mặt Vẽ|soi ra kẻ đội lốt|Cứu anh ta khỏi chính sự mê muội|Ta nhìn nhầm một lần rồi.
+Vương Thất|Xuyên Tường|đánh xuyên khiên trong 4 giây|Chịu gánh củi đủ ngày|Lần này ta không khoe.
+Thành Danh|Dế Chiến|gọi dế đánh thay|Tìm con dế và giữ đứa con|Nó nhỏ mà lì.
+Người Đuổi Niên|Pháo Đỏ|đẩy lùi toàn địch|Dán giấy đỏ cả làng|Đỏ lên, nổ to vào.
+Na Tra|Vòng Càn Khôn|đánh nảy nhiều địch|Dựng thân sen cho cậu|Xương thịt ta trả rồi.
+Dương Tiễn|Mắt Thứ Ba|không bao giờ trượt|Mở đường đến núi Đào|Ta thấy hết.
+Trầm Hương|Rìu Khai Sơn|phá giáp núi|Rèn rìu và học ba năm|Mẹ, con đến rồi.
+Khương Tử Nha|Lưỡi Câu Thẳng|đứng yên 2 giây, đòn sau gấp ba|Ngồi câu cùng ông không sốt ruột|Ai cần cắn thì cắn.
+Tôn Ngộ Không|Phân Thân|tạo ba bản sao|Thắng cuộc đố trên lòng bàn tay|Lão Tôn đây.
+Ma Tổ|Đèn Trên Sóng|cả đội không bị dìm|Dẫn thuyền lạc trong bão|Thấy đèn thì cứ chèo.
+Tế Công|Quạt Rách|hồi máu ngẫu hứng, rất lớn|Mời ông một bữa không phán xét|Rượu thịt qua ruột thôi.
+Lã Động Tân|Kê Vàng|ru cả sân vào mộng|Sống hết một đời trong giấc mơ|Nồi kê chín chưa?
+Lý Thiết Quải|Hồ Lô|hút một kỹ năng địch|Tìm xác tạm cho hồn|Xấu cũng là thân.
+Hà Tiên Cô|Hoa Sen|giải lú, giảm thời gian chờ gọi|Hái mẫu vân trên núi sớm|Nhẹ người là bay.
+Trương Quả Lão|Lừa Giấy|đổi vị trí tức thì|Gấp lại con lừa cho đúng nếp|Đi ngược mới thấy đường đã qua.
+Hàn Tương Tử|Sáo Nở Hoa|tăng mọi chỉ số ngắn|Làm hoa nở giữa tuyết|Trái mùa vẫn nở.
+Lam Thái Hòa|Hát Rong|đổi buff ngẫu nhiên|Nhặt tiền rơi phát cho người nghèo|Đời người bao lâu, hát đi.

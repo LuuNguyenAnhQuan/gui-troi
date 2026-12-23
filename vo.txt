@@ -1,0 +1,120 @@
+# tên|binh khí|thế võ|khuôn|cách ra đòn
+Thần Trụ Trời|cột đá|Cột Dựng Sân Trời|QUET|xoay cột đá quét một vòng, quái văng ra
+Ông Đùng|tay không|Bốc Cả Quả Đồi|VAT|bốc con to nhất, quật xuống bầy
+Nữ thần Mặt Trời|quạt lửa|Quạt Nắng|NEM|phẩy quạt, ba tia nắng bay thẳng
+Thần Mưa|gáo nước|Té Nước Chặn Đường|NEM|hắt nước, quái trúng thì chậm lại
+Cóc|tay không|Cóc Nhảy|QUET|nhảy lên rồi giậm xuống, trúng quái quanh chỗ rơi
+Thần Lúa|đòn xóc|Đòn Xóc Hai Đầu|DAM|đâm trước rồi đâm sau, trúng hai phía
+Bà Mụ|tay không|Xoa Bóp Trật Đả|HO|nắn lại gân cốt, hồi máu người yếu nhất
+Âu Cơ|khăn lụa|Khăn Che Con|HO|vung khăn đỡ thay một đòn cho Khôi
+Lạc Long Quân|đao cá ngạc|Đuôi Rồng Quẫy|QUET|quẫy vòng như rồng, nước hất quái ngã
+Ông Thu Tha|gậy mo|Gậy Dẫn Lời|DO|gõ gậy gạt đòn, quái đánh lệch
+Dịt Dàng|rìu đồng|Rìu Bổ Ba Nhịp|CHEM|bổ trái, bổ phải, nhát ba bổ dọc
+Chử Làu|bễ thổi|Hơi Bễ Đẩy Lò|QUET|thổi một hơi, quái lùi cả hàng
+Sơn Tinh|côn gỗ lim|Núi Không Lùi|DO|chống côn đỡ, đất nhô lên hất ngược quái
+Thánh Gióng|roi sắt, bụi tre|Nhổ Tre Quật Giặc|QUET|quật bụi tre một vòng rất rộng
+Lang Liêu|chày gỗ|Chày Đôi Giã Gạo|CHEM|giã hai chày liên tiếp, nhát sau choáng
+Mai An Tiêm|dao phát|Phát Bờ Mở Lối|LUOT|chạy phát thẳng một đường
+Chử Đồng Tử|gậy và nón|Nón Đỡ Gậy Điểm|DO|nón che, gậy điểm trả một nhát
+Tân Lang|gậy cau|Anh Em Tựa Lưng|DO|đứng tựa lưng Khôi, đỡ đòn từ phía sau
+Sứ Việt Thường|cờ sứ|Cán Cờ Mở Đường|DAM|đâm cán cờ, bạn bè chạy nhanh hơn
+Lý Ông Trọng|đại đao|Trấn Cửa Ải|DO|đứng chắn, quái phải đánh ông trước
+An Dương Vương|nỏ|Nỏ Liên Châu|NEM|bắn ba mũi liền vào ba con khác nhau
+Mỵ Châu|áo lông ngỗng|Áo Lông Phủ Dấu|HO|quái mất dấu Khôi trong hai giây
+Tấm|khung cửi, thoi|Thoi Đưa|NEM|phóng thoi đi, thoi quay về trúng lần nữa
+Thạch Sanh|rìu|Rìu Chém Chằn Tinh|CHEM|hai nhát chéo, nhát cuối đau gấp đôi
+Sọ Dừa|tay không|Lăn Tròn Húc Gối|LUOT|cuộn tròn lăn qua bầy quái
+Anh Khoai|cây tre trăm đốt|Tre Nối Đốt|DAM|tre dài dần ra, đâm tới con xa nhất
+Tô Thị|tay không|Đứng Tấn Hóa Đá|DO|đứng tấn, càng bị đánh càng cứng
+Chú Cuội|rìu cán ngắn|Rìu Ném Quay Về|NEM|ném rìu, rìu vòng về tay
+Từ Thức|quạt giấy|Quạt Gạt Hoa|DO|gạt nhẹ, quái trượt đà ngã sấp
+Trương Chi|mái chèo|Chèo Ngược Dòng|QUET|quét mái chèo sát đất, quái ngã
+Táo Quân|que cời|Que Cời Than|DAM|chọc que đỏ, quái bỏng hai giây
+Thị Kính|chuỗi hạt|Không Đánh Trả|HO|chắp tay chịu đòn, sát thương chia đều cả đội
+Tích Chu|gáo dừa|Chạy Lấy Nước|HO|chạy vòng, để lại vũng nước hồi máu
+Người Em|đòn gánh|Đòn Gánh Quẩy Đôi|QUET|xoay đòn gánh hai đầu
+Dã Tràng|vỏ ốc|Ném Ốc Trúng Huyệt|NEM|ném trúng chỗ yếu, quái chịu đau thêm
+Em bé thông minh|que tính|Lách Sau Lưng|LUOT|chui qua chân quái, gõ sau gáy
+Cậu bé vú sữa|cành cây|Cành Che Thân|HO|dựng cành lá đỡ một đòn
+Chàng Dê|sừng dê|Dê Húc|LUOT|cúi đầu húc thẳng, đẩy quái đi xa
+Ngọc Tâm|dao găm|Máu Trả Máu|CHEM|ba nhát ngắn, hút lại chút máu
+Liễu Hạnh|quạt ngà|Quạt Khép Quạt Mở|HO|khép đỡ, mở ra hồi máu; không đánh trước
+Man Nương|gậy tầm xích|Gậy Gọi Mưa|HO|gõ gậy, mưa dịu hồi máu cả đội
+Thiên Y A Na|khăn dệt|Khăn Xứ Sở|HO|trải khăn, ai đứng trên thì hồi máu
+Bà Chúa Xứ|ngồi yên|Ngồi Như Núi|HO|cả đội không bị đẩy lùi trong ba giây
+Từ Đạo Hạnh|thiền trượng|Trượng Phá Phép|DAM|điểm trượng, xóa phép quái đang gồng
+Không Lộ|vồ đúc đồng|Vồ Nện Khuôn|CHEM|nện vồ hai nhịp, tiếng đồng làm choáng
+Tô Lịch|cọc gỗ|Cọc Cắm Bến|DAM|đâm cọc xuống, quái bị ghim tại chỗ
+Linh Lang|cờ và giáo|Giáo Cờ Lướt Sóng|LUOT|cầm giáo lao thẳng, cờ mở lối
+Lý Phục Man|song đao|Song Đao Giữ Ải|CHEM|sáu nhát đao luân phiên
+Thần Đồng Cổ|dùi trống|Dùi Điểm Mặt Trống|QUET|đánh một tiếng, vòng âm đẩy quái lùi
+Mỵ Ê|khăn lụa Chăm|Khăn Cuốn Sóng|HUT|vung khăn cuốn quái lại một chỗ
+Lê Lợi|gươm|Gươm Ra Khỏi Nước|CHEM|rút gươm chém một nhát, quái yếu máu đau thêm
+Ải Lậc Cậc|cày|Đường Cày Lật Đất|DAM|đẩy cày một đường, đất lật quái ngã
+Nàng Ủa|khăn piêu|Khăn Cởi Trói|HO|vung khăn gỡ trói và choáng cho bạn
+Anh Yêu|gậy leo núi|Gậy Tựa|DO|đỡ hộ, sau đó hai người cùng đánh
+Nàng Dâu H'Mông|dao cắt lanh|Cắt Lanh|CHEM|chém nhanh nhẹ bốn nhát, giảm sức quái
+Báo Luông|mồi lửa|Vung Đuốc|QUET|xoay đuốc, quái quanh mình bén lửa
+Đăm Săn|khiên và đao|Múa Khiên Lao Lên|LUOT|che khiên lao thẳng rồi chém
+Xinh Nhã|khiên và giáo|Khiên Gạt Giáo Đâm|DO|gạt bằng khiên, đâm trả một giáo
+Đăm Noi|xà gạc|Xà Gạc Móc|HUT|móc quái lại gần rồi chém
+Giông|đao|Bạn Trước Bạn Sau|CHEM|chém cùng lúc với nhát của Khôi
+Tiăng|gậy chọc lỗ|Chọc Lỗ Tra Hạt|DAM|đâm liền năm điểm trên đất
+Dăm Duông|khiên|Ngã Rồi Bật Dậy|DO|chịu đòn lăn ra, bật dậy đá trả
+Hơbia Drang|sợi chỉ|Chỉ Quấn Chân|HUT|chăng sợi, kéo quái chụm lại
+Po Klong Garai|gậy đo nước|Gậy Đắp Bờ|DO|vạch một bờ đất, quái không lao qua được
+Thỏ Thần|tay không|Nhảy Lưng Cá Sấu|LUOT|nhảy lên lưng từng con quái
+Bà Om|thuổng|Thuổng Hất Đất|NEM|hất đất vào mắt, quái đánh trượt
+Bàn Cổ|rìu lớn|Rìu Chia Đôi|DAM|bổ một đường, quái dạt sang hai bên
+Nữ Oa|đá năm màu|Đá Vá Khe|HO|đặt đá thành khiên trước mặt Khôi
+Phục Hy|gậy|Bước Tám Cửa|LUOT|đi tám bước quanh quái, mỗi bước một điểm
+Thần Nông|roi cỏ|Roi Thử Cỏ|CHEM|quật roi, mỗi lần một loại độc nhẹ
+Toại Nhân|dùi lửa|Xoay Dùi|DAM|xoay dùi đâm liền, càng lâu càng nóng
+Hoàng Đế|kiếm|Kiếm Chỉ Nam|DAM|đâm đúng hướng con khỏe nhất
+Luy Tổ|dải tơ|Tơ Cuốn Cổ Tay|HUT|cuốn tay quái, quái không ra đòn được
+Thương Hiệt|bút lông lớn|Bút Điểm Huyệt|DAM|điểm một nét, khóa quái một giây
+Cộng Công|tay không|Húc Vai|LUOT|húc bằng vai, rung đất
+Tinh Vệ|đá cuội|Mổ Liền Tay|NEM|ném đá nhỏ liên tục, rất nhanh
+Khoa Phụ|gậy đào|Gậy Theo Bóng|LUOT|vừa chạy vừa quật, không dừng lại
+Hình Thiên|rìu và khiên|Khiên Rìu Không Lùi|CHEM|chém tiếp dù đang bị đánh
+Hậu Nghệ|cung|Tên Xuyên Hàng|NEM|bắn một mũi xuyên cả hàng
+Hằng Nga|dải lụa|Lụa Trăng|HUT|vung lụa kéo quái chậm lại
+Ngô Cương|rìu|Bổ Một Chỗ|CHEM|bổ mãi một con, nhát sau đau hơn
+Cổn|xẻng đất|Đắp Chặn|DO|hất đất thành ụ, quái lao vào thì choáng
+Đại Vũ|xẻng|Khơi Một Đường|DAM|xúc thẳng, đẩy quái dạt hai bên
+Tây Vương Mẫu|gậy trúc|Trúc Điểm Nhẹ|HO|gõ gậy, hồi máu người vừa trúng đòn
+Ngưu Lang|đòn gánh|Đòn Gánh Đôi Con|QUET|quay đòn gánh che hai bên
+Mạnh Khương Nữ|kim khâu|Mũi Chỉ Áo Bông|NEM|phóng kim, quái mất giáp
+Bạch Tố Trinh|kiếm mềm|Rắn Nước Luồn|LUOT|lượn hình chữ S qua bầy quái
+Chúc Anh Đài|quạt|Cánh Bướm Đôi|CHEM|hai nhát quạt rồi lùi ra
+Đổng Vĩnh|cuốc|Cuốc Đỡ Thay|DO|nhảy vào đỡ khi Khôi yếu máu
+Hàn Bằng|cành cây|Cành Đan Tay|HUT|rễ mọc lên giữ chân quái
+Liễu Nghị|thước gỗ|Thước Gạt|DO|gạt đòn, gõ trả vào cổ tay
+Bá Nha|đàn|Gảy Dây Trầm|QUET|một tiếng đàn đẩy quái ra xa
+Mộc Lan|thương|Thương Ngựa Lao|LUOT|chống thương lao thẳng như trên ngựa
+Ngu Công|cuốc chim|Mỗi Ngày Một Nhát|CHEM|cuốc chậm, mỗi nhát thêm một phần sức
+Đỗ Vũ|lông chim|Lông Vút|NEM|phóng lông, quái đang gồng thì giật mình
+Ngư phủ Vũ Lăng|sào chống|Chống Sào|DAM|đẩy sào thật dài, giữ quái ở xa
+Lý Ký|kiếm ngắn|Chó Dụ Kiếm Đâm|LUOT|chó sủa một bên, kiếm đâm bên kia
+Mạc Tà|song kiếm|Kiếm Trống Kiếm Mái|CHEM|hai kiếm chém chéo nhau
+Tây Môn Báo|ấn quan|Ấn Đóng Trán|NEM|ném ấn trúng đầu, quái lộ mặt thật
+Lý Băng|chùy đá|Chùy Phá Đá|CHEM|nện chậm, phá giáp rất tốt
+Chung Quỳ|kiếm|Tóm Cổ Áo|VAT|túm quái yếu ném vào quái khỏe
+Nhiếp Tiểu Thiến|dải lụa trắng|Lụa Đêm|HUT|kéo một con ra khỏi bầy
+Vương Sinh|bút vẽ|Vẩy Mực|NEM|vẩy mực, đánh dấu con giả dạng
+Vương Thất|tay không|Bước Xuyên Tường|LUOT|đi xuyên qua quái, đấm từ sau
+Thành Danh|ống tre|Dế Đá Càng|NEM|thả dế, dế bám đá liền ba cái
+Người Đuổi Niên|dây pháo|Pháo Dưới Chân|QUET|ném pháo, quái nhảy lùi
+Na Tra|vòng và thương|Vòng Bay Thương Đuổi|NEM|ném vòng nảy ba con, thương đâm theo
+Dương Tiễn|đao ba mũi|Đao Ba Mũi|DAM|đâm ba mũi vào đúng chỗ yếu
+Trầm Hương|rìu|Rìu Xẻ Núi|DAM|bổ dọc, vết nứt chạy thẳng tới
+Khương Tử Nha|cần câu|Câu Không Lưỡi|HUT|quăng dây, kéo một con lại gần
+Tôn Ngộ Không|côn|Côn Múa Hoa|QUET|xoay côn trên đầu, gạt cả đạn
+Ma Tổ|đèn lồng|Đèn Dẫn Bến|HO|giơ đèn, ai đứng gần hồi máu dần
+Tế Công|quạt rách|Say Mà Không Ngã|DO|lảo đảo tránh đòn, quạt trả một cái
+Lã Động Tân|kiếm|Kiếm Tỉnh Mộng|CHEM|một nhát rất nhanh, không ai kịp thấy
+Lý Thiết Quải|nạng sắt|Nạng Quét Gầm|QUET|chống một chân, quét nạng sát đất
+Hà Tiên Cô|cành sen|Cuống Sen Gạt Nước|DO|gạt mềm, hồi chút máu
+Trương Quả Lão|mõ tre|Ngồi Ngược Đá Hậu|LUOT|lừa chạy qua, đá hậu một cú
+Hàn Tương Tử|sáo|Sáo Điểm|DAM|điểm sáo ba nốt vào ba huyệt
+Lam Thái Hòa|giỏ hoa|Vung Giỏ|QUET|vung giỏ, hoa bay làm quái chói mắt

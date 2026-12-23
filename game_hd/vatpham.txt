@@ -1,0 +1,46 @@
+# id|tên|ô|cấp|hình|màu|chỉ số|riêng|gốc tích
+# ô: vu = vũ khí, ao = áo, bua = bùa, an = đồ ăn. Trắng 1 dòng, Lục 2 dòng, Tím 3 dòng, Vàng 3 dòng và một phép riêng.
+riu1|Rìu Phát Nương|vu|1|riu|#aab0bd|cong 5||Rìu của nhà bà Lả, có từ đầu
+gay1|Gậy Tre Đực|vu|1|gay|#c9b06a|chi 5||Tre đặc ruột, ông già nào cũng có một cây
+dao1|Dao Quắm|vu|1|dao|#9aa0ac|hoi 5||Dao đi rừng, lưỡi cong
+riu2|Rìu Đá Mài|vu|2|riu|#7d9aa0|cong 10,chi 4||Rìu đá nhẵn như người xưa mài
+gay2|Roi Song|vu|2|gay|#b9854a|cong 8,toc 4||Thân song dẻo, quất không gãy
+dao2|Dao Rèn Làng|vu|2|dao|#b9c4d6|cong 8,hoi 6||Dao thợ làng, nước thép tốt
+riu3|Rìu Đồng Xòe|vu|3|riu|#c98a3c|cong 15,chi 8,khi 10||Dáng rìu xòe cân thời Đông Sơn
+gay3|Roi Mây Ngâm Dầu|vu|3|gay|#7a4a2a|cong 13,toc 6,hoi 8||Ngâm dầu lâu năm mới đen bóng
+dao3|Đao Chuôi Sừng|vu|3|dao|#d5dce8|cong 15,mau 15,chi 6||Chuôi sừng trâu, cầm ấm tay
+riu4|Lưỡi Tầm Sét|vu|4|riu|#ffe08a|cong 20,chi 10,khi 15|set|Người xưa gọi rìu đá nhặt sau mưa giông là lưỡi búa Thiên Lôi
+gay4|Cành Tre Đằng Ngà|vu|4|gay|#f0d050|cong 20,toc 8,mau 20|tre|Tre vàng óng vì ngựa sắt Thánh Gióng phun lửa
+dao4|Mảnh Gươm Hồ Lục Thủy|vu|4|dao|#a8f0d0|cong 22,hoi 10,chi 8|guom|Mảnh vỡ rơi lại khi Rùa Vàng đòi gươm
+ao1|Áo Chàm|ao|1|ao|#33478a|mau 8||Bà Lả nhuộm, có từ đầu
+to1|Áo Tơi Lá|ao|1|khoac|#a08a4a|do 4||Áo lá đi mưa của người làm đồng
+kho1|Áo Vải Thô|ao|1|ao|#c9b896|toc 3||Nhẹ, mát, mau rách
+ao2|Áo Bông Chần|ao|2|ao|#8a5a4a|mau 15,do 4||Chần nhiều lớp, đỡ được gậy
+to2|Áo Vỏ Cây|ao|2|giap|#9a6b42|do 7,mau 8||Đập từ vỏ cây, như người Tây Nguyên từng mặc
+kho2|Áo Thổ Cẩm|ao|2|ao|#c8413c|mau 12,khi 8||Hoa văn dệt tay, mỗi buôn một kiểu
+ao3|Giáp Mây Đan|ao|3|giap|#d9a65a|do 11,mau 20,toc 4||Đan mắt dày, nhẹ mà dai
+to3|Áo Da Trâu|ao|3|giap|#5a4a44|do 12,mau 25,goi 8||Da trâu phơi khô nhiều nắng
+kho3|Áo Lông Vịt Trời|ao|3|khoac|#6f9a8a|toc 8,mau 18,hoi 6||Lông kết từng hàng như ngói
+ao4|Áo Lông Ngỗng|ao|4|khoac|#f4f0e4|toc 10,do 10,mau 25|lach|Áo Mỵ Châu rắc lông làm dấu
+to4|Giáp Vảy Rùa Vàng|ao|4|giap|#ffd23f|do 16,mau 35,goi 10|gai|Vảy của Thần Kim Quy giúp xây Loa Thành
+kho4|Áo Lông Hạc Trắng|ao|4|khoac|#ffffff|mau 40,do 10,hoi 8|song|Hạc đứng trên lưng rùa trong đình làng
+chi1|Vòng Chỉ Đỏ|bua|1|vong|#d9534f|khi 6||Buộc cổ tay cầu bình an
+nanh1|Nanh Lợn Rừng|bua|1|nanh|#efe6cc|chi 4||Người đi săn đeo ở cổ
+chuong1|Chuông Trâu|bua|1|chuong|#b98a4a|goi 6||Nghe tiếng là bạn biết đường tới
+trau2|Miếng Trầu Têm|bua|2|ngoc|#5aa04a|goi 8,mau 8||Miếng trầu là đầu câu chuyện
+bac2|Khánh Bạc|bua|2|chuong|#d5dce8|do 4,khi 8||Khánh đeo cổ trẻ con
+vuot2|Vuốt Cọp Bọc Đồng|bua|2|nanh|#e0a04a|chi 7,cong 4||Vuốt rụng, không phải giết cọp mà có
+da3|Chuỗi Đá Năm Màu|bua|3|vong|#b06fd0|do 6,khi 14,mau 15||Đá vụn từ chỗ vá trời
+lac3|Lông Chim Lạc|bua|3|long|#6fa0d0|toc 8,chi 7,hoi 6||Chim bay trên mặt trống đồng
+dao3b|Bùa Gỗ Đào|bua|3|bua|#c97a5a|do 8,mau 15,goi 10||Gỗ đào xua tà ngày Tết
+ngoc4|Ngọc Trai Giếng Loa Thành|bua|4|ngoc|#ffffff|khi 20,mau 25,cong 8|dem|Rửa nước giếng Trọng Thủy thì sáng hơn
+rua4|Vuốt Rùa Thần|bua|4|nanh|#ffd23f|cong 8,chi 12,goi 12|vuot|Vuốt làm lẫy nỏ thần
+dui4|Dùi Trống Đồng|bua|4|dui|#d9a441|goi 20,khi 15,cong 6|ban|Gõ một tiếng, cả làng cùng tới
+com1|Cơm Lam|an|1|com|#7fae4a|an 40,lan 3||Bà Lả gói sẵn, có từ đầu
+khoai1|Khoai Lùi|an|1|khoai|#b0603c|an 32,lan 4||Lùi tro nóng, ăn nhỏ mà nhiều
+chung2|Bánh Chưng|an|2|banh|#5a8f3c|an 55,lan 3,mau 8||Bánh vuông của Lang Liêu
+xoi2|Xôi Nếp Nương|an|2|xoi|#f0e6c8|an 46,lan 4,khi 6||Nếp nương dẻo, gói lá dong
+dua3|Dưa Đỏ An Tiêm|an|3|dua|#d9434a|an 60,lan 4,khi 12||Chim nhả hạt trên đảo hoang
+can3|Rượu Cần|an|3|binh|#a8643c|an 48,lan 4,cong 8||Uống chung một ché, càng đông càng vui
+nieu4|Niêu Cơm Thạch Sanh|an|4|binh|#ffd23f|an 60,lan 4,mau 20|nieu|Ăn hết lại đầy
+dao4b|Đào Tiên|an|4|dua|#ffb0c0|an 100,lan 3,do 5|dao|Vườn Tây Vương Mẫu, ba nghìn năm một mùa

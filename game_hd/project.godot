@@ -1,0 +1,23 @@
+config_version=5
+
+[application]
+config/name="Gui Troi - danh quai"
+run/main_scene="res://main.tscn"
+config/quit_on_go_back=false
+
+[display]
+window/size/viewport_width=480
+window/size/viewport_height=270
+window/size/window_width_override=1440
+window/size/window_height_override=810
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/handheld/orientation=4
+
+[input_devices]
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+textures/vram_compression/import_etc2_astc=true
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
