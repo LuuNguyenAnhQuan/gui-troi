@@ -42,11 +42,8 @@ func bang(from_title := false) -> void:
 		return
 	var v: VBoxContainer = game.nang._trong()
 	v.add_theme_constant_override("separation", 6)
-	var top := HBoxContainer.new()
-	v.add_child(top)
-	top.add_child(game._button("‹ Cài đặt", func() -> void: game._fill_settings(from_title)))
-	top.add_child(game._button("Đóng", func() -> void: game._close_overlay()))
-	top.add_child(game._label("  Tiện ích", 12, Color("#e0b04a")))
+	game.gdn.dau(v, "Tiện ích", "", [game._button("‹ Cài đặt", func() -> void: game._fill_settings(from_title))])
+	game.gdn.gon(448.0)
 	for k in LUA:
 		var id: String = k
 		var h := HBoxContainer.new()
@@ -139,7 +136,6 @@ func mo() -> void:                 # goi mot lan khi dung giao dien
 	nut_bo.focus_mode = Control.FOCUS_NONE
 	nut_bo.visible = false
 	game.ui.add_child(nut_bo)
-	game.dlg.resized.connect(func() -> void: nut_bo.position.y = 238.0 - game.dlg.size.y)
 	if game.auto:                  # bai thu cu tu bam noi chuyen
 		cd["noi"] = 0
 		return
@@ -147,6 +143,17 @@ func mo() -> void:                 # goi mot lan khi dung giao dien
 	if typeof(l) == TYPE_ARRAY:
 		for x in l:
 			da[int(x)] = true
+
+func xep() -> void:                # moi khung hinh: nut Bo qua va cac cau chon nam ngay tren khung thoai
+	var tren: float = minf(194.0, 264.0 - game.dlg.size.y)
+	nut_bo.visible = game.dlg.visible and dang_doi and game.overlay == null
+	nut_bo.position.y = tren - 25.0
+	if game.dlg.visible and not dang_doi and game.room != "":
+		var c: VBoxContainer = game.choice_box
+		var n: int = c.get_children().filter(func(b: Node) -> bool: return not b.is_queued_for_deletion()).size()
+		if n > 0:
+			c.size.y = 0.0
+			c.position.y = minf(110.0, tren - 4.0 - c.get_combined_minimum_size().y)
 
 func bo_qua() -> void:
 	if game.dlg.visible and game.overlay == null and dang_doi:
@@ -163,6 +170,7 @@ func doi_bam(loi: String) -> void:
 	var cu: bool = da.has(h)
 	dang_doi = true
 	if cu and cd["tua"] == 1:
+		game.gdn.hien_het()
 		var xong := [false]
 		game.advance.connect(func() -> void: xong[0] = true, CONNECT_ONE_SHOT)
 		var t := 0.3 + loi.length() * 0.004
@@ -366,9 +374,7 @@ func bang_vung(pic: Control, r: String) -> void:
 		cu.queue_free()
 	var p := PanelContainer.new()
 	p.name = "vung"
-	var s: StyleBoxFlat = game._style(Color("#1a1622"))
-	s.set_border_width_all(2)
-	p.add_theme_stylebox_override("panel", s)
+	p.add_theme_stylebox_override("panel", game.gdn.khung("gd_toi", 0.0, 9.0))
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
 	var v := VBoxContainer.new()
 	p.add_child(v)
@@ -471,11 +477,11 @@ func bang_tong() -> void:
 	game.hud.release_all()
 	var v: VBoxContainer = game._window()
 	v.add_theme_constant_override("separation", 5)
-	v.add_child(game._label("Tổng kết buổi săn", 14, Color("#e0b04a")))
+	game.gdn.dau(v, "Tổng kết buổi săn", "")
 	var gi := int(x["t"])
 	v.add_child(game._label("%s%d trận thắng · hạ %d quái · %d phút %02d giây" % ["Khôi ngã nên dừng. " if x["nga"] else "", x["tran"], x["quai"], gi / 60, gi % 60], 10, Color("#ff9a7a") if x["nga"] else Color("#9fe8c8")))
 	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(448, 160)
+	sc.custom_minimum_size = Vector2(440, 150)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(sc)
 	var g := GridContainer.new()

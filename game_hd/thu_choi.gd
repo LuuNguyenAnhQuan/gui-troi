@@ -69,7 +69,8 @@ func _luat() -> void:
 		m.call()
 		await cho(0.1)
 		var bs: Array = g.overlay.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.focus_mode != Control.FOCUS_NONE and not b.disabled)
-		bs[0].grab_focus()
+		if not bs.is_empty():
+			bs[0].grab_focus()
 		await g._tap(KEY_TAB)
 		await cho(0.05)
 		dat(g.overlay == null, "Tab dong bang khi co nut dang sang")

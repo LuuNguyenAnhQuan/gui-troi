@@ -107,15 +107,18 @@ func add(kho: String, id: String, k: int, show := true) -> void:
 		game.pl.cong("nhat", k, id)
 	game.tien.ghi(kho, id, k)
 	if k > 0 and show:
-		var ten := ten_cua(kho, id)
-		for d in drops:
-			if d["ten"] == ten:
-				d["n"] += k
-				d["t"] = 4.5
-				return
-		drops.append({"icon": hinh(kho, id), "ten": ten, "n": k, "t": 4.5})
-		if drops.size() > 5:
-			drops.pop_front()
+		bao(kho, id, k)
+
+func bao(kho: String, id: String, k: int) -> void:      # dong "+2 Go Tre" o canh phai
+	var ten := ten_cua(kho, id)
+	for d in drops:
+		if d["ten"] == ten:
+			d["n"] += k
+			d["t"] = 4.5
+			return
+	drops.append({"icon": hinh(kho, id), "ten": ten, "n": k, "t": 4.5})
+	if drops.size() > 5:
+		drops.pop_front()
 
 func ten_cua(kho: String, id: String) -> String:
 	match kho:
@@ -255,42 +258,18 @@ func doi_cau() -> bool:
 	_xong("goi")
 	return true
 
-# ---------- vat roi sau tran ----------
-func thu(waves: Array, kieu: String) -> void:      # kieu: bay | truyen | boss
-	var dem := {}
-	var ds: Array = []
-	for w in waves:
-		for k in w:
-			ds.append(k)
-	if ds.is_empty():               # viec khong co quai (hai co, dua thu) van co phan
-		ds.append("gianhan")
-	for k in ds:
-		var vl := "da"
-		for v in TU:
-			if TU[v].has(k):
-				vl = v
-		dem[vl] = dem.get(vl, 0.0) + (4.0 if kieu == "boss" else 0.7)
-	for v in dem:
-		add("vl", v, ceili(dem[v]))
-	if kieu == "boss" or randf() < (0.45 if kieu == "bay" else 0.75):
-		var he: String = game.arena.FOES[ds.pick_random()]["he"]
-		var m: String = DA.keys().filter(func(x: String) -> bool: return DA[x]["he"] == he)[0] if randf() < 0.5 else DA.keys().pick_random()
-		add("da", m + ("2" if kieu == "boss" or randf() < 0.1 else "1"), 2 if kieu == "boss" else 1)
-	if kieu == "boss":
-		add("vl", "hon", 2)
-	if not game.st["vo"].is_empty() and (kieu != "bay" or randf() < 0.5):
-		trang({"bay": 1, "truyen": 2, "boss": 4}[kieu])
+# ---------- vat roi sau tran: ban tinh o rot.gd ----------
+func thu(waves: Array, kieu: String) -> void:      # kieu: bay | truyen | boss; cong thang vao gui, khong roi ra dat
+	for p in game.rot.tinh(waves, kieu, false):
+		for x in p["mon"]:
+			add(x["loai"], x["id"], x["n"])
 	nhac()
 	game._save()
 
 func trang(k: int) -> void:
-	var m: String = game.st["mon"] if randf() < 0.7 else game.st["vo"].pick_random()
-	if bac(m) == 3:                    # mon da toi dinh thi trang roi sang mon con hoc duoc
-		var con: Array = game.st["vo"].filter(func(x: String) -> bool: return bac(x) < 3)
-		if con.is_empty():
-			return
-		m = con.pick_random()
-	add("trang", m, k)
+	var x: Dictionary = game.rot.trang(k)
+	if not x.is_empty():
+		add("trang", x["id"], k)
 
 # nhac mot lan cho moi thu moi co
 func nhac() -> void:
@@ -693,35 +672,12 @@ func tich(id: String) -> String:        # dong "cong dung theo su tich" trong gu
 		return "Mở ải %s ở %s. Trong ải: %s" % [AI[id]["ten"], game.maps[AI[id]["room"]]["name"], AI[id]["phep"].left(1).to_lower() + AI[id]["phep"].substr(1)]
 	return ""
 
-# ---------- giao dien ----------
-func _o_nho(icon: String, size: float, so: String, col: Color, cb: Callable, picked := false, mo := false) -> Button:
-	var b := Button.new()
-	b.custom_minimum_size = Vector2(size, size)
-	b.focus_mode = Control.FOCUS_NONE
-	b.pressed.connect(cb)
-	var s: StyleBoxFlat = game._style(Color("#1d1a26"))
-	s.border_color = col if not mo else col.darkened(0.55)
-	s.set_border_width_all(2 if picked else 1)
-	s.set_content_margin_all(1)
-	if picked:
-		s.bg_color = Color("#5a4a70")
-	for k in ["normal", "hover", "pressed"]:
-		b.add_theme_stylebox_override(k, s)
-	if icon != "":
-		var pic := TextureRect.new()
-		pic.texture = game.art.spr[icon]["tex"]
-		pic.position = Vector2(size / 2.0 - 11, size / 2.0 - 11)
-		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pic.modulate.a = 0.3 if mo else 1.0
-		b.add_child(pic)
-	if so != "":
-		var l: Label = game._label(so, 8)
-		l.add_theme_color_override("font_outline_color", Color("#1d1a26"))
-		l.add_theme_constant_override("outline_size", 4)
-		l.position = Vector2(size - 5 - 5 * so.length(), size - 13)
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(l)
-	return b
+# ---------- giao dien: the kham va the che nam trong tui.gd ----------
+func bang_kham(id: String, s: String) -> void:
+	game.tui.xem_kham(id, s)
+
+func bang_che(id: String) -> void:
+	game.tui.xem_che(id)
 
 func _trong() -> VBoxContainer:
 	var v: VBoxContainer = game.overlay.get_child(0)
@@ -729,175 +685,6 @@ func _trong() -> VBoxContainer:
 		v.remove_child(c)
 		c.queue_free()
 	return v
-
-func the(v: VBoxContainer, cur: String) -> HBoxContainer:
-	var top := HBoxContainer.new()
-	v.add_child(top)
-	top.add_child(game._button("Đóng (Tab)", func() -> void: game._close_overlay()))
-	for t in [["do", "Đồ"], ["kham", "Khảm đá"], ["che", "Chế tạo"]]:
-		var k: String = t[0]
-		var b: Button = game._button(t[1], func() -> void: _sang_the(k))
-		if k == cur:
-			b.add_theme_stylebox_override("normal", game._style(Color("#8a5a2c")))
-		top.add_child(b)
-	return top
-
-func _sang_the(k: String) -> void:
-	match k:
-		"do": game._fill_bag(game.st["wear"]["vu"], 0)
-		"kham": bang_kham(game.st["wear"]["vu"], "")
-		"che": bang_che("")
-
-func _hai_cot(v: VBoxContainer) -> Array:
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
-	v.add_child(h)
-	var l := VBoxContainer.new()
-	l.custom_minimum_size = Vector2(262, 0)
-	var r := VBoxContainer.new()
-	r.custom_minimum_size = Vector2(178, 0)
-	r.add_theme_constant_override("separation", 2)
-	h.add_child(l)
-	h.add_child(r)
-	return [l, r]
-
-func _luoi_o(cha: Control, cao: float) -> GridContainer:
-	var g := GridContainer.new()
-	g.columns = 8
-	g.add_theme_constant_override("h_separation", 3)
-	g.add_theme_constant_override("v_separation", 3)
-	if cao > 0.0:
-		var sc := ScrollContainer.new()
-		sc.custom_minimum_size = Vector2(262, cao)
-		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		sc.add_child(g)
-		cha.add_child(sc)
-	else:
-		cha.add_child(g)
-	return g
-
-func bang_kham(id: String, s: String) -> void:
-	if game.overlay == null:
-		return
-	var v := _trong()
-	the(v, "kham").add_child(game._label("  Đủ năm màu: %d/5" % du_mau(), 10, Color("#e0b04a")))
-	var c := _hai_cot(v)
-	c[0].add_child(game._label("Chọn món đồ (đang đeo xếp trước)", 8))
-	var g := _luoi_o(c[0], 92)
-	var ids: Array = game.st["items"].keys()
-	ids.sort_custom(func(a: String, b: String) -> bool:
-		if deo(a) != deo(b):
-			return deo(a)
-		return game.DO.all[a]["cap"] > game.DO.all[b]["cap"] if game.DO.all[a]["cap"] != game.DO.all[b]["cap"] else a < b)
-	for k in ids:
-		var i: String = k
-		g.add_child(game._tile(i, 28, func() -> void: bang_kham(i, s), i == id))
-	c[0].add_child(game._label("Chọn đá", 8))
-	var g2 := _luoi_o(c[0], 0)
-	g2.columns = 5
-	for b in [1, 2, 3]:
-		for m in DA:
-			var x: String = m + str(b)
-			g2.add_child(_o_nho("da_" + x, 26, str(n("da", x)) if n("da", x) > 0 else "", game.arena.MAU_HE[DA[m]["he"]], func() -> void: bang_kham(id, x), x == s, n("da", x) < 1))
-	var r: VBoxContainer = c[1]
-	var d: Dictionary = game.DO.all[id]
-	r.add_child(game._label(d["ten"], 11, game.DO.MAU[d["cap"]]))
-	r.add_child(game._label("%d lỗ khảm. Bấm vào viên đá để gỡ." % LO[d["cap"]], 8))
-	var row := HBoxContainer.new()
-	r.add_child(row)
-	var lo: Array = game.st["kham"].get(id, [])
-	for i in LO[d["cap"]]:
-		var j: int = i
-		if i < lo.size():
-			row.add_child(_o_nho("da_" + lo[i], 30, "", game.arena.MAU_HE[DA[String(lo[i]).left(-1)]["he"]], func() -> void:
-				go(id, j)
-				bang_kham(id, s)))
-		else:
-			row.add_child(_o_nho("", 30, "", Color("#8a8494"), func() -> void: pass))
-	for x in lo:
-		r.add_child(game._label("%s: %s" % [ten_cua("da", x), loi_da(x)], 8, Color("#8fe08f")))
-	if s != "":
-		r.add_child(HSeparator.new())
-		r.add_child(game._label("%s (có %d)" % [ten_cua("da", s), n("da", s)], 10, game.arena.MAU_HE[DA[s.left(-1)]["he"]]))
-		r.add_child(game._label(loi_da(s), 9))
-		var no := sao_khong(id, s)
-		var b: Button = game._button("Khảm vào", func() -> void:
-			kham(id, s)
-			bang_kham(id, s))
-		b.disabled = no != ""
-		r.add_child(b)
-		if no != "":
-			r.add_child(game._wrap(no + ".", Color("#ffb27a")))
-		if s.right(1) != "3":
-			var to := s.left(-1) + str(int(s.right(1)) + 1)
-			var b2: Button = game._button("Ghép 3 viên → 1 %s" % ten_cua("da", to), func() -> void:
-				var got := ghep(s)
-				bang_kham(id, got if got != "" else s))
-			b2.disabled = n("da", s) < 3
-			r.add_child(b2)
-	else:
-		r.add_child(game._wrap("Mỗi món chỉ nhận một viên mỗi màu. Gỡ ra không mất đá. Đeo đủ năm màu: sát thương +8%, máu +15.", Color("#b8aa90")))
-
-func bang_che(id: String) -> void:
-	if game.overlay == null:
-		return
-	var v := _trong()
-	var top := the(v, "che")
-	var bc: Button = game._button("%d Câu Kể → 1 Hồn Chuyện" % DOI_CAU, func() -> void:
-		doi_cau()
-		bang_che(id))
-	bc.disabled = cau_con() < DOI_CAU
-	top.add_child(bc)
-	top.add_child(game._label("có %d" % cau_con(), 8))
-	var c := _hai_cot(v)
-	var row := HBoxContainer.new()
-	c[0].add_child(row)
-	for k in VL:
-		row.add_child(_o_nho("vl_" + k, 30, str(n("vl", k)), Color("#a8702c"), func() -> void: pass, false, n("vl", k) < 1))
-	c[0].add_child(game._label("Món sáng là đủ vật liệu", 8))
-	var g := _luoi_o(c[0], 142)
-	var ids: Array = game.DO.all.keys().filter(func(k: String) -> bool: return game.DO.all[k]["cap"] >= 2)
-	ids.sort_custom(func(a: String, b: String) -> bool:
-		var x: Dictionary = game.DO.all[a]
-		var y: Dictionary = game.DO.all[b]
-		return x["cap"] < y["cap"] if x["cap"] != y["cap"] else game.DO.O.find(x["o"]) < game.DO.O.find(y["o"]))
-	if id == "":
-		for k in ids:
-			if du(k):
-				id = k
-		if id == "":
-			id = ids[0]
-	for k in ids:
-		var i: String = k
-		var t: Button = game._tile(i, 28, func() -> void: bang_che(i), i == id)
-		if not du(i):
-			t.modulate = Color(1, 1, 1, 0.42 if i != id else 0.8)
-		g.add_child(t)
-	var r: VBoxContainer = c[1]
-	var d: Dictionary = game.DO.all[id]
-	r.add_child(game._label(d["ten"], 11, game.DO.MAU[d["cap"]]))
-	r.add_child(game._label("%s · %s · đang có %d" % [game.DO.CAP[d["cap"]], game.DO.TEN_O[d["o"]], int(game.st["items"].get(id, 0))], 8))
-	r.add_child(game._wrap(", ".join(game.DO.lines(id)), Color("#efe3c6")))
-	if tich(id) != "":
-		r.add_child(game._wrap("◆ " + tich(id) + ".", Color("#ffb27a")))
-	for x in gia(id):
-		var ok: bool = n("vl", x[0]) >= x[1]
-		var h := HBoxContainer.new()
-		var pic := TextureRect.new()
-		pic.texture = game.art.spr["vl_" + x[0]]["tex"]
-		pic.custom_minimum_size = Vector2(16, 16)
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		h.add_child(pic)
-		h.add_child(game._label("%s %d/%d" % [VL[x[0]], n("vl", x[0]), x[1]], 9, Color("#8fe08f") if ok else Color("#ff9a7a")))
-		r.add_child(h)
-	if d["cap"] == 4:
-		var p := phoi(id)
-		r.add_child(game._wrap("Phôi: " + (game.DO.all[p]["ten"] if p != "" else "cần một món Quý cùng loại, không đang đeo"), Color("#8fe08f") if p != "" else Color("#ff9a7a")))
-	var b: Button = game._button("Chế tạo", func() -> void:
-		che(id)
-		bang_che(id))
-	b.disabled = not du(id)
-	r.add_child(b)
 
 # bang nhiem vu: moi viec mot nut chi duong
 func mo_viec() -> void:
@@ -913,10 +700,7 @@ func bang_viec() -> void:
 	if game.overlay == null:
 		return
 	var v := _trong()
-	var top := HBoxContainer.new()
-	v.add_child(top)
-	top.add_child(game._button("Đóng (N)", func() -> void: game._close_overlay()))
-	top.add_child(game._label("  Nhiệm vụ. Bấm Chạy tới là Khôi tự chạy đến nơi.", 10, Color("#e0b04a")))
+	game.gdn.dau(v, "Nhiệm vụ", "N", [game._label(game.nv.ten_vao("Bấm Chạy tới là Khôi tự chạy đến nơi."), 9)])
 	var sc := ScrollContainer.new()
 	sc.custom_minimum_size = Vector2(448, 208)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

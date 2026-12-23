@@ -2,6 +2,7 @@
 import json, math, os, random
 import numpy as np
 from PIL import Image, ImageDraw
+import ve_gd
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "game_hd", "hinh")
 os.makedirs(OUT, exist_ok=True)
 INK = (29, 26, 38, 255)
@@ -1061,6 +1062,7 @@ class Map:
     def path(s, pts, w, cols=("#b98f5c", "#cda56c", "#dcb87e"), edge="#94703f"):
         d = s.line(pts) + s.e * .6; s.paint(d < w + 2, (edge, edge, edge)); s.paint(d < w, cols); s.keep.append((pts, w)); return d
     def water(s, m, shore=True):
+        ve_gd.nuoc(s, m)
         if shore:
             b = np.asarray(Image.fromarray((m * 255).astype("uint8")).resize((s.w, s.h))) > 0; g = b.copy()
             for _ in range(4): g[1:] |= g[:-1]; g[:-1] |= g[1:]; g[:, 1:] |= g[:, :-1]; g[:, :-1] |= g[:, 1:]
@@ -1111,6 +1113,7 @@ class Map:
         for e in s.exits: assert reach((e["rect"][0] + e["rect"][2] / 2, e["rect"][1] + e["rect"][3] / 2)) and reach(e["back"], 0), (s.id, e)
         for p in s.packs: assert reach(p["pos"], 0), (s.id, p)
         maps[s.id] = {"name": s.name, "w": s.w, "h": s.h, "start": start, "solid": ["".join("1" if v else "0" for v in r) for r in k], "props": s.props, **({"goc": s.goc} if hasattr(s, "goc") else {}), **({"den": s.den} if hasattr(s, "den") else {}), **{k: getattr(s, k) for k in ("lach", "doan", "day", "co", "lo", "tru", "cua", "guong") if hasattr(s, k)}, "spots": s.spots, "exits": s.exits, "packs": s.packs}
+        ve_gd.xong(s, maps)
         print(s.id, s.w, s.h, "canh vat", len(s.props), "di duoc %d%%" % (100 * seen.mean()))
 maps = {}
 GRASS = ("#4c8a48", "#589a4e", "#66a852", "#78b65a")
@@ -1558,5 +1561,8 @@ def world():
         for i in range(0, 20, 2): t = i / 20; u = (i + 1) / 20; g.line([(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t), (p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u)], fill=C("#c8413c"), width=2)
     g.rectangle([0, 0, w - 1, h - 1], outline=ink, width=3); save("thegioi", im)
 world()
+ve_gd.ve(save, sheet)
+import ve_nv; ve_nv.ve(save)      # nhan vat nguoi choi: hinh di lai va chan dung
 for i in range(3): os.remove(f"{OUT}/_hoa{i}.png")
+import ve_tui; ve_tui.ve(save)                                      # giao dien tui do
 json.dump({"spr": index, "maps": maps}, open(f"{OUT}/hinh.json", "w"), ensure_ascii=False, separators=(",", ":"))

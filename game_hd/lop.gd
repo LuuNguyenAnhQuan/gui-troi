@@ -50,7 +50,7 @@ func tren_man(fn: String, t: float, more := {}) -> void:
 func bang(chu: String, phu := "", col := Color("#ffe9a8"), t := 2.0) -> void:
 	dem["bang"] = dem.get("bang", 0) + 1
 	if bien.size() < 3:
-		bien.append({"chu": chu, "phu": phu, "col": col, "t": t, "max": t})
+		bien.append({"chu": game.nv.ten_vao(chu), "phu": game.nv.ten_vao(phu), "col": col, "t": t, "max": t})
 
 func don() -> void:
 	ds.clear()
@@ -298,6 +298,8 @@ func _draw() -> void:
 			if e["phu"] != "":
 				_chu(Vector2(240, y + 16), e["phu"], 9, Color(1, 1, 1, 0.9 * al))
 	for e in man:
+		if game.overlay != null and e["fn"] != "loe":      # dang mo bang: cot sang, chu lon khong ve de len bang
+			continue
 		call(e["fn"], e, 1.0 - e["t"] / e["max"])
 
 # danh trung lien tiep: con so nay len o mep phai, cang dai cang ruc
@@ -390,3 +392,8 @@ func ve_dau(c: CanvasItem) -> void:
 	for i in 22:
 		var t := fposmod(h(i) + tg * (0.05 + 0.05 * h(i, 1.0)), 1.0)
 		hat(c, "lua" if i % 3 else "sao", Vector2(480.0 * h(i, 2.0) + sin(tg + i) * 10.0, 280.0 - 260.0 * t), sin(tg + i) * 0.5, 0.6 + 0.5 * h(i, 3.0), Color(1, 0.8, 0.45, 0.55 * sin(PI * t)))
+
+func nhat_len(e: Dictionary, k: float) -> void:      # vat roi vua vao gui: vai hat sang bay len vai
+	for i in 5:
+		var a: float = TAU * i / 5.0 + e["pos"].x
+		hat(game.arena, "sao", Vector2(game.arena.hero["pos"]) + Vector2(cos(a) * 9.0 * (1.0 - k), -4.0 - 20.0 * k + sin(a) * 4.0), a + k * 4.0, 0.9 * (1.0 - k), Color(e["col"], 1.0 - k))
