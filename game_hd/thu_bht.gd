@@ -425,6 +425,27 @@ func _bang() -> void:
 	await g._bam(g._nut("Phố Chợ Mây"))
 	await cho(1.0)
 	dat(b.o(), "ban do co nut vao pho")
+	# dang trong pho ma bam di lam nhiem vu: tu ve roi chay tiep
+	g.nang.dan = "chinh"
+	g.tu.bat_chay()
+	await cho(1.2)
+	dat(not b.o() and g.nang.dan == "chinh" and g.tu.chay, "bam di nhiem vu trong pho: ve cho cu roi chay tiep")
+	g.tu.dung()
+	# dau bang ban do luc cuoi truyen, nhieu nut nhat, khong tran
+	g.st["stage"] = 50
+	g.troi.on = true
+	for t in g.troi.TIET:
+		g.st["tiet"] = t
+		g._close_overlay()
+		g._open_map()
+		await _nhip(3)
+		if g.overlay.size.x > 462.0 or g.overlay.size.y > 256.0:
+			dat(false, "bang ban do tran: %s %s" % [t, g.overlay.size])
+	dat(g.overlay != null and g._nut("Phố Chợ Mây") != null, "bang ban do khi du nut")
+	await g._shot("ban_do_du")
+	g._close_overlay()
+	g.troi.on = false
+	await b.vao()
 	for k in b.TRO:
 		if g.bht_choi == null:
 			b.mo(k)
@@ -471,6 +492,12 @@ func _chup() -> void:
 	await g._bam(g._nut("Canh lửa"))
 	await cho(0.6)
 	await g._shot("canh_lua")
+	for k in [["pho_ren", "loren", 80], ["pho_bep", "daubep", -60], ["pho_chuong", "chuongthu", 60], ["pho_thap", "thap", 0]]:
+		g._close_overlay()
+		g.arena.hero["pos"] = g.spot("bht_" + k[1]) + Vector2(k[2], 30)
+		g.cam = g._cam_goal()
+		await cho(0.3)
+		await g._shot(k[0])
 	await _mo("chuongthu")
 	p.chon = {"loai": "thu", "id": "rong"}
 	p.dung()
