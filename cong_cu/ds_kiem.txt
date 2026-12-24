@@ -1,0 +1,22 @@
+# Ten du cac phan tu kiem. Chay het: cong_cu/kiem.sh -j 2   (khong ghi ten phan nao thi doc file nay)
+# dieu khien, luat chung
+phim do hu hu2 vo tap tap2 troi ke lop thoat pl
+moi moi2 moi3 moi4
+nv nv2 nv3
+gd gddau gdnhac gdnhanh gdbang
+# do dac, tui, san boss, can bang
+kho kho2 rot rot2 rot3 tui tui2
+aib aib1 aib2 aib3 aib4 aib5 aib6 cb
+tu tu1 tu2 tu3 tu4 tu5 tu6 tu7
+choi choi2 choi3
+# pho Bao Hoang Thien
+bht bht2 bht4 giaitri giaitri2 giaitri3 pha pha2
+giaitrido0 giaitrido1 giaitrido2 giaitrido3 giaitrido4 giaitrido5
+# cot truyen: ch1 = may choi ca chuong mot
+ch1 ch2 ch2a ch2b ch2c ch3 ch3a ch3b ch3c ch4 ch4a ch4b ch4c
+ch5 ch5a ch5b ch5c ch5d ch5e ch6 ch6a ch6b ch6c ch6d ch6e
+ch7 ch7a ch7b ch7c ch7d ch7e ch8 ch8a ch8b ch8c ch8d ch8e
+ch9 ch9a ch9b ch9c ch9d ch9e ch9k
+# do so va chup hinh (khong co luat de dat hay hong, chi xem co loi script)
+aibd1 aibd2 aibd3 aibd4 aibd5 aibd6 cbleo1 cbleo2 cbleo3
+bht3 kho3 kho4 aibb aibx1 aibx2 aibx3 aibx4 aibx5 aibx6 choi_anh gdxem xem xem2 xem3

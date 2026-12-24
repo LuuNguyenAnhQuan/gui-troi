@@ -339,7 +339,7 @@ func power(f: Dictionary, dmg: float) -> float:
 	if f.get("kind", "") in game.nang.MA and game.nang.deo("dao3b"):
 		dmg *= 1.5
 	dmg *= game.phep.nhan(f)
-	if f["ai"] in BOSS and f["max"] >= 1000.0:      # do manh toi dau, mot nhat cung khong bay ca con boss
+	if f.get("ai", "") in BOSS and f.get("max", 0.0) >= 1000.0:      # do manh toi dau, mot nhat cung khong bay ca con boss
 		dmg = minf(dmg, f["max"] * TRAN_NHAT)
 	return dmg
 

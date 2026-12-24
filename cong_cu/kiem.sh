@@ -1,7 +1,17 @@
 #!/bin/bash
-# kiem.sh [-j N] phan1 phan2 ...  chay cac bai tu kiem (mac dinh 1 bai mot luc), moi bai mot cho luu rieng
-G=/home/user/tools/godot; H="$(cd "$(dirname "$0")/../game_hd" && pwd)"; J=1; [ "$1" = -j ] && { J=$2; shift 2; }
-O=$(mktemp -d /tmp/kiem_XXXX); export G H O
+# kiem.sh [-j N] [phan1 phan2 ...]  chay cac bai tu kiem (mac dinh 1 bai mot luc), moi bai mot cho luu rieng; khong ghi phan nao thi chay het ds_kiem.txt
+# HET=giay: qua bay nhieu giay thi bo bai do (mac dinh 170). Loi script cung la hong, du bai bao DAT.
+G=/home/user/tools/godot; D="$(cd "$(dirname "$0")" && pwd)"; H="$D/../game_hd"; J=1; [ "$1" = -j ] && { J=$2; shift 2; }
+[ $# = 0 ] && set -- $(grep -v '^#' "$D/ds_kiem.txt")
+O=$(mktemp -d /tmp/kiem_XXXX); HET=${HET:-170}; export G H O HET
 E=$(timeout 60 $G --headless --path "$H" --check-only --script main.gd 2>&1 | grep -A2 "SCRIPT ERROR\|Parse Error" | head -12); [ -n "$E" ] && { echo "$E"; exit 1; }
-printf '%s\n' "$@" | xargs -P$J -I{} sh -c 'mkdir -p "$O/{}"; XDG_DATA_HOME="$O/{}/d" timeout 170 $G --headless --path "$H" --fixed-fps 60 -- --auto="$O/{}" --part={} >"$O/{}.txt" 2>&1'
-for p in "$@"; do echo "== $p: $(grep -a 'KET Q' "$O/$p.txt" || echo CHUA XONG)"; grep -a "HONG\|SCRIPT ERROR\|hong:" "$O/$p.txt" | grep -v "KET Q" | awk '!s[$0]++' | cut -c1-260; done; echo "log: $O"
+printf '%s\n' "$@" | xargs -P$J -I{} sh -c 'mkdir -p "$O/{}"; s=$(date +%s); XDG_DATA_HOME="$O/{}/d" timeout $HET $G --headless --path "$H" --fixed-fps 60 -- --auto="$O/{}" --part={} >"$O/{}.txt" 2>&1; echo $(($(date +%s)-s)) >"$O/{}.giay"'
+X=0
+for p in "$@"; do
+	f="$O/$p.txt"; k=$(grep -a 'KET Q' "$f" | tail -1); n=$(grep -ac 'SCRIPT ERROR' "$f")
+	[ -z "$k" ] && k="CHUA XONG"; [ "$n" -gt 0 ] && k="$k, HONG vi $n loi script"
+	case "$k" in *HONG*|*CHUA*) X=1;; esac
+	echo "== $p: $k ($(cat "$O/$p.giay")s)"
+	grep -a "HONG\|SCRIPT ERROR\|hong:" "$f" | grep -v "KET Q\|^DAT" | awk '!s[$0]++' | cut -c1-260
+done
+echo "log: $O"; exit $X

@@ -425,7 +425,7 @@ func ve(c: CanvasItem, x: Dictionary) -> void:
 		c.draw_set_transform(Vector2.ZERO)
 		for i in s * 2 - 2:                      # bui sang bay len doc theo cot
 			var u := fposmod(g * 0.22 + i * 0.37, 1.0)
-			game.lop.hat(c, "sao", p + Vector2(sin(i * 2.4 + g * 0.6) * 9.0, -u * [0, 0, 26, 60, 110][s]), g + i, 0.5 + 0.3 * (i % 2), Color(col.lightened(0.4), sin(PI * u) * len_))
+			game.lop.hat(c, "sao", p + Vector2(sin(i * 2.4 + g * 0.6) * 9.0, -u * [0, 0, 26, 60, 110, 130][s]), g + i, 0.5 + 0.3 * (i % 2), Color(col.lightened(0.4), sin(PI * u) * len_))
 	if t > 0.0 and t < 0.3:                      # cham dat: vong bui
 		c.draw_arc(p + Vector2(0, 2), 4.0 + 40.0 * t, 0, TAU, 20, Color(col, 0.8 - t * 2.6), 2.0)
 	var k2 := 1.0 if la_do else 0.72
