@@ -15,7 +15,7 @@ func suc() -> int:
 	var s: float = 20.0 + g.get("cong", 0.0) * 0.6 + g.get("mau", 0.0) * 0.35 + g.get("do", 0.0) * 0.6
 	for k in ["toc", "hoi", "khi", "chi", "goi"]:
 		s += g.get(k, 0.0) * 0.3
-	s += game.rieng.size() * 5.0
+	s += game.rieng.size() * 5.0 + g.get("he", 0.0) * 2.0
 	if game.st["mon"] != "":
 		s += (game.nang.bac(game.st["mon"]) - 1) * 8.0
 	var ban: int = game.st["party"].size() + game.st["call"].size()
@@ -85,7 +85,7 @@ func bu_viec() -> void:              # luc nao cung co ba viec
 		game.st["san"].append(v)
 
 func _o_yeu(i: int) -> String:       # thuong dung o dang yeu nhat
-	var o: Array = game.DO.O.duplicate()
+	var o: Array = ["vu", "ao", "bua", "nhan"]
 	var cap := func(x: String) -> int: return game.DO.all[game.st["wear"][x]]["cap"] if game.st["wear"][x] != "" else 0
 	o.sort_custom(func(a: String, b: String) -> bool: return cap.call(a) < cap.call(b))
 	return o[i % 4]
@@ -121,7 +121,7 @@ func _tra(v: Dictionary) -> void:
 
 func _mon(cap: int, o := "") -> String:
 	var all: Dictionary = game.DO.all
-	var pool: Array = all.keys().filter(func(k: String) -> bool: return all[k]["cap"] == cap and (o == "" or all[k]["o"] == o))
+	var pool: Array = game.DO.goc.keys().filter(func(k: String) -> bool: return all[k]["cap"] == cap and (o == "" or all[k]["o"] == o))
 	var moi: Array = pool.filter(func(k: String) -> bool: return not game.st["items"].has(k))
 	return (moi if not moi.is_empty() else pool).pick_random()
 

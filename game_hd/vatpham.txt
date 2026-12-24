@@ -44,3 +44,66 @@ dua3|Dưa Đỏ An Tiêm|an|3|dua|#d9434a|an 60,lan 4,khi 12||Chim nhả hạt t
 can3|Rượu Cần|an|3|binh|#a8643c|an 48,lan 4,cong 8||Uống chung một ché, càng đông càng vui
 nieu4|Niêu Cơm Thạch Sanh|an|4|binh|#ffd23f|an 60,lan 4,mau 20|nieu|Ăn hết lại đầy
 dao4b|Đào Tiên|an|4|dua|#ffb0c0|an 100,lan 3,do 5|dao|Vườn Tây Vương Mẫu, ba nghìn năm một mùa
+# ----- dot Bao Hoang Thien: nhan, 20 mon Tim, 20 mon Vang, 10 mon Than Thoai (cap 5), mon an moi -----
+co1|Nhẫn Cỏ Gà|nhan|1|nhan|#8fc05a|mau 5||Trẻ chăn trâu tết đeo cho nhau
+oc1|Nhẫn Vỏ Ốc|nhan|1|nhan|#e8d8c0|chi 3||Mài từ vỏ ốc nhặt ngoài bãi
+bac2n|Nhẫn Bạc Chạm|nhan|2|nhan|#d5dce8|cong 5,mau 6||Thợ bạc làng chạm hình con cá
+sung2|Nhẫn Sừng|nhan|2|nhan|#8a6a50|do 3,khi 6||Tiện từ mẩu sừng trâu già
+no3|Nỏ Cao Lỗ|vu|3|no|#a8744a|cong 14,chi 8,hoi 6||Ông Cao Lỗ làm nỏ, vua giữ nước nhờ nỏ
+kiem3|Kiếm Gỗ Đào|vu|3|kiem|#d08a6a|cong 13,khi 12,do 4||Thầy pháp cầm nó đi trước đám rước
+giao3|Giáo Đồng Đông Sơn|vu|3|giao|#c98a3c|cong 16,chi 7,toc 4||Mũi giáo lá mía, đào ở bãi sông
+chuy3|Chùy Gai Làng Vũ|vu|3|chuy|#8a8a9c|cong 18,mau 15,do 4||Nặng tới mức hai người khiêng
+quat3|Quạt Nan Bà Nguyệt|vu|3|quat|#d9b070|cong 12,toc 8,khi 10||Quạt cho mát, cũng quạt cho tỉnh
+cung3|Cung Tre Thợ Săn|vu|3|cung|#b8a04a|cong 14,chi 10,toc 4||Dây cung bện từ sợi gai
+dao3s|Song Đao Hai Bà|vu|3|song|#d0d8ea|cong 14,hoi 10,toc 5||Hai bà ra trận, mỗi tay một lưỡi
+lieu3|Câu Liêm Gặt Trăng|vu|3|lieu|#b9c8e0|cong 15,chi 6,khi 10||Lưỡi cong như trăng mồng ba
+than3|Áo Tứ Thân|ao|3|ao|#a8425a|mau 20,khi 10,toc 5||Mặc đi hội, vạt buộc chéo trước bụng
+lac3a|Giáp Đồng Lạc Tướng|ao|3|giap|#c08a4a|do 13,mau 22,cong 4||Mảnh đồng khắc hình chim, che trước ngực
+cong3|Áo Lông Công|ao|3|khoac|#3a9a9a|toc 7,mau 16,goi 10||Mỗi chiếc lông có một con mắt
+co3|Áo Choàng Lá Cọ|ao|3|khoac|#8a9a4a|do 9,mau 24,hoi 5||Lá cọ ba lớp, mưa rừng không thấm
+coi3|Còi Gọi Nghé|bua|3|dui|#c8a068|goi 14,khi 10,toc 4||Thổi một hơi, nghé ở đâu cũng về
+dia3|Bùa Ông Địa|bua|3|bua|#e0b04a|do 7,mau 20,khi 8||Ông Địa bụng phệ cười suốt ngày
+thuoc3|Túi Lá Thuốc|bua|3|tui|#6fa05a|mau 28,do 5,hoi 5||Lá thuốc nam của ông lang miệt vườn
+voi3|Lục Lạc Voi|bua|3|chuong|#d0a050|goi 12,mau 14,chi 6||Voi đi tới đâu, rừng dạt ra tới đó
+ngoc3n|Nhẫn Cẩm Thạch|nhan|3|nhan|#5ac08a|mau 14,do 4,khi 6||Đeo lâu thì đá xanh dần lên
+dong3n|Nhẫn Đồng Đông Sơn|nhan|3|nhan|#c98a3c|cong 7,chi 4,mau 8||Mặt nhẫn chạm sao mười hai cánh
+trau3n|Nhẫn Trầu Cau|nhan|3|nhan|#d0503a|goi 8,mau 10,hoi 4||Cặp nhẫn có vân lá quấn thân
+phach3n|Nhẫn Hổ Phách|nhan|3|nhan|#e8962e|cong 6,khi 8,toc 4||Trong nhẫn có con kiến ngủ từ xưa
+no4|Nỏ Liên Châu|vu|4|no|#ffd060|cong 19,chi 12,hoi 8|lienchau|Bắn một phát ra nhiều mũi, giặc tưởng trong thành đông quân
+kiem4|Gươm Thuận Thiên|vu|4|kiem|#bfe4ff|cong 22,khi 14,mau 15|kiemkhi|Lưỡi vớt dưới nước, chuôi nhặt trên cây, ghép lại thì vừa
+chuy4|Roi Sắt Phù Đổng|vu|4|chuy|#aab8cc|cong 25,mau 25,do 5|chan|Vua cho đúc roi sắt nặng, cậu bé lên ba xách một tay
+dao4s|Gươm Mặt Trời Đăm Săn|vu|4|song|#ff9a4a|cong 21,toc 8,chi 9|chay|Đi bắt Nữ Thần Mặt Trời thì gươm cũng nóng theo
+giao4|Đinh Ba Thủy Tinh|vu|4|giao|#5ab8f0|cong 22,khi 15,chi 8|dongbang|Dâng nước lên tới đâu, chĩa ba lên tới đó
+gay4n|Gậy Như Ý|vu|4|gay|#ffb03a|cong 21,chi 8,hoi 10|nhuy|Bảo dài thì dài, bảo ngắn thì giắt vành tai
+quat4|Quạt Ba Tiêu|vu|4|quat|#7ad08a|cong 18,toc 10,khi 15|batieu|Quạt một cái, lửa trên núi tắt ngấm
+cung4|Cung Hậu Nghệ|vu|4|cung|#ff7a5a|cong 22,chi 14,toc 5|haunghe|Chín mũi tên, chín mặt trời, chừa lại một
+sat4|Giáp Sắt Phù Đổng|ao|4|giap|#8a98b0|do 15,mau 38,cong 6|giapsat|Mặc vào thì vươn vai, nứt cả áo cũ
+casa4|Áo Cà Sa Từ Đạo Hạnh|ao|4|ao|#e8963a|mau 36,do 9,khi 14|casa|Vá bằng mảnh vải người ta bỏ đi
+hinh4|Áo Tàng Hình|ao|4|khoac|#a8c8e8|toc 13,do 8,mau 22|tanghinh|Rách một lỗ, vá bằng chỉ trắng, thế là bị bắt
+long4|Long Bào Lạc Long Quân|ao|4|ao|#3ac0b0|mau 40,do 8,cong 7|longbao|Vảy rồng dệt lẫn vào chỉ, xuống nước không ướt
+uoc4|Sách Ước|bua|4|sach|#f0d8a0|hoi 14,khi 14,mau 15|sachuoc|Trang nào cũng trắng, ước gì thì chữ hiện ra
+dan4|Đàn Thần Thạch Sanh|bua|4|dan|#d08a4a|goi 16,mau 25,do 5|danthan|Gảy lên một tiếng, quân mười tám nước rụng rời tay giáo
+lo4|Hồ Lô Thiết Quải|bua|4|binh|#c8783a|mau 32,do 6,hoi 8|holo|Trong hồ lô treo sẵn một cái giường
+yeu4|Gương Chiếu Yêu|bua|4|guong|#c8e4ff|cong 9,chi 10,khi 12|guongyeu|Soi vào, yêu hiện mặt thật; người thì vẫn là người
+ly4n|Nhẫn Rồng Thời Lý|nhan|4|nhan|#ffd23f|cong 8,chi 8,mau 12|rong|Rồng thân trơn, uốn mười hai khúc
+mua4n|Nhẫn Hạt Mưa|nhan|4|nhan|#7ac8ff|khi 14,hoi 6,mau 12|mua|Giọt mưa đầu tiên sau ba năm hạn
+caong4n|Nhẫn Vảy Cá Ông|nhan|4|nhan|#8aa8d8|do 7,mau 20,toc 5|caong|Dân chài thờ Ông, sóng to có Ông đỡ mạn thuyền
+trong4n|Nhẫn Mặt Trống|nhan|4|nhan|#e0a040|goi 10,cong 7,mau 14|mattrong|Mặt trống đồng thu lại bằng đầu ngón tay
+riu5|Búa Khai Thiên|vu|5|riu|#ff5a4a|cong 34,chi 14,mau 30|set+chay+chan|Bàn Cổ bổ một nhát, trên thành trời, dưới thành đất
+kiem5|Gươm Thần Kim Quy|vu|5|kiem|#ff6a5a|cong 33,khi 18,hoi 12|kiemkhi+guom+tre|Rùa đòi lại một lần rồi. Lần này là cho hẳn
+no5|Nỏ Thần Cổ Loa|vu|5|no|#ff7a3a|cong 31,chi 20,toc 8|lienchau+haunghe+set|Lẫy bằng vuốt thật, không ai tráo được nữa
+giao5|Giáo Chống Trời|vu|5|giao|#ff4a5a|cong 35,do 8,khi 14|chan+kiemkhi+dongbang|Khúc cuối của cây cột mà thần để quên
+rong5|Áo Vảy Rồng Lạc Việt|ao|5|giap|#e83a3a|do 20,mau 60,cong 10|giapsat+longbao+lach|Năm mươi con theo cha, chiếc áo này theo sau
+auco5|Áo Lông Tiên Âu Cơ|ao|5|khoac|#ff8a9a|toc 14,mau 65,do 14|song+tanghinh+casa|Năm mươi con theo mẹ, đêm rét mẹ lấy áo này đắp cho
+da5|Đá Vá Trời Nguyên Khối|bua|5|ngoc|#ff5a7a|khi 28,cong 14,mau 35|vuot+dem+mua|Viên thứ ba vạn sáu nghìn lẻ một, Nữ Oa để dành
+trong5|Trống Đồng Ngọc Lũ|bua|5|trong|#ff8a3a|goi 26,mau 35,do 8|ban+danthan+guongyeu|Đánh lên thì trăm con cùng ngẩng đầu
+nhat5|Nhẫn Nhật|nhan|5|nhan|#ff6a2a|cong 14,chi 12,mau 20|rong+holo|Mặt trời thứ mười, trốn vào một chiếc nhẫn
+nguyet5|Nhẫn Nguyệt|nhan|5|nhan|#ff7ab0|do 10,khi 18,hoi 10|caong+sachuoc|Chú Cuội gửi xuống, nhờ đeo giùm cho đỡ nhớ nhà
+canh2|Canh Chua Cá Lóc|an|2|to|#e88a4a|an 60,lan 3,toc 4||Chua me, ngọt cá, cay ớt hiểm
+nuong2|Thịt Nướng Ống Tre|an|2|com|#a86a3a|an 52,lan 3,cong 5||Ướp mắc khén, nút lá chuối rồi vùi than
+nam3|Lẩu Nấm Rừng|an|3|to|#c89a6a|an 72,lan 3,do 5||Nấm hái buổi sớm, còn sương
+pho3|Phở Gánh Đêm|an|3|to|#f0dcb0|an 66,lan 4,mau 15||Nghe tiếng rao là biết mấy giờ
+cakho3|Cá Kho Niêu Đất|an|3|binh|#8a4a2a|an 58,lan 4,chi 7||Kho qua đêm, trông lửa thay nhau
+che3|Chè Sen Long Nhãn|an|3|to|#f8d0d8|an 50,lan 5,hoi 8||Hạt sen lồng trong cùi nhãn
+giay4|Bánh Giầy Mười Tám Đời Vua|an|4|xoi|#fff4e0|an 90,lan 4,khi 12|dao|Tròn như trời, trắng như mây
+yen4|Yến Tiệc Bàn Đào|an|4|to|#ffc0d0|an 110,lan 3,cong 10|nieu|Tiên ăn một miếng, trần gian qua một năm

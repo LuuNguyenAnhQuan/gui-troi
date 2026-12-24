@@ -10,14 +10,17 @@ const DA := {
 	"thuy": {"ten": "Đá Lam", "he": "Thủy", "so": "khi", "v": [0, 5, 10, 18]},
 	"hoa": {"ten": "Đá Đỏ", "he": "Hỏa", "so": "chi", "v": [0, 3, 6, 10]},
 	"tho": {"ten": "Đá Vàng", "he": "Thổ", "so": "do", "v": [0, 2, 4, 7]}}
-const LO := [0, 1, 1, 2, 3]         # so lo kham theo cap do
+const LO := [0, 1, 1, 2, 3, 3]         # so lo kham theo cap do
 const DO_MAX := 60.0                # giam don khong qua muc nay
 
 # ---------- vat lieu va cong thuc ----------
-const VL := {"go": "Gỗ Tre", "dong": "Đồng Thô", "da": "Da Lông", "nep": "Thóc Nếp", "hon": "Hồn Chuyện"}
+const VL := {"go": "Gỗ Tre", "dong": "Đồng Thô", "da": "Da Lông", "nep": "Thóc Nếp", "hon": "Hồn Chuyện",
+	"dava": "Đá Vá", "keo": "Keo Ngũ Sắc", "mai": "Đá Mài Thiêng", "giu": "Bùa Giữ Cấp", "may": "Bùa May Mắn", "ho": "Bùa Hộ Mệnh", "luc": "Bùa Sức Voi",
+	"thit": "Thịt Rừng", "ca": "Cá Tươi", "rau": "Rau Rừng", "nam": "Nấm Hương", "tieu": "Tiêu Rừng", "mat": "Mật Ong", "sen": "Hạt Sen"}
+const VL_CHE := ["go", "dong", "da", "nep", "hon"]      # nam thu dung o the Che tao
 const TU := {"go": ["khi", "san", "gian", "blua", "matroi", "ly", "bua", "loan", "bongr", "chudong", "rechu", "gianhan", "remo", "hoabi", "hoabi2", "khilong", "laodo"], "dong": ["dalan", "dacon", "linhan", "ambinh", "quyhang", "bdao", "ke", "han", "thu5", "hontron", "congcong", "caithanh", "giatran", "loiphong", "quytrao", "thienbinh", "chotda"],
 	"nep": ["nang", "chuot", "song", "tom", "truy", "vlac", "phe", "songdu", "mtroi", "thuytoc", "damuc", "magio", "dodang"]}          # con lai deu cho Da Long
-const CAN := {"vu": ["dong", "go"], "ao": ["da", "go"], "bua": ["go", "dong"], "an": ["nep", "da"]}
+const CAN := {"vu": ["dong", "go"], "ao": ["da", "go"], "bua": ["go", "dong"], "nhan": ["dong", "da"], "an": ["nep", "da"]}
 const GIA := [[], [], [6, 3, 0], [12, 6, 1], [20, 10, 4]]      # chinh, phu, hon
 const DOI_CAU := 8                  # so Cau Ke doi mot Hon Chuyen
 
@@ -94,7 +97,7 @@ func bac(m: String) -> int:
 	return clampi(int(game.st["bac"].get(m, 1)), 1, 3)
 
 func deo(id: String) -> bool:
-	return game.st["wear"].values().has(id)
+	return game.st["wear"].values().any(func(x: String) -> bool: return x == id or game.DO.gid(x) == id)
 
 func n(kho: String, id: String) -> int:
 	return int(game.st[kho].get(id, 0))
@@ -162,6 +165,8 @@ func du_mau() -> int:
 func sao_khong(id: String, s: String) -> String:
 	if s == "" or n("da", s) < 1:
 		return "Chọn một viên đá đang có"
+	if game.DO.all[id]["o"] == "an":
+		return "Đồ ăn là đồ tiêu hao, không khảm được"
 	var lo: Array = game.st["kham"].get(id, [])
 	if lo.size() >= LO[game.DO.all[id]["cap"]]:
 		return "Hết lỗ, gỡ bớt một viên trước"
@@ -212,6 +217,8 @@ func bot(id: String) -> void:
 	if it[id] > 0:
 		return
 	it.erase(id)
+	game.st["dap"].erase(id)
+	game.st["hut"].erase(id)
 	for s in game.st["kham"].get(id, []):
 		add("da", s, 1, false)
 	game.st["kham"].erase(id)
@@ -238,7 +245,7 @@ func du(id: String) -> bool:
 	return gia(id).all(func(x: Array) -> bool: return n("vl", x[0]) >= x[1]) and (game.DO.all[id]["cap"] < 4 or phoi(id) != "")
 
 func che(id: String) -> bool:
-	if game.arena.fighting or game.DO.all[id]["cap"] < 2 or not du(id):
+	if game.arena.fighting or game.DO.all[id]["cap"] < 2 or game.DO.all[id]["cap"] > 4 or game.DO.all[id]["o"] == "an" or not du(id):
 		return false
 	if game.DO.all[id]["cap"] == 4:
 		bot(phoi(id))
@@ -274,7 +281,7 @@ func trang(k: int) -> void:
 # nhac mot lan cho moi thu moi co
 func nhac() -> void:
 	for x in [["n_da", not game.st["da"].is_empty(), "Có đá khảm! Mở gùi (Tab), chọn Khảm đá."], ["n_bac", len_duoc(game.st["mon"]), "Đủ bí kíp rồi! Bấm V để nâng bậc võ."],
-		["n_che", game.DO.all.keys().any(func(i: String) -> bool: return game.DO.all[i]["cap"] == 2 and du(i)), "Đủ vật liệu chế đồ! Mở gùi (Tab), chọn Chế tạo."]]:
+		["n_che", game.DO.goc.keys().any(func(i: String) -> bool: return game.DO.all[i]["cap"] == 2 and game.DO.all[i]["o"] != "an" and du(i)), "Đủ vật liệu chế đồ! Mở gùi (Tab), chọn Chế tạo."]]:
 		if x[1] and not game.st["biet"].has(x[0]):
 			game.st["biet"].append(x[0])
 			game.notice = [x[2], 7.0]
@@ -311,6 +318,9 @@ func chieu(m: String, i: int) -> Dictionary:
 	return s
 
 # ---------- chi duong ----------
+func co_mon(k: String) -> bool:      # co mon goc nay, ke ca ban co he
+	return not game.kho.dang_co(k).is_empty()
+
 func co(id: String) -> bool:
 	return game.st["party"].has(id) or game.st["call"].has(id)
 
@@ -644,13 +654,13 @@ func vao_ai(k: String) -> void:
 	var a: Dictionary = AI[k]
 	var d: Dictionary = game.DO.all[k]
 	await game.noi("", "Chữ khắc trên bia: “%s”" % a["khac"])
-	if int(game.st["items"].get(k, 0)) < 1:
+	if not co_mon(k):
 		await game.noi("", "Bia chỉ mở cho người đeo %s (đồ %s). Đánh quái, mở rương thì có thể gặp, hoặc vào gùi chọn Chế tạo." % [d["ten"], game.DO.CAP[d["cap"]]])
 		return
 	if not deo(k):
 		if await game.choose(["Đeo %s." % d["ten"], "Để sau."]) == 1:
 			return
-		game.wear(k)
+		game.wear(game.kho.dang_co(k)[0])
 	await game.noi("", "%s rung lên, chữ trên bia sáng dần. %s" % [d["ten"], a["luat"]])
 	if await game.choose(["Vào ải.", "Để sau."]) == 1:
 		return
@@ -672,6 +682,7 @@ func vao_ai(k: String) -> void:
 	game.enter(game.room, game.arena.hero["pos"])
 
 func tich(id: String) -> String:        # dong "cong dung theo su tich" trong gui
+	id = game.DO.gid(id)
 	if KHAC.has(id):
 		return KHAC[id][1]
 	if AI.has(id):
@@ -726,11 +737,11 @@ func bang_viec() -> void:
 	if not ai.is_empty():
 		l.add_child(game._label("Ải sự tích: đã khắc %d/%d dấu tích" % [game.st["ai"].size(), AI.size()], 10, Color("#c58bff")))
 		for k in ai:
-			var co_do: bool = int(game.st["items"].get(k, 0)) > 0
+			var co_do: bool = co_mon(k)
 			_viec(l, "ai:" + k, ("✓ " if game.st["ai"].has(k) else "") + AI[k]["ten"], "cần %s%s" % [game.DO.all[k]["ten"], " (đã có)" if co_do else " (chưa có)"])
 	l.add_child(game._label("Đồ khắc boss", 10, Color("#ff9a7a")))
 	for k in KHAC:
-		var co_do: bool = int(game.st["items"].get(k, 0)) > 0
+		var co_do: bool = co_mon(k)
 		var x: Label = game._wrap("%s%s. %s." % [game.DO.all[k]["ten"], " (đã có)" if co_do else "", KHAC[k][1]], game.DO.MAU[game.DO.all[k]["cap"]] if co_do else Color("#9a94a4"))
 		x.custom_minimum_size.x = 430
 		l.add_child(x)

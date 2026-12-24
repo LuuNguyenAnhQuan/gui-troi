@@ -29,6 +29,9 @@ var nhac = preload("res://nhac.gd").new()      # nhac nen
 var canh = preload("res://canh.gd").new()      # nuoc chay, co lay, khoi bep, chim, bong may
 var dau                          # man_dau.gd: man hinh dau
 var rot = preload("res://rot.gd").new()        # do roi ra dat
+var kho = preload("res://kho.gd").new()        # xu, dap do, he, do an tieu hao, bo do
+var cuoi = preload("res://thu_cuoi.gd").new()  # thu cuoi
+var phep = preload("res://phep.gd").new()      # loai vu khi, phep moi cua do, hao quang bo he
 var tui = preload("res://tui.gd").new()        # giao dien tui do
 var loot_kind := "truyen"
 var sound_on := true
@@ -86,6 +89,9 @@ func _ready() -> void:
 	tien.game = self
 	Engine.time_scale = 1.0
 	rot.game = self
+	kho.game = self
+	cuoi.game = self
+	phep.game = self
 	tui.game = self
 	font = ThemeDB.fallback_font
 	for a in OS.get_cmdline_user_args():
@@ -101,6 +107,8 @@ func _ready() -> void:
 	art = preload("res://art.gd").new()
 	art.load_all()
 	DO.read()
+	for id in DO.all:              # ban co he dung chung hinh voi mon goc
+		art.spr["vp_" + id] = art.spr["vp_" + DO.gid(id)]
 	st = _new_state()
 	_sum()
 	maps = art.maps
@@ -2882,12 +2890,14 @@ func _sum() -> void:
 		if id == "":
 			continue
 		var d: Dictionary = DO.all[id]
-		for k in d["so"]:
-			gear[k] = gear.get(k, 0.0) + d["so"][k]
+		var s: Dictionary = kho.so(id)
+		for k in s:
+			gear[k] = gear.get(k, 0.0) + s[k]
 		if d["rieng"] != "":
-			rieng.append(d["rieng"])
+			rieng.append_array(DO.phep(id))
 	nv.cong_vao(gear)
 	nang.cong_vao(gear)
+	kho.cong_vao(gear)
 	if arena != null:
 		arena.v9.cong_vao(gear)
 		arena.refresh()
@@ -2902,7 +2912,10 @@ func give(id: String) -> void:
 func nhap_do(id: String) -> void:         # ghi vao gui
 	if not st["items"].has(id):
 		tui.moi[id] = true
-	st["items"][id] = int(st["items"].get(id, 0)) + 1
+	st["items"][id] = int(st["items"].get(id, 0)) + (3 if DO.all[id]["o"] == "an" else 1)      # do an tinh theo phan
+	if DO.all[id]["o"] == "an" and st["wear"]["an"] == "":
+		st["wear"]["an"] = id
+		_sum()
 	st["xui"] = 0 if DO.all[id]["cap"] >= 3 else int(st["xui"]) + 1
 	tien.ghi("do", id, 1)
 
@@ -2960,7 +2973,7 @@ func _ask_boss(f: Dictionary) -> void:
 	arena.answer(f, right)
 
 func loot(kind: String) -> void:
-	give(DO.roll_item(DO.roll_cap(kind, int(st["xui"])), st["items"]))
+	give(DO.gieo_he(DO.roll_item(DO.roll_cap(kind, int(st["xui"])), st["items"]), kho.r))
 
 # ruong tren ban do: mo mot lan, cap co dinh nen khong can may man
 const RUONG := {"nuiruong1": 2, "rungruong1": 2, "rungruong2": 2, "dongruong1": 2, "dongruong2": 3, "troiruong1": 3, "langruong1": 3, "damruong1": 2, "damruong2": 3, "daoruong1": 3, "daoruong2": 2, "loaruong1": 3, "loaruong2": 4, "loaruong3": 3,
@@ -2977,7 +2990,8 @@ func _chest(id: String) -> void:
 	if st["ruong"].has(k):
 		return
 	st["ruong"].append(k)
-	var mon: String = DO.roll_item(RUONG[k], st["items"])
+	var mon: String = DO.gieo_he(DO.roll_item(RUONG[k], st["items"]), kho.r)
+	kho.them_xu(40 * RUONG[k])
 	give(mon)
 	lop.hien("mo_ruong", spot(id), 2.2, {"mon": mon, "col": DO.MAU[DO.all[mon]["cap"]]})
 	nang.add("da", nang.DA.keys().pick_random() + ("2" if RUONG[k] >= 4 else "1"), 1)
@@ -2993,7 +3007,7 @@ func loe(col: Color) -> void:
 func wear(id: String) -> void:
 	if arena.fighting or int(st["items"].get(id, 0)) < 1:
 		return
-	st["wear"][DO.all[id]["o"]] = id
+	st["wear"][kho.cho_deo(id)] = id
 	if DO.all[id]["cap"] >= 3:
 		loe(DO.MAU[DO.all[id]["cap"]])
 	_sum()
@@ -3005,8 +3019,8 @@ func wear(id: String) -> void:
 func spare(cap: int) -> Array:
 	var dup: Array = []
 	var one: Array = []
-	for id in DO.all:
-		if DO.all[id]["cap"] != cap:
+	for id in DO.goc:
+		if DO.all[id]["cap"] != cap or DO.all[id]["o"] == "an" or kho.giu_lai(id):
 			continue
 		var n := int(st["items"].get(id, 0))
 		var worn: bool = st["wear"].values().has(id)
@@ -3019,12 +3033,14 @@ func spare(cap: int) -> Array:
 	return dup + one
 
 func merge_up(cap: int) -> String:
-	var use := spare(cap).slice(0, 3)
-	if arena.fighting or cap > 3 or use.size() < 3:
+	var use := spare(cap).slice(0, kho.VA_CAN)
+	if arena.fighting or not kho.du_va(cap):
 		return ""
+	for x in kho.GIA_VA[cap]:
+		nang.add("vl", x[0], -x[1])
 	for id in use:
 		nang.bot(id)
-	var got := DO.roll_item(cap + 1, st["items"])
+	var got := DO.gieo_he(DO.roll_item(cap + 1, st["items"], false), kho.r)
 	give(got)
 	return got
 
@@ -3440,7 +3456,7 @@ func _roi_tran(kieu: String) -> void:
 func _new_state() -> Dictionary:
 	nang.dan = ""
 	nang.drops.clear()
-	return nang.fresh().merged({"nv": nv.cho_moi, "che": che_moi, "san": [], "san_xong": 0, "bimat": [], "stage": 0, "party": [], "call": [], "met": [], "seen": [], "vo": [], "mon": "", "items": {"riu1": 1, "ao1": 1, "com1": 1}, "wear": DO.DAU.duplicate(), "xui": 0, "ruong": [], "com": [], "nghe": [], "ket": [], "cau": 0, "dake": [], "gio": 7.0, "ngay": 1, "tiet": "quang", "tiet_t": 60.0, "biet": [], "room": "nui", "x": 300.0, "y": 250.0})
+	return nang.fresh().merged(kho.fresh()).merged({"nv": nv.cho_moi, "che": che_moi, "san": [], "san_xong": 0, "bimat": [], "stage": 0, "party": [], "call": [], "met": [], "seen": [], "vo": [], "mon": "", "items": {"riu1": 1, "ao1": 1, "com1": 12}, "wear": DO.DAU.duplicate(), "xui": 0, "ruong": [], "com": [], "nghe": [], "ket": [], "cau": 0, "dake": [], "gio": 7.0, "ngay": 1, "tiet": "quang", "tiet_t": 60.0, "biet": [], "room": "nui", "x": 300.0, "y": 250.0})
 
 func _chot(x := Vector2.INF) -> void:
 	st["room"] = room
@@ -3533,6 +3549,8 @@ func _load() -> bool:
 		st["items"][id] = int(st["items"][id])
 		if not DO.all.has(id):
 			st["items"].erase(id)
+	st["wear"] = DO.DAU.merged(st["wear"], true)
+	kho.nap(d)
 	# file luu truoc khi co bac vo: bu bi kip theo doan duong da di
 	if not d.has("trang") and st["mon"] != "":
 		st["trang"][st["mon"]] = mini(st["stage"], 53)
@@ -3542,7 +3560,9 @@ func _load() -> bool:
 	for o in DO.O:
 		if not st["items"].has(st["wear"].get(o, "")):
 			st["wear"][o] = DO.DAU[o]
-			if DO.DAU[o] != "":
+			if o == "an" and d.has("xu"):          # an het that thi de trong
+				st["wear"][o] = "com1" if st["items"].has("com1") else ""
+			elif DO.DAU[o] != "":
 				st["items"][DO.DAU[o]] = maxi(1, int(st["items"].get(DO.DAU[o], 0)))
 	# file luu cu co the dat Khoi vao cho nay da co nha hoac cay
 	arena.v9.nap(st["room"])      # luu luc dang o vung san
@@ -3626,7 +3646,7 @@ func next_set() -> void:
 		return
 	var names: Array = []
 	for o in DO.O:
-		var pool: Array = DO.all.keys().filter(func(k: String) -> bool: return DO.all[k]["o"] == o and DO.all[k]["cap"] == tap_cap)
+		var pool: Array = DO.goc.keys().filter(func(k: String) -> bool: return DO.all[k]["o"] == DO.loai(o) and DO.all[k]["cap"] == tap_cap)
 		var id: String = pool[tap_i % pool.size()]
 		st["items"][id] = 1
 		st["wear"][o] = id
@@ -4039,7 +4059,7 @@ func _do_test() -> void:
 	var a := arena
 	# du lieu: moi cap dung so dong, o nao cung du bon cap
 	var bad := 0
-	for id in DO.all:
+	for id in DO.goc:
 		var d: Dictionary = DO.all[id]
 		var n: int = d["so"].size() - (2 if d["o"] == "an" else 0)
 		var want: int = [0, 1, 2, 3, 3][d["cap"]] - ([0, 1, 1, 2, 2][d["cap"]] if d["o"] == "an" else 0)
@@ -4174,7 +4194,7 @@ func _do_test() -> void:
 	_check(_load() and st["wear"]["vu"] == "riu1" and st["items"].has("com1"), "file luu cu duoc phat do dau game")
 	room = ""
 	enter("nui", Vector2(300, 250))
-	for id in DO.all:
+	for id in DO.goc:
 		st["items"][id] = 1 + int(id == "riu2") + 2 * int(id == "gay1")
 	wear("riu4")
 	wear("ao3")
@@ -4194,7 +4214,7 @@ func _do_test() -> void:
 	for w in [["riu4", "ao3", "da3", "chung2"], ["dao3", "to3", "dao3b", "dua3"]]:
 		for id in w:
 			wear(id)
-		for id in DO.all:
+		for id in DO.goc:
 			_fill_bag(id, 1)
 			for _i in 2:
 				await get_tree().process_frame
@@ -4247,7 +4267,7 @@ func _hu_test() -> void:
 			var fn := "s_%s%d" % [m, i]
 			_check(hu.has_method(fn) and seen.has(fn) and hu.CHIEU.has(m + str(i)), "%s: %s" % [VO.MON[m]["sk"][i]["ten"], hu.CHIEU.get(m + str(i), "?")])
 	st["mon"] = "hoa"
-	for id in (DO.all.keys() if part == "hu2" else []):
+	for id in (DO.goc.keys() if part == "hu2" else []):
 		var d: Dictionary = DO.all[id]
 		if d["cap"] < 3:
 			continue
@@ -5666,7 +5686,7 @@ func _moi_kho() -> void:
 	_check(_load() and nang.n("trang", "moc") == 16 and nang.len_duoc("moc") and st["ai"].is_empty(), "file luu cu: duoc bu bi kip")
 	# giao dien bam that
 	st["items"] = {}
-	for id in DO.all:
+	for id in DO.goc:
 		st["items"][id] = 1
 	st["wear"] = {"vu": "riu4", "ao": "ao4", "bua": "ngoc4", "an": "nieu4"}
 	st["da"] = {"kim1": 5, "hoa2": 3, "moc3": 1, "thuy1": 12}
@@ -5689,7 +5709,7 @@ func _moi_kho() -> void:
 	await get_tree().create_timer(0.1).timeout
 	await _shot("the_kham")
 	var loi := ""
-	for id in DO.all:
+	for id in DO.goc:
 		for s in ["", "moc3", "hoa2"]:
 			nang.bang_kham(id, s)
 			await get_tree().process_frame
@@ -5700,7 +5720,7 @@ func _moi_kho() -> void:
 	nang.bang_che("gay4")
 	await get_tree().create_timer(0.1).timeout
 	await _shot("the_che")
-	for id in DO.all:
+	for id in DO.goc:
 		if DO.all[id]["cap"] >= 2:
 			nang.bang_che(id)
 			await get_tree().process_frame

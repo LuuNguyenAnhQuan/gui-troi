@@ -270,7 +270,7 @@ func begin(ws: Array, j := {}) -> void:
 	hero["non"] = 0
 	ap = game.pl.ap(ws)
 	waves = ws.duplicate(true)
-	rice = int(game.g("lan"))
+	rice = game.phep.phan_an()
 	hits = 0
 	revived = false
 	refresh()
@@ -293,6 +293,7 @@ func begin(ws: Array, j := {}) -> void:
 	fighting = true
 	move = Vector2.ZERO
 	_next_wave()
+	game.phep.vao_tran()
 	lien = 0
 	game.tu.vao_tran()
 	for f in foes:                  # boss ra san
@@ -327,7 +328,7 @@ func power(f: Dictionary, dmg: float) -> float:
 	if hero["db"].has("via"):
 		dmg *= 0.75
 	if randf() * 100.0 < game.g("chi"):
-		dmg *= 1.5
+		dmg *= game.phep.chi_mang()
 		stats["crit"] = stats.get("crit", 0) + 1
 	if game.has("guom") and f["hp"] < f["max"] * 0.3:
 		dmg *= 1.5
@@ -336,7 +337,7 @@ func power(f: Dictionary, dmg: float) -> float:
 		dmg *= 1.3
 	if f.get("kind", "") in game.nang.MA and game.nang.deo("dao3b"):
 		dmg *= 1.5
-	return dmg
+	return dmg * game.phep.nhan(f)
 
 # mon do cua ai su tich ra phep, cu 6 giay mot lan
 func _phep(id: String) -> void:
@@ -945,7 +946,11 @@ func eat() -> void:
 		game.lop.hien("an", hero["pos"], 1.1)
 		if game.has("dao"):
 			hero["safe"] = 2.0
-		if game.nang.deo("dua3"):
+		var dua: bool = game.nang.deo("dua3")
+		var hoi_mau: float = game.g("an")
+		game.kho.an_mot()
+		rice = mini(rice, game.phep.phan_an())
+		if dua:
 			for f in foes:
 				if f["kind"] == "han" and not f.has("quy"):
 					f["stun"] = maxf(f["stun"], 2.0)
@@ -953,7 +958,7 @@ func eat() -> void:
 					rain = 1.5
 					stats["khac"] = stats.get("khac", 0) + 1
 					pop(Vector2(f["pos"]) + Vector2(0, -56), "Mát quá… Hạn Thần dịu lại!", Color("#ff9aa0"), 1.6, 12)
-		pop(hero["pos"] + Vector2(0, -24), "+%d" % game.g("an"), Color("#8fe08f"))
+		pop(hero["pos"] + Vector2(0, -24), "+%d" % hoi_mau, Color("#8fe08f"))
 		game.sfx("goi")
 
 func pop(p: Vector2, s: String, c: Color, t := 0.7, size := 10) -> void:
@@ -1000,6 +1005,8 @@ func step(dt: float) -> void:
 		if e["t"] <= 0.0:
 			fx.erase(e)
 	_hero(dt)
+	if fighting:
+		game.phep.nhip(dt)
 	ally_hit = game.has("ban")
 	in_ally = true
 	_allies(dt)
@@ -1076,7 +1083,7 @@ func step(dt: float) -> void:
 				_end(true)
 			else:
 				if game.has("nieu"):
-					rice = mini(int(game.g("lan")), rice + 1)
+					rice = mini(game.phep.phan_an(), rice + 1)
 				_next_wave()
 
 # xe hoac thuyen chi di khi Khoi o gan va khong co quai sat ben
@@ -1189,7 +1196,7 @@ func _hero(dt: float) -> void:
 	want_dodge = maxf(0.0, want_dodge - dt)
 	var v := move.limit_length(1.0)
 	var s: String = hero["state"]
-	hero["t"] += dt
+	hero["t"] += dt * (game.phep.nhip_don() if s == "chem" else 1.0)
 	want_sk_t = maxf(0.0, want_sk_t - dt)
 	if want_sk_t > 0.0 and fighting and s in ["", "chem"] and cast(want_sk):
 		want_sk_t = 0.0
@@ -1244,7 +1251,7 @@ func _hero(dt: float) -> void:
 			hero["state"] = ""
 			hero["chain"] = 0.35
 	else:
-		vel = v * (72.0 if carrying else 95.0) * (1.0 + game.g("toc") / 100.0) * (1.4 if hero["nhanh"] > 0.0 else (1.45 if game.tu.chay and not fighting else 1.0)) * (0.8 if hero["db"].has("uot") else 1.0) * (0.5 if hero["bam"] > 0.0 else 1.0) * v10.cham()
+		vel = v * (72.0 if carrying else 95.0) * (1.0 + game.g("toc") / 100.0) * (1.4 if hero["nhanh"] > 0.0 else (1.45 if game.tu.chay and not fighting else 1.0)) * game.cuoi.nhanh() * (0.8 if hero["db"].has("uot") else 1.0) * (0.5 if hero["bam"] > 0.0 else 1.0) * v10.cham()
 		if job.get("lun", 0.0) > 0.0:
 			vel *= 0.45
 		if cuoi():
@@ -1258,7 +1265,7 @@ func _hero(dt: float) -> void:
 			hero["swung"] = false
 			hero["t"] = 0.0
 			hero["hit"] = []
-			var f := _nearest(hero["pos"], 60.0)
+			var f := _nearest(hero["pos"], game.phep.nham())
 			if not f.is_empty():
 				hero["dir"] = (Vector2(f["pos"]) - Vector2(hero["pos"])).normalized()
 			elif mouse_aim:
@@ -1342,6 +1349,7 @@ func cast(i: int) -> bool:
 	game.am("k_%s%d" % [game.st["mon"], i], i == 3)
 	if i == 3 and game.has("vuot"):
 		game.am("p_vuot", true)
+	game.phep.ra_chieu(i)
 	return true
 
 func _gap(sk: Dictionary) -> float:
@@ -1402,9 +1410,9 @@ func _sig(fn: String, at: Vector2, r: float, t := 0.45, more := {}) -> void:
 func _gear_fx(o: String, t := 0.55, stay := true) -> void:
 	var id: String = game.st["wear"][o]
 	if id != "" and game.DO.all[id]["cap"] >= 3:
-		_sig("i_" + id, hero["pos"], 0.0, t, {"theo": stay or id in ["ao3", "to3", "to4", "kho4"]})
+		game.phep.sang_do(id, t, stay)
 		if o == "vu":
-			game.am("v_" + id)
+			game.am(game.phep.tieng(id))
 		elif o == "bua" or stay:
 			game.am("p_" + o)
 
@@ -1502,21 +1510,20 @@ func _slash() -> void:
 	if not hero["swung"]:
 		hero["swung"] = true
 		_gear_fx("vu", 0.35, false)
+		game.phep.ra_don(last)
 		if wide:
 			_fx("vong", hero["pos"], 60.0, 0.2, {"col": Color("#f0d050")})
 			game.am("p_tre", true)
-	for f in foes.duplicate():
-		if hero["hit"].has(f):
+	var vk: Dictionary = game.phep.kieu()
+	for f in game.phep.xep_gan(foes.duplicate()):
+		if hero["hit"].has(f) or not foes.has(f) or not game.phep.trong_tam(f, last, wide):
 			continue
 		var v: Vector2 = f["pos"] - hero["pos"]
-		if v.length() > (60.0 if wide else (40.0 if last else 32.0)) + f["r"]:
-			continue
-		if not wide and v.length() > f["r"] and absf(Vector2(hero["dir"]).angle_to(v)) > 1.3:
-			continue
 		hero["hit"].append(f)
 		gain(2.5)
 		hits += 1
-		_hurt(f, power(f, 21.0 if last else 12.0), he_now(), v.normalized() * (210.0 if last else 110.0))
+		_hurt(f, power(f, (21.0 if last else 12.0) * float(vk.get("dau", 1.0))), he_now(), v.normalized() * (210.0 if last else 110.0) * float(vk.get("day", 1.0)))
+		game.phep.trung(f)
 		freeze = maxf(freeze, 0.10 if last else 0.05)
 		if last:
 			shake = 0.12
@@ -1691,6 +1698,7 @@ func _hurt(f: Dictionary, dmg: float, he: String, knock: Vector2) -> void:
 	if f["hp"] <= 0.0:
 		foes.erase(f)
 		game.rot.ha(f)
+		game.phep.ha()
 		v9.meo_chet(f)
 		if job.get("kind", "") == "lo":
 			v6.roi_da(f)
@@ -1829,6 +1837,7 @@ func hit_hero(dmg: float, from: Vector2, de := "") -> void:
 			hero["nice"] = true
 			stats["dodged"] += 1
 			gain(15.0)
+			game.phep.ne_dep()
 			if game.has("lach"):
 				hero["hp"] = minf(hero["max"], hero["hp"] + 8.0)
 			pop(Vector2(hero["pos"]) + Vector2(0, -24), "Né đẹp!", Color("#9fe8ff"))
@@ -1866,6 +1875,9 @@ func hit_hero(dmg: float, from: Vector2, de := "") -> void:
 				_hurt(f, 24.0, "Thổ", w.normalized() * 240.0)
 		hero["inv"] = 0.4
 		return
+	if game.phep.do_het():
+		return
+	dmg *= game.phep.nhe()
 	if hero["armor"] > 0.0:
 		dmg = roundf(dmg * 0.5)
 	dmg = maxf(1.0, roundf(dmg * (1.0 - game.g("do") / 100.0)))
@@ -3835,6 +3847,7 @@ func _ten_khoi() -> void:
 		for i in 3:
 			draw_circle(p + Vector2(-5.0 + 5.0 * i, -11.0 - 2.0 * maxf(0.0, sin(clock * 8.0 - i * 0.9))), 1.5, Color("#8fe08f"))
 
+var cuoi_trai := false
 func _draw_hero() -> void:
 	var p: Vector2 = hero["pos"]
 	var d: Vector2 = hero["dir"]
@@ -3850,7 +3863,7 @@ func _draw_hero() -> void:
 	if casting or hero["armor"] > 0.0:
 		draw_circle(p + Vector2(0, 8), 15.0 + sin(clock * 20.0) * 1.5, Color(tone, 0.3))
 	for o in ["ao", "vu", "bua"]:
-		hu.ve("a_" + game.st["wear"][o], {"pos": p}, clock)
+		game.phep.anh_do(game.st["wear"][o], p, clock)
 	if dash:
 		for i in 3:
 			game.art.draw(self, game.nv.hinh(), p + Vector2(0, 11) - d * (9.0 + 9.0 * i), frame, row, side < 0.0 and row == 1, false, 1.0, Color(0.6, 0.85, 1, 0.45 - 0.13 * i) if not casting else Color(tone, 0.6 - 0.15 * i))
@@ -3877,8 +3890,19 @@ func _draw_hero() -> void:
 			draw_line(p + Vector2(cos(a) * 15.0, 14.0 + sin(a) * 4.0), p + Vector2(cos(a) * 5.0, 7.0), Color("#7fb8c0"), 2.5)
 	if hero["dkr"] > 0.0 or hero["gan"] > 0.0:
 		draw_arc(p + Vector2(0, 8), 16.0, 0, TAU, 26, Color(1, 1, 1, 0.9 if hero["dkr"] > 0.0 else 0.4), 2.0)
+	game.phep.ve_hao(self, p, clock, false)
+	if game.cuoi.bat():
+		var trai2: bool = cuoi_trai if absf(d.x) < 0.2 else d.x < 0.0
+		cuoi_trai = trai2
+		game.cuoi.ve_vet(self, p, trai2, walking, clock)
+		var cao: float = game.cuoi.ve(self, p, trai2, walking, clock)
+		game.art.draw(self, game.nv.hinh(), p + Vector2(0, 11.0 - cao), 0, 1, trai2, hero["flash"] > 0.0)
+		game.cuoi.ve_truoc(self, p, trai2, walking, clock)
+		game.phep.ve_hao(self, p, clock, true)
+		return
 	game.shadow(self, p + Vector2(0, 9), 0.9)
 	game.art.draw(self, game.nv.hinh(), p + Vector2(0, 11), frame, row, side < 0.0 and row == 1, hero["flash"] > 0.0)
+	game.phep.ve_hao(self, p, clock, true)
 	if hero["guard"] > 0.0:
 		hu.ve("g_" + hero["sid"], {"pos": p, "bac": int(hero["sk"].get("bac", 1)), "r": hero["sk"]["r"], "dir": d}, clock)
 	if hero["stun"] > 0.0:
@@ -3928,7 +3952,7 @@ func _draw_hero() -> void:
 		var a1 := ang + (-1.3 + 2.6 * k) * flip
 		if k > 0.0 and hero["t"] < WIND + HIT + 0.06:
 			var cap: int = game.DO.all[game.st["wear"]["vu"]]["cap"] if game.st["wear"]["vu"] != "" else 1
-			var r := 40.0 if last else 32.0
+			var r: float = (40.0 if last else 32.0) * game.phep.tam()
 			if cap >= 3:                 # vu khi Quy, Than: vet chem mang mau cap do, co tan sang
 				draw_arc(p, r + 3.0, minf(a0, a1), maxf(a0, a1), 18, Color(game.DO.MAU[cap], 0.45), 11.0 if last else 8.0)
 				draw_arc(p, r - 6.0, minf(a0, a1), maxf(a0, a1), 16, Color(tone, 0.55), 3.0)
@@ -3936,7 +3960,7 @@ func _draw_hero() -> void:
 			if cap >= 4:
 				for i in 4:
 					var z := lerpf(a0, a1, 0.25 + 0.25 * i)
-					hu.spr("sao", p + Vector2.from_angle(z) * (r + 5.0 + 7.0 * k), clock * 8.0 + i, 0.9, Color(game.DO.MAU[4], 1.0 - 0.6 * k))
+					hu.spr("sao", p + Vector2.from_angle(z) * (r + 5.0 + 7.0 * k), clock * 8.0 + i, 0.9, Color(game.DO.MAU[cap], 1.0 - 0.6 * k))
 		ang = a1
 	else:
 		ang += 0.6 * side
@@ -3954,6 +3978,12 @@ func _draw_hero() -> void:
 				draw_circle(q, 4.0, Color("#1d1a26"))
 				draw_circle(q, 3.0, Color("#e8b98a"))
 				draw_arc(q, 6.0, 0, TAU, 14, Color(tone, 0.8), 1.5)
+	elif (fighting or hero["state"] == "chem") and game.st["wear"]["vu"] != "" and not game.phep.kieu().is_empty():      # vu khi moi: cam dung mon dang deo
+		var t2: Texture2D = game.art.spr["vp_" + game.st["wear"]["vu"]]["tex"]
+		for z in ([-0.45, 0.45] if game.DO.all[game.st["wear"]["vu"]]["hinh"] == "song" else [0.0]):
+			draw_set_transform(p + Vector2.from_angle(ang + z) * 7.0, ang + z + PI / 4, Vector2.ONE * 1.25)
+			draw_texture(t2, Vector2(-3, -t2.get_height() + 3))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	elif fighting or hero["state"] == "chem":
 		var x: Dictionary = game.art.spr[arm]
 		var reach := 14.0 if casting and hero["sk"]["kind"] == "dai" else 5.0

@@ -5,7 +5,7 @@ var game
 
 # ---------- bang roi ----------
 # o do ma tung ho quai hay danh roi (nhan 2.5 lan)
-const O_QUEN := {"go": ["vu", "bua"], "dong": ["vu", "ao"], "da": ["ao", "bua"], "nep": ["an", "bua"]}
+const O_QUEN := {"go": ["vu", "bua", "nhan"], "dong": ["vu", "ao", "nhan"], "da": ["ao", "bua"], "nep": ["an", "bua"]}
 const ROI_TA := [0, 76, 22, 2]           # quai tinh anh: ti le Thuong, Tot, Quy, Than
 const CO_TA := 0.025                     # moi con trong bai co chung nay co hoi la tinh anh, moi tran toi da mot con
 const DA_BAY := 0.36                     # bay quai: co hoi roi mot vien da
@@ -66,6 +66,8 @@ func tinh(waves: Array, k: String, co_do := true) -> Array:
 	var sau: Array = out.filter(func(p: Dictionary) -> bool: return p["cuoi"])
 	if co_do:
 		(sau if randf() < 0.6 else out).pick_random()["mon"].append({"loai": "do", "kieu": k})
+		if k == "bay" and game.kho.r.randf() < 0.45:      # va do can muoi mon nen do roi day hon truoc
+			out[game.kho.r.randi() % out.size()]["mon"].append({"loai": "do", "kieu": k})
 	if k == "boss" or randf() < (DA_BAY if k == "bay" else 0.75):
 		var p: Dictionary = out.pick_random()
 		var m: String = da_he(game.arena.FOES[p["kind"]]["he"]) if randf() < 0.7 else game.nang.DA.keys().pick_random()
@@ -98,7 +100,7 @@ func _cap(bang: Array) -> int:
 # chon mon: 7 phan 10 la mon chua co, mon hop voi con quai thi hay ra hon
 func chon(cap: int, quai := "") -> String:
 	var all: Dictionary = game.DO.all
-	var pool: Array = all.keys().filter(func(k: String) -> bool: return all[k]["cap"] == cap)
+	var pool: Array = game.DO.goc.keys().filter(func(k: String) -> bool: return all[k]["cap"] == cap)
 	var moi: Array = pool.filter(func(k: String) -> bool: return not game.st["items"].has(k))
 	if not moi.is_empty() and randf() < 0.7:
 		pool = moi
@@ -122,7 +124,7 @@ func _mo(x: Dictionary, quai: String) -> Dictionary:      # phan "do" chua biet 
 		cap = maxi(cap, 3)
 	if cap == 1 and randf() < minf(chuoi, 25.0) * 0.004:      # chuoi ha quai cang dai, do Thuong cang de hoa Tot
 		cap = 2
-	return {"loai": "do", "id": chon(cap, quai), "n": 1}
+	return {"loai": "do", "id": game.DO.gieo_he(chon(cap, quai), game.kho.r), "n": 1}
 
 # ---------- goi tu tran danh ----------
 func vao(waves: Array, k: String, co_do: bool) -> void:   # truoc arena.begin
@@ -171,6 +173,7 @@ func ha(f: Dictionary) -> void:
 			mon.append({"loai": "da", "id": da_he(f["he"]) + ("2" if randf() < 0.25 else "1"), "n": 1})
 	elif kieu == "bay" and randf() < minf(chuoi, 20.0) * 0.006:
 		mon = mon + [{"loai": "vl", "id": ho(f["kind"]), "n": 1}]
+	mon = mon + game.kho.roi(f, kieu)
 	if not mon.is_empty():
 		_tha(f["pos"], mon, f["kind"])
 
@@ -206,7 +209,15 @@ func boss(pos: Vector2, bac: int) -> Array:
 		if i == 0 and int(game.st["xui"]) >= game.DO.XUI:
 			cap = maxi(cap, 3)
 		co_than = co_than or cap == 4
-		mon.append({"loai": "do", "id": chon(cap), "n": 1})
+		mon.append({"loai": "do", "id": game.DO.gieo_he(chon(cap), game.kho.r, 1.5), "n": 1})
+	var than_thoai: String = game.kho.gieo_do(bac)
+	if than_thoai != "":
+		mon.append({"loai": "do", "id": than_thoai, "n": 1})
+	game.kho.them_xu(100 * (bac + 1))
+	mon += [{"loai": "vl", "id": "mai", "n": 2 + bac}, {"loai": "vl", "id": "dava", "n": 2 + bac / 2}, {"loai": "vl", "id": "keo", "n": 1 + bac / 3}]
+	if bac >= 4 and not game.cuoi.co("phuong") and game.kho.r.randf() < 0.06:
+		game.cuoi.them("phuong")
+		game.lop.bang("Phượng Hoàng Lửa", "Thú cưỡi mới", Color("#ffb03a"), 3.0)
 	if bac >= 2:
 		game.st["xui_than"] = 0 if co_than else int(game.st.get("xui_than", 0)) + 1
 	for i in BOSS_DA[bac][0]:
@@ -326,8 +337,8 @@ func _bay(x: Dictionary, t: float) -> void:      # vong cung, roi nay hai cai
 		var k := (t - b) / 0.22
 		if not x.has("cham"):
 			x["cham"] = true
-			game.am("roi%d" % s, s >= 3)
-			if s == 4:
+			game.am("roi%d" % mini(s, 4), s >= 3)
+			if s >= 4:
 				game.arena.shake = maxf(game.arena.shake, 0.16)
 		x["z"] = 4.0 * c * 0.28 * k * (1.0 - k)
 	elif t < b + 0.34:
@@ -397,13 +408,13 @@ func ve(c: CanvasItem, x: Dictionary) -> void:
 		var len_ := clampf(t * 5.0, 0.0, 1.0)
 		var tho := 0.85 + 0.15 * sin(g * 1.7)
 		if la_do or s >= 3:
-			var cao: float = [0.0, 0.0, 30.0, 84.0, 190.0][s] * len_
-			var w: float = [0.0, 0.0, 6.0, 10.0, 14.0][s]
+			var cao: float = [0.0, 0.0, 30.0, 84.0, 190.0, 230.0][s] * len_
+			var w: float = [0.0, 0.0, 6.0, 10.0, 14.0, 20.0][s]
 			_tam(c, p, w * 2.4, cao, col.darkened(0.25), 0.5 * tho)
 			_tam(c, p, w * 1.1, cao * 0.95, col, 0.85 * tho)
 			_tam(c, p, w * 0.45, cao * 0.88, Color(1, 1, 0.94), 1.0 * tho)
 		c.draw_set_transform(p + Vector2(0, 2), 0.0, Vector2(1.0, 0.45))
-		if s == 4:                               # do Than: tia nang xoay tren dat
+		if s >= 4:                               # do Than: tia nang xoay tren dat
 			for i in 8:
 				var a := g * 0.35 + TAU * i / 8.0
 				var r := 26.0 + 5.0 * sin(g * 2.0 + i * 2.0)

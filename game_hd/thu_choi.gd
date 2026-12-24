@@ -361,7 +361,7 @@ func _giao() -> void:
 	day()
 	await vao("rung")
 	g.lop.man.clear()
-	g.give("riutrau" if g.DO.all.has("riutrau") and g.DO.all["riutrau"]["cap"] >= 3 else g.DO.all.keys().filter(func(k: String) -> bool: return g.DO.all[k]["cap"] == 4)[0])
+	g.give("riutrau" if g.DO.all.has("riutrau") and g.DO.all["riutrau"]["cap"] >= 3 else g.DO.goc.keys().filter(func(k: String) -> bool: return g.DO.all[k]["cap"] == 4)[0])
 	dat(g.lop.hien_man().any(func(e: Dictionary) -> bool: return e["fn"] == "do_quy"), "nhat do Than: co cot sang")
 	g._open_bag()
 	await cho(0.1)
@@ -370,7 +370,7 @@ func _giao() -> void:
 	await cho(0.2)
 	# tui doi do thi da kham theo sang
 	day()
-	var ao: Array = g.DO.all.keys().filter(func(k: String) -> bool: return g.DO.all[k]["o"] == "ao")
+	var ao: Array = g.DO.goc.keys().filter(func(k: String) -> bool: return g.DO.all[k]["o"] == "ao")
 	ao.sort_custom(func(x: String, y: String) -> bool: return g.DO.all[x]["cap"] < g.DO.all[y]["cap"])
 	g.st["wear"]["ao"] = ao[0]
 	g._sum()

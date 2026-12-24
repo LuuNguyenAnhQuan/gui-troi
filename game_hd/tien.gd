@@ -208,7 +208,7 @@ var the: Array = []                # the bao: {id, hon, t}
 # suc manh neu deo id, da kham duoc chuyen sang theo
 func suc_neu(id: String) -> int:
 	var st: Dictionary = game.st
-	var o: String = game.DO.all[id]["o"]
+	var o: String = game.kho.cho_deo(id)
 	var cu: String = st["wear"][o]
 	if cu == id:
 		return game.pl.suc()
@@ -225,12 +225,14 @@ func suc_neu(id: String) -> int:
 		var w: String = st["wear"][x]
 		if w == "":
 			continue
-		for k in game.DO.all[w]["so"]:
-			g[k] = g.get(k, 0.0) + game.DO.all[w]["so"][k]
+		var s1: Dictionary = game.kho.so(w)
+		for k in s1:
+			g[k] = g.get(k, 0.0) + s1[k]
 		if game.DO.all[w]["rieng"] != "":
-			r.append(game.DO.all[w]["rieng"])
+			r.append_array(game.DO.phep(w))
 	game.nv.cong_vao(g)            # cung thu tu voi main._sum
 	game.nang.cong_vao(g)
+	game.kho.cong_vao(g)
 	game.arena.v9.cong_vao(g)
 	game.gear = g
 	game.rieng = r
@@ -239,17 +241,20 @@ func suc_neu(id: String) -> int:
 	game.rieng = r0
 	st["kham"] = k0
 	st["wear"][o] = cu
+	game.kho.cong_vao({})          # tra lai so dem he cua bo dang mac
 	return s
 
 func _da_sau(cu: String, id: String) -> Array:      # da tren mon moi sau khi chuyen
 	var lo: Array = game.st["kham"].get(id, []).duplicate()
+	if game.DO.all[id]["o"] == "an":
+		return lo
 	for s in game.st["kham"].get(cu, []):
 		if lo.size() < game.nang.LO[game.DO.all[id]["cap"]] and not lo.any(func(x: String) -> bool: return x.left(-1) == s.left(-1)):
 			lo.append(s)
 	return lo
 
 func hon(id: String) -> int:       # manh hon mon dang deo bao nhieu; do an so bang mau hoi duoc
-	var o: String = game.DO.all[id]["o"]
+	var o: String = game.kho.cho_deo(id)
 	var cu: String = game.st["wear"][o]
 	if cu == id:
 		return 0
@@ -287,7 +292,7 @@ func deo_ngay() -> void:
 func deo(id: String) -> int:       # deo va chuyen da kham tu mon cu sang; tra ve so da da chuyen
 	if game.arena.fighting or int(game.st["items"].get(id, 0)) < 1:
 		return 0
-	var cu: String = game.st["wear"][game.DO.all[id]["o"]]
+	var cu: String = game.st["wear"][game.kho.cho_deo(id)]
 	var k: Dictionary = game.st["kham"]
 	var sau := _da_sau(cu, id)
 	var n: int = sau.size() - k.get(id, []).size()
@@ -351,13 +356,13 @@ func viec() -> Dictionary:
 	var kham := false
 	for id in st["wear"].values():
 		for s in st["da"]:
-			kham = kham or (id != "" and n.sao_khong(id, s) == "")
+			kham = kham or (id != "" and game.DO.all[id]["o"] != "an" and n.sao_khong(id, s) == "")
 	var hon_do := false
 	for id in st["items"]:
 		hon_do = hon_do or hon(id) > 0
 	var cap := func(o: String) -> int: return game.DO.all[st["wear"][o]]["cap"] if st["wear"][o] != "" else 0
 	_cham = {"vo": st["vo"].any(func(m: String) -> bool: return n.len_duoc(m)), "deo": hon_do, "kham": kham,
-		"che": game.DO.all.keys().any(func(i: String) -> bool: return game.DO.all[i]["cap"] >= 2 and game.DO.all[i]["cap"] > cap.call(game.DO.all[i]["o"]) and not st["items"].has(i) and n.du(i))}
+		"che": game.DO.goc.keys().any(func(i: String) -> bool: return game.DO.all[i]["cap"] in [2, 3, 4] and game.DO.all[i]["o"] != "an" and game.DO.all[i]["cap"] > cap.call(game.DO.all[i]["o"]) and not st["items"].has(i) and n.du(i))}
 	return _cham
 
 func cham(nut_id: String) -> bool:
