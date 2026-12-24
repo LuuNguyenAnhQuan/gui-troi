@@ -557,7 +557,7 @@ var VD_TAY = [[1, 1], [0.6, 1], [1.4, 1.3]];      // vua, nhe, manh: [nhan ti le
 var VD_BOSS = [0, 75, 150, 0];      // giay tu luc ha toi luc ra lai
 var VD_BMAU = [1, 14, 60, 420], VD_BDON = [1, 1.3, 2.1, 2.6], VD_BEXP = [1, 10, 40, 150], VD_BXU = [1, 8, 30, 120];
 // PHO:DAU  (cong_cu/gop_vung_du.py ghi tu pho_ban.json, dung sua tay)
-var PHO = [
+var PHO_BAN = [
 	{"ten": "Rừng Mất Ngủ", "map": "rung", "cap": 6, "quai": ["khi", "ran"], "boss": [{"ten": "Gấu Mất Ngủ", "hinh": "gau", "to": 2.0, "he": "tho", "tich": "Có người lấy cắp giấc ngủ đông, gấu thức ba mùa liền.", "luat": "giap", "chieu": [["giam", "Giậm Đất", {}], ["quet", "Tát Trái", {}], ["lao", "Húc Mù", {}]], "r": 14}, {"ten": "Cọp Vằn Thứ Mười", "hinh": "cop", "to": 2.0, "he": "kim", "tich": "Cọp có chín vằn. Vằn thứ mười là vết dây trói năm xưa.", "luat": "cuong", "chieu": [["lao", "Vồ", {"n": 2}], ["bien", "Rình Sau Lưng", {}], ["quet", "Vuốt Vằn", {}]], "r": 16}, {"ten": "Ông Ba Mươi", "hinh": "bamuoi", "to": 1.0, "he": "kim", "tich": "Tên kiêng của chúa rừng. Ma trành đi trước dẫn đường cho ông.", "luat": "bay", "phu": "matranh", "chieu": [["goi", "Gọi Ma Trành", {"n": 3}], ["lao", "Chúa Rừng Vồ Mồi", {"n": 3}], ["vong", "Tiếng Gầm Ba Mươi", {}], ["quet", "Cào", {}]], "r": 21}]},
 	{"ten": "Làng Đêm Không Trống", "map": "lang", "cap": 11, "quai": ["matroi", "ambinh"], "boss": [{"ten": "Tướng Giặc Ân", "hinh": "linhan", "to": 2.3, "he": "kim", "tich": "Roi sắt gãy rồi, tướng giặc vẫn chưa tin mình đã thua một đứa trẻ.", "luat": "khien", "phu": "linhan", "chieu": [["nem", "Mưa Giáo", {"n": 3}], ["khien", "Dựng Khiên", {}], ["lao", "Thúc Ngựa Sắt", {}]], "r": 13}, {"ten": "Linh Miêu", "hinh": "linhmieu", "to": 1.8, "he": "thuy", "tich": "Mèo đen nhảy qua chín nóc nhà, nóc thứ mười có người chết.", "luat": "ne", "chieu": [["bien", "Nhảy Qua Nóc", {"n": 2}], ["vung", "Bóng Mèo Đen", {"n": 3}], ["quet", "Chín Vuốt", {}]], "r": 18}, {"ten": "Quỷ Nhập Tràng", "hinh": "nhaptrang", "to": 1.0, "he": "tho", "tich": "Mèo đen nhảy qua quan tài thì xác bật dậy, cứ thế nhảy mà đuổi người.", "luat": "songlai", "chieu": [["giam", "Nhảy Hòm", {"n": 3}], ["troi", "Tay Lạnh", {}], ["vung", "Khói Hòm", {"n": 3}], ["goi", "Gọi Linh Miêu", {"n": 2}]], "phu": "linhmieu", "r": 17}]},
 	{"ten": "Đầm Kéo Chân", "map": "dam", "cap": 15, "quai": ["tom", "vlac"], "boss": [{"ten": "Thuồng Luồng Mẹ", "hinh": "luong", "to": 2.2, "he": "thuy", "tich": "Đi tìm đàn con lạc, gặp ai cũng tưởng kẻ bắt con mình.", "luat": "bay", "phu": "luong", "chieu": [["hut", "Nước Xoáy", {}], ["goi", "Gọi Con", {"n": 2}], ["nem", "Phun Nước", {"n": 3}]], "r": 18}, {"ten": "Ma Da", "hinh": "mada", "to": 1.0, "he": "thuy", "tich": "Kéo chân kẻ xuống nước để có người thế chỗ mình.", "luat": "hutmau", "chieu": [["troi", "Kéo Chân", {}], ["mua", "Tóc Dưới Nước", {}], ["bien", "Lặn", {}]], "r": 17}, {"ten": "Sấu Năm Chèo", "hinh": "namcheo", "to": 1.0, "he": "moc", "tich": "Con sấu năm chân ở sông Vàm Nao, lưng còn cắm mũi lao.", "luat": "giap", "chieu": [["lao", "Táp", {}], ["xoay", "Quật Năm Chèo", {}], ["vong", "Sóng Đuôi", {}], ["hut", "Xoáy Vàm Nao", {}]], "r": 25}]},
@@ -571,7 +571,7 @@ var PHO = [
 ];
 var NGOAI = {"babi": ["tho", [["hut", "Mở Miệng Bị", {}], ["quet", "Vung Bị", {}], ["goi", "Đổ Bị", {"n": 3}]]], "mada": ["thuy", [["troi", "Kéo Chân", {}], ["mua", "Tóc Dưới Nước", {}], ["bien", "Lặn", {}]]], "hotinh": ["hoa", [["nem", "Chín Đuôi Lửa", {"n": 9}], ["vung", "Hồ Hỏa", {"n": 4}], ["lao", "Cáo Vồ", {}]]], "ngutinh": ["thuy", [["lao", "Lao Thuyền", {"n": 2}], ["hut", "Há Miệng", {}], ["nem", "Phun Xương", {"n": 5}]]], "moctinh": ["moc", [["set", "Rễ Trồi", {}], ["troi", "Dây Quấn", {}], ["vung", "Lá Độc", {"n": 5}]]], "quybien": ["kim", [["nem", "Đinh Ba", {"n": 3}], ["giam", "Giẫm Bến", {"n": 3}], ["vong", "Sóng Thần", {}]]], "phamnhan": ["hoa", [["nem", "Kiếm Đen", {"n": 5}], ["bien", "Đầu Rụng", {"n": 2}], ["goi", "Đỉa Phạm Nhan", {"n": 4}], ["vong", "Lời Nguyền", {}], ["mua", "Máu Đỉa", {}]]]};
 // PHO:CUOI
-PHO.forEach(function (p, i) { VD.push({ id: "pho" + i, p: i, ten: p.ten, loai: "pho", cap: p.cap, tu: p.cap, pk: false, mat: 0, roi: 0, tui: false, n: 0, rd: 0.05, ti: p.cap < 12 ? [40, 50, 10, 0] : [10, 60, 30, 0], xu: 6 + Math.round(p.cap / 3) }); });
+PHO_BAN.forEach(function (p, i) { VD.push({ id: "pho" + i, p: i, ten: p.ten, loai: "pho", cap: p.cap, tu: p.cap, pk: false, mat: 0, roi: 0, tui: false, n: 0, rd: 0.05, ti: p.cap < 12 ? [40, 50, 10, 0] : [10, 60, 30, 0], xu: 6 + Math.round(p.cap / 3) }); });
 var VD_GIO = 1800000;               // boss the gioi: nua tieng mot lan
 function vdGioBao(nk, gio) {        // goi moi giay tu bat ky tran nao dang chay; ca may chu chi bao mot lan
 	var k = Math.floor(gio / VD_GIO) + 1, con = k * VD_GIO - gio;
@@ -806,7 +806,7 @@ function rpcHt(ctx, logger, nk, payload) {
 	}
 	var cs = chiSo(bang, v);
 	return JSON.stringify({ kq: kq, xu: v.xu, exp: v.exp, cap: cs.cap, cs: cs, mac: v.mac, kho: v.kho, khoa: v.khoa, luc: lucChien(cs), ha: v.ha, chet: v.chet, boss: v.boss, trong: dangTran(nk, v), pbk: v.pbk || null, pb: v.pb && v.pb.ngay === Math.floor((Date.now() + 25200000) / 86400000) ? v.pb.da : {},
-		vung: VD.map(function (z) { return { id: z.id, ten: z.ten, tu: z.tu, loai: z.loai, pk: z.pk, mat: z.mat, roi: z.roi, tui: z.tui, hang: z.hang || [], map: z.p >= 0 ? PHO[z.p].map : z.id, boss: z.p >= 0 ? PHO[z.p].boss.map(function (b) { return [b.ten, LUAT_LOI[b.luat]]; }) : undefined, tg: z.tg ? Math.ceil((VD_GIO - Date.now() % VD_GIO) / 1000) : 0 }; }) });
+		vung: VD.map(function (z) { return { id: z.id, ten: z.ten, tu: z.tu, loai: z.loai, pk: z.pk, mat: z.mat, roi: z.roi, tui: z.tui, hang: z.hang || [], map: z.p >= 0 ? PHO_BAN[z.p].map : z.id, boss: z.p >= 0 ? PHO_BAN[z.p].boss.map(function (b) { return [b.ten, LUAT_LOI[b.luat]]; }) : undefined, tg: z.tg ? Math.ceil((VD_GIO - Date.now() % VD_GIO) / 1000) : 0 }; }) });
 }
 function vdGieo(bang, cap) {
 	var ds = Object.keys(bang).filter(function (k) { return bang[k].cap === cap; });
@@ -1196,7 +1196,7 @@ function pbQuai(s) {
 }
 function pbTin(s) { s.ev.push(["r", s.pb.chang, s.pb.con, Math.max(0, Math.ceil((s.pb.het - s.t) / VDN)), s.pb.xong ? 1 : 0]); }
 function pbBoss(s) {
-	var b = PHO[s.V.p].boss[s.pb.chang], n = Object.keys(s.ng).length || 1, c = s.V.cap + 2 + s.pb.chang * 2, o = s.cho[s.pb.chang];
+	var b = PHO_BAN[s.V.p].boss[s.pb.chang], n = Object.keys(s.ng).length || 1, c = s.V.cap + 2 + s.pb.chang * 2, o = s.cho[s.pb.chang];
 	var q = vdQuai(s, 2, b.hinh, { x: o.x, y: o.y }, -1, b);
 	q.c = c;
 	q.hp = q.max = Math.round(125 * (12 + 1.6 * c) * [1, 1.25, 1.7][s.pb.chang] * (1 + 0.75 * (n - 1)));

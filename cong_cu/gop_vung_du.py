@@ -58,6 +58,6 @@ json.dump({"vung": vung, "quai": {k: foe[k] for k in sorted(can)}, "do": do}, op
 print(len(do), "mon,", len(can), "loai quai,", len(vung), "vung")
 f = D + "/../may_chu/mo_dun/index.js"; j = open(f, encoding="utf8").read(); a = j.index("// PHO:DAU"); a = j.index("\n", a) + 1; e = j.index("// PHO:CUOI")
 g = lambda x: json.dumps(x, ensure_ascii=False)
-j = j[:a] + "var PHO = [\n" + ",\n".join("\t" + g(p) for p in pho["ds"]) + "\n];\nvar NGOAI = " + g(pho["ngoai"]) + ";\n" + j[e:]
+j = j[:a] + "var PHO_BAN = [\n" + ",\n".join("\t" + g(p) for p in pho["ds"]) + "\n];\nvar NGOAI = " + g(pho["ngoai"]) + ";\n" + j[e:]
 open(f, "w", encoding="utf8").write(j)
 print(len(pho["ds"]), "pho ban,", sum(len(p["boss"]) for p in pho["ds"]), "boss")

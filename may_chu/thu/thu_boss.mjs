@@ -84,7 +84,7 @@ for (let p = 0; p < 10; p++) {
 	if (het?.ly !== "xong") console.log(`  pho ban ${p + 1}: dung o chang ${s.pb.chang + 1}, ${ten}, sau ${(gio - bd) / 10}s, ly do ${het?.ly}, ${het?.boi || ""}, con ${s.pb.con} quai`);
 }
 for (const d of dong) console.log(`  pb${d[0]} ${d[1].padEnd(20)} cap ${d[2]} mau ${String(d[3]).padStart(6)} ha trong ${String(d[4]).padStart(5)}s, nga ${d[5]}, ${d[6]} chieu`);
-const tatCa = cx.PHO.flatMap((p) => p.boss.flatMap((b) => b.chieu.map((c) => c[1]))), chua = tatCa.filter((c) => !chieu[c]);
+const tatCa = cx.PHO_BAN.flatMap((p) => p.boss.flatMap((b) => b.chieu.map((c) => c[1]))), chua = tatCa.filter((c) => !chieu[c]);
 if (BAT) { dat(dong.length === 30, "ha du 30 boss"); dat(dong.every((d) => d[4] > 25 && d[4] < 300), "khong boss nao qua nhanh hay qua lau: " + dong.filter((d) => d[4] <= 25 || d[4] >= 300).map((d) => d[1] + " " + d[4])); dat(chua.length <= 3, "gan het chieu da ra"); }
 console.log(`${dong.length}/30 boss bi ha, ${tatCa.length - chua.length}/${tatCa.length} chieu da ra${chua.length ? ", chua thay: " + chua.join(", ") : ""}`);
 console.log(`KET QUA boss: ${hong ? "HONG " + hong : "DAT"} (${muc} muc)`);
