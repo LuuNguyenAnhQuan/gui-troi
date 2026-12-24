@@ -101,7 +101,7 @@ Kỹ thuật: tài liệu Godot nói việc gộp lệnh vẽ bị cắt mỗi k
 9. Tay phải không che mất boss: nút bấm chiếm góc dưới phải, boss không được đứng yên ở đó.
 
 ### 4.4 Màn "Vì sao ngã"
-Đã làm phần lời (`vi_sao.gd`): đòn nào hạ mình, đòn nào lấy nhiều máu nhất, cách né một câu. Còn thiếu: nút Thử lại ngay, và hình nhỏ của đòn đó. Người chơi thua có lý do thì mới thử lại.
+Đã làm phần lời (`vi_sao.gd`): đòn nào hạ mình, đòn nào lấy nhiều máu nhất, cách né một câu. Thua boss ngoài phó bản thì có nút **Thử lại ngay**, đánh lại tại chỗ với đầy máu (đã làm). Còn thiếu: hình nhỏ của đòn đó. Người chơi thua có lý do thì mới thử lại.
 
 **Cửa:** năm người **mới** chơi trọn 30 phút không cần chỉ; không ai nói "chết không hiểu vì sao" quá một lần; máy yếu đạt 30 hình/giây.
 
@@ -279,7 +279,7 @@ Thu số liệu phải hỏi trước, tắt được, không kèm tên hay số
 | 5 | Nhật ký chơi trên máy (1.3) | vừa |
 | 6 | Đo máy yếu (1.4) | nhỏ |
 | 7 | Sửa 10 chỗ vấp nhiều nhất | vừa |
-| 8 | Nút Thử lại ngay khi thua boss (4.4) | nhỏ |
+| 8 | ~~Nút Thử lại ngay khi thua boss (4.4)~~ đã xong | nhỏ |
 | 9 | Giãn các nút menu ra theo thời gian (4.1) | vừa |
 | 10 | Mức hình Thấp / Vừa / Cao | vừa |
 | 11 | Danh sách kiểm độ rõ cho 42 boss | vừa |

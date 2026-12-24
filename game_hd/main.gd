@@ -2923,9 +2923,12 @@ func join(id: String) -> bool:
 	arena.set_party(st["party"])
 	return follows
 
-func fight(waves: Array, job := {}) -> bool:
-	if not await pl.san_sang(waves):
+var thu_lai := false            # bai thu: hoi "Thu lai ngay" ca khi chay tu dong
+
+func fight(waves: Array, job := {}, lai := false) -> bool:
+	if not lai and not await pl.san_sang(waves):
 		return false
+	var cho0: Vector2 = arena.hero["pos"]
 	# khoa khung nhin quanh cho danh nhau
 	var mid: Vector2 = arena.hero["pos"]
 	if job.has("mid"):
@@ -2997,6 +3000,10 @@ func fight(waves: Array, job := {}) -> bool:
 			thua_boss[k] = int(thua_boss.get(k, 0)) + 1
 			if int(thua_boss[k]) % 2 == 0:
 				await noi("", gon.loi_thua(k, int(thua_boss[k])))
+			if (not auto or thu_lai) and not arena.v9.pb.o():      # thua boss thi danh lai ngay tai cho, khoi di bo lai; pho ban co mang rieng
+				if await choose(["Thử lại ngay", "Nghỉ đã"]) == 0:
+					arena.hero["pos"] = cho0
+					return await fight(waves, job, true)
 	elif not training:
 		thua_boss.erase(gon.boss_cua(big_boss))
 		if waves.any(func(w: Array) -> bool: return w.has("han")):

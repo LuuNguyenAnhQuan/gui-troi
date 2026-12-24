@@ -36,6 +36,8 @@ func chay(game, part: String) -> void:
 		await _nhe(part.substr(5))
 	elif part == "pbvs":
 		await _vi_sao()
+	elif part == "pbtl":
+		await _thu_lai()
 	elif part == "pbc":
 		await _chieu()
 	else:
@@ -361,3 +363,33 @@ func _anh() -> void:
 			await g._shot("pb%d_%d" % [i, j])
 			a._end(false)
 			await cho(0.2)
+
+func _thu_lai() -> void:                # thua boss ngoai pho ban: hoi "Thu lai ngay", danh lai tai cho voi day mau
+	g.busy = true
+	g.thu_lai = true
+	g.auto_picks.assign([0, 1])          # lan dau thu lai, lan sau nghi
+	var x := {"xong": false, "thang": true}
+	var job := {"n": [1]}
+	var chay_ := func() -> void:
+		x["thang"] = await g.fight([["ke"]], job)
+		x["xong"] = true
+	chay_.call()
+	for lan in 2:
+		var t0: float = g.clock
+		while not a.fighting and g.clock - t0 < 8.0:
+			await g.get_tree().process_frame
+		dat(a.fighting and a.hero["hp"] >= a.hero["max"] and a.foes.size() == 1, "tran %d: boss moi, day mau" % (lan + 1))
+		a.job["n"].append(2)
+		a.hero["hp"] = 1.0
+		await cho(0.3)
+		a._end(false)
+		t0 = g.clock
+		while a.fighting and g.clock - t0 < 5.0:
+			await g.get_tree().process_frame
+	var t1: float = g.clock
+	while not x["xong"] and g.clock - t1 < 8.0:
+		await g.get_tree().process_frame
+	dat(x["xong"] and not x["thang"] and g.auto_picks.is_empty(), "chon Nghi da thi thoi, tinh la thua")
+	dat(job["n"] == [1], "tran sau khong bi dinh trang thai cua tran truoc")
+	g.thu_lai = false
+	g.busy = false
