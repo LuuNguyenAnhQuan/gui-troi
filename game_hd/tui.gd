@@ -6,17 +6,17 @@ var game
 const NGUOI := Rect2(6, 32, 120, 232)
 const GIUA := Rect2(130, 32, 188, 232)
 const THE := Rect2(322, 32, 152, 232)
-const MUC := [Color("#5a4030"), Color("#5c4a3c"), Color("#23702c"), Color("#6a2fa8"), Color("#96590a")]      # mau cap viet tren giay
+const MUC := [Color("#5a4030"), Color("#5c4a3c"), Color("#23702c"), Color("#6a2fa8"), Color("#96590a"), Color("#b01e14")]      # mau cap viet tren giay
 const DAM := Color("#3a241a")                # chu tren giay
 const NHAT := Color("#7a5c3e")
 const TREN := Color("#1f7a2c")               # hon
 const DUOI := Color("#b0281e")               # kem
-const LOC := [["", "Tất cả", "i_gui"], ["vu", "Vũ khí", "vp_riu2"], ["ao", "Áo", "vp_ao3"], ["bua", "Bùa", "vp_da3"], ["an", "Đồ ăn", "vp_com1"], ["da", "Đá khảm", "da_hoa2"], ["vl", "Nguyên liệu", "vl_go"]]
+const LOC := [["", "Tất cả", "i_gui"], ["vu", "Vũ khí", "vp_riu2"], ["ao", "Áo", "vp_ao3"], ["bua", "Bùa", "vp_da3"], ["nhan", "Nhẫn", "vp_dong3n"], ["an", "Đồ ăn", "vp_com1"], ["da", "Đá khảm", "da_hoa2"], ["vl", "Nguyên liệu", "vl_go"]]
 const XEP := ["Cấp", "Mạnh", "Loại", "Tên"]
 const SO := {"cong": ["Sát thương", "%"], "mau": ["Máu", ""], "do": ["Giảm đòn", "%"], "toc": ["Chạy nhanh", "%"], "hoi": ["Hồi chiêu", "%"], "khi": ["Nạp Khí", "%"], "chi": ["Chí mạng", "%"], "goi": ["Gọi bạn", "%"], "an": ["Ăn hồi máu", ""], "lan": ["Số phần", ""]}
-const CHO_O := {"vu": Vector2(11, 92), "ao": Vector2(11, 136), "bua": Vector2(89, 92), "an": Vector2(89, 136)}
+const CHO_O := {"vu": Vector2(13, 88), "ao": Vector2(13, 120), "an": Vector2(13, 152), "bua": Vector2(95, 88), "nhan": Vector2(95, 120), "nhan2": Vector2(95, 152)}
 
-var kieu := "do"            # do | kham | che
+var kieu := "do"            # do | kham | che | bo
 var loc := ""
 var xep := 0
 var chon := {"loai": "do", "id": "riu1"}
@@ -37,7 +37,7 @@ func hinh_chinh() -> String:             # ten hinh nhan vat dang choi
 
 # ---------- so sanh ----------
 func so_cua(id: String) -> Dictionary:   # chi so mot mon, tinh ca da dang kham
-	var s: Dictionary = game.DO.all[id]["so"].duplicate()
+	var s: Dictionary = game.kho.so(id)
 	for x in game.st["kham"].get(id, []):
 		var d: Dictionary = game.nang.DA[String(x).left(-1)]
 		s[d["so"]] = s.get(d["so"], 0.0) + float(d["v"][int(String(x).right(1))])
@@ -50,17 +50,27 @@ func diem(id: String) -> float:          # cung he so voi pl.suc()
 	var t := 0.0
 	for k in s:
 		t += s[k] * float({"cong": 0.6, "mau": 0.35, "do": 0.6, "an": 0.25, "lan": 2.0}.get(k, 0.3))
-	return t + (5.0 if game.DO.all[id]["rieng"] != "" else 0.0)
+	return t + 5.0 * game.DO.phep(id).size() + 2.0 * game.DO.all[id]["he"].size()
 
 func manh_nhat() -> Dictionary:          # o -> mon manh nhat dang co
 	var out := {}
-	for o in game.DO.O:
+	for o in ["vu", "ao", "bua", "an"]:
 		var tot: String = game.st["wear"][o]
 		for id in game.st["items"]:
 			if game.DO.all[id]["o"] == o and diem(id) > diem(tot) + 0.01:
 				tot = id
 		if tot != game.st["wear"][o]:
 			out[o] = tot
+	var nh: Array = game.st["items"].keys().filter(func(k: String) -> bool: return game.DO.all[k]["o"] == "nhan")
+	nh.sort_custom(func(a: String, b: String) -> bool: return diem(a) > diem(b) if absf(diem(a) - diem(b)) > 0.01 else a < b)
+	nh = nh.slice(0, 2)                      # hai chiec nhan manh nhat, moi chiec mot tay
+	var w: Dictionary = game.st["wear"]
+	for o in ["nhan", "nhan2"]:
+		if nh.has(w[o]):
+			nh.erase(w[o])
+	for o in ["nhan", "nhan2"]:
+		if not nh.is_empty() and diem(nh[0]) > diem(w[o]) + 0.01:
+			out[o] = nh.pop_front()
 	return out
 
 func deo_manh_nhat() -> int:
@@ -115,7 +125,7 @@ func xem_che(id: String) -> void:
 
 # ---------- danh sach ----------
 func _ds_che() -> Array:
-	var ids: Array = game.DO.all.keys().filter(func(k: String) -> bool: return game.DO.all[k]["cap"] >= 2)
+	var ids: Array = game.DO.goc.keys().filter(func(k: String) -> bool: return game.DO.all[k]["cap"] in [2, 3, 4] and game.DO.all[k]["o"] != "an")
 	ids.sort_custom(func(a: String, b: String) -> bool:
 		var x: Dictionary = game.DO.all[a]
 		var y: Dictionary = game.DO.all[b]
@@ -123,7 +133,7 @@ func _ds_che() -> Array:
 	return ids
 
 func _ds_do(o: String) -> Array:
-	var ids: Array = game.st["items"].keys().filter(func(k: String) -> bool: return o == "" or game.DO.all[k]["o"] == o)
+	var ids: Array = game.st["items"].keys().filter(func(k: String) -> bool: return (o == "" or game.DO.all[k]["o"] == o) and not (kieu == "kham" and game.DO.all[k]["o"] == "an"))
 	ids.sort_custom(func(a: String, b: String) -> bool:
 		var x: Dictionary = game.DO.all[a]
 		var y: Dictionary = game.DO.all[b]
@@ -229,28 +239,28 @@ func dung() -> void:
 		c.queue_free()
 	if chon["loai"] == "do":
 		moi.erase(chon["id"])
-	var x := 9.0
-	for t in [["do", "Túi đồ"], ["kham", "Khảm đá"], ["che", "Chế tạo"]]:
+	var x := 7.0
+	for t in [["do", "Túi đồ"], ["bo", "Bộ đồ"], ["kham", "Khảm đá"], ["che", "Chế tạo"]]:
 		var k: String = t[0]
-		nut(man, t[1], Rect2(x, 4, 66, 21), "tabon" if kieu == k else "tab", func() -> void: _sang(k), true, 10)
-		x += 69.0
-	nut(man, "Sổ người", Rect2(x, 4, 66, 21), "tab", func() -> void:
+		nut(man, t[1], Rect2(x, 4, 55, 21), "tabon" if kieu == k else "tab", func() -> void: _sang(k), true, 9)
+		x += 57.0
+	nut(man, "Trợ Thủ", Rect2(x, 4, 55, 21), "tab", func() -> void:
 		game._close_overlay()
-		game._open_book(), true, 10)
+		game._open_book(), true, 9)
 	nut(man, "Đóng", Rect2(424, 4, 48, 21), "do", func() -> void: game._close_overlay(), true, 10)
-	for o in game.DO.O:                      # bon o dang deo
+	for o in game.DO.O:                      # sau o dang deo
 		var id: String = game.st["wear"][o]
 		var b := O.new()
 		b.tui = self
 		b.x = {"loai": "do", "id": id} if id != "" else {}
 		b.position = CHO_O[o]
-		b.size = Vector2(32, 32)
+		b.size = Vector2(24, 24)
 		b.deo = true
 		b.bam = func() -> void:
 			if id != "":
 				chon = {"loai": "do", "id": id}
 				sure = 0
-				if kieu == "che":
+				if kieu in ["che", "bo"]:
 					kieu = "do"
 				dung()
 		man.add_child(b)
@@ -263,6 +273,7 @@ func dung() -> void:
 		"kham":
 			_dat_luoi(56.0, 258.0)
 		"che": _giua_che()
+		"bo": _giua_bo()
 	luoi.y = clampf(cuon.get(kieu + loc, 0.0), 0.0, luoi.het())
 	match kieu:
 		"do":
@@ -274,6 +285,7 @@ func dung() -> void:
 				_the_vat()
 		"kham": _the_kham()
 		"che": _the_che()
+		"bo": _the_bo()
 	nut(man, "Đeo đồ mạnh nhất", Rect2(13, 235, 106, 22), "do", func() -> void: deo_manh_nhat(), not manh_nhat().is_empty())
 
 func _sang(k: String) -> void:
@@ -282,6 +294,9 @@ func _sang(k: String) -> void:
 		"do": xem_do(chon["id"] if chon["loai"] == "do" and game.st["items"].has(chon["id"]) else "", 0)
 		"kham": xem_kham(chon["id"] if chon["loai"] == "do" and game.st["items"].has(chon["id"]) else "", chon["id"] if chon["loai"] == "da" else "")
 		"che": xem_che("")
+		"bo":
+			kieu = "bo"
+			dung()
 
 func _dat_luoi(tu: float, toi: float) -> void:
 	luoi.position = Vector2(137, tu)
@@ -300,14 +315,14 @@ func cham_o(x: Dictionary) -> void:          # bam mot o trong luoi
 func _giua_do() -> void:
 	for i in LOC.size():
 		var k: String = LOC[i][0]
-		var b := nut(man, "", Rect2(136 + i * 25.4, 37, 24, 23), "tabon" if loc == k else "tab", func() -> void:
+		var b := nut(man, "", Rect2(136 + i * 22.3, 37, 21, 23), "tabon" if loc == k else "tab", func() -> void:
 			loc = k
 			dung())
 		var t := TextureRect.new()
 		t.texture = game.art.spr[LOC[i][2]]["tex"]
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.position = Vector2(3, 2)
-		t.size = Vector2(18, 18)
+		t.position = Vector2(2, 3)
+		t.size = Vector2(17, 17)
 		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(t)
 	var ten: String = LOC.filter(func(x: Array) -> bool: return x[0] == loc)[0][1]
@@ -320,17 +335,17 @@ func _giua_do() -> void:
 		_dat_luoi(82.0, 258.0)
 		return
 	_dat_luoi(82.0, 235.0)
-	for cap in [1, 2, 3]:                    # va do: ba mon cung cap lay mot mon cap tren
+	for cap in [1, 2, 3]:                    # va do: muoi mon cung cap va nguyen lieu lay mot mon cap tren
 		var k: int = cap
 		var n: int = game.spare(k).size()
-		var b := nut(man, "Vá ra " + game.DO.CAP[k + 1], Rect2(136 + (cap - 1) * 59.5, 239, 57, 20), "go", func() -> void:
+		var b := nut(man, "Vá ra %s" % game.DO.CAP[k + 1], Rect2(136 + (cap - 1) * 59.5, 239, 57, 20), "go", func() -> void:
 			sure = k
-			dung(), n >= 3, 9)
+			dung(), n >= 1, 9)
 		b.add_theme_color_override("font_color", game.DO.MAU[k + 1])
 
 func _giua_che() -> void:
 	var i := 0
-	for k in game.nang.VL:
+	for k in game.nang.VL_CHE:
 		var b := O.new()
 		b.tui = self
 		b.x = {"loai": "vl", "id": k}
@@ -379,8 +394,10 @@ func _doan(v: Control, s: String, col := DAM, co := 8) -> Label:
 func _the_do() -> void:
 	var id: String = chon["id"]
 	var d: Dictionary = game.DO.all[id]
-	var cur: String = game.st["wear"][d["o"]]
-	_dau_the(d["ten"], "%s · %s" % [game.DO.CAP[d["cap"]], game.DO.TEN_O[d["o"]]], MUC[d["cap"]])
+	var cho: String = game.kho.cho_deo(id)
+	var cur: String = game.st["wear"][cho]
+	var an: bool = d["o"] == "an"
+	_dau_the(_ten(id), "%s · %s" % [game.DO.CAP[d["cap"]], game.DO.TEN_O[d["o"]]], MUC[d["cap"]])
 	var v := _cuon_the(86, 226)
 	var a := so_cua(id)
 	var b: Dictionary = so_cua(cur) if cur != "" else {}
@@ -394,15 +411,17 @@ func _the_do() -> void:
 			v.add_child(r)
 	if cur != id and cur != "":
 		_doan(v, "So với %s đang đeo" % game.DO.all[cur]["ten"], NHAT)
-	if d["rieng"] != "":
-		_doan(v, "★ " + game.DO.RIENG[d["rieng"]] + ".", MUC[4])
+	_loi_rieng(v, id)
 	if game.nang.tich(id) != "":
 		_doan(v, "◆ " + game.nang.tich(id) + ".", Color("#a03c18"))
-	elif game.arena.hu.DO_VAT.has(id):
-		_doan(v, "◆ " + game.arena.hu.DO_VAT[id] + ".", Color("#a03c18"))
+	elif game.arena.hu.DO_VAT.has(d["gid"]):
+		_doan(v, "◆ " + game.arena.hu.DO_VAT[d["gid"]] + ".", Color("#a03c18"))
 	var lo: int = game.nang.LO[d["cap"]]
 	var co: Array = game.st["kham"].get(id, [])
-	_doan(v, "Lỗ khảm: %d/%d%s" % [co.size(), lo, "" if co.is_empty() else " (" + ", ".join(co.map(func(x: String) -> String: return game.nang.ten_cua("da", x))) + ")"], NHAT)
+	if an:
+		_doan(v, "Đồ tiêu hao: còn %d phần. Ăn một miếng là mất một phần. Nấu thêm ở Bảo Hoàng Thiên." % int(game.st["items"].get(id, 0)), NHAT)
+	else:
+		_doan(v, "Lỗ khảm: %d/%d%s" % [co.size(), lo, "" if co.is_empty() else " (" + ", ".join(co.map(func(x: String) -> String: return game.nang.ten_cua("da", x))) + ")"], NHAT)
 	_doan(v, "“" + d["goc"] + ".”", NHAT)
 	var co_do: bool = int(game.st["items"].get(id, 0)) > 0
 	if cur == id:
@@ -414,10 +433,10 @@ func _the_do() -> void:
 			_nhay = 1.6
 			game.sfx("nhat")
 			dung(), co_do, 11)
-	nut(man, "Khảm", Rect2(384, 236, 40, 21), "go", func() -> void: xem_kham(id, ""), co_do)
-	nut(man, "Ghép", Rect2(426, 236, 40, 21), "go", func() -> void:
+	nut(man, "Khảm", Rect2(384, 236, 40, 21), "go", func() -> void: xem_kham(id, ""), co_do and not an)
+	nut(man, "Vá", Rect2(426, 236, 40, 21), "go", func() -> void:
 		sure = d["cap"]
-		dung(), d["cap"] < 4 and game.spare(d["cap"]).size() >= 3)
+		dung(), d["cap"] < 4 and not an)
 
 func _the_vat() -> void:                     # da, vat lieu, bi kip
 	var id: String = chon["id"]
@@ -442,7 +461,10 @@ func _the_vat() -> void:                     # da, vat lieu, bi kip
 		"vl":
 			_dau_the(ten, "Nguyên liệu · có %d" % n, DAM)
 			var v := _cuon_the(86, 226)
-			var dung_: Array = game.DO.O.filter(func(o: String) -> bool: return game.nang.CAN[o].has(id)).map(func(o: String) -> String: return String(game.DO.TEN_O[o]).to_lower())
+			var dung_: Array = ["vu", "ao", "bua", "nhan"].filter(func(o: String) -> bool: return game.nang.CAN[o].has(id)).map(func(o: String) -> String: return String(game.DO.TEN_O[o]).to_lower())
+			if game.kho.NL.has(id):
+				_doan(v, game.kho.LOI_NL[id], DAM, 9)
+				return
 			_doan(v, "Dùng chế đồ Quý và đồ Thần." if id == "hon" else "Dùng chế %s." % ", ".join(dung_), DAM, 9)
 			if id == "hon":
 				_doan(v, "Rơi từ boss và việc săn. Đổi được bằng Câu Kể ở thẻ Chế tạo.", NHAT)
@@ -460,28 +482,132 @@ func _the_vat() -> void:                     # da, vat lieu, bi kip
 				game._close_overlay()
 				game._open_vo())
 
-func _the_va() -> void:                      # hoi lai truoc khi mat ba mon
-	var ds: Array = game.spare(sure).slice(0, 3)
-	nhan(man, "Vá đồ", Vector2(330, 41), 136, 12, MUC[sure + 1], true)
-	nhan(man, "Đang dư %d món %s. Ba món này sẽ mất:" % [game.spare(sure).size(), game.DO.CAP[sure]], Vector2(330, 60), 136, 8, NHAT, true)
-	for i in ds.size():
+func _ten(id: String) -> String:             # ten mon goc kem cap dap
+	var n: int = game.kho.cap_dap(id)
+	return game.DO.goc[game.DO.gid(id)]["ten"] + (" +%d" % n if n > 0 else "")
+
+func _so_goc() -> int:                       # da tung co bao nhieu mon khac nhau trong gui
+	var s := {}
+	for k in game.st["items"]:
+		s[game.DO.gid(k)] = true
+	return s.size()
+
+func _loi_rieng(v: Control, id: String) -> void:      # loai vu khi, he, phep rieng
+	var d: Dictionary = game.DO.all[id]
+	var kv: String = game.phep.KIEU.get(d["hinh"], {}).get("loi", "")
+	if kv != "":
+		_doan(v, kv + ".", NHAT)
+	for h in d["he"]:
+		_doan(v, "● Hệ %s: đánh quái hệ %s đau thêm %d%%." % [game.DO.HE[h], game.DO.HE[game.kho.KHAC[h]], int(game.kho.PHAN_HE[d["cap"]])], Color(game.DO.HE_MAU[h]).darkened(0.55))
+	for p in game.DO.phep(id):
+		_doan(v, "★ " + game.DO.RIENG[p] + ".", MUC[maxi(4, d["cap"])])
+
+func _the_va() -> void:                      # hoi lai truoc khi mat muoi mon
+	var du: Array = game.spare(sure)
+	var ds: Array = du.slice(0, game.kho.VA_CAN)
+	nhan(man, "Vá ra đồ %s" % game.DO.CAP[sure + 1], Vector2(330, 41), 136, 12, MUC[sure + 1], true)
+	nhan(man, "Cần %d món %s, đang dư %d. Các món này sẽ mất:" % [game.kho.VA_CAN, game.DO.CAP[sure], du.size()], Vector2(330, 58), 136, 8, NHAT, true)
+	for i in game.kho.VA_CAN:
 		var b := O.new()
 		b.tui = self
-		b.x = {"loai": "do", "id": ds[i]}
-		b.position = Vector2(337 + i * 45, 86)
-		b.size = Vector2(32, 32)
+		b.x = {"loai": "do", "id": ds[i]} if i < ds.size() else {}
+		b.position = Vector2(332 + (i % 5) * 27, 82 + i / 5 * 27)
+		b.size = Vector2(26, 26)
 		man.add_child(b)
-		nhan(man, game.DO.all[ds[i]]["ten"], Vector2(331 + i * 45, 120), 44, 8, DAM, true)
-	nhan(man, "Nhận một món %s bất kỳ" % game.DO.CAP[sure + 1], Vector2(330, 168), 136, 10, MUC[sure + 1], true)
-	nhan(man, "Đá đang khảm trên món mất đi sẽ trở về gùi.", Vector2(330, 196), 136, 8, NHAT, true)
+	var y := 140.0
+	for x in game.kho.GIA_VA[sure]:
+		var h := Hang.new()
+		var co: int = game.nang.n("vl", x[0])
+		h.dat(self, game.nang.VL[x[0]], "%d/%d" % [co, x[1]], 0, false, "vl_" + x[0], TREN if co >= x[1] else DUOI)
+		h.position = Vector2(332, y)
+		h.size = Vector2(136, 18)
+		man.add_child(h)
+		y += 20.0
+	nhan(man, "Món có hệ, đã đập hoặc nằm trong Bộ đồ được giữ lại. Đá khảm trên món mất đi trở về gùi.", Vector2(330, 184), 136, 8, NHAT, true)
 	nut(man, "Vá luôn", Rect2(330, 236, 80, 21), "do", func() -> void:
 		var got: String = game.merge_up(sure)
 		sure = 0
 		if got != "":
 			chon = {"loai": "do", "id": got}
-		dung(), ds.size() == 3, 10)
+		dung(), game.kho.du_va(sure), 10)
 	nut(man, "Thôi", Rect2(414, 236, 52, 21), "go", func() -> void:
 		sure = 0
+		dung())
+
+# ---------- the Bo do: nam bo luu san, bam mot cai doi het ----------
+var bo_chon := 0
+
+func _giua_bo() -> void:
+	luoi.visible = false
+	luoi.ds = []
+	for i in game.kho.SO_BO:
+		var k: int = i
+		var b: Dictionary = game.kho.bo(i)
+		var y: float = 38.0 + i * 43.0
+		var co: bool = not b.is_empty() and not b["wear"].is_empty()
+		nut(man, (b["ten"] if not b.is_empty() else "Bộ %d (trống)" % (i + 1)), Rect2(136, y, 118, 16), "tabon" if bo_chon == i else "tab", func() -> void:
+			bo_chon = k
+			dung(), true, 8)
+		nut(man, "Đang mặc" if game.kho.dang_mac(i) else "Mặc", Rect2(257, y, 56, 16), "do", func() -> void:
+			_mac_bo(k), co and not game.kho.dang_mac(i), 8)
+		var j := 0
+		for o in game.DO.O_HE:
+			var q := O.new()
+			q.tui = self
+			q.x = {"loai": "do", "id": b["wear"][o]} if co and b["wear"].get(o, "") != "" else {}
+			q.position = Vector2(138 + j * 25, y + 17)
+			q.size = Vector2(23, 23)
+			q.bam = func() -> void:
+				bo_chon = k
+				dung()
+			man.add_child(q)
+			j += 1
+
+func _mac_bo(i: int) -> void:
+	_cu = game.pl.suc()
+	if game.kho.mac_bo(i) >= 0:
+		_nhay = 1.6
+	bo_chon = i
+	dung()
+
+func _the_bo() -> void:
+	var i := bo_chon
+	var b: Dictionary = game.kho.bo(i)
+	var co: bool = not b.is_empty() and not b["wear"].is_empty()
+	nhan(man, b["ten"] if not b.is_empty() else "Bộ %d" % (i + 1), Vector2(330, 40), 136, 12, DAM, true)
+	if not b.is_empty():
+		var e := LineEdit.new()              # dat ten bo do
+		e.text = b["ten"]
+		e.max_length = 16
+		e.position = Vector2(330, 58)
+		e.custom_minimum_size = Vector2(136, 18)
+		e.add_theme_font_size_override("font_size", 9)
+		e.placeholder_text = "Đặt tên bộ đồ"
+		e.text_changed.connect(func(s: String) -> void:
+			if s.strip_edges() != "":
+				b["ten"] = s.strip_edges())
+		e.text_submitted.connect(func(_s: String) -> void:
+			game._save()
+			dung())
+		e.focus_exited.connect(func() -> void: game._save())
+		man.add_child(e)
+		e.size = Vector2(136, 18)
+	var v := _cuon_the(82, 230)
+	if not co:
+		_doan(v, "Bộ này còn trống. Đeo đồ vừa ý rồi bấm Lưu bộ đang mặc.", DAM, 9)
+		_doan(v, "Ví dụ: một bộ đánh boss Hỏa, một bộ đi săn cho nhanh, một bộ đứng đỡ đòn. Đồ ăn không tính vào bộ.", NHAT)
+	else:
+		for o in game.DO.O_HE:
+			var id: String = b["wear"].get(o, "")
+			var mat: bool = id != "" and not game.st["items"].has(id)
+			_doan(v, "%s: %s%s" % [game.DO.TEN_O[o], _ten(id) if id != "" else "trống", " (không còn)" if mat else ""], DUOI if mat else (MUC[game.DO.all[id]["cap"]] if id != "" else NHAT), 8)
+		var d: Dictionary = game.kho.dem_he(b["wear"])
+		for h in d:
+			_doan(v, "● Hệ %s: %d/5 món%s" % [game.DO.HE[h], d[h], ". " + game.kho.LOI_BO[h] + "." if d[h] >= 5 else ""], Color(game.DO.HE_MAU[h]).darkened(0.55))
+		if not d.values().any(func(n: int) -> bool: return n >= 5):
+			_doan(v, "Đủ năm món cùng một hệ thì có hào quang quanh người.", NHAT)
+	nut(man, "Lưu bộ đang mặc", Rect2(330, 236, 136, 21), "do", func() -> void:
+		game.kho.luu_bo(i)
 		dung())
 
 func _the_kham() -> void:
@@ -490,7 +616,7 @@ func _the_kham() -> void:
 	var nang = game.nang
 	nhan(man, "Chọn món để khảm", Vector2(139, 38), 0, 9, Color("#f0cf82"))
 	nhan(man, "Đủ năm màu: %d/5" % nang.du_mau(), Vector2(229, 38), 0, 9, Color("#8fe08f") if nang.du_mau() == 5 else Color("#c8a878"))
-	_dau_the(d["ten"], "%d lỗ khảm" % nang.LO[d["cap"]], MUC[d["cap"]])
+	_dau_the(_ten(id), "%d lỗ khảm" % nang.LO[d["cap"]], MUC[d["cap"]])
 	var lo: Array = game.st["kham"].get(id, [])
 	for i in nang.LO[d["cap"]]:              # cac lo tren mon do; bam vien da de go
 		var j: int = i
@@ -550,8 +676,7 @@ func _the_che() -> void:
 		var p: String = game.nang.phoi(id)
 		_doan(v, "Phôi: " + (game.DO.all[p]["ten"] if p != "" else "cần một món Quý cùng loại, không đang đeo") + ".", TREN if p != "" else DUOI)
 	_doan(v, ", ".join(game.DO.lines(id)) + ".", DAM)
-	if d["rieng"] != "":
-		_doan(v, "★ " + game.DO.RIENG[d["rieng"]] + ".", MUC[4])
+	_loi_rieng(v, id)
 	if game.nang.tich(id) != "":
 		_doan(v, "◆ " + game.nang.tich(id) + ".", Color("#a03c18"))
 	_doan(v, "“" + d["goc"] + ".”", NHAT)
@@ -595,7 +720,7 @@ func ve_o(c: CanvasItem, r: Rect2, x: Dictionary, dang := false, mo := false) ->
 	if not x.is_empty():
 		cap = game.DO.all[x["id"]]["cap"] if x["loai"] == "do" else (int(String(x["id"]).right(1)) + 1 if x["loai"] == "da" else (3 if x["id"] == "hon" else 1))
 	var al := 0.4 if mo else 1.0
-	c.draw_texture_rect_region(game.art.spr["tui_o"]["tex"], r, Rect2(32 * cap, 0, 32, 32), Color(al, al, al) if mo else Color.WHITE)
+	c.draw_texture_rect_region(game.art.spr["tui_o"]["tex"], r, Rect2(32 * mini(cap, game.art.spr["tui_o"]["tex"].get_width() / 32 - 1), 0, 32, 32), Color(al, al, al) if mo else Color.WHITE)
 	if x.is_empty():
 		return
 	var t: Texture2D = game.art.spr[hinh(x)]["tex"]
@@ -603,7 +728,7 @@ func ve_o(c: CanvasItem, r: Rect2, x: Dictionary, dang := false, mo := false) ->
 	var o := t.get_size() * k
 	c.draw_texture_rect(t, Rect2((r.get_center() - o / 2.0).round() + Vector2(1, 1), o), false, Color(0, 0, 0, 0.45 * al))
 	c.draw_texture_rect(t, Rect2((r.get_center() - o / 2.0).round(), o), false, Color(1, 1, 1, al))
-	if cap == 4 and not mo:                  # do Than: mot dom sang chay quanh vien
+	if cap >= 4 and not mo:                  # do Than: mot dom sang chay quanh vien
 		var u := fposmod(game.clock * 0.35 + r.position.x * 0.013 + r.position.y * 0.021, 1.0) * 4.0
 		var q: Vector2 = [Vector2(u, 0), Vector2(1, u - 1.0), Vector2(3.0 - u, 1), Vector2(0, 4.0 - u)][mini(3, int(u))]
 		var p := r.position + Vector2(1, 1) + q * (r.size - Vector2(2, 2))
@@ -630,13 +755,22 @@ func ve_dau(c: CanvasItem, r: Rect2, x: Dictionary) -> void:      # so luong, mu
 		c.draw_circle(p, 2.1, game.arena.MAU_HE[game.nang.DA[String(s).left(-1)]["he"]])
 		c.draw_circle(p + Vector2(-0.6, -0.7), 0.7, Color.WHITE)
 		i += 1
-	var cur: String = game.st["wear"][game.DO.all[x["id"]]["o"]]
-	if cur == x["id"]:                       # dang deo: dau tich vang
+	var dap: int = game.kho.cap_dap(x["id"])
+	if dap > 0:
+		chu(c, Vector2(r.end.x - 3.0 - game.font.get_string_size("+%d" % dap, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x, r.position.y + 9.0), "+%d" % dap, 8, Color("#ffe14d"), false, 4)
+	var hj := 0
+	for he in game.DO.all[x["id"]]["he"]:    # cham mau he o mep trai
+		var p := Vector2(r.position.x + 5.0, r.get_center().y - 2.0 + hj * 7.0)
+		c.draw_circle(p, 3.2, Color("#1a0e0c"))
+		c.draw_circle(p, 2.4, game.DO.HE_MAU[he])
+		hj += 1
+	var cur: String = game.st["wear"][game.kho.cho_deo(x["id"])]
+	if game.st["wear"].values().has(x["id"]):                       # dang deo: dau tich vang
 		var p := r.position + Vector2(7, 7)
 		c.draw_circle(p, 5.0, Color("#1a0e0c"))
 		c.draw_circle(p, 4.0, Color("#e0a83c"))
 		c.draw_polyline(PackedVector2Array([p + Vector2(-2, 0), p + Vector2(-0.4, 1.8), p + Vector2(2.2, -1.8)]), Color("#2a1408"), 1.4)
-	elif diem(x["id"]) > diem(cur) + 0.01:   # manh hon mon dang deo
+	elif dap == 0 and diem(x["id"]) > diem(cur) + 0.01:   # manh hon mon dang deo
 		var p := Vector2(r.end.x - 8.0, r.position.y + 8.0 + sin(game.clock * 5.0) * 0.8)
 		for k in 2:
 			var g := 1.4 if k == 0 else 0.0
@@ -648,10 +782,11 @@ func ve_dau(c: CanvasItem, r: Rect2, x: Dictionary) -> void:      # so luong, mu
 func ve_man(c: Control) -> void:
 	c.draw_rect(Rect2(-200, -200, 880, 670), Color(0, 0, 0, 0.55))
 	c.draw_texture(game.art.spr["tui_nen"]["tex"], Vector2.ZERO)
-	chu(c, Vector2(294, 18), "%d/%d món" % [game.st["items"].size(), game.DO.all.size()], 9, Color("#f0cf82"))
+	chu(c, Vector2(298, 13), "%d/%d món" % [_so_goc(), game.DO.goc.size()], 8, Color("#f0cf82"))
+	chu(c, Vector2(298, 24), "%d Xu" % game.kho.xu(), 8, Color("#ffe14d"))
 	var xui := int(game.st["xui"])
 	if xui >= 4:
-		chu(c, Vector2(346, 18), "Sắp ra đồ Quý!" if xui >= game.DO.XUI - 1 else "May dần: %d/%d" % [xui, game.DO.XUI], 8, Color("#c58bff"))
+		chu(c, Vector2(352, 18), "Sắp ra đồ Quý!" if xui >= game.DO.XUI - 1 else "May dần: %d/%d" % [xui, game.DO.XUI], 8, Color("#c58bff"))
 	# nguoi
 	var suc: int = game.pl.suc()
 	var hien := suc
@@ -678,9 +813,11 @@ func ve_man(c: Control) -> void:
 		c.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2.from_angle(a - 0.12) * 44.0, Vector2.from_angle(a + 0.12) * 44.0]), PackedColorArray([Color(m["col"], 0.42), Color(m["col"], 0.0), Color(m["col"], 0.0)]))
 	c.draw_set_transform(Vector2.ZERO)
 	var h := hinh_chinh()
+	game.phep.ve_hao(c, Vector2(66, 129), t, false, 1.6)
 	game.art.draw(c, h, Vector2(66, 149), int(t * 3.0) % 2 if h == "khoi" else int(t * 3.0), 0, false, false, 2.0)
+	game.phep.ve_hao(c, Vector2(66, 129), t, true, 1.6)
 	for o in CHO_O:
-		chu(c, CHO_O[o] + Vector2(16, 40), game.DO.TEN_O[o], 8, Color("#d8bc90"), true, 2)
+		chu(c, CHO_O[o] + Vector2(12, 31), game.DO.TEN_O[o], 8, Color("#d8bc90"), true, 2)
 	var i := 0
 	c.draw_rect(Rect2(11, 185, 110, 47), Color(0.08, 0.03, 0.05, 0.62))
 	c.draw_line(Vector2(14, 184), Vector2(118, 184), Color("#a87634", 0.7), 1.0)
@@ -691,11 +828,11 @@ func ve_man(c: Control) -> void:
 		chu(c, Vector2(p.x + (42.0 if i % 2 == 0 else 58.0) - game.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x, p.y), s, 8, Color("#fff0cc") if game.g(q) > 0.0 or q == "mau" else Color("#7a625a"), false, 0)
 		i += 1
 	# the: mon dang xem
-	if kieu != "do" or sure == 0:
+	if kieu != "bo" and (kieu != "do" or sure == 0):
 		ve_o(c, Rect2(330, 40, 40, 40), {})
 		var cap: int = game.DO.all[chon["id"]]["cap"] if chon["loai"] == "do" else (int(String(chon["id"]).right(1)) + 1 if chon["loai"] == "da" else 1)
 		if cap > 0:
-			c.draw_texture_rect_region(game.art.spr["tui_o"]["tex"], Rect2(330, 40, 40, 40), Rect2(32 * cap, 0, 32, 32))
+			c.draw_texture_rect_region(game.art.spr["tui_o"]["tex"], Rect2(330, 40, 40, 40), Rect2(32 * mini(cap, game.art.spr["tui_o"]["tex"].get_width() / 32 - 1), 0, 32, 32))
 		if cap >= 3:
 			for j in 8:
 				var a := t * 0.5 + TAU * j / 8.0

@@ -32,6 +32,8 @@ func _dem() -> Dictionary:
 		d["do"] += int(g.st["items"][id])
 	for k in ["da", "vl", "trang"]:
 		for x in g.st[k]:
+			if g.kho.NL.has(x):      # nguyen lieu moi khong co trong cach cu
+				continue
 			d[k] += int(g.st[k][x])
 	return d
 
@@ -92,20 +94,20 @@ func _so() -> void:
 					g.lop.bien.clear()
 					a.pops.clear()
 			var d := _dem()
-			var cap := [0, 0, 0, 0, 0]
+			var cap := [0, 0, 0, 0, 0, 0]
 			for id in g.st["items"]:
 				cap[g.DO.all[id]["cap"]] += int(g.st["items"][id])
 			so.append(d)
 			print("  %s %s, 3000 tran: do %.2f (cap %s) da %.2f vl %.2f trang %.2f, tinh anh %d" % ["cu " if cach == 0 else "moi", kieu, d["do"] / 3000.0, cap.slice(1), d["da"] / 3000.0, d["vl"] / 3000.0, d["trang"] / 3000.0, g.rot.dem["ta"] - ta0])
 		for k in ["do", "da", "vl", "trang"]:
 			var t: float = float(so[1][k]) / so[0][k]
-			dat(t > 0.75 and t < 1.25, "%s %s: moi bang %d%% cu" % [kieu, k, int(t * 100.0)])
+			dat(t > 0.75 and t < (1.9 if k == "do" else 1.25), "%s %s: moi bang %d%% cu" % [kieu, k, int(t * 100.0)])
 	g.rot.bat_ta = false
 	# bang boss
 	var than: Array = []
 	for bac in 6:
 		_sach()
-		var c := [0, 0, 0, 0, 0]
+		var c := [0, 0, 0, 0, 0, 0]
 		for i in 400:
 			for x in g.rot.boss(Vector2(300, 250), bac):
 				if x["loai"] == "do":
@@ -240,15 +242,15 @@ func _cum(n: int, d: float) -> void:
 func _day() -> void:
 	g.st["items"] = {}
 	var i := 0
-	for id in g.DO.all:
+	for id in g.DO.goc:
 		if g.DO.all[id]["cap"] < 4 or i % 3 == 0:
 			g.st["items"][id] = 1 + i % 3
 		i += 1
 	for id in ["riu1", "ao1", "com1", "riu4"]:
 		g.st["items"][id] = 1
-	g.st["wear"] = {"vu": "gay3", "ao": "ao2", "bua": "da3", "an": "com1"}
+	g.st["wear"] = {"vu": "gay3", "ao": "ao2", "bua": "da3", "nhan": "", "nhan2": "", "an": "com1"}
 	g.st["da"] = {"kim1": 5, "hoa2": 3, "moc3": 1, "thuy1": 12, "tho2": 2}
-	g.st["vl"] = {"go": 30, "dong": 60, "da": 9, "nep": 3, "hon": 5}
+	g.st["vl"] = {"go": 30, "dong": 60, "da": 9, "nep": 3, "hon": 5, "dava": 9, "keo": 2}
 	g.st["trang"] = {"hoa": 6, "moc": 3}
 	g.st["kham"] = {"gay3": ["kim1", "moc1"], "riu4": ["hoa2", "kim1", "thuy1"], "ao2": ["tho1"]}
 	g.st["cau"] = 20
@@ -321,7 +323,7 @@ func _tui() -> void:
 	dat(t.sure == 0 and g.spare(1).size() == n, "  Thoi thi khong mat gi")
 	await g._bam(g._nut("Vá ra Tốt"))
 	await g._bam(g._nut("Vá luôn"))
-	dat(g.spare(1).size() == n - 3, "  Va luon: mat ba mon")
+	dat(g.spare(1).size() == n - 10, "  Va luon: mat muoi mon")
 	# da: tu tui sang kham
 	t.chon = {"loai": "da", "id": "thuy1"}
 	t.dung()
@@ -337,7 +339,7 @@ func _tui() -> void:
 	await _nhip()
 	dat(not g.st["kham"].has("ao3") and g.nang.n("da", "thuy2") == 1, "bam lo tren mon do thi go da")
 	await g._cham(Vector2(66, 246))
-	await g._bam(g._nut("Sổ người"))
+	await g._bam(g._nut("Trợ Thủ"))
 	dat(g.overlay != null and g.overlay.name == "Book", "So nguoi")
 	g._close_overlay()
 	# mon moi co dau do, xem roi thi het

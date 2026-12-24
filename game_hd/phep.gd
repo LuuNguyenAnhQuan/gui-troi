@@ -8,8 +8,8 @@ const KIEU := {
 	"kiem": {"nhanh": 1.2, "dau": 0.9, "loi": "Kiếm: ra đòn nhanh"},
 	"giao": {"tam": 1.55, "goc": 0.6, "dau": 1.1, "nhanh": 0.95, "loi": "Giáo: đâm xa, hẹp"},
 	"chuy": {"nhanh": 0.8, "dau": 1.32, "day": 1.5, "goc": 1.4, "loi": "Chùy: chậm, rất đau, hất xa"},
-	"no": {"ban": 105.0, "goc": 0.2, "dau": 0.82, "so": 1, "loi": "Nỏ: bắn từ xa, mỗi phát một con"},
-	"cung": {"ban": 125.0, "goc": 0.16, "dau": 0.9, "nhanh": 0.85, "so": 3, "loi": "Cung: bắn rất xa, tên xuyên ba con"},
+	"no": {"ban": 105.0, "goc": 0.26, "dau": 0.84, "so": 2, "loi": "Nỏ: bắn từ xa, mỗi phát trúng hai con"},
+	"cung": {"ban": 125.0, "goc": 0.36, "dau": 0.95, "nhanh": 0.85, "so": 3, "loi": "Cung: bắn rất xa, tên xuyên ba con"},
 	"quat": {"goc": 1.9, "dau": 0.86, "day": 1.8, "loi": "Quạt: quét rộng, thổi bật quái"},
 	"song": {"nhanh": 1.35, "dau": 0.8, "loi": "Song đao: ra đòn rất nhanh"},
 	"lieu": {"goc": 1.55, "tam": 1.2, "day": -0.4, "loi": "Câu liêm: quét rộng, kéo quái lại gần"}}
@@ -181,8 +181,8 @@ func _quanh(r: float, dmg: float, he: String, day: float) -> void:
 
 # ---------- don danh ----------
 func nhan(f: Dictionary) -> float:           # nhan them vao power()
-	var k: float = (1.0 + game.kho.khac(f["he"]) / 100.0) * luc
-	if f["ai"] in game.arena.BOSS:
+	var k: float = (1.0 + game.kho.khac(f.get("he", "")) / 100.0) * luc
+	if f.get("ai", "") in game.arena.BOSS:
 		if game.has("haunghe"):
 			k *= 1.12
 		if game.has("guongyeu"):
