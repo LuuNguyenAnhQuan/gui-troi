@@ -842,7 +842,7 @@ def props9():                                                       # chuong 8: 
 props9()
 import ve_tt; ve_tt.hinh(globals())                              # nguoi chi co trong bang Tro Thu
 import ve_ch9; ve_ch9.hinh(globals())                            # chuong 9: Tien va Than
-import ve_bht, ve_bht_mon, ve_bht_thu; ve_bht.hinh(globals()); ve_bht_mon.khoi(globals()); ve_bht_thu.ve(globals())      # Bao Hoang Thien
+import ve_bht, ve_bht_mon, ve_bht_thu, ve_bht_choi; ve_bht.hinh(globals()); ve_bht_mon.khoi(globals()); ve_bht_thu.ve(globals()); ve_bht_choi.ve(globals())      # Bao Hoang Thien
 def icons():
     def ic(n, fn): im, g = new(22, 22); fn(g); save("i_" + n, outline(im))
     Y, B, W, G = C("#ffd24a"), C("#5ab8ff"), C("#eef4fa"), C("#9aa8b8")
