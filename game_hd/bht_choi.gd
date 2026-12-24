@@ -1335,7 +1335,7 @@ func thap_he(t: int) -> Array:               # he so mau, don cua quai thuong
 	var x := (t - 1) / float(TANG - 1)
 	var ds: Array = thap_dot(t).reduce(func(o: Array, w: Array) -> Array: return o + w, [])      # moi tang quai trau mong khac nhau: dua ve cung mot muc roi moi nhan len
 	var tb: float = ds.reduce(func(s: float, k: String) -> float: return s + game.arena.FOES[k]["hp"], 0.0) / ds.size()
-	return [lerpf(60.0, 250.0, x) / tb, lerpf(0.7, 2.3, x)]
+	return [lerpf(80.0, 430.0, x) / tb, lerpf(1.0, 4.2, x)]
 
 func thap_xu(t: int) -> int:
 	return 40 + 15 * t if t % 5 else 100 + 25 * t

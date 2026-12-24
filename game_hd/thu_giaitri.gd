@@ -1,5 +1,6 @@
 extends RefCounted
 # --part=giaitri: luat, thuong, kinh te, luu mo cua sau tro o Bao Hoang Thien.  --part=giaitri2: bam that tung tro, chup hinh, bo cuc.  --part=giaitri3: leo thap that
+# --part=giaitrido0..5: robot danh that nam tang cua mot bac thap, voi suc manh dung nhu bang khuyen
 var g
 var c                            # bht_choi
 
@@ -39,6 +40,7 @@ func chay(game, part: String) -> void:
 			_luu()
 		"giaitri2": await _bang()
 		"giaitri3": await _leo()
+		_: await _do_kho(int(part.right(1)))
 	moi()
 
 # ---------- luat va thuong ----------
@@ -513,3 +515,54 @@ func _leo() -> void:
 		dat(not g.busy and c.dang_leo == 0 and c.thap_cao() == (t if x[1] else t - 1), "tang %d %s: cao nhat %d" % [t, "thang" if x[1] else "thua", c.thap_cao()])
 		await cho(0.8)
 		await g._shot("tang_%d_xong" % t)
+
+# robot mac do gieo that, suc dung muc "Nen co", danh that tung tang
+func _do_kho(b: int) -> void:
+	var cb = load("res://thu_cb.gd").new()
+	cb.g = g
+	var tang := 0
+	var tong := 0
+	for k in [1, 4, 5]:
+		var t: int = b * 5 + k
+		for lan in 2:
+			moi()
+			cb._moi()
+			g.st["stage"] = cb.GD[b]
+			g.st["bac"]["hoa"] = [1, 1, 2, 2, 3, 3][b]
+			g.st["vo"] = ["hoa"]
+			cb._ban(cb.BAN[b])
+			var can: int = c.SUC_THAP[b] + (15 if k == 5 else 3 * (k - 1))
+			var n := 0
+			while cb.suc() < can and n < 80:
+				g.rot.boss(Vector2(1100, 1196), b)
+				g.rot.ds.clear()
+				cb.do_tot()
+				n += 1
+			g.st["thap"] = t - 1
+			g.arena.set_party(g.st["party"])
+			g.bot = true
+			g.arena.v9.khon = 1.0
+			var t0: float = g.clock
+			c.leo(t)
+			await cho(0.5)
+			var it: float = 1.0
+			while c.dang_leo > 0 and g.clock - t0 < 240.0:
+				if g.arena.fighting:
+					it = minf(it, g.arena.hero["hp"] / g.arena.hero["max"])
+				if g.dlg.visible:
+					g._tap(KEY_E)
+				await g.get_tree().process_frame
+			g.bot = false
+			var won: bool = c.thap_cao() == t
+			tong += 1
+			tang += int(won)
+			print("THAP tang %d suc %d/%d: %s sau %.0f giay, mau thap nhat %d%%" % [t, cb.suc(), can, "thang" if won else "THUA", g.clock - t0, it * 100])
+			if g.arena.fighting:
+				g.arena._end(false)
+			for i in 300:
+				if g.dlg.visible:
+					g._tap(KEY_E)
+				await g.get_tree().process_frame
+				if not g.busy:
+					break
+	dat(tang >= tong / 2, "robot danh %d tran thang %d" % [tong, tang])
