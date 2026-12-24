@@ -17,7 +17,7 @@
 - Bàn giao: `38_ban_giao_offline.md`, `39_ban_giao_online.md`. Kế hoạch: `40_ke_hoach_phat_trien.md`.
 
 ## Mã
-- `game_hd/main.gd`: cốt truyện, màn hình đầu, lưu. `arena.gd`: trận đánh. `kho.gd`, `nang.gd`: đồ, đập, khảm. `san_*.gd`: săn thần, độ dữ. `bht*.gd`: phố chợ. `chuyen.gd`: chuyện riêng của bạn đồng hành (`35_chuyen_rieng.md`), chỉ có khi chơi một mình. `pho_ban*.gd`: 10 phó bản chơi một mình. `vi_sao.gd`: thua thì nói vì đòn nào. `mang*.gd`: online. `thu_*.gd`: bài kiểm.
+- `game_hd/main.gd`: cốt truyện, màn hình đầu, lưu. `arena.gd`: trận đánh. `kho.gd`, `nang.gd`: đồ, đập, khảm. `san_*.gd`: săn thần, độ dữ. `bht*.gd`: phố chợ. `chuyen.gd`: chuyện riêng của bạn đồng hành (`35_chuyen_rieng.md`), chỉ có khi chơi một mình. `pho_ban*.gd`: 10 phó bản chơi một mình, `leo_doc.gd`: Leo Dốc. `vi_sao.gd`: thua thì nói vì đòn nào. `mang*.gd`: online. `thu_*.gd`: bài kiểm.
 - Dữ liệu: `vatpham.txt` (đồ), `nhanvat.txt`, `chuyen_rieng.txt` (62 chuyện riêng), `san_so.gd` (boss săn). Tên biến và chú thích là tiếng Việt không dấu; chữ hiện cho người chơi phải có dấu.
 - Boss phó bản: sửa `may_chu/mo_dun/pho_ban.json` rồi chạy `python3 cong_cu/gop_vung_du.py`; đừng sửa tay `pho_ban_so.gd`. Âm thanh do `am_thanh/am.py` sinh ra, tiếng mới thêm ở cuối.
 - Hình trong `game_hd/hinh` do `ve_hinh/ve.py` sinh ra: sửa mã vẽ, đừng sửa png.

@@ -2,7 +2,7 @@
 
 Game 2D nhìn từ trên xuống, đánh quái thời gian thực, dựa trên truyền thuyết và cổ tích Việt Nam. Làm bằng Godot 4.7.2 (GDScript). Chạy trên Android và máy tính.
 
-Có 9 chương, 109 chuyện, 106 món đồ, 12 boss săn thần với độ dữ 1–10, phố chợ Bảo Hoàng Thiên, 62 chuyện riêng của bạn đồng hành, 10 phó bản với 30 boss, và chế độ online đang thử (phố chung, chat, Vùng Dữ, phó bản tổ đội, thế lực, bảng xếp hạng).
+Có 9 chương, 109 chuyện, 106 món đồ, 12 boss săn thần với độ dữ 1–10, phố chợ Bảo Hoàng Thiên, 62 chuyện riêng của bạn đồng hành, 10 phó bản với 30 boss, chế độ Leo Dốc, và chế độ online đang thử (phố chung, chat, Vùng Dữ, phó bản tổ đội, thế lực, bảng xếp hạng).
 
 ## Chạy thử
 

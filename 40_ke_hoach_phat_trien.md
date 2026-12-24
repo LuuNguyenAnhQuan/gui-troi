@@ -81,7 +81,7 @@ Quy tắc: phố chợ, đập đồ, ghép đá, chuyện riêng, phó bản, t
 
 | Chỗ | Mức† | Cách |
 |---|---|---|
-| Trận boss, máy yếu | 30 hình/giây trở lên | giới hạn hạt bay; mức hình Thấp tắt vòng bụi, bóng, mây |
+| Trận boss, máy yếu | 30 hình/giây trở lên | giới hạn hạt bay; nút Hình nhẹ (đã có) tắt nước động, mây, khói, bớt hạt; vẽ bằng phần mềm nhanh hơn 19–24%, chưa đo điện thoại |
 | Máy tầm trung | 60 hình/giây | |
 | Mở game tới màn hình đầu | dưới 5 giây | nạp hình theo vùng |
 | Dung lượng APK | dưới 60 MB | hiện hình 16 MB |
@@ -126,7 +126,7 @@ Mở sau khi qua phó bản lần đầu.
 | Không cơm | không ăn trong trận | +25%† |
 | Một mình | không trợ thủ | danh hiệu |
 
-**Leo Dốc:** bốc 3 trong 30 boss, giữa hai trận chọn 1 trong 3 lá bùa chỉ có tác dụng trong lượt (ví dụ "né xong chém đau gấp đôi", "bạn hồi chiêu nhanh"). Một lượt 8–12 phút†. Đây là cách dùng lại 30 boss mà mỗi lượt vẫn khác, không phải vẽ thêm.
+**Leo Dốc: đã làm bản đầu** (`leo_doc.gd`), không dừng ở 3 boss mà leo tới khi hết hai mạng. Còn thiếu: người thật thử, và thẻ khó tự chọn để leo lại vẫn mới. Ý gốc: bốc 3 trong 30 boss, giữa hai trận chọn 1 trong 3 lá bùa chỉ có tác dụng trong lượt (ví dụ "né xong chém đau gấp đôi", "bạn hồi chiêu nhanh"). Một lượt 8–12 phút†. Đây là cách dùng lại 30 boss mà mỗi lượt vẫn khác, không phải vẽ thêm.
 
 ### 5.4 Đồ mang tên boss
 30 boss, 10 công thức: hạ boss cuối đủ 5 lần thì học được một món có **cách chơi** riêng, không chỉ số to. Ví dụ Quạt Hạn Thần để lại vệt lửa khi né, Áo Họa Bì tạo bóng giả mỗi 20 giây. Phải chạy lại `ktdo` để giữ mốc 70 giờ.
@@ -181,7 +181,7 @@ Ngày mở: mời từng đợt, có hàng chờ. Đừng mở toang.
 | Máy tự cày | nhìn nhịp bấm và giờ chơi liền; giảm thưởng dần chứ đừng khóa ngay |
 | Lập nhiều tài khoản | giới hạn theo máy và theo địa chỉ; thưởng thế lực tính theo người đã qua cấp 10 |
 | Chửi bới, lừa đảo | lọc từ, báo xấu, cấm nói; **có người thật xem báo cáo mỗi ngày** |
-| Lộ tài khoản | tự đổi mật khẩu, đăng xuất mọi máy, giới hạn số lần thử |
+| Lộ tài khoản | tự đổi mật khẩu, đăng xuất mọi máy, giới hạn số lần thử (đã làm); còn thiếu lấy lại mật khẩu khi quên |
 
 ### 6.5 Luật (hỏi luật sư, đây không phải tư vấn)
 - **Nghị định 147/2024** [13]: game nhiều người qua máy chủ thuộc nhóm G1, cần giấy phép. Người dưới 18 tuổi tối đa 60 phút mỗi game mỗi ngày, tổng 180 phút. Không được mua bán vật phẩm ảo giữa người chơi.
@@ -281,15 +281,15 @@ Thu số liệu phải hỏi trước, tắt được, không kèm tên hay số
 | 7 | Sửa 10 chỗ vấp nhiều nhất | vừa |
 | 8 | ~~Nút Thử lại ngay khi thua boss (4.4)~~ đã xong | nhỏ |
 | 9 | Giãn các nút menu ra theo thời gian (4.1) | vừa |
-| 10 | Mức hình Thấp / Vừa / Cao | vừa |
+| 10 | Mức hình: đã có một nút **Hình nhẹ**; còn đo trên máy thật rồi mới chia thêm mức | nhỏ |
 | 11 | Danh sách kiểm độ rõ cho 42 boss | vừa |
 | 12 | Nghe lại 26 tiếng boss mới, chỉnh to nhỏ | nhỏ |
 | 13 | Gom 12 người thử kín, mở tài khoản Play | nhỏ |
 | 14 | Bản đồ riêng cho phó bản 1–3 | lớn |
 | 15 | Bảng "Hôm nay" | vừa |
 | 16 | Động tác riêng cho 10 boss cuối | lớn |
-| 17 | Chế độ Leo Dốc | lớn |
-| 18 | Thuê máy chủ nhỏ, https, tường lửa, sao lưu | vừa |
+| 17 | ~~Chế độ Leo Dốc~~ đã có bản đầu, cần người thử | nhỏ |
+| 18 | Thuê máy chủ nhỏ, https, tường lửa, đặt lịch `sao_luu.sh` (công cụ đã có, đã thử khôi phục) | vừa |
 | 19 | Hai điện thoại 4G hạ boss online | nhỏ, quyết định cả phần online |
 | 20 | Hỏi luật | nhỏ |
 

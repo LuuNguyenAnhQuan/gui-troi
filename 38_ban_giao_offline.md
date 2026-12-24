@@ -25,7 +25,9 @@ Mô phỏng 70 giờ làm trước khi có phó bản chơi một mình. Phó b�
 | Thú cưỡi | Nuôi tới cấp 10, mỗi con thích món riêng, đua 5 đường | `thu_cuoi.gd`, `bht_choi.gd` | |
 | Thuốc | Thuốc theo ngũ hành, khắc hệ của boss sắp đánh | `bht.gd` | |
 | Giải trí phố chợ | Câu cá, chọi dế, đập niêu, ô ăn quan, đua thú; ba việc hội mỗi ngày lấy phiếu đổi vật liệu | `bht_choi.gd`, `bht_bang.gd` | |
-| Vì sao ngã | Thua thì game nói đòn nào hạ mình, đòn nào lấy nhiều máu nhất, né nó thế nào | `vi_sao.gd` | |
+| **Leo Dốc** | Boss bốc ngẫu nhiên trong những con đã hạ, mỗi tầng một con, xong tầng chọn 1 trong 3 lá bùa | `leo_doc.gd` | mục 3 dưới đây |
+| Vì sao ngã | Thua thì game nói đòn nào hạ mình, đòn nào lấy nhiều máu nhất, né nó thế nào. Thua boss ngoài phó bản thì có nút **Thử lại ngay** | `vi_sao.gd`, `fight()` trong `main.gd` | |
+| Hình nhẹ | Cài đặt → Hình nhẹ cho máy yếu: bớt nước động, mây, khói, chim, hạt bay. Máy chạy dưới 28 hình/giây chừng 8 giây thì game tự gợi ý | `hinh_nhe` trong `main.gd` | |
 | Lưu an toàn | Báo khi không ghi được; file hỏng không đè bản dự phòng; "Chơi mới" hỏi lại nếu đã có ván | `main.gd` | `33_luu_va_thoi_gian_cay.md` |
 
 ## 3. Phó bản
@@ -55,11 +57,18 @@ Tích, luật và chiêu của từng con giống bản online, xem bảng trong
 
 **Thưởng:** hai boss đầu cho vật liệu, boss cuối gieo đồ như một con boss săn cùng bậc. Lần đầu qua mỗi phó bản được thêm một món đồ và Lõi Thần.
 
+### Leo Dốc
+
+**Menu → Phó bản → Leo Dốc**, mở khi đã qua 3 phó bản. Hai mạng cho cả lượt. Mỗi tầng boss thêm 12% máu và 8% đòn, nhân dồn. Mười lá bùa, chồng tối đa ba lần, hết lượt là mất. Tầng 3, 6, 9, 12, 15 lần đầu tới thì được thêm một món đồ và Lõi Thần; ngoài ra mỗi tầng chỉ cho vật liệu như một chặng phó bản thường, để không thành chỗ cày nhanh hơn chỗ khác.
+
+Robot né khá (90%) ở đúng sức mạnh khuyên leo được **2 đến 20 tầng**, thường 8–13, mỗi lượt 6–22 phút. Đây là 9 lượt, chênh nhau nhiều vì bùa và boss bốc ra; 4 lượt trong đó bị bài đo cắt ngang (3 lượt vì hết 22 phút, 1 lượt vì đã tới tầng 20) nên chưa phải trần. Người thật chắc thấp hơn, chưa ai thử. Thoát game giữa lượt thì mất lượt, phần đã nhận vẫn còn.
+
 ## 4. Chỉnh số ở đâu
 
 | Muốn | Sửa |
 |---|---|
 | Boss phó bản trâu hay đau hơn | `MAU`, `DON`, `CHANG` đầu file `pho_ban.gd`. Chỉ một con: `RIENG` |
+| Leo Dốc | `MO`, `MANG`, `TANG`, `CHONG`, `MOC`, `BUA` đầu file `leo_doc.gd` |
 | Mở phó bản sớm hay muộn | `MO_TU`; phần thưởng `BAC` |
 | Tên, tích, chiêu của boss | `may_chu/mo_dun/pho_ban.json`, rồi chạy `python3 cong_cu/gop_vung_du.py`. Đổi một chỗ, cả hai chế độ cùng đổi |
 | Chuyện riêng dài hay ngắn | `SAN`, `DAU`, `DAN`, `MANH` trong `chuyen.gd` |
@@ -84,7 +93,8 @@ Tích, luật và chiêu của từng con giống bản online, xem bảng trong
 3. Chiêu báo đòn có nhìn rõ trên màn hình điện thoại nhỏ, ngoài nắng không.
 4. Máy yếu: boss nhiều vòng đỏ cùng lúc chưa đo trên điện thoại.
 5. Chuyện riêng trước giai đoạn 53 chưa được robot đo giờ, mới đo ở cuối game.
-6. Robot cày trọn game từ đầu (`cong_cu/cay.sh`) chưa chạy lại từ khi thêm phó bản.
+6. Robot đã đi trọn cốt truyện từ đầu trên bản có phó bản (chế độ Phiêu Lưu): tới giai đoạn 53, 158 trận, thua 4, không lỗi, khung hình giữa 2,6 ms. Lượt này **không** đo giờ chơi và không vào Leo Dốc.
+7. Leo Dốc và nút Thử lại ngay chưa có người thật thử.
 
 ## 7. Kiểm lại
 
@@ -98,6 +108,9 @@ cong_cu/kiem.sh -j 3
 | `pbc` | 19 kiểu chiêu: đứng yên thì trúng, biết né thì thoát |
 | `pbvs` | thua thì nói đúng tên đòn |
 | `pbd0`…`pbd9` | ba boss của một phó bản. `pbd72`: chỉ con thứ ba của phó bản 8 |
+| `pbleo` | Leo Dốc: mở khóa, từng lá bùa, mốc thưởng, hết mạng. `pbld0`…`pbld9`: robot leo tới đâu (chỉ đo) |
+| `pbtl` | nút Thử lại ngay |
+| `pbnhe` | đo khung hình khi bật Hình nhẹ (chỉ đo) |
 | `cr`, `crtrum` | chuyện riêng |
 | `ktdo` | mô phỏng 24 người tới đủ bộ |
 | `giaitri`, `phu` | trò ở phố chợ, thú, thuốc |
