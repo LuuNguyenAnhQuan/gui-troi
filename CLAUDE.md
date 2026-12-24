@@ -1,0 +1,36 @@
+# Hướng dẫn cho Claude khi làm tiếp dự án này
+
+## Nói chuyện
+- Trả lời bằng tiếng Việt, gọi chủ dự án là "anh", xưng "em". Ngắn, dễ hiểu, nói rõ cái gì chưa thử.
+
+## Những điều đã chốt
+- Đánh quái thời gian thực, nhìn từ trên xuống, không đánh theo lượt.
+- Tối đa 3 bạn đồng hành đi theo; người còn lại ở danh sách gọi giúp.
+- Hai chế độ: Cốt truyện và Phiêu lưu (thoại ngắn). Độ khó mức bình thường. Boss đánh tay, quái nhỏ có thể tự săn.
+- Bản chơi một mình luôn phải chơi được khi không có mạng. Nhân vật online tạo mới trên máy chủ, tách với bản lưu trên máy.
+- Game khác chỉ để tham khảo, không làm giống.
+- **Hỏi anh trước khi làm mỗi bước online tiếp theo.** Lộ trình ở `32_lo_trinh_online.md`:
+  1. tài khoản, phố chung, chat, kết bạn, thông báo: **xong** (`34_online_buoc_1.md`)
+  2. tổ đội tối đa 3 người đánh boss: chưa làm
+  3. thế lực và giao dịch vật phẩm: chưa làm. Chỉ đổi đồ lấy đồ, không xu, không tiền thật. Mua bán, đập đồ, vòng quay phải chuyển lên máy chủ trước khi mở giao dịch
+  4. thế lực chiến: chưa làm
+
+## Mã
+- `game_hd/main.gd`: cốt truyện, màn hình đầu, lưu. `arena.gd`: trận đánh. `kho.gd`, `nang.gd`: đồ, đập, khảm. `san_*.gd`: săn thần, độ dữ. `bht*.gd`: phố chợ. `mang*.gd`: online. `thu_*.gd`: bài kiểm.
+- Dữ liệu: `vatpham.txt` (đồ), `nhanvat.txt`, `san_so.gd` (boss săn). Tên biến và chú thích là tiếng Việt không dấu; chữ hiện cho người chơi phải có dấu.
+- Hình trong `game_hd/hinh` do `ve_hinh/ve.py` sinh ra: sửa mã vẽ, đừng sửa png.
+
+## Kiểm tra (Linux, macOS hoặc WSL; cần `godot` trong PATH hoặc biến `GODOT`)
+- Lần đầu: `godot --headless --path game_hd --import`
+- Vài bài: `cong_cu/kiem.sh -j 3 luu gdxem kho3`. Cả bộ 152 bài: `cong_cu/kiem.sh -j 3`, khoảng 20 phút, kết quả in ở cuối.
+- `aibd*` là máy đánh boss nên có may rủi, `cbleo3` chạy hơn 300 giây (đặt `HET=500`). Hỏng thì chạy lại vài lần trước khi kết luận.
+- Chụp ảnh: `cong_cu/chup.sh <bài>` (cần xvfb). Online: `cong_cu/kiem_mang.sh` khi máy chủ thử đang mở.
+
+## Xuất bản
+- `cong_cu/xuat_ban.sh 0.15 apk win`, cần export templates 4.7.2. Bản gần nhất là 0.14 (versionCode 14).
+- Ván VIP: `python3 cong_cu/tao_van_vip.py`.
+- Bộ thử online cho Windows: xem cuối `34_online_buoc_1.md`.
+
+## Không được đưa lên kho này (kho công khai)
+- Khóa ký APK `guitroi.keystore` và mật khẩu của nó. Anh giữ riêng. Thiếu đúng khóa này thì APK mới không cài đè được lên bản cũ. Đưa qua biến `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER`, `_PASSWORD`.
+- `may_chu/rieng/`, `may_chu/du_lieu/`: khóa bí mật của máy chủ. Máy chủ thật không được đặt `THU=1`.

@@ -1,6 +1,6 @@
 #!/bin/bash
 # kiem_mang.sh [thu_muc_anh]  thu choi online: can may chu thu dang mo o 127.0.0.1:7350. Co thu muc anh thi hai nguoi dau chay co hinh.
-G=/home/user/tools/godot; D="$(cd "$(dirname "$0")" && pwd)"; H="${DU_AN:-$D/../game_hd}"; O=$(mktemp -d /tmp/mang_XXXX); export THU_MANG=$(date +%s | tail -c 7)
+G=${GODOT:-$(command -v godot || echo /home/user/tools/godot)}; D="$(cd "$(dirname "$0")" && pwd)"; H="${DU_AN:-$D/../game_hd}"; O=$(mktemp -d /tmp/mang_XXXX); export THU_MANG=$(date +%s | tail -c 7)
 curl -s 127.0.0.1:7350/healthcheck >/dev/null || { echo "may chu chua mo"; exit 1; }
 E=$(timeout 60 $G --headless --path "$H" --check-only --script main.gd 2>&1 | grep -A2 "SCRIPT ERROR\|Parse Error" | head -12); [ -n "$E" ] && { echo "$E"; exit 1; }
 c() { # phan, thu muc may

@@ -8,7 +8,7 @@ if luu and os.path.exists(luu): shutil.copy(luu,ra+'/vao.json')
 def tt(p): return [json.loads(l[3:]) for l in open(p,errors='replace') if l.startswith('TT ') and l.endswith(']\n')]
 truoc=None; hong=0; dem={'di':0,'danh quai':0,'truyen':0}
 for i in range(n):
-    log=f'{ra}/l{i}.txt'; a=['/home/user/tools/godot','--headless','--path',H,'--fixed-fps','60','--','--choi='+ra,'--tay=0.6','--toi=53','--gio=20000','--che=pl','--ghi']+(['--cay'] if os.environ.get('CAY') else [])
+    log=f'{ra}/l{i}.txt'; a=[os.environ.get('GODOT','/home/user/tools/godot'),'--headless','--path',H,'--fixed-fps','60','--','--choi='+ra,'--tay=0.6','--toi=53','--gio=20000','--che=pl','--ghi']+(['--cay'] if os.environ.get('CAY') else [])
     if os.path.exists(ra+'/vao.json'): a.append('--luu='+ra+'/vao.json')
     p=subprocess.Popen(a,stdout=open(log,'w'),stderr=subprocess.STDOUT,env={**os.environ,'XDG_DATA_HOME':ra+'/d'})
     time.sleep(random.uniform(*([5,14] if os.environ.get('CAY') else [4,9]))); p.send_signal(signal.SIGKILL); p.wait()
