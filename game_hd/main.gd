@@ -6075,6 +6075,10 @@ func _autotest() -> void:
 		await load("res://thu_bht.gd").new().chay(self, part)
 		_finish()
 		return
+	if part.begins_with("giaitri"):
+		await load("res://thu_giaitri.gd").new().chay(self, part)
+		_finish()
+		return
 	if part.begins_with("rot") or part.begins_with("tui"):
 		await load("res://thu_rot.gd").new().chay(self, part)
 		_finish()
