@@ -373,3 +373,20 @@ func _hinh() -> void:               # hao quang tung he va cam tung loai vu khi,
 		await g.get_tree().create_timer(0.12).timeout
 		dat(true, "cam " + k)
 		await g._shot("cam_" + k)
+	moi()                           # nut ben trai: khong nut nao de chu cua nut khac
+	g.st["stage"] = 20
+	g.enter("lang", Vector2(300, 250))
+	g.st["thu"] = ["trau"]
+	g.st["cuoi"] = "trau"
+	g.kho.luu_bo(0)
+	g.kho.luu_bo(1)
+	g.toasts.clear()
+	await g.get_tree().create_timer(0.3).timeout
+	var n: Array = g.hud.buttons()
+	var de := ""
+	for a in n:
+		for b in n:
+			if a != b and a.has("ten") and absf(a["pos"].x - b["pos"].x) < 30.0 and b["pos"].y > a["pos"].y and b["pos"].y - b["r"] < a["pos"].y + a["r"] + 9.0:
+				de += " %s/%s" % [a["id"], b["id"]]
+	dat(de == "" and not n.is_empty(), "nut ben trai khong de chu%s (%d nut)" % [de, n.size()])
+	await g._shot("hud_thu")

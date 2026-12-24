@@ -4,7 +4,7 @@ extends RefCounted
 var game
 
 # ---------- suc manh ----------
-const BOSS := {7: ["Hạn Thần", 55], 14: ["Bạch Kê Tinh", 105], 20: ["Chằn Tinh", 140], 21: ["Đại Bàng Tinh", 145], 24: ["Cọc Yểm", 155], 30: ["Cây Chu Đồng", 170], 36: ["Cộng Công Cuồng", 176], 41: ["Tháp Lôi Phong", 180], 46: ["Họa Bì", 184], 52: ["Lão Dở", 190]}
+const BOSS := {7: ["Hạn Thần", 60], 14: ["Bạch Kê Tinh", 125], 20: ["Chằn Tinh", 180], 21: ["Đại Bàng Tinh", 186], 24: ["Cọc Yểm", 200], 30: ["Cây Chu Đồng", 215], 36: ["Cộng Công Cuồng", 228], 41: ["Tháp Lôi Phong", 240], 46: ["Họa Bì", 250], 52: ["Lão Dở", 265]}
 const BOSS_QUAI := {"han": 7, "ke": 14, "chan": 20, "dbang": 21, "cocyem": 24, "chudong": 30, "congcong": 36, "loiphong": 41, "hoabi": 46, "laodo": 52}
 
 func bat() -> bool:
