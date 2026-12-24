@@ -1345,6 +1345,9 @@ func cast(i: int) -> bool:
 	if i == 3:
 		game.lop.tren_man("tuyet", 0.75, {"col": m["col"], "chu": sk["ten"]})
 	_gear_fx("bua", 0.7)
+	if i == 3:                    # hai chiec nhan chi sang luc ra tuyet chieu, cho do roi
+		_gear_fx("nhan", 0.9)
+		_gear_fx("nhan2", 0.9)
 	pop(Vector2(hero["pos"]) + Vector2(0, -30), sk["ten"] + "!", m["col"], 0.9 if i < 3 else 1.6, 10 if i < 3 else 14)
 	game.am("k_%s%d" % [game.st["mon"], i], i == 3)
 	if i == 3 and game.has("vuot"):
@@ -1413,7 +1416,7 @@ func _gear_fx(o: String, t := 0.55, stay := true) -> void:
 		game.phep.sang_do(id, t, stay)
 		if o == "vu":
 			game.am(game.phep.tieng(id))
-		elif o == "bua" or stay:
+		elif o == "bua" or (stay and not o in ["nhan", "nhan2"]):
 			game.am("p_" + o)
 
 func _fx(kind: String, at: Vector2, r: float, t := 0.25, more := {}) -> void:
@@ -3548,6 +3551,10 @@ func _draw_fx(e: Dictionary) -> void:
 	var p: Vector2 = e["pos"]
 	var c := Color(e["col"], (1.0 - k) * 0.55)
 	match String(e["kind"]):
+		"do_moi":
+			game.phep.ve_do(e, k)
+		"ten", "kiemkhi":
+			game.phep.ve_ten(e, k)
 		"set":
 			var q := p + Vector2(8, -150)
 			for i in 6:
@@ -3944,7 +3951,10 @@ func _draw_hero() -> void:
 		draw_circle(p + Vector2(0, -22), 6, Color("#1d1a26"))
 		draw_circle(p + Vector2(0, -22), 5, Color("#5aa6d0"))
 	var ang := d.angle()
-	if hero["state"] == "chem":
+	var ban: bool = game.phep.kieu().has("ban")
+	if ban and hero["state"] == "chem":        # no, cung: giuong thang ve phia quai, khong vung
+		draw_arc(p + d * 17.0, 7.0, ang - 1.1, ang + 1.1, 12, Color(tone, 0.8), 1.6)
+	elif hero["state"] == "chem":
 		var last: bool = hero["combo"] == 2
 		var k := clampf((hero["t"] - WIND) / HIT, 0.0, 1.0)
 		var flip := -1.0 if hero["combo"] == 1 else 1.0
@@ -3962,7 +3972,7 @@ func _draw_hero() -> void:
 					var z := lerpf(a0, a1, 0.25 + 0.25 * i)
 					hu.spr("sao", p + Vector2.from_angle(z) * (r + 5.0 + 7.0 * k), clock * 8.0 + i, 0.9, Color(game.DO.MAU[cap], 1.0 - 0.6 * k))
 		ang = a1
-	else:
+	elif not ban:
 		ang += 0.6 * side
 	if casting:
 		if hero["sk"]["kind"] in ["vong", "hut"]:
@@ -3970,7 +3980,13 @@ func _draw_hero() -> void:
 		elif hero["sk"]["kind"] != "luot":
 			ang = d.angle()
 	var arm: String = mon().get("arm", "riu")
-	if arm == "":
+	if (fighting or hero["state"] == "chem") and game.st["wear"]["vu"] != "" and not game.phep.kieu().is_empty():      # vu khi moi: cam dung mon dang deo
+		var t2: Texture2D = game.art.spr["vp_" + game.st["wear"]["vu"]]["tex"]
+		for z in ([-0.45, 0.45] if game.DO.all[game.st["wear"]["vu"]]["hinh"] == "song" else [0.0]):
+			draw_set_transform(p + Vector2.from_angle(ang + z) * 7.0, ang + z + PI / 4, Vector2.ONE * 1.25)
+			draw_texture(t2, Vector2(-3, -t2.get_height() + 3))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	elif arm == "":
 		# danh tay khong: hai nam tay
 		if hero["state"] in ["chem", "chieu"]:
 			for z in [-0.4, 0.4]:
@@ -3978,12 +3994,6 @@ func _draw_hero() -> void:
 				draw_circle(q, 4.0, Color("#1d1a26"))
 				draw_circle(q, 3.0, Color("#e8b98a"))
 				draw_arc(q, 6.0, 0, TAU, 14, Color(tone, 0.8), 1.5)
-	elif (fighting or hero["state"] == "chem") and game.st["wear"]["vu"] != "" and not game.phep.kieu().is_empty():      # vu khi moi: cam dung mon dang deo
-		var t2: Texture2D = game.art.spr["vp_" + game.st["wear"]["vu"]]["tex"]
-		for z in ([-0.45, 0.45] if game.DO.all[game.st["wear"]["vu"]]["hinh"] == "song" else [0.0]):
-			draw_set_transform(p + Vector2.from_angle(ang + z) * 7.0, ang + z + PI / 4, Vector2.ONE * 1.25)
-			draw_texture(t2, Vector2(-3, -t2.get_height() + 3))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	elif fighting or hero["state"] == "chem":
 		var x: Dictionary = game.art.spr[arm]
 		var reach := 14.0 if casting and hero["sk"]["kind"] == "dai" else 5.0
