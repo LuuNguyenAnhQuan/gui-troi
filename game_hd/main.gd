@@ -23,6 +23,7 @@ var nang = preload("res://nang.gd").new()      # kham da, che tao, bac vo, chi d
 var nv = preload("res://nhan_vat.gd").new()    # nguoi choi chon: hinh, ten, net rieng
 var cb = preload("res://can_bang.gd").new()    # moc suc manh, cap bac
 var tu = preload("res://tu.gd").new()          # tu chay, tu san quai
+var gon = preload("res://gon.gd").new()        # bang Menu, bang Manh len, tu kham da
 var tien = preload("res://tien.gd").new()      # tien ich: tu an, tua thoai, bao do, tong ket...
 var gdn = preload("res://giaodien.gd").new()   # bo da giao dien, khung thoai, chuyen canh
 var nhac = preload("res://nhac.gd").new()      # nhac nen
@@ -91,6 +92,7 @@ func _ready() -> void:
 	pl.game = self
 	t9.g = self
 	tien.game = self
+	gon.game = self
 	Engine.time_scale = 1.0
 	rot.game = self
 	kho.game = self
@@ -502,6 +504,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			if room != "":
 				_open_settings()
 			return
+		if key == KEY_Q:
+			gon.mo_menu()
+			return
 		if key == KEY_V:
 			_open_vo()
 			return
@@ -592,6 +597,8 @@ func press(id: String, down: bool) -> void:
 			if not arena.fighting:
 				_interact()
 		"doi": _open_team()
+		"menu": gon.mo_menu()
+		"manh": gon.bang_manh()
 		"gui": _open_bag()
 		"bando": _open_map()
 		"cai": _open_settings()
@@ -4369,7 +4376,7 @@ func _touch_test() -> void:
 	_finger(Vector2(95, 200), false, 0)
 	await get_tree().create_timer(0.5).timeout
 	_check(hud.stick == Vector2.ZERO, "tha can ao thi dung")
-	for b in [["doi", Vector2(462, 18)], ["bando", Vector2(348, 18)], ["cai", Vector2(310, 18)], ["gui", Vector2(386, 18)]]:
+	for b in [["menu", Vector2(460, 18)], ["bando", Vector2(376, 18)], ["gui", Vector2(418, 18)]]:
 		_finger(b[1], true)
 		await get_tree().create_timer(0.05).timeout
 		_finger(b[1], false)
@@ -6065,6 +6072,10 @@ func _autotest() -> void:
 			await _shot("%s_%s" % [k[2], k[4]])
 		arena._end(false)
 		lock = Rect2()
+		_finish()
+		return
+	if part.begins_with("gon"):
+		await load("res://thu_gon.gd").new().chay(self, part)
 		_finish()
 		return
 	if part.begins_with("gd"):

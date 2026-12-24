@@ -46,25 +46,23 @@ func buttons() -> Array:
 	if not a.fighting and not game.training:
 		if not game.st["thu"].is_empty():
 			out.append({"id": "cuoithu", "pos": Vector2(24, 172), "r": 15.0, "icon": "c_" + (game.st["cuoi"] if game.st["cuoi"] != "" else game.st.get("cuoi_cu", game.st["thu"][-1])), "key": "Y", "hot": game.st["cuoi"] != "", "ten": "Thú cưỡi"})
-		if game.st["bo"].size() > 1:
-			out.append({"id": "doibo", "pos": Vector2(68, 172), "r": 15.0, "icon": "i_gui", "key": "P", "ten": "Đổi bộ"})
+		if game.gon.co_viec():         # co viec lam duoc ngay thi moi hien
+			out.append({"id": "manh", "pos": Vector2(68, 172) if not game.st["thu"].is_empty() else Vector2(24, 172), "r": 15.0, "icon": "vl_mai", "key": "", "ten": "Mạnh lên"})
 	if not a.fighting and game.bht.o():
 		out.append({"id": "bht_ve", "pos": Vector2(68, 113), "r": 17.0, "icon": "i_ve", "key": "", "ten": "Trở về"})
 	elif not a.fighting and a.v9.o():
 		out.append({"id": "sanve", "pos": Vector2(68, 124), "r": 17.0, "icon": "i_ve", "key": "", "ten": "Trở về"})
 	elif not a.fighting and a.v9.duoc_mo():
 		out.append({"id": "san", "pos": Vector2(68, 124), "r": 17.0, "icon": "i_san", "key": "B", "ten": "Săn thần"})
-	out.append({"id": "doi", "pos": Vector2(462, 18), "r": 16.0, "icon": "i_doi", "key": "T"})
-	if not a.allies.is_empty():
-		out.append({"id": "lenh", "pos": Vector2(424, 18), "r": 16.0, "icon": "i_lenh", "key": "G"})
 	if a.fighting:              # dang danh: nut tam dung, vao do de roi tran hoac ve man dau
+		out.append({"id": "doi", "pos": Vector2(462, 18), "r": 16.0, "icon": "i_doi", "key": "T"})
+		if not a.allies.is_empty():
+			out.append({"id": "lenh", "pos": Vector2(424, 18), "r": 16.0, "icon": "i_lenh", "key": "G"})
 		out.append({"id": "cai", "pos": Vector2(386, 18), "r": 16.0, "icon": "i_cai", "key": "O"})
-	if not a.fighting:
-		out.append({"id": "gui", "pos": Vector2(386, 18), "r": 16.0, "icon": "i_gui", "key": "Tab"})
-		out.append({"id": "bando", "pos": Vector2(348, 18), "r": 16.0, "icon": "i_bando", "key": "M"})
-		out.append({"id": "cai", "pos": Vector2(310, 18), "r": 16.0, "icon": "i_cai", "key": "O"})
-		if not game.st["vo"].is_empty():
-			out.append({"id": "vo", "pos": Vector2(272, 18), "r": 16.0, "icon": "i_vo", "key": "V"})
+	else:                       # luc di lai chi ba nut, con lai nam trong Menu
+		out.append({"id": "menu", "pos": Vector2(460, 18), "r": 16.0, "icon": "i_viec", "key": "Q", "nhan": "Menu"})
+		out.append({"id": "gui", "pos": Vector2(418, 18), "r": 16.0, "icon": "i_gui", "key": "Tab", "nhan": "Túi đồ"})
+		out.append({"id": "bando", "pos": Vector2(376, 18), "r": 16.0, "icon": "i_bando", "key": "M", "nhan": "Bản đồ"})
 	return out
 
 func at(p: Vector2) -> String:
@@ -402,7 +400,7 @@ func _draw() -> void:
 		var al := clampf(t["t"], 0.0, 1.0)
 		var s := "+%d %s" % [t["n"], t["ten"]]
 		var w: float = game.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 24.0
-		var r := Rect2(476.0 - w, 44 + game.toasts.size() * 26 + i * 19, w, 17)
+		var r := Rect2(476.0 - w, 48 + game.toasts.size() * 26 + i * 19, w, 17)
 		draw_rect(r, Color(0.11, 0.1, 0.15, 0.8 * al))
 		draw_texture_rect(game.art.spr[t["icon"]]["tex"], Rect2(r.position + Vector2(1, 0), Vector2(17, 17)), false, Color(1, 1, 1, al))
 		draw_string(game.font, r.position + Vector2(20, 12), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(Color("#ffe9a8"), al))
@@ -414,7 +412,7 @@ func _draw() -> void:
 		var a1 := clampf(t["t"], 0.0, 1.0)
 		var vao := 1.0 - clampf((t["t"] - 3.3) * 5.0, 0.0, 1.0)      # truot tu mep phai vao, khong che giua man
 		var w: float = maxf(96.0, game.font.get_string_size(d["ten"], HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 34.0)
-		var r := Rect2(476.0 - w + (1.0 - vao) * 60.0, 44 + i * 26, w, 23)
+		var r := Rect2(476.0 - w + (1.0 - vao) * 60.0, 48 + i * 26, w, 23)
 		draw_rect(r.grow(1), Color(c, a1))
 		draw_rect(r, Color(game.DO.NEN[d["cap"]], a1))
 		draw_rect(Rect2(r.position, Vector2(3, 23)), Color(c, a1))
@@ -451,11 +449,14 @@ func _draw() -> void:
 		var side: float = r * (1.25 if not on else 1.15)
 		var k: float = side / maxf(s["w"], s["h"])
 		var sz := Vector2(s["w"], s["h"]) * k
-		if b.has("chu"):
+		if b["id"] == "menu":
+			for i in 3:
+				draw_rect(Rect2(p + Vector2(-7, -7 + i * 5), Vector2(14, 3)), Color(1, 0.95, 0.75, maxf(veil, 0.6)))
+		elif b.has("chu"):
 			_text(p + Vector2(0, 4), b["chu"], 10, Color("#fff2b0"), true)
 		else:
 			draw_texture_rect_region(s["tex"], Rect2(p - sz / 2.0, sz), Rect2(0, 0, s["w"], s["h"]), Color(1, 1, 1, (0.4 if dim else 1.0) * maxf(veil, 0.6)))
-		if game.tien.cham(b["id"]):
+		if b["id"] == "manh" or game.tien.cham(b["id"]):
 			game.tien.ve_cham(self, p + Vector2(r * 0.72, -r * 0.72))
 		if b.get("hot", false):
 			draw_arc(p, r + 2.0 + sin(game.clock * 8.0) * 1.5, 0, TAU, 40, Color("#fff2b0"), 2.5)
@@ -476,6 +477,8 @@ func _draw() -> void:
 			var kx: float = xong[b["id"]] / 0.35
 			draw_arc(p, r + 9.0 * kx, 0, TAU, 32, Color(0.75, 0.95, 1, 1.0 - kx), 2.5 * (1.0 - kx) + 0.5)
 			draw_circle(p, r - 5.0, Color(1, 1, 1, 0.35 * (1.0 - kx)))
+		if b.has("nhan"):
+			_text(p + Vector2(0, r + 8.0), b["nhan"], 8, Color("#ffe9a8"), true)
 		if b.has("ten"):
 			_text(p + Vector2(0, r + 9.0), b["ten"], 8, Color("#8fe08f") if game.tu.danh else Color("#d8e8ff"), true)
 			if game.tu.danh:                   # hai cung xoay: dang tu dong

@@ -320,9 +320,14 @@ func _bang() -> void:
 	await g._bam(g._nut("Đập!"))
 	dat(g.kho.cap_dap("gay2") == 1 and g.kho.xu() < xu0, "bam nut Dap")
 	p.chon = {"loai": "do", "id": "riu4.hoa"}
+	g.st["dap"]["riu4.hoa"] = 0
 	p.dung()
-	await g._bam(g._nut("☐ Giữ"))
-	dat(p.giu, "bam bat bua giu cap")
+	dat(not p.giu and p.muon_giu, "duoi +4 khong dot bua")
+	g.st["dap"]["riu4.hoa"] = 4
+	p.dung()
+	dat(p.giu and p.may, "tu +4 co bua thi tu bat san")
+	await g._bam(g._nut("☑ May"))
+	dat(not p.may and p.giu, "bam tat bua may")
 	g.kho.r.seed = 5
 	var i := 0
 	while g.kho.cap_dap("riu4.hoa") < 7 and b.co("vl", "giu") > 0 and i < 9:
@@ -340,13 +345,13 @@ func _bang() -> void:
 				g.st["dap"]["riu4.hoa"] = n
 				g.st["vl"]["giu"] = la
 				p.chon = {"loai": "do", "id": "riu4.hoa"}
-				p.giu = bat
+				p.muon_giu = bat
 				p.dung()
 				await _nhip(2)
 				var l: String = p.loi_dap(n)
 				var hien: bool = g.overlay.find_children("*", "Label", true, false).any(func(x: Label) -> bool: return x.text == l and x.is_visible_in_tree() and x.get_line_count() == 1)
-				dat(hien and p.loi_bo_cuc() == "" and l.contains("Giữ Cấp") == (n >= 7 and not bat) and l.contains("Mua") == (n >= 7 and la == 0), "  +%d, %d bua, %s: %s %s" % [n, la, "bat" if bat else "tat", l, p.loi_bo_cuc()])
-	p.giu = false
+				dat(hien and p.loi_bo_cuc() == "" and l.contains("Giữ Cấp") == not bat and l.contains("Mua") == (la == 0), "  +%d, %d bua, %s: %s %s" % [n, la, "bat" if bat else "tat", l, p.loi_bo_cuc()])
+	p.muon_giu = true
 	g.st["vl"]["giu"] = 3
 	# chuyen cap: gay3 +3 sang gay2
 	g.st["dap"] = {"gay3": 5}
@@ -490,7 +495,7 @@ func _chup() -> void:
 		await g._shot("%s_%s" % q)
 	var p = b.bang
 	await _mo("loren", "dap")
-	p.may = true
+	p.muon_may = true
 	p.dung()
 	p._dap("riu4.hoa")
 	await cho(0.15)

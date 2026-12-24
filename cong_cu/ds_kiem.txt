@@ -2,6 +2,7 @@
 # dieu khien, luat chung
 phim do hu hu2 vo tap tap2 troi ke lop thoat pl
 moi moi2 moi3 moi4
+gon
 nv nv2 nv3
 gd gddau gdnhac gdnhanh gdbang
 # do dac, tui, san boss, can bang

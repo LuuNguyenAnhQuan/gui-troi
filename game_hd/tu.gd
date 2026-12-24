@@ -289,21 +289,28 @@ func _danh(dt: float) -> void:
 		a.move = _loi_toi(f["pos"])
 	else:
 		a.hold_atk = true
-	if sk_t <= 0.0 and h["state"] in ["", "chem"] and not a.mon().is_empty():
-		for i in [3, 1, 0, 2]:
-			var sk: Dictionary = a.sk_of(i)
-			if not a.ready_sk(i) or sk["kind"] == "the" or xa > float(sk["r"]) * 0.8 or (sk["kind"] == "ho" and h["hp"] > h["max"] * 0.7):
-				continue
-			if i == 3 and a.foes.size() < 3 and a.waves.is_empty() and f["hp"] < f["max"] * 0.5:      # de danh tuyet chieu
-				continue
-			a.ask(i)
-			sk_t = 0.7
-			break
+	ra_chieu(f, xa, [3, 1, 0, 2])
 	if goi_t <= 0.0 and (a.foes.size() >= 3 or h["hp"] < h["max"] * 0.4):
 		for id in game.st["call"].slice(0, 3):
 			if a.cds.get(id, 0.0) <= 0.0 and a.call_friend(id):
 				goi_t = 7.0
 				break
+
+# tung mot chieu da hoi, vua tam con f; dung chung cho tu danh va cho giu nut danh
+func ra_chieu(f: Dictionary, xa: float, thu_tu: Array) -> void:
+	var a = game.arena
+	var h: Dictionary = a.hero
+	if sk_t > 0.0 or not h["state"] in ["", "chem"] or a.mon().is_empty():
+		return
+	for i in thu_tu:
+		var sk: Dictionary = a.sk_of(i)
+		if not a.ready_sk(i) or sk["kind"] == "the" or xa > float(sk["r"]) * 0.8 or (sk["kind"] == "ho" and h["hp"] > h["max"] * 0.7):
+			continue
+		if i == 3 and a.foes.size() < 3 and a.waves.is_empty() and f["hp"] < f["max"] * 0.5:      # de danh tuyet chieu
+			continue
+		a.ask(i)
+		sk_t = 0.7
+		return
 
 func _ne(v: Vector2) -> void:
 	var a = game.arena

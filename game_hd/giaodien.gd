@@ -325,7 +325,7 @@ func hang_am() -> HBoxContainer:
 	return h
 
 const CACH := [["i_chay", "Đi", "WASD hoặc mũi tên", "Kéo ngón trái ở nửa trái màn hình"], ["i_danh", "Đánh", "J, chuột trái", "Nút to bên phải, giữ để đánh liền"], ["i_ne", "Né", "K, chuột phải", "Nút chiếc giày. Né xuyên qua đòn"], ["i_vong_hoa", "Chiêu", "U  I  L, tuyệt chiêu R", "Các nút tròn quanh nút đánh"],
-	["i_noi", "Nói", "E", "Lại gần ai, nút đánh thành nút nói"], ["i_doi", "Bạn", "1 2 3 gọi giúp, T đội, G lệnh", "Bấm mặt bạn ở mép phải để gọi"], ["i_com", "Ăn", "H", "Nút đồ ăn: hồi máu"], ["i_gui", "Gùi, võ", "Tab, V", "Nút gùi và nút võ ở hàng trên"], ["i_bando", "Bản đồ", "M, nhiệm vụ N", "Bấm bản đồ để đi nhanh"], ["i_tu", "Tự động", "C tự chạy, F tự săn", "Bấm dòng mục tiêu để tự chạy"]]
+	["i_noi", "Nói", "E", "Lại gần ai, nút đánh thành nút nói"], ["i_doi", "Bạn", "1 2 3 gọi giúp, T đội, G lệnh", "Bấm mặt bạn ở mép phải để gọi"], ["i_com", "Ăn", "H", "Nút đồ ăn: hồi máu"], ["i_gui", "Túi đồ, Menu", "Tab, Q (đủ mọi mục)", "Góc phải trên. Menu có đủ mọi mục"], ["i_bando", "Bản đồ", "M, nhiệm vụ N", "Bấm bản đồ để đi nhanh"], ["i_tu", "Tự động", "C tự chạy, F tự săn", "Bấm dòng mục tiêu để tự chạy"]]
 func mo_cach_choi() -> void:
 	var v: VBoxContainer = game._window()
 	v.add_theme_constant_override("separation", 3)

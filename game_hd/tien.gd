@@ -11,8 +11,9 @@ const LUA := {                     # khoa: [ten, giai thich, [[gia tri, chu], ..
 	"noi": ["Chạy tới nơi thì", "Chạy tới người cần gặp là nói chuyện luôn, khỏi bấm.", [[0, "đứng đợi"], [1, "tự nói chuyện"], [2, "nói rồi chạy tiếp"]]],
 	"toc": ["Tốc độ tự săn", "Chỉ nhanh lên khi đang tự săn. Đánh boss vẫn như thường.", [[1.0, "1×"], [1.5, "1,5×"], [2.0, "2×"]]],
 	"bao": ["Nhặt đồ mạnh hơn", "So với món đang đeo, tính cả đá khảm chuyển sang.", [[0, "không báo"], [1, "báo, có nút đeo"], [2, "đeo luôn"]]],
+	"chieu": ["Giữ nút đánh", "Đánh quái nhỏ thì tự tung chiêu vừa hồi. Boss và tuyệt chiêu vẫn do bạn bấm.", [[0, "chỉ chém"], [1, "chém và ra chiêu"]]],
 	"tua": ["Thoại đã đọc", "Câu nào đọc rồi thì lướt nhanh. Câu mới vẫn đợi bấm.", [[0, "đợi bấm"], [1, "tự tua"]]]}
-var cd := {"an": 1, "nguong": 45, "noi": 1, "toc": 1.0, "bao": 1, "tua": 0}
+var cd := {"an": 1, "nguong": 45, "noi": 1, "toc": 1.0, "bao": 1, "chieu": 1, "tua": 0}
 
 func doc(d: Dictionary) -> void:   # doc tu file cai dat; gia tri la hoac file cu thi giu mac dinh
 	var t = d.get("tien", {})
@@ -41,7 +42,7 @@ func bang(from_title := false) -> void:
 	if game.overlay == null:
 		return
 	var v: VBoxContainer = game.nang._trong()
-	v.add_theme_constant_override("separation", 6)
+	v.add_theme_constant_override("separation", 3)
 	game.gdn.dau(v, "Tiện ích", "", [game._button("‹ Cài đặt", func() -> void: game._fill_settings(from_title))])
 	game.gdn.gon(448.0)
 	for k in LUA:
@@ -58,12 +59,13 @@ func bang(from_title := false) -> void:
 		var b: Button = game._button(chu(k), func() -> void:
 			doi(id)
 			bang(from_title))
-		b.custom_minimum_size = Vector2(134, 28)
+		b.custom_minimum_size = Vector2(134, 26)
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(b)
 
 # ---------- moi khung hinh, goi khi nguoi choi dang dieu khien ----------
 var an_t := 0.0
+var giu_t := 0.0                   # da giu nut danh bao lau; cham nhanh thi chi chem
 var _boss_luc := false
 
 func tick(dt: float) -> void:
@@ -74,6 +76,12 @@ func tick(dt: float) -> void:
 		if duoc_an and a.rice > 0 and an_t <= 0.0 and a.hero["hp"] > 0.0 and a.hero["hp"] < a.hero["max"] * cd["nguong"] / 100.0:
 			an_t = 2.0
 			a.eat()
+		giu_t = giu_t + dt if a.hold_atk else 0.0
+		if cd["chieu"] == 1 and giu_t > 0.4 and not game.tu.danh and game.tu.duoc():
+			var f: Dictionary = a._nearest(a.hero["pos"], 999.0, true)
+			if not f.is_empty() and f.get("khung", 0.0) <= 0.0:
+				game.tu.sk_t -= dt
+				game.tu.ra_chieu(f, a.hero["pos"].distance_to(f["pos"]) - f["r"], [1, 0, 2])
 	else:
 		if game.nang.dan == "vung:" + game.room:
 			game.nang.dan = ""
@@ -371,6 +379,7 @@ func cham(nut_id: String) -> bool:
 	if game.arena.fighting or game.training:
 		return false
 	match nut_id:
+		"menu": return game.gon.co_viec()
 		"vo": return viec().get("vo", false)
 		"gui": return viec().get("deo", false) or viec().get("kham", false) or viec().get("che", false)
 	return false
@@ -536,8 +545,8 @@ func bang_tong() -> void:
 		game._sang_nut.call_deferred(dong)
 
 # ---------- cau chu theo may: dien thoai khong co phim, may tinh khong co nut NE ----------
-const CHAM := [["bấm 1 trong trận để gọi giúp", "trong trận bấm hình bạn ấy ở mép phải để gọi giúp"], [" (bấm T)", " (nút đội ở góc phải)"], ["Bấm T để", "Bấm nút đội ở góc phải để"],
-	["bấm U, I, L để tung chiêu", "bấm ba nút quanh nút đánh để tung chiêu"], ["bấm R ra tuyệt chiêu", "bấm nút tuyệt chiêu"], ["Bấm V để", "Bấm nút nắm đấm ở góc trên để"], ["Bấm Tab để đeo", "Mở gùi để đeo"],
+const CHAM := [["bấm 1 trong trận để gọi giúp", "trong trận bấm hình bạn ấy ở mép phải để gọi giúp"], [" (bấm T)", " (Menu, mục Bạn đi cùng)"], ["Bấm T để", "Mở Menu, chọn Bạn đi cùng để"],
+	["bấm U, I, L để tung chiêu", "bấm ba nút quanh nút đánh để tung chiêu"], ["bấm R ra tuyệt chiêu", "bấm nút tuyệt chiêu"], ["Bấm V để", "Mở Menu, chọn Võ học để"], ["Bấm Tab để đeo", "Mở gùi để đeo"],
 	["Bấm 1, 2, 3 gọi bạn tới", "Bấm mặt bạn ở mép phải gọi tới"], ["(ba người đầu là phím 1, 2, 3)", "(ba người đầu có nút gọi trong trận)"], ["Gọi bạn (1, 2, 3)", "Gọi bạn"], ["E: kể nốt    J: chém tiếp", "Nút hình nói: kể nốt    Nút rìu: chém tiếp"],
 	["chiêng bấm E", "chiêng, bấm nút trống"], ["trống bấm E để gõ", "trống, bấm nút trống để gõ"], ["bấm E", "bấm nút trống"],
 	[" (Tab)", ""], [" (M)", ""], [" (N)", ""], [" (V)", ""], [" (T)", ""]]
