@@ -3847,7 +3847,7 @@ func _draw_ally(a: Dictionary) -> void:
 # ten nho tren dau, ve de len moi thu de luc dong nguoi van nhan ra Khoi
 func _ten_khoi() -> void:
 	var ten: String = game.nv.ten()
-	var p: Vector2 = Vector2(hero["pos"]).round() + Vector2(0, -21.0 - game.nv.cao() - (12.0 if carrying or cuoi() else 0.0))
+	var p: Vector2 = Vector2(hero["pos"]).round() + Vector2(0, -21.0 - game.nv.cao() - (12.0 if carrying or cuoi() else 0.0) - (float(game.cuoi.DS[game.cuoi.dang()]["cao"]) + 2.0 if game.cuoi.bat() else 0.0))
 	var col := Color("#8ff0ff")
 	var w: float = game.font.get_string_size(ten, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 	draw_string_outline(game.font, p - Vector2(w / 2.0, 0), ten, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 4, Color("#14202e"))

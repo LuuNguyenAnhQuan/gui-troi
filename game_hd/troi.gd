@@ -390,10 +390,13 @@ func _process(dt: float) -> void:
 	for k in loops:
 		var want: bool = live and game.sound_on and ((k == "mua" and id() in ["mua", "dong"]) or (k == "gio" and id() in ["gio", "ret"]) or (k == "de" and n > 0.6 and id() in ["quang", "suong"]))
 		var p: AudioStreamPlayer = loops[k]
-		p.volume_db = move_toward(p.volume_db, -17.0 if want else -60.0, dt * 40.0)
+		var v: float = move_toward(p.get_meta("to", -60.0), -17.0 if want else -60.0, dt * 40.0)
+		p.set_meta("to", v)
+		if snappedf(v, 0.5) != p.volume_db:      # chi dat lai khi doi that (xem nhac.gd)
+			p.volume_db = snappedf(v, 0.5)
 		if want and not p.playing:
 			p.play()
-		elif p.playing and p.volume_db <= -59.0:
+		elif p.playing and v <= -59.0:
 			p.stop()
 	queue_redraw()
 

@@ -172,4 +172,7 @@ func _process(dt: float) -> void:
 			if len_:
 				cu[n] = game.clock
 				p.stream_paused = false
-			p.volume_db = linear_to_db(maxf(0.0001, sin(muc[n] * PI / 2.0) * nho * to_nhac * to_nhac * 1.4))
+			# doi am luong tung nac nua dB, dung yen thi khong dat lai: dat moi khung hinh tung lam luong am thanh cua Godot sap
+			var v: float = snappedf(linear_to_db(maxf(0.0001, sin(muc[n] * PI / 2.0) * nho * to_nhac * to_nhac * 1.4)), 0.5)
+			if v != p.volume_db:
+				p.volume_db = v

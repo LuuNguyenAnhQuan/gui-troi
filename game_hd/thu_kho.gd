@@ -32,6 +32,7 @@ func chay(part: String) -> void:
 			await _bang()
 		"kho2": _vukhi()
 		"kho3": await _hinh()
+		"kho4": await _hinh_cuoi()
 
 func _so() -> void:
 	moi()
@@ -390,3 +391,19 @@ func _hinh() -> void:               # hao quang tung he va cam tung loai vu khi,
 				de += " %s/%s" % [a["id"], b["id"]]
 	dat(de == "" and not n.is_empty(), "nut ben trai khong de chu%s (%d nut)" % [de, n.size()])
 	await g._shot("hud_thu")
+
+func _hinh_cuoi() -> void:          # tung con thu cuoi luc dang chay
+	moi()
+	g.enter("lang", Vector2(300, 250))
+	g.st["thu"] = g.cuoi.DS.keys()
+	await g.get_tree().create_timer(2.2).timeout
+	for k in g.cuoi.DS:
+		g.st["cuoi"] = k
+		g._sum()
+		g.toasts.clear()
+		g.arena.hero["pos"] = Vector2(300, 250)
+		Input.action_press("ui_right") if InputMap.has_action("ui_right") else null
+		await g.get_tree().create_timer(0.35).timeout
+		dat(g.cuoi.bat() and g.art.spr.has("c_" + k), "cuoi " + k)
+		await g._shot("cuoi_" + k)
+	Input.action_release("ui_right")
