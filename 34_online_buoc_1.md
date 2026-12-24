@@ -64,3 +64,13 @@ bash may_chu/quan_tri.sh tinh_hinh
 ## Bước sau (chờ anh duyệt)
 
 2. Tổ đội tối đa 3 người đánh boss. 3. Thế lực tối đa 30 người và giao dịch. 4. Thế lực chiến.
+
+## Bộ thử trên máy Windows (0.13)
+`may_chu/windows/` là `THU_ONLINE.exe` (Go): bấm đúp thì tự tạo kho Postgres 15 và mở Nakama ngay trong thư mục giải nén, rồi mở hai cửa sổ game. Khóa bí mật sinh mới trên từng máy, nằm trong `may_chu/du_lieu`, không có sẵn trong file gửi đi.
+
+- Máy chủ này chạy với `THU=1`: cho tạo nhân vật mạnh sẵn. **Máy chủ thật không được đặt biến này.**
+- `--nguoi=2` cho cửa sổ game thứ hai tài khoản riêng (`tai_khoan_2.json`).
+- `ban_thu/`: hai ván mẫu chép vào `game_hd` trước khi xuất. `thu_pha_dao.json` đã phá đảo, mở độ dữ 5, có 20 Lõi Thần.
+- Postgres cho Windows lấy từ gói npm `@embedded-postgres/windows-x64` 15.20, chỉ chép phần cần; nhớ có `pg_trgm.dll`.
+- Đường dẫn có dấu thì Postgres không chạy, chương trình báo rõ. Có khoảng trắng thì được.
+- Thử: `kiem_mang.sh` đạt 7/7 với bản máy chủ Windows chạy dưới Wine; `RIENG_HAI=1 DU_AN=<thư mục xuất> kiem_mang.sh` thử hai cửa sổ một máy. `GuiTroi.exe` không chạy được dưới Wine ở đây (0.12 cũng vậy), nên chưa thử file đó.

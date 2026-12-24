@@ -199,6 +199,7 @@ function rpcNv(ctx, logger, nk, payload) {
 	canNguoi(ctx);
 	var d = doc(payload), l = docKho(nk, ctx.userId, "luu"), t = docKho(nk, ctx.userId, "the");
 	var ra = { ten: tenCua(nk, ctx.userId), id: ctx.userId, luat: BAN_LUAT, ban: l ? l.version : "", ma: l ? l.value.ma : "", loi_chao: loiChao(nk) };
+	if (ctx.env && ctx.env.THU === "1") ra.thu = true;      // may chu thu: cho tao nhan vat manh san
 	// `giu`: may nao dang giu nhan vat. Vao game thi gianh lay; may cu hoi lai (chi_ban) thay khong con la minh thi lui ra.
 	if (!d.chi_ban && /^[0-9a-f]{16}$/.test(String(d.giu)))
 		nk.storageWrite([{ collection: "nv", key: "giu", userId: ctx.userId, value: { may: d.giu }, permissionRead: 0, permissionWrite: 0 }]);

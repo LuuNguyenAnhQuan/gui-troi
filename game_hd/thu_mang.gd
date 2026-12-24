@@ -68,6 +68,31 @@ func tao(dn: String, ten: String) -> void:
 	g.nv.man.xong.emit("khoi")
 	await doi(func() -> bool: return g.mang.on and not g.busy)
 
+func van_pha_dao() -> void:
+	DirAccess.remove_absolute(g.LUU_THU)
+	g._title()
+	await cho(0.1)
+	await bam("Ván mạnh sẵn để thử")
+	await g._shot("chonvanthu")
+	await bam("Đã phá đảo")
+	await doi(func() -> bool: return g.room != "" and not g.busy)
+	dat(g.st["stage"] == 53 and g.arena.v9.du_cao() == 5 and int(g.st["vl"]["loi"]) >= 6, "van pha dao: mo do du toi %d, co %d loi than" % [g.arena.v9.du_cao(), int(g.st["vl"]["loi"])])
+	dat(g.st["da"].keys().any(func(k: String) -> bool: return k.ends_with("3") and int(g.st["da"][k]) >= 5), "  du da Troi de nung da Thanh")
+	await cho(1.0)
+	await g._shot("vanphadao")
+
+func manh(dn: String, ten: String) -> void:
+	g._title()
+	await cho(0.1)
+	await bam("Chơi online")
+	await bam("Tạo tài khoản")
+	await cho(0.1)
+	dien(dn, ten)
+	await bam("Tạo và vào chơi")
+	await g._shot("chonmanh")
+	await bam("Nhân vật mạnh sẵn")
+	await doi(func() -> bool: return g.mang.on and not g.busy)
+
 func vao(dn: String) -> void:
 	g._title()
 	await cho(0.1)
@@ -89,6 +114,18 @@ func chay() -> void:
 	var m = g.mang
 	var ten := {"A": "Ánh" + ma, "B": "Bờm" + ma}
 	var p := String(g.part).right(1)
+	if p in ["H", "I"]:          # hai cua so tren mot may (bo thu cho nguoi dung): --nguoi=2 cho cua so sau
+		if p == "H":
+			await van_pha_dao()
+		await manh(p.to_lower() + "x" + ma, {"H": "Hến", "I": "Ích"}[p] + ma)
+		dat(m.on and g.st["stage"] == 36 and g.room == "baohoang", "nhan vat manh san online: vao thang pho")
+		dat(m.FILE.ends_with("_2.json") == (p == "I"), "tai khoan rieng: " + m.FILE)
+		dat(await doi(func() -> bool: return m.pho.trong(), 20.0), "vao pho chung")
+		dat(await doi(func() -> bool: return m.pho.ng.values().any(func(b: Dictionary) -> bool: return b["ten"].ends_with(ma)), 60.0), "hai cua so thay nhau")
+		await g._shot("haicuaso" + p)
+		dat(await m.day() and not m.chua, "luu len may chu")
+		await cho(4.0)
+		return
 	if p == "A":
 		await tao("an" + ma, ten["A"])
 		dat(m.on and g.room == "nui" and g.ten_hien() == ten["A"], "tao nhan vat online, vao game: " + g.ten_hien())

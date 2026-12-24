@@ -3690,13 +3690,15 @@ func _load() -> bool:
 
 # ban choi thu kem mot file luu dung ngay dau chuong moi; choi thu ghi rieng, khong dung toi van dang choi
 const THU_MOI := "res://thu_chuong_moi.json"
+const THU_PHA := "res://thu_pha_dao.json"      # van da pha dao: thu do du, da Thanh
+var mau_thu := THU_MOI
 const LUU_THU := "user://choi_thu.json"
 func _mo_thu() -> bool:                # bat dau van thu moi tinh
 	save_path = LUU_THU
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(FileAccess.get_file_as_string(THU_MOI))
+	f.store_string(FileAccess.get_file_as_string(mau_thu))
 	f.close()
 	return _load()
 
@@ -3724,6 +3726,7 @@ func _title() -> void:
 	st = _new_state()
 	var pick := ""
 	var on_moi := false
+	var on_manh := false
 	var chinh := save_path
 	if mang.loi_cho != "":
 		var lc: String = mang.loi_cho
@@ -3756,9 +3759,20 @@ func _title() -> void:
 				continue
 			on_moi = cua == "moi"
 			if on_moi:
-				var ko := await choose(["Phiêu lưu: thoại ngắn, săn đồ, đánh boss", "Cốt truyện: đọc đủ lời thoại", "Quay lại"])
+				var ks := ["Phiêu lưu: thoại ngắn, săn đồ, đánh boss", "Cốt truyện: đọc đủ lời thoại", "Quay lại"]
+				if mang.thu and FileAccess.file_exists(THU_MOI):
+					ks.append("Nhân vật mạnh sẵn, vào thẳng phố (chỉ máy chủ thử)")
+				var ko := await choose(ks)
 				if ko == 2:
 					continue
+				if ko == 3:
+					var fm := FileAccess.open(mang.duong_luu(), FileAccess.WRITE)
+					fm.store_string(FileAccess.get_file_as_string(THU_MOI))
+					fm.close()
+					save_path = mang.duong_luu()
+					on_manh = true
+					on_moi = false
+					break
 				che_moi = ["pl", "truyen"][ko]
 				if not await nv.chon():
 					continue
@@ -3781,6 +3795,11 @@ func _title() -> void:
 			if c2 == 0:
 				save_path = LUU_THU
 				pick = "Chơi tiếp"
+		if pick == "Ván mạnh sẵn để thử" and FileAccess.file_exists(THU_PHA):
+			var c3 := await choose(["Đã phá đảo: độ dữ, Lõi Thần, đá Thánh", "Giữa truyện: phố chợ, đồ Thần Thoại, thú cưỡi", "Quay lại"])
+			if c3 == 2:
+				continue
+			mau_thu = [THU_PHA, THU_MOI][c3]
 		if pick != "Cài đặt":
 			break
 		_open_settings(true)
@@ -3806,7 +3825,7 @@ func _title() -> void:
 			_nho_lai()
 		mang.bat_dau(mang.bang.chao)
 		busy = false
-		if on_moi:
+		if on_moi or on_manh:
 			_save()
 		if mang.loi_cho != "":
 			tu.bao(mang.loi_cho, 8.0)

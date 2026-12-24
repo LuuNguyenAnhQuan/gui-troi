@@ -11,7 +11,6 @@ signal doi_ban                     # danh sach ban thay doi
 const KHOA := "guitroi-1"          # chi de may chu nhan ra dung game, khong phai bi mat
 const LUAT := 1
 const DUOI := "@guitroi.invalid"
-const FILE := "user://tai_khoan.json"
 const MAY_CHU := "127.0.0.1"       # dia chi san co; doi thanh may chu that khi thue xong
 const DAY_MOI := 15.0              # dang choi thi bay nhieu giay gui ban luu mot lan
 const NO_LAU := 90.0               # qua chung nay giay chua gui duoc thi bao nguoi choi mot lan
@@ -20,6 +19,8 @@ const TOI_DA := 60                 # moi kenh nho bay nhieu cau
 var game
 var pho                            # mang_pho.gd
 var bang                           # mang_bang.gd
+var FILE := "user://tai_khoan.json"      # --nguoi=2: cua so thu hai tren cung mot may, tai khoan rieng
+var thu := false                   # may chu thu: cho nhan vat manh san
 var on := false                    # dang choi nhan vat online
 var toi := {}                      # {id, ten}
 var may := MAY_CHU
@@ -58,6 +59,10 @@ var tin_t := 0.0
 var dong: Array = []               # may cau moi nhat hien o goc: [{kenh, n, t, con}]
 
 func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--nguoi=") and int(a.substr(8)) > 1:
+			FILE = "user://tai_khoan_%d.json" % int(a.substr(8))
+			DisplayServer.window_set_title("Gùi Trời: người chơi %d" % int(a.substr(8)))
 	pho = load("res://mang_pho.gd").new()
 	pho.game = game
 	pho.m = self
@@ -209,6 +214,7 @@ func lay_nhan_vat() -> Dictionary:
 	if int(d.get("luat", 0)) != LUAT:
 		return {"loi": "Bản game này cũ hơn máy chủ, tải bản mới nhé."}
 	toi = {"id": str(d["id"]), "ten": str(d["ten"])}
+	thu = bool(d.get("thu", false))
 	_ghi_file()
 	ban = ""
 	chua = false
