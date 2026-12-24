@@ -14,7 +14,7 @@ const NOI := {
 	"tiemda": ["Tiệm Đá Ngũ Sắc", "Cô Hàng Đá", "Mua, bán, ghép đá", ["Nữ Oa vá trời xong còn dư ít vụn. Nhà em quét về bán.", "Đá xanh nhớ rừng, đá lam nhớ biển. Anh chọn viên nào nhớ mình ấy.", "Ba viên nhỏ nấu ra một viên to. Nấu ở đây không lấy công."]],
 	"tiembua": ["Tiệm Bùa Ông Đồ", "Ông Đồ", "Bùa giữ cấp, may mắn", ["Chữ này ta viết lúc gà gáy. Ma đọc không ra, người đọc cũng không.", "Mực tàu, giấy đỏ, thêm một chút tin.", "Bùa không thay được tay chân đâu nhé."]],
 	"nhabuon": ["Sạp Phú Ông", "Phú Ông", "Bán đồ, đổi vật, hàng hiếm", ["Cái quạt mo ấy ta đổi ba bò chín trâu nó còn không chịu.", "Thuận mua vừa bán. Đổi rồi thì đừng ngoái lại.", "Hôm qua thằng Bờm qua đây, đổi được nắm xôi mà cười suốt buổi."]],
-	"thaythuoc": ["Nhà Thuốc Nam", "Thầy Lang", "Bắt mạch, uống thuốc", ["Thuốc Nam chữa người Nam. Lá sau vườn quý hơn sâm ngoài chợ.", "Đưa tay đây. Ừ, mạch này đi bộ nhiều, ngủ ít.", "Đánh nhau thì cứ đánh, nhớ về uống thuốc."]],
+	"thaythuoc": ["Nhà Thuốc Nam", "Thầy Lang", "Bắt mạch, uống thuốc", ["Thuốc Nam chữa người Nam. Lá sau vườn quý hơn sâm ngoài chợ.", "Đưa tay đây. Ừ, mạch này đi bộ nhiều, ngủ ít.", "Đánh nhau cho lắm vào, rồi lại về đây xin thuốc."]],
 	"daubep": ["Bếp Ông Táo", "Ông Táo", "Nấu ăn, mua rau cỏ", ["Ta cưỡi cá chép về trời báo cáo xong là phải xuống nấu cơm ngay.", "Lửa to thì khê, lửa nhỏ thì sượng. Ở đời cũng vậy.", "Ai ăn xong cũng khen, không ai chịu rửa niêu."]],
 	"chuongthu": ["Chuồng Thú Trời", "Chú Mục Đồng", "Xem, mua, chọn thú cưỡi", ["Con nào cũng hiền. Trừ lúc đói.", "Đừng đứng sau con voi. Cháu dặn thật.", "Thổi sáo cho nó nghe thì nó đi êm hơn."]],
 	"vongquay": ["Vòng Quay Trăng Sao", "", "Quay thử vận may", []],
@@ -49,8 +49,8 @@ const CONG_THUC := {
 
 # ---------- thuoc ----------
 const THUOC := {
-	"gan": {"ten": "Thang Bổ Gân", "gia": 90, "so": {"cong": 6.0}, "hinh": "vl_tieu", "loi": "Ngải cứu, dây đau xương, một nhúm tiêu rừng. Uống vào tay búa chắc hẳn."},
-	"huyet": {"ten": "Thang Bổ Huyết", "gia": 90, "so": {"mau": 35.0}, "hinh": "vl_mat", "loi": "Hà thủ ô chín lần đồ chín lần phơi. Người xưa uống mà tóc đen lại."},
+	"gan": {"ten": "Thang Bổ Gân", "gia": 90, "so": {"cong": 6.0}, "hinh": "vl_tieu", "loi": "Ngải cứu, dây đau xương, một nhúm tiêu rừng. Uống vào, tay búa chắc hẳn."},
+	"huyet": {"ten": "Thang Bổ Huyết", "gia": 90, "so": {"mau": 35.0}, "hinh": "vl_mat", "loi": "Hà thủ ô chín lần đồ, chín lần phơi. Người xưa uống mà tóc bạc đen lại."},
 	"mat": {"ten": "Thang Mát Gan", "gia": 90, "so": {"khi": 18.0}, "hinh": "vl_rau", "loi": "Rau má, nhân trần, lá vối. Bụng nhẹ thì khí đi thông."},
 	"than": {"ten": "Thang An Thần", "gia": 90, "so": {"hoi": 8.0}, "hinh": "vl_sen", "loi": "Tim sen sao vàng hạ thổ. Đầu óc tĩnh, chiêu ra nhanh."}}
 const TRAN_THUOC := 8
@@ -152,7 +152,7 @@ func nhip() -> void:             # moi khung hinh, main._process goi
 	if o() and not a.fighting:
 		var t := thuoc()
 		_di_tiep()
-		game.goal = "Phố chợ trên mây: ghé quán nào thì bấm vào đây mà chọn" if t.is_empty() else "Phố chợ trên mây  ·  %s còn %d trận" % [THUOC[t["id"]]["ten"], int(t["con"])]
+		game.goal = "Phố chợ trên mây" if t.is_empty() else "Phố chợ trên mây  ·  %s còn %d trận" % [THUOC[t["id"]]["ten"], int(t["con"])]
 
 func _di_tiep() -> void:         # bam "Di" o bang nhiem vu luc dang trong pho: ve cho cu roi chay tiep toi do
 	if not game.tu.chay or game.busy:
@@ -254,7 +254,7 @@ func can_hoi(loai: String, id: String, n: int) -> String:      # loi nhac truoc 
 	if d["o"] != "an" and game.kho.giu_lai(id):
 		return "Món này có hệ hoặc đang nằm trong bộ đồ lưu sẵn."
 	if _giu_truyen(id):
-		return "Món này dùng để mở ải sự tích hoặc khắc boss. Bán rồi khó tìm lại."
+		return "Món này dùng để mở ải sự tích hoặc khắc boss. Bán rồi khó kiếm lại."
 	return "Đây là món cuối cùng, cấp %s." % game.DO.CAP[d["cap"]] if d["cap"] >= 3 else ""
 
 func ban_di(loai: String, id: String, n: int) -> int:      # tra ve so xu nhan duoc
@@ -407,7 +407,7 @@ func _het_tran() -> void:
 	t["con"] = int(t["con"]) - 1
 	if t["con"] <= 0:
 		du().erase("thuoc")
-		game.tu.bao("Thang thuốc đã hết hơi.", 3.0)
+		game.tu.bao("Thang thuốc đã hết tác dụng.", 3.0)
 		game._sum()
 
 func phat_duoc() -> bool:
@@ -433,7 +433,7 @@ func bat_mach() -> Array:        # [[tot hay khong, loi], ...]: nhin nguoi ma kh
 	var hon: Dictionary = game.tui.manh_nhat()
 	hon.erase("an")
 	if not hon.is_empty():
-		out.append([false, "Trong gùi có %d món tốt hơn đồ đang mang. Mở túi, bấm Đeo đồ mạnh nhất." % hon.size()])
+		out.append([false, "Trong gùi có %d món tốt hơn đồ đang mang. Mở Túi đồ, bấm “Đeo đồ mạnh nhất”." % hon.size()])
 	var an: int = game.kho.tong_an()
 	if an < 8:
 		out.append([false, "Còn %d phần ăn. Qua bếp Ông Táo nấu vài nồi đã." % an])
@@ -444,15 +444,15 @@ func bat_mach() -> Array:        # [[tot hay khong, loi], ...]: nhin nguoi ma kh
 	if lo > 0:
 		out.append([false, "Đồ đang mang còn %d lỗ khảm trống. Ghé tiệm đá xem sao." % lo])
 	if game.nang.du_mau() < 5:
-		out.append([false, "Mới có %d/5 màu đá. Đủ năm màu thì cứng cáp hẳn." % game.nang.du_mau()])
+		out.append([false, "Mới có %d/5 màu đá. Đủ năm màu: sát thương +8%%, máu +15." % game.nang.du_mau()])
 	var yeu := ""
 	for k in game.DO.O_HE:
 		if w.get(k, "") != "" and game.DO.all[w[k]]["cap"] >= 2 and game.kho.cap_dap(w[k]) < 4 and (yeu == "" or game.kho.cap_dap(w[k]) < game.kho.cap_dap(yeu)):
 			yeu = w[k]
 	if yeu != "":
-		out.append([false, "%s mới +%d. Đập tới +4 không bao giờ hỏng." % [game.DO.all[yeu]["ten"], game.kho.cap_dap(yeu)]])
+		out.append([false, "%s mới +%d. Đập tới +4 thì chắc chắn lên, cứ yên tâm." % [game.DO.all[yeu]["ten"], game.kho.cap_dap(yeu)]])
 	if co("vl", "ho") + co("vl", "luc") < 1:
-		out.append([false, "Không có lá bùa nào trong người. Gặp boss dễ thiệt."])
+		out.append([false, "Trong gùi không có Bùa Hộ Mệnh hay Bùa Sức Voi. Gặp boss dễ thiệt."])
 	if out.is_empty():
 		out.append([true, "Mạch khỏe, đồ đủ, bụng no. Không có gì để chữa."])
 	return out

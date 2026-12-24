@@ -255,7 +255,7 @@ func _ren_dap() -> void:
 	_dau(d["ten"], "%s · %s" % [game.DO.CAP[d["cap"]], game.DO.TEN_O[d["o"]]], TUI.MUC[d["cap"]])
 	if n >= kho.DAP_MAX:
 		chu("+%d" % n, Vector2(312, 118), 148, 26, Color("#c0501a"), true)
-		chu("Đã tới cấp cao nhất. Lửa nhà này không nóng hơn được nữa.", Vector2(312, 158), 148, 9, NHAT, true)
+		chu("Đã tới cấp cao nhất. Lửa lò này hết cỡ rồi.", Vector2(312, 158), 148, 9, NHAT, true)
 		return
 	var g: Array = kho.gia_dap(id)
 	var co: int = kho.co_dap(id, may)
@@ -282,8 +282,19 @@ func _ren_dap() -> void:
 	nut("%s May Mắn (%d)" % ["☑" if may else "☐", b.co("vl", "may")], Rect2(387, 195, 74, 18), "tabon" if may else "go", func() -> void:
 		may = not may
 		dung(), b.co("vl", "may") > 0 and not chac, 8)
-	chu("Cấp này đập là lên." if chac else ("Hỏng vẫn giữ +%d, mất bùa." % n if giu else "Hỏng thì tụt xuống +%d!" % (n - 1)), Vector2(312, 215), 148, 8, LUC if chac or giu else DO_, true)
+	chu(loi_dap(n), Vector2(312, 215), 148, 8, LUC if chac or giu else DO_, true)
 	nut("Đập!", Rect2(312, 229, 148, 24), "do", func() -> void: _dap(id), kho.xu() >= g[0] and b.co("vl", "mai") >= g[1], 12)
+
+const NHAC_TU := 7            # tu cap nay dap khong bua ton gap may lan, nen nhac bat Bua Giu Cap
+
+func loi_dap(n: int) -> String:                # mot dong ngay tren nut Dap
+	if game.kho.CO_DAP[n] >= 100:
+		return "Cấp này chắc chắn lên."
+	if giu:
+		return "Hỏng vẫn giữ +%d, mất một lá bùa." % n
+	if n < NHAC_TU:
+		return "Hỏng thì tụt về +%d!" % (n - 1)
+	return ("Hỏng tụt về +%d. Nên bật Giữ Cấp!" if b.co("vl", "giu") > 0 else "Hỏng tụt về +%d. Mua Bùa Giữ Cấp đã!") % (n - 1)
 
 func _dap(id: String) -> void:
 	var cu: int = game.kho.cap_dap(id)
@@ -295,7 +306,7 @@ func _dap(id: String) -> void:
 	match kq:
 		"len": _xong("Lên +%d!" % (cu + 1), Color("#ffe14d"), "goi")
 		"giu": _xong("Hỏng, còn +%d" % cu, Color("#9fe8ff"), "do")
-		"tut": _xong("Hỏng, tụt +%d" % (cu - 1), Color("#ff7a5a"), "do")
+		"tut": _xong("Hỏng, tụt về +%d" % (cu - 1), Color("#ff7a5a"), "do")
 
 func _ren_chuyen() -> void:
 	var kho = game.kho
@@ -308,7 +319,7 @@ func _ren_chuyen() -> void:
 				sang = ""
 				dung()
 			return m))
-		_trong("Chưa có món nào đập tới +2 để chuyển." if ds.muc.is_empty() else "Bước 1: chọn món cũ đang có cấp đập.\n\nCấp đập sẽ chạy sang món mới cùng loại, hao mất một cấp.")
+		_trong("Chưa có món nào đập tới +2 để chuyển." if ds.muc.is_empty() else "Chọn món cũ đã đập trước.\n\nCấp đập chuyển sang món cùng loại, hao một cấp.")
 		return
 	var o: String = game.DO.all[tu]["o"]
 	var len: int = kho.cap_dap(tu) - 1
@@ -347,7 +358,7 @@ func _ren_he() -> void:
 	var kho = game.kho
 	_dat(_ds_do(func(k: String) -> bool: return not game.DO.all[k]["he"].is_empty()).map(func(k: String) -> Dictionary: return _the_do(k)))
 	if ds.muc.is_empty():
-		_trong("Chưa có món nào mang hệ.\n\nĐồ cấp Quý trở lên mới có khi mang một hoặc hai hệ.")
+		_trong("Chưa có món nào mang hệ.\n\nĐồ từ cấp Quý trở lên có khi mang một hoặc hai hệ.")
 		return
 	var id: String = chon["id"]
 	var d: Dictionary = game.DO.all[id]
@@ -377,7 +388,7 @@ func _ren_he() -> void:
 		i += 1
 	var g: Array = kho.gia_he(id)
 	if sang == "":
-		chu("Khắc hệ quái thì đánh đau hơn. Đeo năm món cùng hệ thì có hào quang.", Vector2(312, 158), 148, 8, NHAT, true)
+		chu("Khắc hệ quái thì đánh đau hơn. Đủ năm món cùng hệ thì có hào quang.", Vector2(312, 158), 148, 8, NHAT, true)
 	else:
 		chu("Khắc quái hệ %s. Đủ năm món: %s." % [game.DO.HE[kho.KHAC[sang]], String(kho.LOI_BO[sang]).get_slice(",", 0).to_lower()], Vector2(312, 158), 148, 8, DAM, true)
 		_gia(203, "da_" + sang + "3", "%s Trời" % game.nang.DA[sang]["ten"], g[1], b.co("da", sang + "3"))
@@ -439,10 +450,10 @@ func _q_tiemda() -> void:
 	var v := _doan_cuon(102, 176)
 	if the == "ghep":
 		var to: String = id.left(-1) + str(int(id.right(1)) + 1)
-		_doan(v, "Ba viên %s nấu thành một viên %s." % [b.ten("da", id), b.ten("da", to)], DAM, 9)
+		_doan(v, "Ba viên %s ghép thành một viên %s." % [b.ten("da", id), b.ten("da", to)], DAM, 9)
 		_doan(v, "Bây giờ: " + game.nang.loi_da(id), NHAT)
 		_doan(v, "Ghép xong: " + game.nang.loi_da(to), LUC, 9)
-		_doan(v, "Cô hàng nấu giúp, không lấy công.", NHAT)
+		_doan(v, "Ghép ở đây không mất tiền.", NHAT)
 		_so_luong(180, n / 3)
 		nut("Ghép ra %d viên" % sl, Rect2(312, 229, 148, 24), "do", func() -> void:
 			var k := sl
@@ -479,8 +490,8 @@ func _q_tiembua() -> void:
 	_doi_cho(Rect2(13, 54, 287, 204))
 	_quay(b.BUA.map(func(k: String) -> Array: return ["vl", k]), func(v: Control, _l: String, id: String) -> void:
 		_doan(v, game.kho.LOI_NL[id], DAM, 9)
-		_doan(v, {"giu": "Dùng ở Lò Rèn Trời, từ +4 trở lên mới cần tới.", "may": "Dùng ở Lò Rèn Trời. Thêm 15 phần trăm, không phải chắc chắn đâu.", "ho": "Mỗi trận boss cháy một lá. Đánh quái thường thì lá bùa ngủ yên.", "luc": "Mỗi trận boss cháy một lá. Dùng chung với Bùa Hộ Mệnh được."}[id], NHAT)
-		_doan(v, "Bùa vẽ cho ai người nấy giữ, tiệm không mua lại.", NHAT))
+		_doan(v, {"giu": "Dùng ở Lò Rèn Trời, khi đập từ +4 trở lên.", "may": "Dùng ở Lò Rèn Trời. Dùng chung với Bùa Giữ Cấp được.", "ho": "Mỗi trận boss dùng một lá, đánh quái thường không tốn.", "luc": "Mỗi trận boss dùng một lá. Dùng chung với Bùa Hộ Mệnh được."}[id], NHAT)
+		_doan(v, "Bùa đã bán thì tiệm không mua lại.", NHAT))
 
 # ---------- phu ong ----------
 func _q_nhabuon() -> void:
@@ -515,7 +526,7 @@ func _buon_ban() -> void:
 			for i in b.du_ban(k):
 				ten[i] = int(ten.get(i, 0)) + 1
 			var ke: Array = ten.keys().slice(0, 5).map(func(i: String) -> String: return game.DO.all[i]["ten"] + (" x%d" % ten[i] if ten[i] > 1 else ""))
-			_hoi_lai("Bán %d món %s dư lấy %s xu?\n%s%s\nĐồ đang đeo, đã đập, có hệ, tốt hơn đồ đang mang thì chừa lại." % [n, game.DO.CAP[k], b.cham(b.gia_loat(k)), ", ".join(ke), "…" if ten.size() > 5 else "."], "Bán hết", func() -> void:
+			_hoi_lai("Bán %d món %s dư lấy %s xu?\n%s%s\nChừa lại đồ đang đeo, đã đập, có hệ, hoặc tốt hơn đồ đang mang." % [n, game.DO.CAP[k], b.cham(b.gia_loat(k)), ", ".join(ke), "…" if ten.size() > 5 else "."], "Bán hết", func() -> void:
 				var xu: int = b.ban_loat(k)
 				chon = {}
 				_xong("+%s xu" % b.cham(xu), Color("#ffd23f"), "nhat")), n > 0, 8)
@@ -533,7 +544,7 @@ func _buon_ban() -> void:
 	if l == "do":
 		_loi_do(v, id)
 	else:
-		_doan(v, game.kho.LOI_NL.get(id, "Dùng chế đồ ở thẻ Chế tạo trong túi."), DAM, 9)
+		_doan(v, game.kho.LOI_NL.get(id, "Dùng để chế đồ ở thẻ Chế tạo trong túi."), DAM, 9)
 	_so_luong(180, b.ban_duoc(l, id))
 	_ban_nut(l, id)
 
@@ -567,15 +578,15 @@ func _buon_hiem() -> void:
 			if b.co("do", id) > 0:
 				_doan(v, "Trong gùi đã có món này.", DO_)
 		"da": _loi_da(v, id)
-		"trang": _doan(v, "Bí kíp chép tay. Đủ trang thì lên bậc võ, mở bảng võ mà xem.", DAM, 9)
-		_: _doan(v, game.kho.LOI_NL.get(id, "Thứ quý nhất trong nghề chế tạo. Boss mới rơi."), DAM, 9)
+		"trang": _doan(v, "Bí kíp chép tay. Đủ trang thì môn võ lên bậc.", DAM, 9)
+		_: _doan(v, game.kho.LOI_NL.get(id, "Nguyên liệu quý để chế đồ. Boss hay rơi."), DAM, 9)
 	if x["het"]:
 		chu("Đã mua rồi.", Vector2(312, 207), 148, 10, NHAT, true)
 	else:
 		_gia(207, "vl_xu", "Xu Trời", int(x["gia"]), game.kho.xu())
 	nut("Hết hàng" if x["het"] else "Mua", Rect2(312, 229, 148, 24), "do", func() -> void:
 		if b.mua_hiem(i):
-			_xong("Mua được rồi!", Color("#ffe14d"), "goi"), not x["het"] and game.kho.xu() >= int(x["gia"]), 12)
+			_xong("Đã mua!", Color("#ffe14d"), "goi"), not x["het"] and game.kho.xu() >= int(x["gia"]), 12)
 
 func _buon_doi() -> void:
 	var co: Array = b.DOI.filter(func(k: String) -> bool: return b.co("vl", k) > 0)
@@ -617,7 +628,7 @@ func _buon_doi() -> void:
 	chu("Lấy", Vector2(394, 58), 66, 8, NHAT, true)
 	chu("%d %s" % [t[0] * sl, game.nang.VL[tu]], Vector2(309, 107), 73, 9, DAM if het > 0 else DO_, true)
 	chu("%d %s" % [t[1] * sl, game.nang.VL[sang]], Vector2(390, 107), 73, 9, DAM, true)
-	chu("Phú Ông ăn lời một ít, gọi là công gánh. Đổi rồi không trả lại." if het > 0 else "Chưa đủ để đổi một lần.", Vector2(312, 174), 148, 8, NHAT, true)
+	chu("Phú Ông ăn lời một ít, gọi là công gánh." if het > 0 else "Chưa đủ để đổi một lần.", Vector2(312, 174), 148, 8, NHAT, true)
 	nut("Đổi", Rect2(312, 229, 148, 24), "do", func() -> void:
 		var n: int = t[1] * sl
 		if b.doi(tu, sang, sl):
@@ -628,7 +639,7 @@ func _q_daubep() -> void:
 	_the([["nau", "Nấu ăn"], ["cho", "Mua rau cỏ"]])
 	if the == "cho":
 		_quay(game.kho.NAU.map(func(k: String) -> Array: return ["vl", k]), func(v: Control, _l: String, id: String) -> void:
-			_doan(v, game.kho.LOI_NL.get(id, "Nếp cái hoa vàng, thơm từ ngoài ngõ. Dùng nấu ăn, cũng dùng chế đồ."), DAM, 9)
+			_doan(v, game.kho.LOI_NL.get(id, "Nếp cái hoa vàng, thơm từ ngoài ngõ. Nấu ăn hay chế đồ đều dùng."), DAM, 9)
 			_doan(v, "Nấu: " + ", ".join(b.CONG_THUC.keys().filter(func(k: String) -> bool: return b.CONG_THUC[k].any(func(x: Array) -> bool: return x[0] == id)).map(func(k: String) -> String: return game.DO.all[k]["ten"])) + ".", NHAT))
 		return
 	if the == "lua":
@@ -648,7 +659,7 @@ func _q_daubep() -> void:
 		_gia(y, "vl_" + x[0], game.nang.VL[x[0]], int(x[1]) * maxi(1, mini(sl, maxi(1, b.noi_duoc(id)))), b.co("vl", x[0]))
 		y += 13.0
 	_so_luong(187, b.noi_duoc(id))
-	chu("%d nồi ra %d phần, khéo canh lửa thì hơn" % [sl, sl * b.MOI_NOI], Vector2(309, 208), 154, 8, NHAT, true)
+	chu("%d nồi ra %d phần, canh lửa khéo thì thêm" % [sl, sl * b.MOI_NOI], Vector2(309, 208), 154, 8, NHAT, true)
 	nut("Canh lửa", Rect2(312, 229, 84, 24), "do", func() -> void:
 		var n := sl
 		if b.nau(id, n) > 0:
@@ -673,7 +684,7 @@ func _canh_lua() -> void:
 	man.hinh = true
 	chon = {"loai": "do", "id": id}
 	_dau(game.DO.all[id]["ten"], "%d nồi trên bếp" % sl, TUI.MUC[game.DO.all[id]["cap"]])
-	chu("%d phần đã vào gùi rồi, hỏng lửa cũng không mất." % (sl * b.MOI_NOI), Vector2(312, 104), 148, 9, DAM, true)
+	chu("%d phần đã vào gùi, trượt nhịp cũng không mất." % (sl * b.MOI_NOI), Vector2(312, 104), 148, 9, DAM, true)
 	chu("Chờ lửa vào vạch vàng thì bấm.\nTrúng hai nhịp: mỗi nồi thêm một phần.\nTrúng cả ba: mỗi nồi thêm hai phần.", Vector2(312, 134), 148, 8, NHAT, true)
 	nut(NHIP[0], Rect2(312, 196, 148, 34), "do", func() -> void: bep.bam(), true, 13).name = "Nhip"
 	nut("Bỏ, nhấc luôn", Rect2(312, 233, 148, 20), "go", func() -> void: _het_lua())
@@ -705,11 +716,11 @@ func _q_thaythuoc() -> void:
 	_dat(b.THUOC.keys().map(func(k: String) -> Dictionary: return {"x": {"loai": "thuoc", "id": k}, "hinh": b.THUOC[k]["hinh"], "ten": b.THUOC[k]["ten"], "phu": "Còn %d trận" % int(dang["con"]) if dang.get("id", "") == k else _so_thuoc(k), "xu": b.THUOC[k]["gia"], "mo": game.kho.xu() < b.THUOC[k]["gia"]}))
 	var id: String = chon["id"]
 	var t: Dictionary = b.THUOC[id]
-	_dau(t["ten"], "Uống một lần, %d trận" % b.TRAN_THUOC, DAM)
+	_dau(t["ten"], "Uống một lần, ngấm %d trận" % b.TRAN_THUOC, DAM)
 	var v := _doan_cuon(102, 200)
-	_doan(v, _so_thuoc(id) + " trong %d trận tới." % b.TRAN_THUOC, LUC, 10)
+	_doan(v, _so_thuoc(id), LUC, 10)
 	_doan(v, t["loi"], DAM)
-	_doan(v, "Mỗi lúc chỉ ngấm được một thang. Uống thang khác là thang cũ hết hơi.", NHAT)
+	_doan(v, "Mỗi lúc chỉ ngấm một thang. Uống thang mới thì thang cũ hết tác dụng.", NHAT)
 	if not dang.is_empty():
 		_doan(v, "Đang ngấm: %s, còn %d trận." % [b.THUOC[dang["id"]]["ten"], int(dang["con"])], Color("#96590a"))
 	_gia(207, "vl_xu", "Xu Trời", t["gia"], game.kho.xu())
@@ -737,8 +748,8 @@ func _q_chuongthu() -> void:
 	man.hinh = false
 	man.thu = id
 	chu(d["ten"], Vector2(207, 58), 252, 13, TUI.MUC[4], true)
-	chu("Chạy nhanh +%d%%" % d["toc"], Vector2(207, 160), 120, 9, LUC)
-	chu("Cho mình: " + _so_gon(d["so"]), Vector2(207, 172), 252, 9, LUC)
+	chu("Ngoài trận: Chạy nhanh +%d%%" % d["toc"], Vector2(207, 160), 180, 9, LUC)
+	chu("Cả trong trận: " + _so_gon(d["so"]), Vector2(207, 172), 252, 9, LUC)
 	chu("“" + d["loi"] + "”", Vector2(207, 187), 252, 8, NHAT)
 	if c.co(id):
 		if c.dang() == id:
@@ -821,7 +832,7 @@ class Man extends Control:
 		draw_texture_rect(game.art.spr["vl_xu"]["tex"], Rect2(x0 - 19.0, 10, 18, 18), false)
 		game.tui.chu(self, Vector2(x0, 23), xu, 11, Color("#ffd23f"))
 		draw_rect(Rect2(13, 32, 454, 18), Color(0, 0, 0, 0.35))
-		var loi := "Bấm vào nơi muốn tới, chân tự chạy." if g.quan == "ds" else "%s: “%s”" % [g.b.NOI[g.quan][1], g.b.NOI[g.quan][3][g.cau % g.b.NOI[g.quan][3].size()]]
+		var loi := "Bấm vào nơi muốn tới, Khôi tự chạy tới." if g.quan == "ds" else "%s: “%s”" % [g.b.NOI[g.quan][1], g.b.NOI[g.quan][3][g.cau % g.b.NOI[g.quan][3].size()]]
 		draw_string(f, Vector2(18, 45), loi, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#ffe9c0"))
 		if giay:
 			draw_style_box(game.gdn.khung_san("gd_giay"), r_giay)
