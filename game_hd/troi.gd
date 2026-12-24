@@ -43,8 +43,10 @@ const QUAI := {"nang": ["bong", 0.35, 3.0], "qua": ["bong", 0.4, 3.0], "han": ["
 	"magio": ["uot", 0.35, 5.0], "cuatuong": ["uot", 0.3, 4.0], "khilong": ["lam", 0.2, 3.0], "thienbinh": ["lam", 0.2, 4.0], "dodang": ["via", 0.3, 4.0], "laodo": ["via", 0.25, 4.0]}
 const AM := ["matroi", "ambinh", "chuot", "bdao", "blua", "quyhang", "vlac", "bua", "bongr", "marung", "hontron", "hondoi", "remo", "quytrao", "damuc", "magio", "dodang"]      # manh ban dem
 const DUONG := ["nang", "qua", "tphuong", "mtroi"]                 # yeu ban dem
-const CHE := ["cay1", "cay2", "cayda", "tre1", "tre2", "tre3", "dua", "tcau", "dao", "kho1", "kho2", "nha1", "nha2", "nhasan", "rom", "quan", "cong", "loren", "dien", "dathan", "mieu", "nhu1", "nhu2", "quannuoc", "dinh", "caydau", "caysap1", "caysap2", "nharong", "nhatroi", "caychu", "cdao", "lieuho", "lieudem", "chuahoang", "caymo", "nhanui", "nhavuong", "leuthi", "kho1d", "kho2d", "cay2d", "daotien", "quanke"]
-const DEN := ["nhasan", "nha1", "nha2", "quan", "loren", "dien", "cong", "bep", "tinh", "mieu", "quannuoc", "dinh", "dan", "nhatroi", "nharong", "lodan", "nhanui", "nhavuong", "quanke", "thapden", "bep9"]
+const CHE := ["cay1", "cay2", "cayda", "tre1", "tre2", "tre3", "dua", "tcau", "dao", "kho1", "kho2", "nha1", "nha2", "nhasan", "rom", "quan", "cong", "loren", "dien", "dathan", "mieu", "nhu1", "nhu2", "quannuoc", "dinh", "caydau", "caysap1", "caysap2", "nharong", "nhatroi", "caychu", "cdao", "lieuho", "lieudem", "chuahoang", "caymo", "nhanui", "nhavuong", "leuthi", "kho1d", "kho2d", "cay2d", "daotien", "quanke", "nharen",
+	"bh_ren", "bh_da", "bh_bua", "bh_buon", "bh_thuoc", "bh_bep", "bh_chuong", "bh_thap", "bh_quay", "bh_thuydinh", "bh_cong", "bh_ngo"]
+const DEN := ["nhasan", "nha1", "nha2", "quan", "loren", "dien", "cong", "bep", "tinh", "mieu", "quannuoc", "dinh", "dan", "nhatroi", "nharong", "lodan", "nhanui", "nhavuong", "quanke", "thapden", "bep9", "nharen",
+	"bh_ren", "bh_da", "bh_bua", "bh_buon", "bh_thuoc", "bh_bep", "bh_thap", "bh_quay", "bh_thuydinh", "bh_cong", "bh_den", "bh_day"]
 const MAU_TROI := [[0.0, Color(0.40, 0.44, 0.74)], [4.5, Color(0.42, 0.46, 0.76)], [6.0, Color(1.0, 0.82, 0.74)], [8.0, Color.WHITE], [16.5, Color.WHITE], [18.0, Color(1.0, 0.74, 0.56)], [19.5, Color(0.52, 0.48, 0.76)], [24.0, Color(0.40, 0.44, 0.74)]]
 const MAU_TIET := {"quang": Color.WHITE, "mua": Color(0.78, 0.83, 0.92), "nang": Color(1.0, 0.96, 0.82), "suong": Color(0.92, 0.95, 0.97), "gio": Color(0.96, 0.97, 0.92), "dong": Color(0.62, 0.67, 0.80), "ret": Color(0.83, 0.91, 1.0)}
 

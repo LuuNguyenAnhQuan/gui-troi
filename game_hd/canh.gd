@@ -21,8 +21,8 @@ void fragment() {
 	}
 }"""
 const CAY := {"tre1": 1.5, "tre2": 1.5, "tre3": 1.5, "cay1": 1.0, "cay2": 1.0, "lieuho": 1.7, "lieudem": 1.7, "cdao": 1.2, "momoi": 0.8, "co": 2.2, "bui": 1.0, "bui2": 1.0, "senho": 1.6, "dua": 1.3, "caychu": 0.35, "cayda": 0.3, "tcau": 1.1, "bialang": 0.0, "daotien": 0.7}
-const BEP := {"nha1": Vector2(10, -4), "nha2": Vector2(-8, -4), "nhasan": Vector2(12, -2), "quan": Vector2(10, -2), "quannuoc": Vector2(8, -2), "nharong": Vector2(0, 14), "nhanui": Vector2(10, -4), "loren": Vector2(8, 0)}
-const TRONG := ["hang", "sapden", "chuadem", "truongthi", "troi", "congmay", "dongnang", "benngan", "trangvuong", "benden", "dinhvo"]      # trong hang, tren may, trong nha: khong chim, khong bong may
+const BEP := {"nha1": Vector2(10, -4), "nha2": Vector2(-8, -4), "nhasan": Vector2(12, -2), "quan": Vector2(10, -2), "quannuoc": Vector2(8, -2), "nharong": Vector2(0, 14), "nhanui": Vector2(10, -4), "loren": Vector2(8, 0), "nharen": Vector2(8, 0), "bh_ren": Vector2(43, -6), "bh_bep": Vector2(41, -6)}
+const TRONG := ["hang", "sapden", "chuadem", "truongthi", "troi", "congmay", "dongnang", "benngan", "trangvuong", "benden", "dinhvo", "baohoang"]      # trong hang, tren may, trong nha: khong chim, khong bong may
 
 var game
 var nuoc: Sprite2D

@@ -49,3 +49,29 @@ Là đồ tiêu hao: ăn là hết phần, không khảm đá được. Đá t�
 - **Bộ đồ:** lưu năm bộ, đặt tên, bấm một nút (P) là đổi hết.
 - **Trợ Thủ** (tên cũ là Sổ người): bấm vào ai thì hiện hình lớn, chỉ số, chiêu và truyện của người đó.
 
+## 6. Trò giải trí
+| Trò | Cách chơi | Phần thưởng đáng chú ý |
+|---|---|---|
+| Vòng Quay Trăng Sao | Mỗi ngày một lượt miễn phí, sau đó 100 xu. Tỉ lệ ghi ngay bên cạnh | Kỳ Lân 0,6%; 150 lượt chưa gặp thì lượt kế chắc chắn gặp |
+| Ao Vạn Giới | Chọn mồi, giật đúng lúc, giữ hoặc thả tay để kéo | 24 loài cá; đủ 12 loài được Rùa Vàng, đủ 24 loài được một món Thần |
+| Sới Chọi Dế | Nhìn dáng dế bên kia mà chọn Cắn, Húc, Né | 8 đối thủ, cho dế ăn rau để lên cấp |
+| Sân Đập Niêu | Bịt mắt, dò theo lời bà con mách | 3 ván mỗi ngày |
+| Chiếu Ô Ăn Quan | Đủ luật, có ăn liên tiếp và vay quân | Cô Tấm, Chú Cuội, Ông Đồ |
+| Tháp Chín Tầng Mây | 30 tầng, cứ năm tầng một boss | Tầng 10 Bạch Hổ, tầng 20 Ngựa Sắt, tầng 30 Rồng Vàng |
+
+Dế, niêu và ô ăn quan ăn chung quỹ 300 xu mỗi ngày trong game, nên chơi cho vui chứ không cày được.
+
+## 7. Mười thú cưỡi
+Bấm Y để lên xuống. Vào trận thì tự xuống ngựa, nhưng chỉ số của thú vẫn tính.
+
+| Thú | Cách có |
+|---|---|
+| Trâu Vàng Hồ Tây, Gà Chín Cựa, Voi Chín Ngà, Ngựa Chín Hồng Mao | mua: 800, 1.500, 3.000, 4.500 xu |
+| Bạch Hổ, Ngựa Sắt Phù Đổng, Rồng Vàng Thăng Long | tháp tầng 10, 20, 30 |
+| Rùa Vàng | câu đủ 12 loài cá |
+| Kỳ Lân | vòng quay |
+| Phượng Hoàng Lửa | boss săn hai bậc cao nhất, 6% |
+
+## 8. Cân bằng (đo bằng máy)
+- **Đập một món Thần lên +10 ở cuối game:** khoảng 26 trận boss nếu chỉ dùng xu nhặt được, 13 trận nếu bán cả đồ rơi.
+- **Phiêu Lưu:** mức sức mạnh boss đòi hỏi nâng lên 60 tới 265. Quái mạnh dần theo giai đoạn chứ không theo sức người chơi, nên mạnh lên vẫn thấy sướng tay.
