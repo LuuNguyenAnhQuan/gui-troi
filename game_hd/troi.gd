@@ -19,9 +19,10 @@ const VUNG := {
 	"muong": {"suong": 3, "quang": 3, "mua": 1, "ret": 1}, "sapden": {"quang": 2, "suong": 3, "nang": 1}, "aobaom": {"quang": 3, "nang": 2, "mua": 3}, "chudong": {"quang": 3, "gio": 3, "dong": 1, "nang": 1},
 	"congmay": {"quang": 3, "gio": 3, "ret": 1, "dong": 1}, "dongnang": {"nang": 5, "quang": 2, "gio": 1}, "bienbac": {"quang": 3, "gio": 3, "mua": 2, "suong": 1}, "batchu": {"gio": 3, "mua": 2, "dong": 2, "quang": 2, "suong": 1},
 	"benngan": {"quang": 5, "suong": 2, "gio": 1, "ret": 1}, "chanthanh": {"gio": 3, "ret": 3, "quang": 2, "suong": 1}, "bentrang": {"quang": 5, "suong": 2, "mua": 1, "gio": 1}, "tayho": {"mua": 4, "quang": 3, "suong": 2, "dong": 1},
-	"chuadem": {"suong": 4, "quang": 3, "gio": 1, "ret": 1}, "truongthi": {"gio": 3, "quang": 3, "suong": 2, "mua": 1}, "nuilao": {"quang": 3, "suong": 3, "gio": 2, "mua": 1}, "trangvuong": {"quang": 3, "mua": 3, "suong": 2, "ret": 1}}
+	"chuadem": {"suong": 4, "quang": 3, "gio": 1, "ret": 1}, "truongthi": {"gio": 3, "quang": 3, "suong": 2, "mua": 1}, "nuilao": {"quang": 3, "suong": 3, "gio": 2, "mua": 1}, "trangvuong": {"quang": 3, "mua": 3, "suong": 2, "ret": 1},
+	"benden": {"mua": 4, "dong": 3, "gio": 2, "quang": 1}, "damsen": {"quang": 4, "mua": 2, "suong": 1, "nang": 1}, "nuida": {"quang": 3, "gio": 3, "nang": 2}, "vuondao": {"quang": 5, "gio": 2, "suong": 1}, "dinhvo": {"quang": 5, "suong": 1}}
 # hai ben song luon la dem: hinh nen da ve toi san nen chi phu mau nhe. Luat ngay dem (quai manh yeu, nghi ngoi) van theo gio that.
-const DEM := {"benngan": ["Đêm sao", Color(0.84, 0.88, 1.0)], "bentrang": ["Đêm trăng", Color(0.90, 0.93, 1.0)], "chuadem": ["Đêm chùa hoang", Color(0.86, 0.90, 1.0)]}
+const DEM := {"benngan": ["Đêm sao", Color(0.84, 0.88, 1.0)], "bentrang": ["Đêm trăng", Color(0.90, 0.93, 1.0)], "chuadem": ["Đêm chùa hoang", Color(0.86, 0.90, 1.0)], "benden": ["Đêm bão", Color(0.86, 0.90, 1.0)], "dinhvo": ["Đêm cuối", Color(0.94, 0.94, 1.0)]}
 const XAU := {
 	"uot": {"ten": "Ướt", "col": Color("#6fc0f4"), "luat": "chạy chậm. Vào dưới tán cây, ăn cơm là khô"},
 	"bong": {"ten": "Bỏng", "col": Color("#ff8a4a"), "luat": "mất máu dần. Lăn né một cái là tắt"},
@@ -38,11 +39,12 @@ const QUAI := {"nang": ["bong", 0.35, 3.0], "qua": ["bong", 0.4, 3.0], "han": ["
 	"bongr": ["via", 0.3, 4.0], "marung": ["doc", 0.35, 5.0], "horung": ["lam", 0.2, 4.0], "phe": ["lam", 0.25, 3.0], "rechu": ["lam", 0.2, 4.0],
 	"thu5": ["lam", 0.2, 3.0], "tphuong": ["bong", 0.35, 3.0], "cungky": ["lam", 0.25, 4.0], "songdu": ["uot", 0.35, 5.0], "hontron": ["via", 0.35, 5.0], "mtroi": ["bong", 0.35, 3.0], "congcong": ["uot", 0.4, 5.0],
 	"saoroi": ["bong", 0.3, 3.0], "caithanh": ["lam", 0.25, 4.0], "gianhan": ["lam", 0.2, 3.0], "thuytoc": ["uot", 0.4, 5.0], "giatran": ["lam", 0.2, 3.0], "loiphong": ["via", 0.35, 4.0],
-	"hondoi": ["via", 0.3, 4.0], "remo": ["lam", 0.25, 4.0], "quytrao": ["via", 0.25, 4.0], "gachoi": ["lam", 0.15, 3.0], "damuc": ["doc", 0.25, 4.0], "hoabi": ["via", 0.3, 4.0]}
-const AM := ["matroi", "ambinh", "chuot", "bdao", "blua", "quyhang", "vlac", "bua", "bongr", "marung", "hontron", "hondoi", "remo", "quytrao", "damuc"]      # manh ban dem
+	"hondoi": ["via", 0.3, 4.0], "remo": ["lam", 0.25, 4.0], "quytrao": ["via", 0.25, 4.0], "gachoi": ["lam", 0.15, 3.0], "damuc": ["doc", 0.25, 4.0], "hoabi": ["via", 0.3, 4.0],
+	"magio": ["uot", 0.35, 5.0], "cuatuong": ["uot", 0.3, 4.0], "khilong": ["lam", 0.2, 3.0], "thienbinh": ["lam", 0.2, 4.0], "dodang": ["via", 0.3, 4.0], "laodo": ["via", 0.25, 4.0]}
+const AM := ["matroi", "ambinh", "chuot", "bdao", "blua", "quyhang", "vlac", "bua", "bongr", "marung", "hontron", "hondoi", "remo", "quytrao", "damuc", "magio", "dodang"]      # manh ban dem
 const DUONG := ["nang", "qua", "tphuong", "mtroi"]                 # yeu ban dem
-const CHE := ["cay1", "cay2", "cayda", "tre1", "tre2", "tre3", "dua", "tcau", "dao", "kho1", "kho2", "nha1", "nha2", "nhasan", "rom", "quan", "cong", "loren", "dien", "dathan", "mieu", "nhu1", "nhu2", "quannuoc", "dinh", "caydau", "caysap1", "caysap2", "nharong", "nhatroi", "caychu", "cdao", "lieuho", "lieudem", "chuahoang", "caymo", "nhanui", "nhavuong", "leuthi", "kho1d", "kho2d", "cay2d"]
-const DEN := ["nhasan", "nha1", "nha2", "quan", "loren", "dien", "cong", "bep", "tinh", "mieu", "quannuoc", "dinh", "dan", "nhatroi", "nharong", "lodan", "nhanui", "nhavuong"]
+const CHE := ["cay1", "cay2", "cayda", "tre1", "tre2", "tre3", "dua", "tcau", "dao", "kho1", "kho2", "nha1", "nha2", "nhasan", "rom", "quan", "cong", "loren", "dien", "dathan", "mieu", "nhu1", "nhu2", "quannuoc", "dinh", "caydau", "caysap1", "caysap2", "nharong", "nhatroi", "caychu", "cdao", "lieuho", "lieudem", "chuahoang", "caymo", "nhanui", "nhavuong", "leuthi", "kho1d", "kho2d", "cay2d", "daotien", "quanke"]
+const DEN := ["nhasan", "nha1", "nha2", "quan", "loren", "dien", "cong", "bep", "tinh", "mieu", "quannuoc", "dinh", "dan", "nhatroi", "nharong", "lodan", "nhanui", "nhavuong", "quanke", "thapden", "bep9"]
 const MAU_TROI := [[0.0, Color(0.40, 0.44, 0.74)], [4.5, Color(0.42, 0.46, 0.76)], [6.0, Color(1.0, 0.82, 0.74)], [8.0, Color.WHITE], [16.5, Color.WHITE], [18.0, Color(1.0, 0.74, 0.56)], [19.5, Color(0.52, 0.48, 0.76)], [24.0, Color(0.40, 0.44, 0.74)]]
 const MAU_TIET := {"quang": Color.WHITE, "mua": Color(0.78, 0.83, 0.92), "nang": Color(1.0, 0.96, 0.82), "suong": Color(0.92, 0.95, 0.97), "gio": Color(0.96, 0.97, 0.92), "dong": Color(0.62, 0.67, 0.80), "ret": Color(0.83, 0.91, 1.0)}
 

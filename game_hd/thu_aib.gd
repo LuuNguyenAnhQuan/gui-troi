@@ -103,7 +103,7 @@ func vao(b: int) -> void:
 
 # ---------- luat ----------
 func _luat() -> void:
-	dat(g.maps.size() == 32 and not g.maps.has("sanmay"), "32 vung cot truyen, vung san de rieng: %d" % g.maps.size())
+	dat(g.maps.size() == 37 and not g.maps.has("sanmay"), "37 vung cot truyen, vung san de rieng: %d" % g.maps.size())
 	dat(g.art.san.size() == 6 and v.SO.BOSS.size() == 12, "6 vung san, 12 boss")
 	for b in 6:
 		var V: Dictionary = v.SO.VUNG[b]
@@ -143,7 +143,7 @@ func _luat() -> void:
 			dat(du and g.art.spr[id].has("white") and g.sounds.has("b_" + id) and g.sounds.has("d_" + id) and B["don"].size() >= 3, id + ": du hinh, tieng, ten don")
 	v.nap("xom")
 	g.room = "xom"
-	dat(g.maps.size() == 32, "roi vung san thi ban do tra ve 32")
+	dat(g.maps.size() == 37, "roi vung san thi ban do tra ve 37")
 	# khoa mo theo suc
 	var suc: int = g.pl.suc()
 	var minh: int = g.cb.bac(suc)
@@ -179,7 +179,7 @@ func _luat() -> void:
 	g.enter(g.st["room"], Vector2(g.st["x"], g.st["y"]))
 	g._sum()
 	await v.ve()
-	dat(g.room == "xom" and Vector2(a.hero["pos"]).distance_to(cu) < 3.0 and g.maps.size() == 32, "tro ve dung cho cu")
+	dat(g.room == "xom" and Vector2(a.hero["pos"]).distance_to(cu) < 3.0 and g.maps.size() == 37, "tro ve dung cho cu")
 	await v.vao(0)
 	g.st["san_ve"] = ["khong_co", 1, 1]
 	await v.ve()

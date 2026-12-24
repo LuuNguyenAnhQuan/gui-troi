@@ -968,6 +968,95 @@ func f_moclan(e: Dictionary, k: float) -> void:
 		burst("sao", e["pos"] + d * 40.0, 5, 30.0, k, Color("#ffe9b0"), 1.2)
 
 # ---------- ke not va ngu hanh noi don ----------
+# chuong 9
+func f_mato(e: Dictionary, k: float) -> void:        # den long do troi tren ba lop song
+	var o: Vector2 = e["pos"]
+	for j in 3:
+		var pts := PackedVector2Array()
+		for i in 21:
+			pts.append(o + Vector2(-50.0 + 5.0 * i, 4.0 + 8.0 * j + 5.0 * sin(i * 0.7 + k * 12.0 + j)))
+		c.draw_polyline(pts, fade([Color("#8fd8ff"), Color("#5ab0e8"), Color("#3a78c0")][j], k), 3.0)
+	var q := o + Vector2(0, -16.0 - 6.0 * sin(k * PI))
+	for i in 10:
+		c.draw_line(q + u(TAU * i / 10.0 + k) * 10.0, q + u(TAU * i / 10.0 + k) * (20.0 + 26.0 * k), fade(Color("#ffe9a8"), k), 2.0)
+	c.draw_circle(q, 9.5, fade(Color("#8a2a1c"), k))
+	c.draw_circle(q, 8.0, fade(Color("#ff7a4a"), k))
+	c.draw_circle(q, 4.0, fade(Color("#fff4c8"), k))
+
+func f_natra(e: Dictionary, k: float) -> void:       # vong vang bay vong ra roi ve, keo vet lua
+	var d := Vector2(e["dir"])
+	var o: Vector2 = e["pos"] + Vector2(0, -6)
+	var q := o + d * 52.0 * sin(PI * minf(1.0, k * 1.2)) + d.orthogonal() * 16.0 * sin(TAU * k)
+	for i in 6:
+		c.draw_circle(q - d * 6.0 * i * cos(PI * k), 6.0 - i * 0.8, fade(Color("#ff8a3a", 0.6 - 0.09 * i), k))
+	c.draw_arc(q, 13.0, 0, TAU, 28, fade(Color("#7a4a10"), k), 6.0)
+	c.draw_arc(q, 13.0, 0, TAU, 28, fade(Color("#ffd84a"), k), 3.6)
+	c.draw_arc(q, 13.0, k * 20.0, k * 20.0 + 1.2, 8, fade(Color("#fffbe0"), k), 3.6)
+	burst("lua", o + d * 40.0, 7, 34.0, k, Color("#ff9a4a"), 1.3)
+
+func f_ngokhong(e: Dictionary, k: float) -> void:    # con xoay thanh hoa ba lop, khi long nhay ra
+	var o: Vector2 = e["pos"] + Vector2(0, -6)
+	for i in 4:
+		var g := k * 22.0 + PI * i / 4.0
+		c.draw_line(o - u(g) * 34.0, o + u(g) * 34.0, fade(Color("#b8322a", 1.0 - 0.2 * i), k), 4.0)
+		for s in [-1.0, 1.0]:
+			c.draw_line(o + u(g) * 27.0 * s, o + u(g) * 35.0 * s, fade(Color("#ffd84a", 1.0 - 0.2 * i), k), 4.0)
+	ring(o, 36.0 + 8.0 * k, fade(Color("#ffe9a8"), k), 2.0)
+	for i in 3:
+		var q := o + u(TAU * i / 3.0 - 0.6) * (16.0 + 40.0 * k) + Vector2(0, -16.0 * sin(PI * k))
+		c.draw_circle(q, 6.5, fade(Color("#a8642c"), k))
+		c.draw_circle(q + Vector2(0, 1), 4.2, fade(Color("#f4cc9c"), k))
+
+func f_dongtan(e: Dictionary, k: float) -> void:     # hat ke vang bay vong, mot net kiem trang cat ngang
+	var o: Vector2 = e["pos"] + Vector2(0, -6)
+	for i in 22:
+		var g := i * 0.62 + k * 5.0
+		c.draw_circle(o + u(g) * (8.0 + i * 2.0) * (0.5 + 0.7 * k), 2.2, fade(Color("#ffd86a" if i % 3 else "#fff4c0"), k))
+	var d := Vector2(e["dir"])
+	var x := minf(1.0, k * 3.0)
+	c.draw_line(o - d * 30.0, o - d * 30.0 + d * 84.0 * x, fade(Color("#8ab0e0"), k), 6.0)
+	c.draw_line(o - d * 30.0, o - d * 30.0 + d * 84.0 * x, fade(Color("#ffffff"), k), 2.6)
+	for i in 3:                        # hoi ngu
+		c.draw_string(c.game.font, o + Vector2(12.0 + 9.0 * i, -14.0 - 10.0 * i - 14.0 * k), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 9 + 3 * i, fade(Color("#d8e8ff"), k))
+
+func f_khuongtn(e: Dictionary, k: float) -> void:    # day cau vang ra, luoi thang lap lanh, giat ve
+	var d := Vector2(e["dir"])
+	var o: Vector2 = e["pos"] + Vector2(0, -10)
+	var x := 74.0 * sin(PI * minf(1.0, 0.12 + k))
+	var pts := PackedVector2Array()
+	for i in 15:
+		var t := i / 14.0
+		pts.append(o + d * x * t + Vector2(0, -22.0 * sin(PI * t) * (1.0 - 0.6 * k)))
+	c.draw_polyline(pts, fade(Color("#f4f0e0"), k), 1.6)
+	c.draw_line(o - d * 14.0 + Vector2(0, 10), o + Vector2(0, -8), fade(Color("#a87a3a"), k), 3.0)
+	var q := o + d * x
+	c.draw_line(q, q + Vector2(0, 12), fade(Color("#ffe07a"), k), 2.4)
+	for i in 3:
+		ring(q + Vector2(0, 14), 6.0 + 9.0 * i * k + 8.0 * k, fade(Color("#8fd0ff"), k), 1.6, 0.4)
+
+func f_tramhuong(e: Dictionary, k: float) -> void:   # riu bo xuong, dat nut mot duong
+	var d := Vector2(e["dir"])
+	var o: Vector2 = e["pos"]
+	moon(o + Vector2(0, -8), d.angle() - 1.2 + 1.9 * minf(1.0, k * 2.6), 1.0, 44.0, 16.0, fade(Color("#d8f0e0"), k))
+	if k > 0.25:
+		var p := o + d * 14.0
+		for i in 7:
+			var q := p + d * 10.0 + d.orthogonal() * (5.0 if i % 2 else -5.0)
+			c.draw_line(p, q, fade(Color("#2a1c18"), k), 4.5 - i * 0.4)
+			c.draw_line(p, q, fade(Color("#8fe08a"), k), 1.6)
+			p = q
+		burst("da", o + d * 40.0, 8, 36.0, k, Color("#9a92a8"), 1.4)
+
+func f_thietquai(e: Dictionary, k: float) -> void:   # ho lo mo nap, hut khoi vao; nang quet sat dat
+	var o: Vector2 = e["pos"]
+	moon(o + Vector2(0, 6), -PI + TAU * minf(1.0, k * 1.6), 1.3, 42.0, 9.0, fade(Color("#a8a8b8"), k))
+	var q := o + Vector2(0, -22)
+	spiral(q, 34.0 * (1.0 - k) + 6.0, 8.0, -k * 16.0, fade(Color("#ffe0a0"), k), 2.2)
+	for r in [[Vector2(0, 5), 8.0], [Vector2(0, -5), 5.4]]:
+		c.draw_circle(q + r[0], r[1] + 1.4, fade(Color("#5a3414"), k))
+		c.draw_circle(q + r[0], r[1], fade(Color("#e8a848"), k))
+	c.draw_line(q + Vector2(-5, 0), q + Vector2(5, 0), fade(Color("#c8322e"), k), 2.4)
+
 # chuong 8
 func f_chungquy(e: Dictionary, k: float) -> void:
 	var d := Vector2(e["dir"])

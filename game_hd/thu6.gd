@@ -150,7 +150,7 @@ func _ban_do() -> void:
 	var cd := loang("chudong")
 	var len_may: Array = g.maps["chudong"]["exits"].filter(func(x: Dictionary) -> bool: return x["to"] == "congmay")
 	dat(len_may.size() == 1 and gan(cd, len_may[0]["back"][0], len_may[0]["back"][1], 0) and gan(cd, len_may[0]["rect"][0] + 7, len_may[0]["rect"][1] + 40, 1), "Doi Chu Dong co loi len Cong May")
-	dat(g.NODES.size() == 32, "ban do lon co 32 noi (%d)" % g.NODES.size())
+	dat(g.NODES.size() == 37, "ban do lon co 37 noi (%d)" % g.NODES.size())
 
 func _ban_va_quai() -> void:
 	for id in BAN:
@@ -159,7 +159,7 @@ func _ban_va_quai() -> void:
 		g.enter(BAN[id][1], Vector2(g.maps[BAN[id][1]]["start"][0], g.maps[BAN[id][1]]["start"][1]))
 		dat(g.things.any(func(t: Dictionary) -> bool: return t["id"] == id), "  gap %s o %s" % [id, BAN[id][1]])
 	g.st["stage"] = 36
-	dat(a.FRIENDS.size() == 55, "du 55 ban (%d)" % a.FRIENDS.size())
+	dat(a.FRIENDS.size() == 62, "du 62 ban (%d)" % a.FRIENDS.size())
 	for k in QUAI:
 		dat(a.FOES.has(k) and g.art.spr.has(k) and g.art.spr[k].has("white"), "quai %s: du lieu, hinh, ban chop trang" % k)
 

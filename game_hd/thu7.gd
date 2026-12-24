@@ -197,8 +197,8 @@ func _ban_do() -> void:
 		var th: Array = g.maps["tayho"]["solid"]
 		var tac: Array = range(160, 1181, 8).filter(func(x: int) -> bool: return th[650 >> 3][x >> 3] == "1")
 		dat(tac.is_empty(), "loi dua thu o Tay Ho thong tu dau toi cuoi %s" % [tac])
-	dat(g.NODES.size() == 32, "ban do lon co 32 noi (%d)" % g.NODES.size())
-	dat(g.pl.BIMAT.size() == 32, "co 32 bi mat (%d)" % g.pl.BIMAT.size())
+	dat(g.NODES.size() == 37, "ban do lon co 37 noi (%d)" % g.NODES.size())
+	dat(g.pl.BIMAT.size() == 37, "co 37 bi mat (%d)" % g.pl.BIMAT.size())
 
 func _ban_va_quai() -> void:
 	for id in BAN:
@@ -209,7 +209,7 @@ func _ban_va_quai() -> void:
 	g.st["stage"] = 41
 	g.enter("tayho", g.spot_of("tayho", "bachxa"))
 	dat(g.things.any(func(t: Dictionary) -> bool: return t["id"] == "thap"), "buoc 41 co thap o Tay Ho")
-	dat(a.FRIENDS.size() == 55, "du 55 ban (%d)" % a.FRIENDS.size())
+	dat(a.FRIENDS.size() == 62, "du 62 ban (%d)" % a.FRIENDS.size())
 	for k in QUAI:
 		dat(a.FOES.has(k) and g.art.spr.has(k) and g.art.spr[k].has("white") and g.troi.QUAI.has(k), "quai %s: du lieu, hinh, ban chop trang, trang thai xau" % k)
 

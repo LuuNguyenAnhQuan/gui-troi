@@ -130,7 +130,7 @@ func _luat() -> void:
 		var sai: Array = []
 		var tim := RegEx.create_from_string("([Bb]ấm (E|V|K|J|R|T|G|H|U|N|M|Tab|1)(?=[ .,;:)]|$)|\\((Tab|[A-Z])\\)|1, 2, 3|\\bE:)" if may else "[Bb]ấm NÉ")
 		var trich := RegEx.create_from_string("\"([^\"]*)\"")
-		for f in ["main.gd", "arena.gd", "nang.gd", "phieuluu.gd", "tu.gd", "hud.gd", "viec6.gd", "viec7.gd", "viec8.gd", "troi.gd", "lop.gd"]:
+		for f in ["main.gd", "arena.gd", "nang.gd", "phieuluu.gd", "tu.gd", "hud.gd", "viec6.gd", "viec7.gd", "viec8.gd", "viec9.gd", "truyen9.gd", "troi.gd", "lop.gd"]:
 			var n := 0
 			for l in FileAccess.get_file_as_string("res://" + f).split("\n"):
 				n += 1

@@ -324,9 +324,9 @@ func _draw() -> void:
 			_text(Vector2(7, y), c[1], 9, Color(c[2]))
 			if c[3] >= 0.0:
 				_bar(Rect2(7, 56, 120, 6), c[3], Color(c[4]))
-		elif a.v8.co():
-			var c: Array = a.v8.chu_viec()
-			var y := 76.0 if kind == "hoabi" else (74.0 if c[3] >= 0.0 else 64.0)
+		elif a.v8.co() or a.v10.co():
+			var c: Array = a.v8.chu_viec() if a.v8.co() else a.v10.chu_viec()
+			var y := 92.0 if kind == "laodo" else 76.0 if kind == "hoabi" else (74.0 if c[3] >= 0.0 else 64.0)
 			if c[0] != "":
 				_text(Vector2(7, 50), c[0], 10, Color("#ffe9a8"))
 			_text(Vector2(7, y), c[1], 9, Color(c[2]))

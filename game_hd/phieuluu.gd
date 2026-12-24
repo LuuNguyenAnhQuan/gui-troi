@@ -4,8 +4,8 @@ extends RefCounted
 var game
 
 # ---------- suc manh ----------
-const BOSS := {7: ["Hạn Thần", 55], 14: ["Bạch Kê Tinh", 105], 20: ["Chằn Tinh", 140], 21: ["Đại Bàng Tinh", 145], 24: ["Cọc Yểm", 155], 30: ["Cây Chu Đồng", 170], 36: ["Cộng Công Cuồng", 176], 41: ["Tháp Lôi Phong", 180], 46: ["Họa Bì", 184]}
-const BOSS_QUAI := {"han": 7, "ke": 14, "chan": 20, "dbang": 21, "cocyem": 24, "chudong": 30, "congcong": 36, "loiphong": 41, "hoabi": 46}
+const BOSS := {7: ["Hạn Thần", 55], 14: ["Bạch Kê Tinh", 105], 20: ["Chằn Tinh", 140], 21: ["Đại Bàng Tinh", 145], 24: ["Cọc Yểm", 155], 30: ["Cây Chu Đồng", 170], 36: ["Cộng Công Cuồng", 176], 41: ["Tháp Lôi Phong", 180], 46: ["Họa Bì", 184], 52: ["Lão Dở", 190]}
+const BOSS_QUAI := {"han": 7, "ke": 14, "chan": 20, "dbang": 21, "cocyem": 24, "chudong": 30, "congcong": 36, "loiphong": 41, "hoabi": 46, "laodo": 52}
 
 func bat() -> bool:
 	return game.st.get("che", "") == "pl" and not game.training
@@ -159,7 +159,12 @@ const BIMAT := {
 	"chuadem": [43, "Nấm mồ để trắng", "Sau chùa có nấm mồ bé tẹo, bia không khắc tên. Đất bên dưới rỗng. Ai đó đắp sẵn từ mười tám năm trước rồi không dùng tới."],
 	"truongthi": [44, "Bài thi một câu", "Đề ra: “Kể nốt chuyện sau.” Bài nào cũng kín chữ, riêng một bài nét run run chỉ có một câu: “Tôi biết đoạn cuối, nên tôi không kể.”"],
 	"nuilao": [45, "Hai dấu tay trên vách", "Vách đá có dấu bàn tay người lớn, lõm hẳn vào. Cạnh đó là bàn tay trẻ con, không lõm chút nào, chỉ sáng lờ mờ khi trời tối."],
-	"trangvuong": [46, "Bức vẽ hỏng", "Dưới bàn có bức vẽ bà Lả hồi trẻ, bế một bọc chăn phát sáng. Góc giấy ghi: “Lão tả đến đây thì bảo thôi, đừng vẽ nữa.”"]}
+	"trangvuong": [46, "Bức vẽ hỏng", "Dưới bàn có bức vẽ bà Lả hồi trẻ, bế một bọc chăn phát sáng. Góc giấy ghi: “Lão tả đến đây thì bảo thôi, đừng vẽ nữa.”"],
+	"benden": [48, "Dấu bùn trên mạn thuyền", "Chiếc thuyền úp trên bãi có hàng dấu tay bằng bùn khô. Trong lòng thuyền ai khắc: “Chở một bà, một bọc. Bà trả bằng nửa câu chuyện.”"],
+	"damsen": [49, "Cái nôi lá sen", "Lá sen khô cuộn thành cái nôi, còn vết lõm vừa một hòn đá tròn. Nước đọng trong nôi không bao giờ lạnh."],
+	"nuida": [50, "Chữ dưới ngón út", "Dưới ngón út có dòng chữ của người vá trời: “Thừa một lõi đá, bỏ lại đây.” Bên cạnh là nét chữ quen: “Tôi nhặt rồi. Đừng tìm.”"],
+	"vuondao": [51, "Hai cái chén úp", "Dưới gốc đào già nhất có hai cái chén úp cạnh nhau. Lật lên, đáy chén khắc cùng một câu: “Không ai kể đến hết.”"],
+	"dinhvo": [52, "Tờ giấy gấp tư", "Dưới chân bếp có tờ giấy gấp tư. Bà viết một câu rồi gạch đi, đúng mười tám lần, mỗi năm một lần: “Ngày xưa có một cục đá thừa.”"]}
 const HUONG := [["tây bắc", "phía bắc", "đông bắc"], ["phía tây", "giữa vùng", "phía đông"], ["tây nam", "phía nam", "đông nam"]]
 var _cho := {}
 

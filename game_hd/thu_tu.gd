@@ -211,7 +211,7 @@ func _duong(phan: int) -> void:
 	var n := 0
 	var dai := 0.0
 	g.tu.dem["ne"] = 0
-	for s in range(phan, 47, 3):
+	for s in range(phan, 53, 3):
 		g.st["stage"] = maxi(0, s - 1)
 		var cu: Array = g.nang.dich("chinh")
 		g.st["stage"] = s

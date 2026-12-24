@@ -15,8 +15,8 @@ const DO_MAX := 60.0                # giam don khong qua muc nay
 
 # ---------- vat lieu va cong thuc ----------
 const VL := {"go": "Gỗ Tre", "dong": "Đồng Thô", "da": "Da Lông", "nep": "Thóc Nếp", "hon": "Hồn Chuyện"}
-const TU := {"go": ["khi", "san", "gian", "blua", "matroi", "ly", "bua", "loan", "bongr", "chudong", "rechu", "gianhan", "remo", "hoabi", "hoabi2"], "dong": ["dalan", "dacon", "linhan", "ambinh", "quyhang", "bdao", "ke", "han", "thu5", "hontron", "congcong", "caithanh", "giatran", "loiphong", "quytrao"],
-	"nep": ["nang", "chuot", "song", "tom", "truy", "vlac", "phe", "songdu", "mtroi", "thuytoc", "damuc"]}          # con lai deu cho Da Long
+const TU := {"go": ["khi", "san", "gian", "blua", "matroi", "ly", "bua", "loan", "bongr", "chudong", "rechu", "gianhan", "remo", "hoabi", "hoabi2", "khilong", "laodo"], "dong": ["dalan", "dacon", "linhan", "ambinh", "quyhang", "bdao", "ke", "han", "thu5", "hontron", "congcong", "caithanh", "giatran", "loiphong", "quytrao", "thienbinh", "chotda"],
+	"nep": ["nang", "chuot", "song", "tom", "truy", "vlac", "phe", "songdu", "mtroi", "thuytoc", "damuc", "magio", "dodang"]}          # con lai deu cho Da Long
 const CAN := {"vu": ["dong", "go"], "ao": ["da", "go"], "bua": ["go", "dong"], "an": ["nep", "da"]}
 const GIA := [[], [], [6, 3, 0], [12, 6, 1], [20, 10, 4]]      # chinh, phu, hon
 const DOI_CAU := 8                  # so Cau Ke doi mot Hon Chuyen
@@ -376,6 +376,12 @@ func dich(gi := "chinh") -> Array:      # [vung, vat] hoac []
 		44: return ["nuilao", "vuongthat"]
 		45: return ["trangvuong", "vuongsinh"]
 		46: return ["trangvuong", "hoabi"]
+		47: return ["benden", "mato"]
+		48: return ["damsen", "natra"]
+		49: return ["nuida", "ngokhong"]
+		50: return ["vuondao", "vuongmau"]
+		51: return ["vuondao", "dongtan"]
+		52: return ["dinhvo", "laodo"]
 	var con: Array = game.left_side()
 	return [o_dau(con[0]), con[0]] if not con.is_empty() else []
 

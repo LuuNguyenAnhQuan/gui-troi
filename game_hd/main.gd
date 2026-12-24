@@ -82,6 +82,7 @@ func _ready() -> void:
 	cb.game = self
 	nv.game = self
 	pl.game = self
+	t9.g = self
 	tien.game = self
 	Engine.time_scale = 1.0
 	rot.game = self
@@ -567,6 +568,7 @@ func press(id: String, down: bool) -> void:
 		"sanve": arena.v9.ve()
 
 # ---------- ban do ----------
+var t9 = preload("res://truyen9.gd").new()      # loi thoai chuong 9
 const LOOK := {"ba": ["Bà Lả", "ba"], "chim": ["Mỏ Vàng", "chim"], "suoi": ["Suối", ""], "manh": ["Mảnh đá xanh", "manh"], "coc": ["Cóc", "coc"], "cua": ["Cua", "cua"], "ong": ["Ong", "ong"],
 	"gau": ["Gấu", "gau"], "cop": ["Cọp", "cop"], "troi": ["Cửa Trời", ""], "gia": ["Cụ già", "gia"], "chai": ["Bác chài", "chai"], "me": ["Mẹ Gióng", "me"], "ren": ["Bác thợ rèn", "ren"], "mua": ["Thần Mưa", "mua"],
 	"com1": ["Nhà bà Năm", "noi"], "com2": ["Nhà anh gánh cỏ", "noi"], "com3": ["Nhà chị dệt", "noi"], "com4": ["Nhà ông mõ", "noi"], "com5": ["Nhà cô bán cà", "noi"], "xe": ["Xe sắt", "xe"], "lieu": ["Lang Liêu", "lieu"],
@@ -581,8 +583,10 @@ const LOOK := {"ba": ["Bà Lả", "ba"], "chim": ["Mỏ Vàng", "chim"], "suoi":
 	"daivu": ["Đại Vũ", "daivu"], "hinhthien": ["Hình Thiên", "hinhthien"], "congc": ["Cộng Công", "congc"],
 	"nguulang": ["Ngưu Lang", "nguulang"], "manhkh": ["Mạnh Khương Nữ", "manhkh"], "moclan": ["Mộc Lan", "moclan"], "banha": ["Bá Nha", "banha"], "truongchi": ["Trương Chi", "truongchi"], "bachxa": ["Bạch Tố Trinh", "bachxa"],
 	"chucanh": ["Chúc Anh Đài", "chucanh"], "thap": ["Tháp Lôi Phong", ""],
-	"thien": ["Nhiếp Tiểu Thiến", "thien"], "chungquy": ["Chung Quỳ", "chungquy"], "vuongthat": ["Vương Thất", "vuongthat"], "vuongsinh": ["Vương Sinh", "vuongsinh"], "thanhdanh": ["Thành Danh", "thanhdanh"], "duoinien": ["Người Đuổi Niên", "duoinien"], "hoabi": ["Người Đẹp", "hoabi"]}
-const TOI := {"dam": 12, "dao": 13, "loa": 14, "doi": 16, "xom": 17, "goc": 19, "hang": 21, "duong": 23, "songto": 24, "dongco": 25, "coso": 27, "muong": 27, "sapden": 28, "aobaom": 29, "chudong": 30, "congmay": 32, "dongnang": 33, "bienbac": 34, "batchu": 35, "benngan": 37, "chanthanh": 38, "bentrang": 39, "tayho": 40, "chuadem": 42, "truongthi": 43, "nuilao": 44, "trangvuong": 45}      # buoc cot truyen mo tung dat
+	"thien": ["Nhiếp Tiểu Thiến", "thien"], "chungquy": ["Chung Quỳ", "chungquy"], "vuongthat": ["Vương Thất", "vuongthat"], "vuongsinh": ["Vương Sinh", "vuongsinh"], "thanhdanh": ["Thành Danh", "thanhdanh"], "duoinien": ["Người Đuổi Niên", "duoinien"], "hoabi": ["Người Đẹp", "hoabi"],
+	"mato": ["Ma Tổ", "mato"], "natra": ["Na Tra", "natra"], "ngokhong": ["Tôn Ngộ Không", "ngokhong"], "vuongmau": ["Tây Vương Mẫu", "vuongmau"], "dongtan": ["Lã Động Tân", "dongtan"],
+	"khuongtn": ["Khương Tử Nha", "khuongtn"], "tramhuong": ["Trầm Hương", "tramhuong"], "thietquai": ["Lý Thiết Quải", "thietquai"], "xac": ["Xác người ăn mày", "xacmay"], "laodo": ["Lão Dở", "laodo"]}
+const TOI := {"dam": 12, "dao": 13, "loa": 14, "doi": 16, "xom": 17, "goc": 19, "hang": 21, "duong": 23, "songto": 24, "dongco": 25, "coso": 27, "muong": 27, "sapden": 28, "aobaom": 29, "chudong": 30, "congmay": 32, "dongnang": 33, "bienbac": 34, "batchu": 35, "benngan": 37, "chanthanh": 38, "bentrang": 39, "tayho": 40, "chuadem": 42, "truongthi": 43, "nuilao": 44, "trangvuong": 45, "benden": 47, "damsen": 48, "nuida": 49, "vuondao": 50, "dinhvo": 52}      # buoc cot truyen mo tung dat
 const COT := [Vector2(395, 335), Vector2(605, 335), Vector2(415, 432), Vector2(585, 432)]
 var broken: Array = []          # cot da do trong tran Bach Ke Tinh
 
@@ -609,6 +613,7 @@ func _show(k: String, s: int) -> bool:
 		"congc": return s == 36
 		"thap": return s == 41
 		"hoabi": return s == 46
+		"xac": return not st["met"].has("Lý Thiết Quải")
 	return true
 
 func _cols() -> void:
@@ -726,6 +731,11 @@ func draw_prop(c: CanvasItem, q: Array) -> void:
 		n = "guongsang"
 	if n in ["trudat", "guongup", "dongcui", "bepnui"] and arena.fighting and arena.v8.co():      # dang lam viec thi viec tu ve
 		return
+	if n == "chotda":
+		if arena.fighting and arena.v10.co():
+			return
+		if st["met"].has("Trầm Hương"):
+			n = "chotvo"
 	if canh.cay(c, n, Vector2(q[1], q[2]), Color(1, 1, 1, 0.45 if hide else 1.0)):
 		return
 	art.draw(c, n, Vector2(q[1], q[2]), 0, 0, false, false, 1.0, Color(1, 1, 1, 0.45 if hide else 1.0))
@@ -764,7 +774,9 @@ func _exits() -> void:
 				"benngan": "Núi còn đang rung mà bỏ đi thì ai đỡ. Xong chuyện cột trời đã.", "chanthanh": "Hai đứa bé ngồi trong quang vẫn ngóng sang sông. Giúp nhà họ gặp nhau đã.",
 				"bentrang": "Chị ấy ôm áo rét đi một mình dưới chân thành. Đi cùng chị một đoạn đã.", "tayho": "Ông lão ngồi trước năm phiến đá, tay giơ lên rồi lại thôi. Ngồi nghe ông ấy đã.",
 				"chuadem": "Lối ấy đi trong đêm, chưa biết có gì. Chuyện bên hồ xong đã.", "truongthi": "Chị cầm đèn còn đứng đợi trước chùa. Bỏ đi thì chị ấy lại đợi tiếp.",
-				"nuilao": "Trong trường thi còn quỷ trà trộn. Để ông râu xồm khám một mình thì oan người ta mất.", "trangvuong": "Anh gánh củi mới được hai chuyến. Gánh cho xong với anh ấy đã."}[x["to"]]
+				"nuilao": "Trong trường thi còn quỷ trà trộn. Để ông râu xồm khám một mình thì oan người ta mất.", "trangvuong": "Anh gánh củi mới được hai chuyến. Gánh cho xong với anh ấy đã.",
+				"benden": "Trong sân còn có kẻ mang mặt bà. Quay lưng đi lúc này sao được.", "damsen": "Ngoài khơi còn thuyền chưa về. Đèn đang cần người cầm.", "nuida": "Cậu bé kia còn chưa có chân mà đi. Đóng cho xong cái thân đã.",
+				"vuondao": "Hứa nghe con khỉ kể hết rồi. Bỏ giữa chừng thì nó lại bị đè thêm năm trăm năm.", "dinhvo": "Còn thiếu một mảnh. Về tay không thì bà lại bảo: thôi, đi ngủ."}[x["to"]]
 		if no != "":
 			tu.dung()
 			arena.hero["pos"] = Vector2(x["back"][0], x["back"][1])
@@ -867,7 +879,13 @@ func _update_goal() -> void:
 		44: g = "Tới Núi Lao, phía đông Trường Thi" if room != "nuilao" else "Gặp anh gánh củi dưới chân dốc"
 		45: g = "Sang Trang Họ Vương, phía đông Núi Lao" if room != "trangvuong" else "Gặp chàng thư sinh trước nhà"
 		46: g = "Ra sân đá nhà họ Vương, gặp người đẹp" if room == "trangvuong" else "Về Trang Họ Vương, có kẻ đang vẽ mặt"
-		47: g = "Xong chương 8. Còn bạn chưa rủ: %d" % left_side().size()
+		47: g = "Theo lối phía đông Trang Họ Vương, tới Bến Đèn" if room != "benden" else "Gặp cô gái cầm đèn bên bãi cát"
+		48: g = "Sang Đầm Sen, phía đông Bến Đèn" if room != "damsen" else "Nói chuyện với cậu bé trong suốt giữa đầm"
+		49: g = "Tới Ngũ Hành Sơn, phía đông Đầm Sen" if room != "nuida" else "Gặp con khỉ bị đè dưới núi"
+		50: g = "Sang Vườn Đào, phía đông Ngũ Hành Sơn" if room != "vuondao" else "Gặp bà áo vàng ngồi bên bàn đá"
+		51: g = "Vào quán lá ở Vườn Đào, hỏi ông nấu kê"
+		52: g = "Về Đỉnh Mù, theo lối phía đông Vườn Đào" if room != "dinhvo" else "Tới bên bếp lửa"
+		53: g = "Đã kết truyện. Đã kể %d chuyện, còn bạn chưa rủ: %d" % [t9.dem_chuyen(), left_side().size()]
 	if training:
 		g = "Phòng tập: đánh hết các đợt"
 	if pl.bat() and pl.BOSS.has(int(st["stage"])):
@@ -1020,10 +1038,16 @@ func _wanted(id: String) -> bool:
 		44: return id == "vuongthat"
 		45: return id == "vuongsinh"
 		46: return id == "hoabi"
+		47: return id == "mato"
+		48: return id == "natra"
+		49: return id == "ngokhong"
+		50: return id == "vuongmau"
+		51: return id == "dongtan"
+		52: return id == "laodo"
 	return false
 
 func left_side() -> Array:
-	return (["lieu", "chu", "tan", "su", "ly"] + (["khoai", "vong", "cuoi"] if st["stage"] >= 23 else []) + (["nuong", "mye"] if st["stage"] >= 27 else []) + (["ailac", "tho", "dnoi"] if st["stage"] >= 32 else []) + (["banco", "haunghe", "hinhthien"] if st["stage"] >= 37 else []) + (["moclan", "truongchi", "chucanh"] if st["stage"] >= 42 else []) + (["thanhdanh", "duoinien"] if st["stage"] >= 47 else [])).filter(func(k: String) -> bool: return not st["party"].has(k) and not st["call"].has(k))
+	return (["lieu", "chu", "tan", "su", "ly"] + (["khoai", "vong", "cuoi"] if st["stage"] >= 23 else []) + (["nuong", "mye"] if st["stage"] >= 27 else []) + (["ailac", "tho", "dnoi"] if st["stage"] >= 32 else []) + (["banco", "haunghe", "hinhthien"] if st["stage"] >= 37 else []) + (["moclan", "truongchi", "chucanh"] if st["stage"] >= 42 else []) + (["thanhdanh", "duoinien"] if st["stage"] >= 47 else []) + (["khuongtn", "tramhuong", "thietquai"] if st["stage"] >= 53 else [])).filter(func(k: String) -> bool: return not st["party"].has(k) and not st["call"].has(k))
 
 func _draw() -> void:
 	if room == "":
@@ -1086,9 +1110,15 @@ func _talk(id: String) -> void:
 	if id.begins_with("ai_"):
 		await nang.vao_ai(id.substr(3))
 		return
+	if id in t9.NGUOI:
+		await t9.chay(id)
+		return
 	match id:
+		"xac": await noi("", "Người ăn mày nằm co như đang ngủ. Tay vẫn ôm cái bát mẻ.")
 		"ba":
-			if s == 0:
+			if room == "dinhvo":
+				await noi("BÀ LẢ", "Ngồi xuống đi. Bà không đi đâu cả." if s < 53 else "Đói chưa? Cơm lam đấy. Ăn rồi kể bà nghe hôm nay đi tới đâu.")
+			elif s == 0:
 				await noi("BÀ LẢ", "Ngày xưa trời thấp, giã gạo chày chạm mây. Thế rồi có một ông…", "Ngày xưa trời thấp, giã gạo chày chạm mây… Thôi, đi ngủ.")
 				await say("KHÔI", "Rồi sao nữa bà?")
 				await say("BÀ LẢ", "Rồi đi ngủ.")
@@ -2222,7 +2252,7 @@ func _hoa_bi() -> void:
 	_stage(47)
 	enter(room, arena.hero["pos"])
 	var n := left_side().filter(func(k: String) -> bool: return k in ["thanhdanh", "duoinien"]).size()
-	await noi("", "HẾT CHƯƠNG 8. Trong gùi đã có tám mảnh trời và hòn Đá Mồi." + (" Còn %d người chưa đi cùng: tìm trong bãi cỏ phía nam Trường Thi và giữa xóm nhỏ ở Núi Lao." % n if n > 0 else "") + " Chương 9 đang làm.")
+	await noi("", "HẾT CHƯƠNG 8. Trong gùi đã có tám mảnh trời và hòn Đá Mồi." + (" Còn %d người chưa đi cùng: tìm trong bãi cỏ phía nam Trường Thi và giữa xóm nhỏ ở Núi Lao." % n if n > 0 else "") + " Từ lối phía đông Trang Họ Vương có gió mặn thổi vào, mùi biển.")
 
 func _con_de() -> void:
 	await say("", "Một ông gầy gò bò trong cỏ, tai áp sát đất. Bên hông treo cái ống tre khoét lỗ.")
@@ -2821,7 +2851,7 @@ func fight(waves: Array, job := {}) -> bool:
 			rot.ket(true, [{"loai": "do", "id": "riu4", "n": 1}])
 		elif waves.any(func(w: Array) -> bool: return w.has("ke")):
 			rot.ket(true, [{"loai": "do", "id": "to4", "n": 1}])
-		elif waves.any(func(w: Array) -> bool: return w.has("chan") or w.has("cocyem") or w.has("chudong") or w.has("congcong") or w.has("loiphong") or w.has("hoabi")):
+		elif waves.any(func(w: Array) -> bool: return w.has("chan") or w.has("cocyem") or w.has("chudong") or w.has("congcong") or w.has("loiphong") or w.has("hoabi") or w.has("laodo")):
 			rot.ket(true, [{"loai": "do", "kieu": "boss"}])
 		elif waves.any(func(w: Array) -> bool: return w.has("dbang")):
 			rot.ket(true, [{"loai": "do", "id": "nieu4", "n": 1}])
@@ -2902,7 +2932,9 @@ const HOI := {
 	"loiphong": {"ai": "PHÁP HẢI", "cu": "(đặt cây trượng xuống) ", "hoi": "Tháp đổ rồi. Rồi sao nữa?", "dung": "Rồi người trong tháp được về nhà, đúng như lời thầy đã hứa.", "sai": ["Rồi thầy xây cái khác, cao hơn.", "Rồi cháu quên hết chuyện hôm nay."],
 		"khong": "Không. Bần tăng chưa từng hứa như thế.", "xong": "…Phải. Bần tăng đã hứa: tháp đổ thì người được ra. Lời ấy nay vẫn còn.", "nhac": "Tháp đổ thì được ra! Thầy hứa rồi! Thầy hứa rồi!"},
 	"hoabi": {"ai": "HỌA BÌ", "cu": "(mặt bà Lả nứt làm đôi) ", "hoi": "Vẽ mãi, đẹp mãi, mà vẫn không ai ở lại. Rồi sao nữa?", "dung": "Rồi ngươi thôi vẽ mặt người khác, cho người ta xem mặt mình.", "sai": ["Rồi ngươi vẽ lại, đẹp hơn lần trước.", "Rồi ngươi lấy luôn mặt của cháu."],
-		"khong": "Không! Ta vẽ thế rồi. Lần nào họ cũng chạy!", "xong": "…Mặt ta đây. Chưa có gì cả. Sao cậu không chạy?", "nhac": "Thôi vẽ đi! Cho xem mặt mình! Mặt mình!"}}
+		"khong": "Không! Ta vẽ thế rồi. Lần nào họ cũng chạy!", "xong": "…Mặt ta đây. Chưa có gì cả. Sao cậu không chạy?", "nhac": "Thôi vẽ đi! Cho xem mặt mình! Mặt mình!"},
+	"laodo": {"ai": "LÃO DỞ", "cu": "(bé bằng đứa trẻ, ôm chặt quyển sách) ", "hoi": "Ta là chỗ người ta dừng lại. Hết chuyện rồi thì ta đi đâu? Rồi sao nữa?", "dung": "Rồi ông ngồi lại bên bếp. Ai nghe mệt thì nghỉ ở chỗ ông, mai kể tiếp.", "sai": ["Rồi ông biến mất, chẳng ai cần tới ông nữa.", "Rồi thôi. Chuyện dừng ở đây mãi mãi."],
+		"khong": "Không… Thế thì ta không gấp sách lại đâu!", "xong": "…Mai kể tiếp. Hóa ra câu ấy là một lời hẹn.", "nhac": "Mai kể tiếp! Mai kể tiếp! Ngồi bên bếp! Bên bếp!"}}
 
 # boss het mau thi hoi mot cau; tra loi dung cau ket moi thang
 func _ask_boss(f: Dictionary) -> void:
@@ -2937,7 +2969,8 @@ const RUONG := {"nuiruong1": 2, "rungruong1": 2, "rungruong2": 2, "dongruong1": 
 	"muongruong1": 3, "muongruong2": 3, "sapdenruong1": 4, "sapdenruong2": 3, "aobaomruong1": 3, "aobaomruong2": 3, "chudongruong1": 4, "chudongruong2": 3,
 	"congmayruong1": 3, "congmayruong2": 3, "dongnangruong1": 3, "dongnangruong2": 4, "bienbacruong1": 3, "bienbacruong2": 3, "batchuruong1": 4, "batchuruong2": 3,
 	"bennganruong1": 3, "bennganruong2": 3, "chanthanhruong1": 3, "chanthanhruong2": 4, "bentrangruong1": 3, "bentrangruong2": 3, "tayhoruong1": 4, "tayhoruong2": 3,
-	"chuademruong1": 3, "chuademruong2": 4, "truongthiruong1": 4, "truongthiruong2": 3, "nuilaoruong1": 3, "nuilaoruong2": 4, "trangvuongruong1": 4, "trangvuongruong2": 4}
+	"chuademruong1": 3, "chuademruong2": 4, "truongthiruong1": 4, "truongthiruong2": 3, "nuilaoruong1": 3, "nuilaoruong2": 4, "trangvuongruong1": 4, "trangvuongruong2": 4,
+	"bendenruong1": 3, "bendenruong2": 3, "damsenruong1": 3, "damsenruong2": 4, "nuidaruong1": 4, "nuidaruong2": 3, "vuondaoruong1": 4, "vuondaoruong2": 3, "dinhvoruong1": 4, "dinhvoruong2": 4}
 
 func _chest(id: String) -> void:
 	var k := room + id
@@ -3246,7 +3279,10 @@ func _open_book() -> void:
 	show.call(0)
 
 # ---------- ban do the gioi, cai dat ----------
-const NODES := {"nui": Vector2(60, 93), "rung": Vector2(140, 93), "dong": Vector2(205, 120), "troi": Vector2(240, 93), "lang": Vector2(300, 120), "dam": Vector2(395, 147), "dao": Vector2(320, 174), "loa": Vector2(395, 120), "doi": Vector2(215, 147), "xom": Vector2(225, 174), "goc": Vector2(145, 174), "hang": Vector2(56, 174), "duong": Vector2(155, 66), "songto": Vector2(215, 39), "dongco": Vector2(118, 39), "coso": Vector2(200, 12), "muong": Vector2(120, 12), "sapden": Vector2(47, 12), "aobaom": Vector2(40, 39), "chudong": Vector2(48, 66), "congmay": Vector2(290, 12), "dongnang": Vector2(384, 12), "bienbac": Vector2(384, 39), "batchu": Vector2(292, 39), "benngan": Vector2(264, 66), "chanthanh": Vector2(377, 66), "bentrang": Vector2(390, 93), "tayho": Vector2(315, 93), "chuadem": Vector2(140, 120), "truongthi": Vector2(56, 120), "nuilao": Vector2(56, 147), "trangvuong": Vector2(140, 147)}
+const NODES := {"nui": Vector2(60, 93), "rung": Vector2(140, 93), "dong": Vector2(205, 120), "troi": Vector2(240, 93), "lang": Vector2(300, 120), "dam": Vector2(395, 147), "dao": Vector2(320, 174), "loa": Vector2(395, 120), "doi": Vector2(215, 147), "xom": Vector2(225, 174), "goc": Vector2(145, 174), "hang": Vector2(56, 174), "duong": Vector2(155, 66), "songto": Vector2(215, 39), "dongco": Vector2(118, 39), "coso": Vector2(200, 12), "muong": Vector2(120, 12), "sapden": Vector2(47, 12), "aobaom": Vector2(40, 39), "chudong": Vector2(48, 66), "congmay": Vector2(290, 12), "dongnang": Vector2(384, 12), "bienbac": Vector2(384, 39), "batchu": Vector2(292, 39), "benngan": Vector2(264, 66), "chanthanh": Vector2(377, 66), "bentrang": Vector2(390, 93), "tayho": Vector2(315, 93), "chuadem": Vector2(140, 120), "truongthi": Vector2(56, 120), "nuilao": Vector2(56, 147), "trangvuong": Vector2(140, 147),
+	"benden": Vector2(70, 140), "damsen": Vector2(160, 100), "nuida": Vector2(250, 140), "vuondao": Vector2(340, 100), "dinhvo": Vector2(340, 36)}
+const TIEN := ["benden", "damsen", "nuida", "vuondao", "dinhvo"]      # nam tren to ban do thu hai
+var to_bd := -1                  # to ban do dang xem; -1 = tu chon theo cho dung va cho can toi
 
 func _window() -> VBoxContainer:
 	var p := PanelContainer.new()
@@ -3268,6 +3304,14 @@ func _open_map() -> void:
 		return
 	var v := _window()
 	var giua: Array = []
+	var dich: Array = nang.dich(nang.dan if nang.dan != "" else "chinh")
+	var to_hai: bool = to_bd == 1 or to_bd < 0 and (room in TIEN or not dich.is_empty() and dich[0] in TIEN)
+	if st["stage"] >= 47:
+		giua.append(_button("◀ Miền Đất" if to_hai else "Miền Tiên ▶", func() -> void:
+			_close_overlay()
+			to_bd = 0 if to_hai else 1
+			_open_map()
+			to_bd = -1))
 	if arena.v9.duoc_mo():
 		giua.append(_button("Cổng Săn Thần", func() -> void:
 			_close_overlay()
@@ -3283,11 +3327,12 @@ func _open_map() -> void:
 		v.add_child(_label(troi.TIET[troi.id()]["luat"], 8, Color("#d8e8ff")))
 	v.add_child(_label("Bấm vào nơi đã tới để đi nhanh hoặc tự chạy tới. Ô đỏ có ▶ là nơi nhiệm vụ đang cần tới.", 9))
 	var pic := TextureRect.new()
-	pic.texture = art.spr["thegioi"]["tex"]
+	pic.texture = art.spr["thegioi2" if to_hai else "thegioi"]["tex"]
 	pic.stretch_mode = TextureRect.STRETCH_KEEP
 	v.add_child(pic)
-	var dich: Array = nang.dich(nang.dan if nang.dan != "" else "chinh")
 	for k in NODES:
+		if (k in TIEN) != to_hai and not (to_hai and k == "trangvuong"):
+			continue
 		var to: String = k
 		var known: bool = st["seen"].has(k)
 		var can: bool = not dich.is_empty() and dich[0] == k
@@ -3300,7 +3345,7 @@ func _open_map() -> void:
 		if can:
 			for o in ["normal", "hover", "disabled"]:
 				b.add_theme_stylebox_override(o, gdn.khung("gd_nut_do"))
-		b.position = NODES[k] - Vector2(b.get_combined_minimum_size().x / 2.0, 10)
+		b.position = (Vector2(70, 40) if to_hai and k == "trangvuong" else NODES[k]) - Vector2(b.get_combined_minimum_size().x / 2.0, 10)
 
 func _rest() -> void:
 	busy = true
@@ -3395,7 +3440,7 @@ func _roi_tran(kieu: String) -> void:
 func _new_state() -> Dictionary:
 	nang.dan = ""
 	nang.drops.clear()
-	return nang.fresh().merged({"nv": nv.cho_moi, "che": che_moi, "san": [], "san_xong": 0, "bimat": [], "stage": 0, "party": [], "call": [], "met": [], "seen": [], "vo": [], "mon": "", "items": {"riu1": 1, "ao1": 1, "com1": 1}, "wear": DO.DAU.duplicate(), "xui": 0, "ruong": [], "com": [], "nghe": [], "cau": 0, "dake": [], "gio": 7.0, "ngay": 1, "tiet": "quang", "tiet_t": 60.0, "biet": [], "room": "nui", "x": 300.0, "y": 250.0})
+	return nang.fresh().merged({"nv": nv.cho_moi, "che": che_moi, "san": [], "san_xong": 0, "bimat": [], "stage": 0, "party": [], "call": [], "met": [], "seen": [], "vo": [], "mon": "", "items": {"riu1": 1, "ao1": 1, "com1": 1}, "wear": DO.DAU.duplicate(), "xui": 0, "ruong": [], "com": [], "nghe": [], "ket": [], "cau": 0, "dake": [], "gio": 7.0, "ngay": 1, "tiet": "quang", "tiet_t": 60.0, "biet": [], "room": "nui", "x": 300.0, "y": 250.0})
 
 func _chot(x := Vector2.INF) -> void:
 	st["room"] = room
@@ -3490,7 +3535,7 @@ func _load() -> bool:
 			st["items"].erase(id)
 	# file luu truoc khi co bac vo: bu bi kip theo doan duong da di
 	if not d.has("trang") and st["mon"] != "":
-		st["trang"][st["mon"]] = mini(st["stage"], 47)
+		st["trang"][st["mon"]] = mini(st["stage"], 53)
 	for id in st["kham"].keys():
 		if not st["items"].has(id):
 			st["kham"].erase(id)
@@ -3712,8 +3757,8 @@ func _bot() -> void:
 			if y.get("danh", false):
 				a.want_atk = 0.1
 			return
-	if kind in a.v8.VIEC:
-		var y: Dictionary = a.v8.y_dinh()
+	if kind in a.v8.VIEC or kind in a.v10.VIEC:
+		var y: Dictionary = a.v8.y_dinh() if kind in a.v8.VIEC else a.v10.y_dinh()
 		if not y.is_empty():
 			var toi: Vector2 = y["toi"]
 			a.move = _loi(toi) if toi.distance_to(hp) > 5.0 else Vector2.ZERO
@@ -4582,7 +4627,7 @@ func _ch3_test() -> void:
 	for i in rs.size():
 		for j in i:
 			clash = clash or rs[i].intersects(rs[j])
-	_check(rs.size() == 32 and not clash, "32 vung tren ban do, ten khong de nhau")
+	_check(rs.size() == 32 and not clash, "32 vung tren to ban do dau, ten khong de nhau")
 	await _shot("bando12")
 	_close_overlay()
 
@@ -4776,7 +4821,7 @@ func _ch4_test() -> void:
 			st["call"].append(id)
 		st["met"].append(arena.FRIENDS[id]["name"])
 	enter("coso", Vector2(300, 262))
-	_check(left_side().is_empty() and arena.FRIENDS.size() == 55, "du %d ban" % arena.FRIENDS.size())
+	_check(left_side().is_empty() and arena.FRIENDS.size() == 62, "du %d ban" % arena.FRIENDS.size())
 	var names: Array = roster.map(func(r: Dictionary) -> String: return r["nhanvat"])
 	for id in ["hanh", "tolich", "thandc", "phuc", "nuong", "mye"]:
 		if not names.has(arena.FRIENDS[id]["name"]):
@@ -4798,7 +4843,7 @@ func _ch4_test() -> void:
 	for i in rs.size():
 		for j in i:
 			clash = clash or rs[i].intersects(rs[j])
-	_check(rs.size() == 32 and not clash, "32 vung tren ban do, ten khong de nhau")
+	_check(rs.size() == 32 and not clash, "32 vung tren to ban do dau, ten khong de nhau")
 	await _shot("bando16")
 	_close_overlay()
 
@@ -4844,11 +4889,11 @@ func _pl_test() -> void:
 		var p: Vector2 = pl.cho_bimat(r)
 		enter(r, p)
 		_check(not blocked(p) and _near().get("id", "") in (["bimat"] if st["stage"] >= pl.BIMAT[r][0] else ["", "bimat"]), "bi mat %s o %s dung toi duoc" % [r, p.round()])
-	st["stage"] = 47
+	st["stage"] = 53
 	for r in pl.BIMAT:
 		enter(r, pl.cho_bimat(r))
 		await _talk(_near().get("id", ""))
-	_check(st["bimat"].size() == 32 and st["items"].keys().filter(func(k: String) -> bool: return DO.all[k]["cap"] == 4).size() >= 5, "nhat du 32 bi mat, duoc 5 mon Than")
+	_check(st["bimat"].size() == 37 and st["items"].keys().filter(func(k: String) -> bool: return DO.all[k]["cap"] == 4).size() >= 5, "nhat du 37 bi mat, duoc 5 mon Than")
 	# bong thoai
 	st["stage"] = 27
 	enter("muong", spot_of("muong", "thuta") + Vector2(20, 10))
@@ -5454,11 +5499,11 @@ func _ke_test() -> void:
 	# boss: tra loi sai hai lan roi dung
 	st["wear"]["vu"] = "riu1"
 	for kind in HOI:
-		enter({"han": "troi", "congcong": "batchu", "loiphong": "tayho", "hoabi": "trangvuong"}.get(kind, "loa"), {"han": Vector2(320, 230), "congcong": Vector2(780, 410), "loiphong": Vector2(940, 440), "hoabi": Vector2(820, 470)}.get(kind, MID))
+		enter({"han": "troi", "congcong": "batchu", "loiphong": "tayho", "hoabi": "trangvuong", "laodo": "dinhvo"}.get(kind, "loa"), {"han": Vector2(320, 230), "congcong": Vector2(780, 410), "loiphong": Vector2(940, 440), "hoabi": Vector2(820, 470), "laodo": Vector2(440, 400)}.get(kind, MID))
 		var got := []
 		busy = true
 		auto_picks = [1, 2, 0]
-		var go := func() -> void: got.append(await fight([[kind]], {"pos": MID} if kind in ["cocyem", "chudong"] else ({"congcong": CONG, "loiphong": THAP, "hoabi": HOA}.get(kind, {}))))
+		var go := func() -> void: got.append(await fight([[kind]], {"pos": MID} if kind in ["cocyem", "chudong"] else ({"congcong": CONG, "loiphong": THAP, "hoabi": HOA, "laodo": t9.LAO}.get(kind, {}))))
 		go.call()
 		if kind == "cocyem":
 			for i in 6:
@@ -6005,6 +6050,10 @@ func _autotest() -> void:
 		return
 	if part in ["thoat", "lop"]:
 		await load("res://thu8.gd").new().chay(self, part)
+		return
+	if part.begins_with("ch9"):
+		await load("res://thu_ch9.gd").new().chay(self, part)
+		_finish()
 		return
 	if part.begins_with("ch8"):
 		await load("res://thu_ch8.gd").new().chay(self, part)

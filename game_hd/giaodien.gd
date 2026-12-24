@@ -171,7 +171,7 @@ func chan_dung(ten: String) -> String:
 		for k in game.LOOK:
 			if game.LOOK[k][1] != "":
 				hinh_ten[String(game.LOOK[k][0]).to_upper()] = game.LOOK[k][1]
-		hinh_ten.merge({"BÀ OM": "om", "BÀ HÀNG NƯỚC": "bahang", "PHÁP HẢI": "phaphai", "HỌA BÌ": "hoabi", "LÃO DỞ": "lado", "“BÀ LẢ”": "ba", "GIÓNG": "me"}, true)
+		hinh_ten.merge({"BÀ OM": "om", "BÀ HÀNG NƯỚC": "bahang", "PHÁP HẢI": "phaphai", "HỌA BÌ": "hoabi", "LÃO DỞ": "laodo", "THẠCH SANH": "sanh", "MẸ CÔ GÁI": "me", "MẸ TRẦM HƯƠNG": "me", "“BÀ LẢ”": "ba", "GIÓNG": "me"}, true)
 	for t in game.things:
 		if String(t["name"]).to_upper() == ten and t["look"] != "" and game.art.spr.has(t["look"]):
 			return t["look"]

@@ -189,6 +189,12 @@ func target() -> Array:      # [vung, vat]
 		44: return ["nuilao", "vuongthat"] if has("thanhdanh") else ["truongthi", "thanhdanh"]
 		45: return ["trangvuong", "vuongsinh"] if has("duoinien") else ["nuilao", "duoinien"]
 		46: return ["trangvuong", "hoabi"]
+		47: return ["benden", "mato"]
+		48: return ["damsen", "natra"]
+		49: return ["nuida", "ngokhong"] if has("khuongtn") else ["damsen", "khuongtn"]
+		50: return ["vuondao", "vuongmau"] if has("tramhuong") else ["nuida", "tramhuong"]
+		51: return ["vuondao", "dongtan"] if has("thietquai") else ["vuondao", "thietquai"]
+		52: return ["dinhvo", "laodo"]
 	return []
 
 const GOOD := ["Gõ nhịp", "Bắn hết thì lúa sống bằng gì", "Được mưa", "Cóc đi đầu", "Vì suối cạn", "Đi cùng, không", "Cùng gói bánh", "Người em, rồi người anh", "Rồi có con cóc", "Rồi có người ngồi", "Thấy. Nhưng", "Khắc nhập", "Không thôi được", "Rồi có hai người", "Rồi ngươi thả", "Không phải của cháu", "Rồi nước tù", "(ngồi xuống", "(im lặng", "Tùng, tùng, cắc", "Vậy cháu đi cùng", "Cháu giữ.", "Rồi đồng của cây", "Đánh thức", "Rồi người trong tháp", "Cháu thấy có người", "Để cháu gom tiếng hát", "Để cháu đưa thư", "Cháu ở núi, vàng", "Cháu gánh với anh", "Bà cháu chưa bao giờ", "Rồi ngươi thôi vẽ", "Được biết.", "Để cháu bắt thật nhẹ", "Vậy ông cháu mình"]
@@ -583,8 +589,8 @@ func fight(_dt: float) -> void:
 			if y.get("danh", false): tap(KEY_J)
 			else: key(KEY_J, false)
 			return
-	if kind in a.v8.VIEC:
-		var y: Dictionary = a.v8.y_dinh()
+	if kind in a.v8.VIEC or kind in a.v10.VIEC:
+		var y: Dictionary = a.v8.y_dinh() if kind in a.v8.VIEC else a.v10.y_dinh()
 		if not y.is_empty():
 			var w: Vector2 = Vector2(y["toi"]) - me
 			go(Vector2.ZERO if w.length() < 6.0 else (route(y["toi"]) if w.length() > 14.0 else w))

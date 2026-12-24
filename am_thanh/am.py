@@ -136,6 +136,8 @@ S["b_loiphong"] = vang(mix((chuong(98, 2.2), 0, 1), (chuong(98, 1.8), .8, .7), (
 S["d_loiphong"] = chuong(156, .7)
 S["b_hoabi"] = vang(mix((nhi(.7, 440, 660), 0, .5), (nhi(.8, 660, 415), .6, .5), (cuoi(.17, 760, 6), .35, .7), (boom(.7, 42), 0, .5)), 1.2, .6)
 S["d_hoabi"] = vang(mix((cuoi(.1, 860, 3), 0, .7), (ran(.35), 0, .35)), .5, .4)
+S["b_laodo"] = vang(mix((cuoi(.24, 175, 5), .1, .9), (trong(58), 0, .8), (hump(bp(nz(1.3), 900, 4200), .5), .2, .45), (boom(.9, 40), .5, .7)), 1.3, .55)   # tieng cuoi va tieng lat trang giay
+S["d_laodo"] = vang(mix((hump(bp(nz(.3), 1200, 6000), .3), 0, .9), (cuoi(.12, 190, 2), .06, .5)), .5, .35)
 S["b_quy"] = vang(mix((chuong(130, 1.6), 0, .9), (boom(1.0, 40), 0, .9), (sao([N(12), N(7), N(3), N(0)], .3, .16), .1, .4)), 1.0, .4)
 S["b_xong"] = vang(mix(*[(hump(sw(1.7, N(i), N(i), "tri", vib=.006), .4), .05 * k, .4) for k, i in enumerate((0, 7, 12, 16, 19))], (sao([N(24), N(28), N(31), N(36)], .3, .16, "sin"), .5, .5)), 1.2, .5)
 # ---- do roi ra dat: 1 thuong, 2 tot, 3 quy, 4 than; nhat da, nhat vat lieu

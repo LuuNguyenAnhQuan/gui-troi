@@ -9,7 +9,8 @@ const KHI := {"nui": ["la", Color("#b8f07a")], "rung": ["la", Color("#9fd86a")],
 	"dao": ["giot", Color("#bfeaff")], "loa": ["bui", Color("#e8d0a0")], "doi": ["la", Color("#e0b04a")], "xom": ["lua", Color("#ffb03a")], "goc": ["la", Color("#ffe14d")], "hang": ["bui", Color("#b8a8d8")],
 	"dongco": ["sao", Color("#ffd86a")], "muong": ["lua", Color("#ffb03a")], "sapden": ["bui", Color("#8a7a9a")], "chudong": ["la", Color("#e0803a")], "congmay": ["sao", Color("#ffffff")], "dongnang": ["lua", Color("#ffcf5a")],
 	"bienbac": ["giot", Color("#bfeaff")], "batchu": ["da", Color("#c8a070")], "benngan": ["sao", Color("#cfe0ff")], "chanthanh": ["bui", Color("#e0d8c8")], "bentrang": ["sao", Color("#fff2c8")], "tayho": ["la", Color("#ffb8d0")],
-	"chuadem": ["lua", Color("#7fe8d8")], "truongthi": ["bui", Color("#d8d0b0")], "nuilao": ["la", Color("#b8e08a")], "trangvuong": ["la", Color("#ff9ab0")]}
+	"chuadem": ["lua", Color("#7fe8d8")], "truongthi": ["bui", Color("#d8d0b0")], "nuilao": ["la", Color("#b8e08a")], "trangvuong": ["la", Color("#ff9ab0")],
+	"benden": ["giot", Color("#bfeaff")], "damsen": ["la", Color("#ffb8d0")], "nuida": ["bui", Color("#e8d0a0")], "vuondao": ["la", Color("#ff9ac0")], "dinhvo": ["sao", Color("#9ffce8")]}
 
 var game
 var hu
@@ -380,6 +381,42 @@ func het_chuong(e: Dictionary, k: float) -> void:    # du so manh troi quay quan
 			hat(self, "sao", o + Vector2.from_angle(TAU * i / 12.0) * 36.0 * sqrt(t) + Vector2(0, 14.0 * t * t), t * 4.0, 0.9, Color([Color("#ffd86a"), Color("#ff9a7a"), Color("#9fe8ff"), Color("#c58bff")][j], (1.0 - t) * al))
 	_chu(g + Vector2(0, 2), "HẾT CHƯƠNG %d" % int(e["so"]), 20, Color(1, 0.88, 0.55, al))
 	_chu(g + Vector2(0, 18), "Mảnh trời: %d/9" % int(e["so"]), 10, Color(0.75, 1, 0.92, al))
+
+# ba canh ket: tram ban tay do troi / hon da bay len lam sao / quay ve bep lua dau truyen
+func ket_truyen(e: Dictionary, k: float) -> void:
+	var al := clampf(k * 5.0, 0.0, 1.0) * clampf((1.0 - k) * 4.0, 0.0, 1.0)
+	var g := Vector2(240, 84)
+	draw_rect(Rect2(0, 0, 480, 270), Color(0.05, 0.04, 0.12, 0.62 * al))
+	match String(e["loai"]):
+		"tram":
+			var n: int = mini(int(e["so"]), 130)
+			for i in n:                     # moi chuyen da ke la mot dom sang, bay len xep thanh vom troi
+				var t := clampf(k * 3.2 - 1.2 * h(i), 0.0, 1.0)
+				var u := (i + 0.5) / n
+				var dich := Vector2(240.0 - 205.0 * cos(PI * u), 150.0 - (78.0 + 26.0 * (i % 3)) * sin(PI * u))
+				var q := Vector2(240.0 + 150.0 * (h(i, 2.0) - 0.5), 262.0).lerp(dich, t * t * (3.0 - 2.0 * t))
+				hat(self, "sao", q, tg + i, 0.9 + 0.3 * sin(tg * 4.0 + i), Color([Color("#ffd86a"), Color("#ff9a7a"), Color("#9fe8ff"), Color("#9fe08a"), Color("#e0b8ff")][i % 5], al))
+			_chu(Vector2(240, 128), "TRĂM NGƯỜI GIỮ TRỜI", 20, Color(1, 0.88, 0.55, al))
+			_chu(Vector2(240, 146), "%d chuyện đã kể tới nơi" % int(e["so"]), 10, Color(0.75, 1, 0.92, al))
+		"da":
+			var t := clampf(k * 1.9, 0.0, 1.0)
+			var q := Vector2(240, 232).lerp(g + Vector2(0, -34), t * t * (3.0 - 2.0 * t))
+			for i in 9:
+				var o := q + Vector2.from_angle(TAU * i / 9.0 + k * 5.0) * 34.0 * (1.0 - 0.75 * t)
+				draw_circle(o, 6.0, Color(0.6, 1, 0.88, 0.22 * al))
+				draw_circle(o, 2.6, Color(0.8, 1, 0.94, al))
+			draw_line(q, Vector2(240, 250), Color(1, 0.95, 0.7, 0.25 * al), 3.0)
+			for i in 8:
+				draw_line(q, q + Vector2.from_angle(TAU * i / 8.0 + k) * (16.0 + 5.0 * sin(tg * 5.0 + i)), Color(1, 0.96, 0.78, 0.8 * al), 1.6)
+			draw_circle(q, 7.0, Color(1, 0.98, 0.86, al))
+			_chu(Vector2(240, 128), "ĐÁ VÁ TRỜI", 20, Color(1, 0.88, 0.55, al))
+			_chu(Vector2(240, 146), "Đi rồi về", 10, Color(0.75, 1, 0.92, al))
+		_:
+			for i in 26:
+				var t := fposmod(h(i) + tg * 0.35, 1.0)
+				hat(self, "lua", Vector2(240.0 + (h(i, 2.0) - 0.5) * 44.0 * (1.0 - 0.6 * t), 108.0 - 62.0 * t), tg, 1.5 * (1.0 - t), Color(1, 0.72, 0.35, al * (1.0 - t)))
+			_chu(Vector2(240, 130), "CHUYỆN CÒN DỞ", 20, Color(0.86, 0.82, 1.0, al))
+			_chu(Vector2(240, 148), "Rồi sao nữa bà?", 10, Color(1, 0.9, 0.7, al))
 
 # man hinh dau: chin manh troi roi va than bay len (main ve, nam duoi cac nut)
 func ve_dau(c: CanvasItem) -> void:

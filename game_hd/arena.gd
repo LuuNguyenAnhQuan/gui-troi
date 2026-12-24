@@ -13,7 +13,7 @@ const DODGE_SAFE := 0.20
 
 # dmg/cd/range: danh theo; call: chieu khi duoc goi
 const MODES := ["Tấn công", "Bảo vệ", "Đi sát"]
-const BOSS := ["boss", "ke", "chan", "bang", "yem", "cay", "re", "cong", "thap", "hoabi", "sanb"]
+const BOSS := ["boss", "ke", "chan", "bang", "yem", "cay", "re", "cong", "thap", "hoabi", "laodo", "sanb"]
 const FRIENDS := {
 	"coc": {"name": "Cóc", "he": "Thủy", "col": Color("#6f9a3a"), "dmg": 7, "cd": 1.5, "range": 95.0, "call": "Nghiến Răng Gọi Mưa", "info": "mưa trúng mọi quái, dập lửa", "the": "Cóc Nhảy"},
 	"cua": {"name": "Cua", "he": "Thủy", "col": Color("#c8553d"), "dmg": 9, "cd": 1.4, "range": 24.0, "call": "Kẹp Chặt", "info": "giữ con khỏe nhất đứng im 3 giây", "the": "Càng Khóa Tay"},
@@ -74,7 +74,14 @@ const FRIENDS := {
 	"vuongthat": {"name": "Vương Thất", "he": "Kim", "col": Color("#8fb4c8"), "dmg": 14, "cd": 1.5, "range": 34.0, "call": "Xuyên Tường", "info": "5 giây đòn của Khôi mạnh hơn, xuyên mọi khiên", "the": "Bước Xuyên Tường"},
 	"vuongsinh": {"name": "Vương Sinh", "he": "Thổ", "col": Color("#5a7ab0"), "dmg": 12, "cd": 1.5, "range": 80.0, "call": "Lột Mặt Vẽ", "info": "vạch mặt quái ẩn, mọi quái chịu đau thêm 6 giây", "the": "Vẩy Mực"},
 	"thanhdanh": {"name": "Thành Danh", "he": "Mộc", "col": Color("#a8b86a"), "dmg": 10, "cd": 1.2, "range": 80.0, "call": "Dế Chiến", "info": "con dế nhảy đá sáu cái, trúng con nào con ấy khựng", "the": "Dế Đá Càng"},
-	"duoinien": {"name": "Người Đuổi Niên", "he": "Hỏa", "col": Color("#e8482e"), "dmg": 13, "cd": 1.6, "range": 60.0, "call": "Pháo Đỏ", "info": "pháo nổ quanh Khôi, hất văng mọi quái", "the": "Pháo Dưới Chân"}}
+	"duoinien": {"name": "Người Đuổi Niên", "he": "Hỏa", "col": Color("#e8482e"), "dmg": 13, "cd": 1.6, "range": 60.0, "call": "Pháo Đỏ", "info": "pháo nổ quanh Khôi, hất văng mọi quái", "the": "Pháo Dưới Chân"},
+	"mato": {"name": "Ma Tổ", "he": "Thủy", "col": Color("#ff9a6a"), "dmg": 11, "cd": 1.5, "range": 90.0, "call": "Đèn Trên Sóng", "info": "hồi 30 máu, gỡ mọi trạng thái xấu, quái chậm 4 giây", "the": "Đèn Dẫn Bến"},
+	"natra": {"name": "Na Tra", "he": "Hỏa", "col": Color("#f0563a"), "dmg": 17, "cd": 1.4, "range": 70.0, "call": "Vòng Càn Khôn", "info": "vòng vàng nảy qua tám lượt quái, trúng là khựng", "the": "Vòng Bay Thương Đuổi"},
+	"ngokhong": {"name": "Tôn Ngộ Không", "he": "Kim", "col": Color("#e8b83a"), "dmg": 18, "cd": 1.5, "range": 36.0, "call": "Phân Thân", "info": "ba con khỉ lông xông vào ba con quái gần nhất", "the": "Côn Múa Hoa"},
+	"dongtan": {"name": "Lã Động Tân", "he": "Kim", "col": Color("#a8c8f0"), "dmg": 15, "cd": 1.6, "range": 60.0, "call": "Kê Vàng", "info": "ru cả sân ngủ 4 giây", "the": "Kiếm Tỉnh Mộng"},
+	"khuongtn": {"name": "Khương Tử Nha", "he": "Thủy", "col": Color("#b8c8a8"), "dmg": 12, "cd": 1.7, "range": 110.0, "call": "Lưỡi Câu Thẳng", "info": "nhát đánh kế tiếp của Khôi mạnh gấp ba", "the": "Câu Không Lưỡi"},
+	"tramhuong": {"name": "Trầm Hương", "he": "Mộc", "col": Color("#5ab87a"), "dmg": 19, "cd": 1.8, "range": 40.0, "call": "Rìu Khai Sơn", "info": "bổ nát mọi khiên, quái chịu đau thêm 5 giây", "the": "Rìu Xẻ Núi"},
+	"thietquai": {"name": "Lý Thiết Quải", "he": "Thổ", "col": Color("#c8a04a"), "dmg": 14, "cd": 1.6, "range": 44.0, "call": "Hồ Lô", "info": "hút hết đạn và đòn đang ra, hồi 15 máu", "the": "Nạng Quét Gầm"}}
 
 static var FOES := {
 	"dalan": {"name": "Đá Lăn", "ai": "lao", "he": "Thổ", "hp": 170, "dmg": 16, "r": 15.0, "spd": 38.0, "col": Color("#8d8d94")},
@@ -143,10 +150,18 @@ static var FOES := {
 	"damuc": {"name": "Người Giấy Mực", "ai": "xa", "he": "Hỏa", "hp": 74, "dmg": 10, "r": 10.0, "spd": 60.0, "col": Color("#e8b8b0")},
 	"hoabi": {"name": "Họa Bì", "ai": "hoabi", "he": "Mộc", "hp": 5400, "dmg": 13, "r": 14.0, "spd": 64.0, "col": Color("#d83a5a")},
 	"hoabi2": {"name": "Tờ Da", "ai": "hoagia", "he": "Mộc", "hp": 60, "dmg": 9, "r": 13.0, "spd": 40.0, "col": Color("#f4d8c4")},
-	"tamda": {"name": "Tấm Da", "ai": "hoagia", "he": "Mộc", "hp": 420, "dmg": 9, "r": 15.0, "spd": 58.0, "col": Color("#f4d8c4")}}
+	"tamda": {"name": "Tấm Da", "ai": "hoagia", "he": "Mộc", "hp": 420, "dmg": 9, "r": 15.0, "spd": 58.0, "col": Color("#f4d8c4")},
+	# chuong 9
+	"magio": {"name": "Ma Gió Biển", "ai": "bay", "he": "Thủy", "hp": 74, "dmg": 9, "r": 11.0, "spd": 78.0, "col": Color("#a8c4e0"), "ma": true},
+	"cuatuong": {"name": "Cua Tướng", "ai": "lao", "he": "Thủy", "hp": 128, "dmg": 11, "r": 13.0, "spd": 54.0, "col": Color("#d8563a")},
+	"khilong": {"name": "Khỉ Lông", "ai": "bay", "he": "Kim", "hp": 70, "dmg": 9, "r": 10.0, "spd": 88.0, "col": Color("#d8a04a")},
+	"thienbinh": {"name": "Thiên Binh Gỉ", "ai": "lao", "he": "Kim", "hp": 122, "dmg": 11, "r": 11.0, "spd": 60.0, "col": Color("#8a93a8"), "khien": true},
+	"dodang": {"name": "Chuyện Dở Dang", "ai": "xa", "he": "Thổ", "hp": 82, "dmg": 10, "r": 10.0, "spd": 62.0, "col": Color("#e8dcc0")},
+	"chotda": {"name": "Chốt Núi", "ai": "chot", "he": "Thổ", "hp": 130, "dmg": 10, "r": 14.0, "spd": 0.0, "col": Color("#7a7688")},
+	"laodo": {"name": "Lão Dở", "ai": "laodo", "he": "Thổ", "hp": 6800, "dmg": 14, "r": 14.0, "spd": 60.0, "col": Color("#b8a8d8")}}
 
 var game
-var hero := {"pos": Vector2(140, 150), "dir": Vector2.RIGHT, "hp": 100.0, "max": 100.0, "state": "", "t": 0.0, "combo": 0, "inv": 0.0, "flash": 0.0, "cd": 0.0, "hit": [], "nice": false, "knock": Vector2.ZERO, "chain": 0.0, "guard": 0.0, "armor": 0.0, "safe": 0.0, "sk": {}, "k": 0, "big": false, "swung": false, "sid": "", "trail": {}, "stun": 0.0, "non": 0, "ocs": 0.0, "nhanh": 0.0, "tro": 0.0, "kiep": 0.0, "bam": 0.0, "gan": 0.0, "dkr": 0.0, "cao": 0.0, "xuyen": 0.0, "moc": 0.0, "bao": 0.0, "db": {}}
+var hero := {"pos": Vector2(140, 150), "dir": Vector2.RIGHT, "hp": 100.0, "max": 100.0, "state": "", "t": 0.0, "combo": 0, "inv": 0.0, "flash": 0.0, "cd": 0.0, "hit": [], "nice": false, "knock": Vector2.ZERO, "chain": 0.0, "guard": 0.0, "armor": 0.0, "safe": 0.0, "sk": {}, "k": 0, "big": false, "swung": false, "sid": "", "trail": {}, "stun": 0.0, "non": 0, "ocs": 0.0, "nhanh": 0.0, "tro": 0.0, "kiep": 0.0, "bam": 0.0, "gan": 0.0, "dkr": 0.0, "cao": 0.0, "xuyen": 0.0, "moc": 0.0, "bao": 0.0, "cau": 0.0, "db": {}}
 var cols: Array = []            # cot de nap khi Bach Ke Tinh gay
 var gay_t := 0.0
 var foes: Array = []
@@ -179,6 +194,7 @@ var hu = preload("res://hieuung.gd").new()
 var v6 = preload("res://viec6.gd").new()
 var v7 = preload("res://viec7.gd").new()
 var v8 = preload("res://viec8.gd").new()
+var v10 = preload("res://viec9.gd").new()      # chuong 9 (v9 la vung san)
 var v9 = preload("res://san_boss.gd").new()      # vung san boss
 var hits := 0                   # dem nhat trung cho Luoi Tam Set
 var revived := false
@@ -205,7 +221,9 @@ const KE := {"dalan": "…rồi hòn đá nằm yên, cho rêu lên xanh.", "dac
 	"saoroi": "…rồi ngôi sao tìm được chỗ của mình trên trời.", "caithanh": "…rồi anh lính về kịp mùa gặt.", "gianhan": "…rồi anh gia nhân nhận ra mình cũng từng thương một người.",
 	"thuytoc": "…rồi cá tôm lặn xuống, nghe hát dưới đáy sông.", "giatran": "…rồi hết giờ tập, cả đội chia nhau nồi cháo.",
 	"hondoi": "…rồi có người đặt bát cháo ngoài ngõ, gọi đúng tên nó.", "remo": "…rồi rễ buông ra, tìm mạch nước mà uống.", "quytrao": "…rồi nó ngồi xuống, tự viết lấy một bài.",
-	"gachoi": "…rồi trời sáng, nó gáy, quên mất đang chọi với ai.", "damuc": "…rồi có người vẽ nốt nửa mặt còn lại, vẽ đang cười."}
+	"gachoi": "…rồi trời sáng, nó gáy, quên mất đang chọi với ai.", "damuc": "…rồi có người vẽ nốt nửa mặt còn lại, vẽ đang cười.",
+	"magio": "…rồi gió đưa buồm về bến, xong thì đi ngủ.", "cuatuong": "…rồi cua cởi giáp, bò về hang có trăng.", "khilong": "…rồi sợi lông bay về đúng chỗ ngứa.",
+	"thienbinh": "…rồi lính trời hết phiên gác, có người thay.", "dodang": "…rồi có người đọc nốt trang cuối, gấp sách lại."}
 var hoi := false                # dang doi Khoi tra loi boss
 var told := 0                   # so quai da ke not trong tran
 var telling := {}
@@ -233,6 +251,7 @@ func _init() -> void:
 	v6.a = self
 	v7.a = self
 	v8.a = self
+	v10.a = self
 	v9.a = self
 	v9.nhap(FOES)
 
@@ -269,6 +288,7 @@ func begin(ws: Array, j := {}) -> void:
 	v6.bat()
 	v7.bat()
 	v8.bat()
+	v10.bat()
 	v9.bat()
 	fighting = true
 	move = Vector2.ZERO
@@ -297,6 +317,9 @@ func power(f: Dictionary, dmg: float) -> float:
 		dmg *= 1.6
 	if hero["xuyen"] > 0.0:         # Xuyen Tuong
 		dmg *= 1.25
+	if hero["cau"] > 0.0:           # Luoi Cau Thang: tron mot nhat danh, trung may con cung tinh
+		dmg *= 3.0
+		hero["cau"] = minf(hero["cau"], 0.12)
 	if hero["cao"] > 0.0:           # Cao Son Luu Thuy
 		dmg *= 1.3
 	if hero["moc"] > 0.0:           # Mo Coi Dung Day: con it mau thi don cang nang
@@ -361,7 +384,7 @@ func _phep(id: String) -> void:
 func _next_wave() -> void:
 	game.next_set()
 	var w: Array = waves.pop_front()
-	if v6.co() and job["kind"] != "cong" or v7.co() and job["kind"] != "thap" or v8.co() and job["kind"] != "hoabi":      # viec chuong 6, 7 tu goi quai
+	if v6.co() and job["kind"] != "cong" or v7.co() and job["kind"] != "thap" or v8.co() and job["kind"] != "hoabi" or v10.co() and job["kind"] != "laodo":      # viec chuong 6, 7 tu goi quai
 		return
 	if w.has("cocyem"):
 		_dong_coc()
@@ -449,7 +472,7 @@ func _way(f: Dictionary, goal: Vector2) -> Vector2:
 	return ((way[0] if way.size() > 0 else goal) - Vector2(f["pos"])).normalized()
 
 # tu giai doan nao: nhan mau, nhan sat thuong
-const LEN_TAY := [[6, 1.15, 1.15], [8, 1.35, 1.3], [12, 1.5, 1.45], [14, 1.7, 1.6], [17, 1.85, 1.7], [20, 2.0, 1.8], [23, 2.15, 1.9], [26, 2.3, 2.0], [29, 2.45, 2.1], [33, 2.6, 2.2], [36, 2.7, 2.25], [39, 2.8, 2.3], [42, 2.9, 2.35], [45, 3.0, 2.4]]
+const LEN_TAY := [[6, 1.15, 1.15], [8, 1.35, 1.3], [12, 1.5, 1.45], [14, 1.7, 1.6], [17, 1.85, 1.7], [20, 2.0, 1.8], [23, 2.15, 1.9], [26, 2.3, 2.0], [29, 2.45, 2.1], [33, 2.6, 2.2], [36, 2.7, 2.25], [39, 2.8, 2.3], [42, 2.9, 2.35], [45, 3.0, 2.4], [48, 3.1, 2.45], [51, 3.2, 2.5]]
 
 func _spawn(k: String, p: Vector2) -> void:
 	var f: Dictionary = FOES[k].duplicate()
@@ -491,7 +514,7 @@ func _end(won: bool) -> void:
 	guests.clear()
 	vang.clear()
 	fx.clear()
-	for k in ["guard", "armor", "safe", "stun", "ocs", "nhanh", "tro", "kiep", "bam", "gan", "dkr", "cao", "xuyen", "bao", "moc"]:
+	for k in ["guard", "armor", "safe", "stun", "ocs", "nhanh", "tro", "kiep", "bam", "gan", "dkr", "cao", "xuyen", "bao", "moc", "cau"]:
 		hero[k] = 0.0
 	telling = {}
 	hoi = false
@@ -574,6 +597,7 @@ func call_friend(id: String) -> bool:
 			_hurt(target, 62.0, d["he"], Vector2(120, 0))
 			shake = 0.2
 		_: _call2(id, d)
+	v10.goi(id)
 	marking = false
 	guests.append({"id": id, "pos": at, "t": 1.1})
 	game.am("g_" + d["he"], true)
@@ -787,7 +811,7 @@ func _call2(id: String, d: Dictionary) -> void:
 				_hurt(f, 20.0, d["he"], (Vector2(f["pos"]) - Vector2(hero["pos"])).normalized() * 380.0)
 		"chungquy":
 			for f in foes.duplicate():
-				if not f["ai"] in BOSS + ["truy", "hoagia", "re"] and f["hp"] < f["max"] * 0.4 and not f.has("bong"):
+				if not f["ai"] in BOSS + ["truy", "hoagia", "re", "chot"] and f["hp"] < f["max"] * 0.4 and not f.has("bong"):
 					f["khungroi"] = true         # bat luon, khong de lai cau chuyen do
 					f["khung"] = 0.0
 					_hurt(f, 99999.0, d["he"], Vector2.ZERO)
@@ -802,6 +826,48 @@ func _call2(id: String, d: Dictionary) -> void:
 				_hurt(f, 18.0, d["he"], Vector2.ZERO)
 				f["lo"] = maxf(f.get("lo", 0.0), 6.0)
 			v8.lot_mat()
+		"mato":
+			hero["db"].clear()
+			_heal(30.0)
+			for f in foes:
+				f["cham"] = 4.0
+		"natra":
+			var cu := {}
+			for i in 8:
+				var gan: Array = foes.filter(func(f: Dictionary) -> bool: return not is_same(f, cu))
+				if gan.is_empty():
+					gan = foes
+				if gan.is_empty():
+					break
+				cu = gan[i % gan.size()]
+				_daze(cu, 0.6)
+				_hurt(cu, 16.0, d["he"], Vector2.ZERO)
+		"ngokhong":
+			var gan: Array = foes.duplicate()
+			gan.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return Vector2(x["pos"]).distance_to(hero["pos"]) < Vector2(y["pos"]).distance_to(hero["pos"]))
+			for i in 3:
+				var f: Dictionary = gan[i % gan.size()]
+				_daze(f, 1.4)
+				_hurt(f, 42.0, d["he"], (Vector2(f["pos"]) - Vector2(hero["pos"])).normalized() * 120.0)
+		"dongtan":
+			for f in foes.duplicate():
+				_daze(f, 4.0)
+				_hurt(f, 12.0, d["he"], Vector2.ZERO)
+		"khuongtn": hero["cau"] = 12.0
+		"tramhuong":
+			shake = 0.35
+			for f in foes.duplicate():
+				f.erase("khien")
+				f["lo"] = maxf(f.get("lo", 0.0), 5.0)
+				_hurt(f, 40.0, d["he"], (Vector2(f["pos"]) - Vector2(hero["pos"])).normalized() * 160.0)
+		"thietquai":
+			shots.clear()
+			_heal(15.0)
+			for f in foes:
+				if f["state"] == "bao":
+					f["state"] = "rest"
+					f["t"] = 1.4
+				f["cham"] = 3.0
 		"thanhdanh":
 			for i in 6:
 				var t: Dictionary = _nearest(hero["pos"], 999.0) if i % 2 == 0 or foes.is_empty() else foes[randi() % foes.size()]
@@ -988,6 +1054,7 @@ func step(dt: float) -> void:
 			"lo", "duoi", "lap", "khoi", "chong", "chin", "nhip", "cong": v6.step(dt)
 			"qua", "thanh", "dan", "cotien", "dotrang", "kieu", "tran", "thap": v7.step(dt)
 			"domo", "soibong", "ganhcui", "batde", "nien", "guong", "hoabi": v8.step(dt)
+			"denben", "thansen", "namngon", "mongke", "cauca", "khaison", "donhon", "laodo": v10.step(dt)
 			"sanb":
 				v9.step(dt)
 				v9.sau_buoc()
@@ -1002,7 +1069,7 @@ func step(dt: float) -> void:
 			return
 		if hero["hp"] <= 0.0 or (job.get("kind", "") in ["giu", "hotong"] and job["hp"] <= 0.0):
 			_end(false)
-		elif job.get("kind", "") in ["ganh", "long", "hotong", "ngua", "lua", "den", "sap", "sau", "lo", "duoi", "lap", "khoi", "chong", "chin", "nhip", "qua", "thanh", "dan", "cotien", "dotrang", "kieu", "tran", "domo", "soibong", "ganhcui", "batde", "nien", "guong"]:
+		elif job.get("kind", "") in ["ganh", "long", "hotong", "ngua", "lua", "den", "sap", "sau", "lo", "duoi", "lap", "khoi", "chong", "chin", "nhip", "qua", "thanh", "dan", "cotien", "dotrang", "kieu", "tran", "domo", "soibong", "ganhcui", "batde", "denben", "thansen", "namngon", "mongke", "cauca", "khaison", "donhon", "nien", "guong"]:
 			pass
 		elif foes.is_empty():
 			if waves.is_empty():
@@ -1116,7 +1183,7 @@ func _hero(dt: float) -> void:
 		hero["knock"] = Vector2.ZERO
 		hero["state"] = ""
 		return
-	for k in ["inv", "flash", "cd", "chain", "guard", "armor", "safe", "ocs", "nhanh", "kiep", "bam", "gan", "dkr", "cao", "xuyen", "bao", "moc"]:
+	for k in ["inv", "flash", "cd", "chain", "guard", "armor", "safe", "ocs", "nhanh", "kiep", "bam", "gan", "dkr", "cao", "xuyen", "bao", "moc", "cau"]:
 		hero[k] = maxf(0.0, hero[k] - dt)
 	want_atk = maxf(0.0, want_atk - dt)
 	want_dodge = maxf(0.0, want_dodge - dt)
@@ -1177,7 +1244,7 @@ func _hero(dt: float) -> void:
 			hero["state"] = ""
 			hero["chain"] = 0.35
 	else:
-		vel = v * (72.0 if carrying else 95.0) * (1.0 + game.g("toc") / 100.0) * (1.4 if hero["nhanh"] > 0.0 else (1.45 if game.tu.chay and not fighting else 1.0)) * (0.8 if hero["db"].has("uot") else 1.0) * (0.5 if hero["bam"] > 0.0 else 1.0)
+		vel = v * (72.0 if carrying else 95.0) * (1.0 + game.g("toc") / 100.0) * (1.4 if hero["nhanh"] > 0.0 else (1.45 if game.tu.chay and not fighting else 1.0)) * (0.8 if hero["db"].has("uot") else 1.0) * (0.5 if hero["bam"] > 0.0 else 1.0) * v10.cham()
 		if job.get("lun", 0.0) > 0.0:
 			vel *= 0.45
 		if cuoi():
@@ -1487,6 +1554,13 @@ func _hurt(f: Dictionary, dmg: float, he: String, knock: Vector2) -> void:
 		if k8 < 0.0:
 			return
 		dmg *= k8
+	if v10.co():
+		var k10: float = v10.nhan(f)
+		if k10 < 0.0:
+			return
+		dmg *= k10
+	if f["ai"] == "chot":
+		knock = Vector2.ZERO
 	if v9.co():
 		var k9: float = v9.nhan(f)
 		if k9 < 0.0:
@@ -1641,6 +1715,8 @@ func _hurt(f: Dictionary, dmg: float, he: String, knock: Vector2) -> void:
 		v7.pha(f)
 	elif f["ai"] == "hoabi":
 		v8.pha(f)
+	elif f["ai"] == "laodo":
+		v10.pha(f)
 	elif f["ai"] == "sanb":
 		v9.pha(f)
 	if f.get("phase", 1) != pha0:
@@ -2140,6 +2216,34 @@ func _move2(a: Dictionary, f: Dictionary, v: Vector2) -> void:
 			for g in near.call(at, 30.0):
 				_hurt(g, 13.0, a["he"], v * 40.0)
 				g["lo"] = maxf(g.get("lo", 0.0), 4.0)
+		"mato":
+			for g in near.call(at, 34.0):
+				_hurt(g, 14.0, a["he"], v * 120.0)
+			if hero["hp"] < hero["max"] * 0.6:
+				hero["hp"] = minf(hero["max"], hero["hp"] + 2.0)
+		"natra":
+			for i in 2:
+				_hurt(f, 12.0, a["he"], v * 90.0)
+			_daze(f, 0.4)
+		"ngokhong":
+			for g in near.call(a["pos"], 44.0):
+				_hurt(g, 18.0, a["he"], (Vector2(g["pos"]) - Vector2(a["pos"])).normalized() * 170.0)
+			for s in shots.duplicate():
+				if Vector2(s["pos"]).distance_to(a["pos"]) < 52.0 and s.has("dmg") and not s.get("ta", false):
+					shots.erase(s)
+		"dongtan":
+			_hurt(f, 24.0 if f["stun"] > 0.0 else 17.0, a["he"], v * 60.0)
+		"khuongtn":
+			_hurt(f, 14.0, a["he"], v * -300.0)
+			_daze(f, 0.5)
+		"tramhuong":
+			f.erase("khien")
+			for g in near.call(at, 32.0):
+				_hurt(g, 23.0, a["he"], v * 140.0)
+		"thietquai":
+			for g in near.call(a["pos"], 46.0):
+				_hurt(g, 15.0, a["he"], v * 60.0)
+				g["cham"] = maxf(g.get("cham", 0.0), 2.0)
 		"thanhdanh":
 			for i in 3:
 				_hurt(f, 8.0, a["he"], v * 20.0)
@@ -2255,6 +2359,8 @@ func _foes(dt: float) -> void:
 				v7.boss(f, dt)
 			elif f["ai"] in ["hoabi", "hoagia"]:
 				v8.boss(f, dt)
+			elif f["ai"] in ["laodo", "chot"]:
+				v10.boss(f, dt)
 			elif f["ai"] == "sanb":
 				v9.boss(f, dt)
 			elif f["ai"] == "truy":
@@ -3280,6 +3386,7 @@ func _draw() -> void:
 		v6.ve_duoi()
 		v7.ve_duoi()
 		v8.ve_duoi()
+		v10.ve_duoi()
 		v9.ve_duoi()
 	if job.has("re"):
 		for r in job["re"]:
@@ -3388,6 +3495,7 @@ func _draw() -> void:
 		v6.ve_tren()
 		v7.ve_tren()
 		v8.ve_tren()
+		v10.ve_tren()
 		v9.ve_tren()
 	game.rot.ve_ten(self)
 	game.nang.ve_mui(self)
@@ -3511,6 +3619,9 @@ func _draw_tell(f: Dictionary) -> void:
 		return
 	if f["ai"] in ["hoabi", "hoagia"]:
 		v8.ve_bao(f)
+		return
+	if f["ai"] in ["laodo", "chot"]:
+		v10.ve_bao(f)
 		return
 	if f["ai"] == "sanb":
 		return

@@ -37,7 +37,7 @@ func load_all() -> void:
 		var fl: Image = img.duplicate()
 		fl.flip_x()
 		s["flip"] = _tex(fl)
-		if s.has("trang") or n in ["dalan", "dacon", "nang", "qua", "han", "gau", "cop", "khoi", "matroi", "linhan", "ambinh", "song", "tom", "haiau", "chuot", "luong", "san", "ly", "ke", "ho", "ran", "khi", "bdao", "blua", "gian", "quyhang", "chan", "dbang", "vlac", "bua", "bongr", "marung", "horung", "phe", "rechu", "casau", "loan", "cocyem", "thu5", "tphuong", "cungky", "songdu", "hontron", "mtroi", "congcong", "saoroi", "caithanh", "gianhan", "thuytoc", "giatran", "loiphong", "hondoi", "remo", "quytrao", "gachoi", "damuc", "hoabi", "hoabi2", "tamda"]:
+		if s.has("trang") or n in ["dalan", "dacon", "nang", "qua", "han", "gau", "cop", "khoi", "matroi", "linhan", "ambinh", "song", "tom", "haiau", "chuot", "luong", "san", "ly", "ke", "ho", "ran", "khi", "bdao", "blua", "gian", "quyhang", "chan", "dbang", "vlac", "bua", "bongr", "marung", "horung", "phe", "rechu", "casau", "loan", "cocyem", "thu5", "tphuong", "cungky", "songdu", "hontron", "mtroi", "congcong", "saoroi", "caithanh", "gianhan", "thuytoc", "giatran", "loiphong", "hondoi", "remo", "quytrao", "gachoi", "damuc", "hoabi", "hoabi2", "tamda", "magio", "cuatuong", "khilong", "thienbinh", "dodang", "chotda", "laodo"]:
 			var w: Image = img.duplicate()
 			for y in w.get_height():
 				for x in w.get_width():
