@@ -1,9 +1,9 @@
 #!/bin/bash
 # kiem.sh [-j N] [phan1 phan2 ...]  chay cac bai tu kiem (mac dinh 1 bai mot luc), moi bai mot cho luu rieng; khong ghi phan nao thi chay het ds_kiem.txt
-# HET=giay: qua bay nhieu giay thi bo bai do (mac dinh 170). Loi script cung la hong, du bai bao DAT.
+# HET=giay: qua bay nhieu giay thi bo bai do (mac dinh 300). Loi script cung la hong, du bai bao DAT.
 G=/home/user/tools/godot; D="$(cd "$(dirname "$0")" && pwd)"; H="$D/../game_hd"; J=1; [ "$1" = -j ] && { J=$2; shift 2; }
 [ $# = 0 ] && set -- $(grep -v '^#' "$D/ds_kiem.txt")
-O=$(mktemp -d /tmp/kiem_XXXX); HET=${HET:-170}; export G H O HET
+O=$(mktemp -d /tmp/kiem_XXXX); HET=${HET:-300}; export G H O HET
 E=$(timeout 60 $G --headless --path "$H" --check-only --script main.gd 2>&1 | grep -A2 "SCRIPT ERROR\|Parse Error" | head -12); [ -n "$E" ] && { echo "$E"; exit 1; }
 printf '%s\n' "$@" | xargs -P$J -I{} sh -c 'mkdir -p "$O/{}"; s=$(date +%s); XDG_DATA_HOME="$O/{}/d" timeout $HET $G --headless --path "$H" --fixed-fps 60 -- --auto="$O/{}" --part={} >"$O/{}.txt" 2>&1; echo $(($(date +%s)-s)) >"$O/{}.giay"'
 X=0

@@ -13,7 +13,7 @@ Máy đánh với đồ có sức mạnh ở giữa bậc, mỗi kiểu 3 trận
 | Bậc | Vùng | Boss (hệ) | Máu / đòn | Sức mạnh thử | Có né: thắng, giây | Không né: thắng, boss còn |
 |---|---|---|---|---|---|---|
 | Chân Đất | Rừng Mây Hổ Trành | Ông Ba Bị (Thổ) | 5600 / 28 | 35 | 3/3, 70–72 | 0/3, 13–45% |
-| | | Ông Ba Mươi (Kim) | 5400 / 26 | 35 | 3/3, 61–63 | 0/3, 12–14% |
+| | | Ông Ba Mươi (Kim) | 6200 / 28 | 35 | 3/3, 66–72 | 0/3, 12–47% |
 | Tráng Sĩ | Đầm Ma Da | Ma Da (Thủy) | 3900 / 38 | 75 | 3/3, 75–91 | 0/3, 23–34% |
 | | | Sấu Năm Chèo (Mộc) | 6800 / 36 | 75 | 3/3, 79–82 | 0/3, 25–29% |
 | Dũng Tướng | Hang Xác Cáo | Hồ Tinh (Hỏa) | 6800 / 50 | 125 | 3/3, 71–102 | 0/3, 27–39% |
@@ -22,7 +22,7 @@ Máy đánh với đồ có sức mạnh ở giữa bậc, mỗi kiểu 3 trận
 | | | Quỷ Biển Mũi Đỏ (Kim) | 16000 / 52 | 175 | 3/3, 93–98 | 0/3, 15–31% |
 | Thần Tướng | Thành Cổ Hồn Binh | Quỷ Nhập Tràng (Thổ) | 14000 / 100 | 215 | 3/3, 81–88 | 0/3, 14–30% |
 | | | Phạm Nhan (Hỏa) | 14500 / 88 | 215 | 3/3, 75–92 | 0/3, 2–13% |
-| Bất Tử | Đỉnh Mây Sấm | Thiên Lôi (Kim) | 16500 / 120 | 262 | 3/3, 87–93 | 0/3, 7–35% |
+| Bất Tử | Đỉnh Mây Sấm | Thiên Lôi (Kim) | 22500 / 134 | 262 | 3/3, 85–88 | 0/3, 9–31% |
 | | | Quỷ Chúa (Hỏa) | 12800 / 96 | 262 | 3/3, 85–87 | 0/3, 15–52% |
 
 Máu không tăng đều vì mỗi boss cho đứng gần chém nhiều hay ít khác nhau.
