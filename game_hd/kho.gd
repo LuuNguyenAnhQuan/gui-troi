@@ -13,9 +13,9 @@ const LOI_BO := {"kim": "Chí mạng +8%, thỉnh thoảng kiếm sáng chém qu
 	"hoa": "Sát thương +10%, quái lại gần bị bỏng", "tho": "Giảm đòn 8%, đá xoay quanh hất quái ra"}
 
 # ---------- nguyen lieu moi ----------
-const NL := {"dava": "Đá Vá", "keo": "Keo Ngũ Sắc", "mai": "Đá Mài Thiêng", "loi": "Lõi Thần", "giu": "Bùa Giữ Cấp", "may": "Bùa May Mắn", "ho": "Bùa Hộ Mệnh", "luc": "Bùa Sức Voi",
+const NL := {"dava": "Đá Vá", "keo": "Keo Ngũ Sắc", "mai": "Đá Mài Thiêng", "loi": "Lõi Thần", "giu": "Bùa Giữ Cấp", "may": "Bùa May Mắn", "ho": "Bùa Hộ Mệnh", "luc": "Bùa Sức Voi", "manh": "Mảnh Thần Thoại",
 	"thit": "Thịt Rừng", "ca": "Cá Tươi", "rau": "Rau Rừng", "nam": "Nấm Hương", "tieu": "Tiêu Rừng", "mat": "Mật Ong", "sen": "Hạt Sen"}
-const LOI_NL := {"dava": "Mảnh đá vụn từ những chỗ trời đã vá. Vá mười món cùng cấp thành một món cấp trên thì cần nó.", "keo": "Nữ Oa nấu đá năm màu, phần đặc lại dưới đáy lò là thứ này. Dùng vá đồ Quý và đồ Thần.",
+const LOI_NL := {"manh": "Kể trọn một chuyện riêng của bạn đồng hành thì được một mảnh. Đủ mười lăm mảnh, bấm N chọn Ghép: đổi lấy một món Thần Thoại chưa có.", "dava": "Mảnh đá vụn từ những chỗ trời đã vá. Vá mười món cùng cấp thành một món cấp trên thì cần nó.", "keo": "Nữ Oa nấu đá năm màu, phần đặc lại dưới đáy lò là thứ này. Dùng vá đồ Quý và đồ Thần.",
 	"mai": "Mài một lần, đồ bén thêm một chút. Dùng đập đồ ở chỗ Lò Rèn Trời.", "giu": "Đập hỏng thì cấp vẫn còn nguyên. Mỗi lần đập dùng một lá.", "may": "Thêm 15% cơ hội đập thành công. Mỗi lần đập dùng một lá.",
 	"loi": "Cái lõi còn nóng trong ngực boss dữ. Năm viên đá Trời cùng màu nung với sáu lõi thì thành đá Thánh. Chỉ boss có độ dữ ở Cổng Săn Thần mới rơi.",
 	"ho": "Trận tới vào là có khiên đỡ 60 sát thương. Tự dùng khi gặp boss.", "luc": "Trận tới sát thương +12%. Tự dùng khi gặp boss.",
@@ -23,7 +23,7 @@ const LOI_NL := {"dava": "Mảnh đá vụn từ những chỗ trời đã vá. 
 const NAU := ["thit", "ca", "rau", "nam", "tieu", "mat", "sen", "nep"]
 
 static func fresh() -> Dictionary:
-	return {"xu": 0, "dap": {}, "hut": {}, "bo": [], "thu": [], "cuoi": "", "bht": {}, "thap": 0, "ca": {}, "xui_do": 0, "duoi": 0}
+	return {"xu": 0, "dap": {}, "hut": {}, "nut": {}, "khac": {}, "nung": {}, "bo": [], "thu": [], "cuoi": "", "bht": {}, "thap": 0, "ca": {}, "xui_do": 0, "duoi": 0}
 
 func _init() -> void:
 	r.randomize()
@@ -53,7 +53,7 @@ func don(moi: Dictionary) -> void:
 			da_giu[to] = int(da_giu.get(to, 0)) + n
 	st["items"].merge(da_giu, true)
 	for x in [["da", func(i: String) -> bool: return _la_da(i)], ["vl", func(i: String) -> bool: return game.nang.VL.has(i)], ["trang", func(i: String) -> bool: return game.VO.MON.has(i)],
-		["bac", func(i: String) -> bool: return game.VO.MON.has(i)], ["dap", func(i: String) -> bool: return st["items"].has(i)], ["hut", func(i: String) -> bool: return st["items"].has(i)], ["ca", func(_i: String) -> bool: return true]]:
+		["bac", func(i: String) -> bool: return game.VO.MON.has(i)], ["dap", func(i: String) -> bool: return st["items"].has(i)], ["hut", func(i: String) -> bool: return st["items"].has(i)], ["nut", func(i: String) -> bool: return st["items"].has(i)], ["khac", func(i: String) -> bool: return st["items"].has(i)], ["nung", func(i: String) -> bool: return _la_da(i)], ["ca", func(_i: String) -> bool: return true]]:
 		for i in st[x[0]].keys():
 			var n := _so(st[x[0]][i])
 			if n <= 0 or not x[1].call(i):
@@ -125,7 +125,7 @@ func nap(d: Dictionary) -> void:             # sau khi doc file luu; d = du lieu
 	var st: Dictionary = game.st
 	for k in ["xu", "thap", "xui_do", "duoi"]:
 		st[k] = maxi(0, int(st[k]))
-	for k in ["dap", "hut", "ca"]:
+	for k in ["dap", "hut", "nut", "khac", "nung", "ca"]:
 		for i in st[k]:
 			st[k][i] = int(st[k][i])
 	if not d.has("xu"):                      # file luu truoc dot nay: moi mon an cu doi thanh nhieu phan
@@ -174,7 +174,18 @@ func tra(k: int) -> bool:                    # tra tien
 # ---------- cap dap, chi so ----------
 const DAP_MAX := 10
 const MOI_CAP := 0.04
-const CO_DAP := [100, 100, 100, 100, 80, 65, 50, 40, 30, 20]      # phan tram len cap thu i+1
+const DAP_TT := [1.0, 1.4, 2.2, 3.3, 4.2, 5.2, 5.8, 6.1, 6.4, 6.5]      # do Than Thoai: cang len cao cang ton, de du bo mat chung 70 gio
+const CO_DAP := [100, 100, 90, 75, 60, 45, 34, 25, 18, 12]      # phan tram len cap thu i+1
+const BUA_GIU := [0, 0, 0, 0, 1, 1, 1, 2, 2, 3]      # so Bua Giu Cap mot nhat; duoi +4 hong khong tut nen khong can
+const VE_GIU := 4                            # tu day tro len dap hong moi tut
+const DE_VO := 7                             # tu day hong co the tut hai cap va nut mon
+const DU_HONG := 3                           # moi lan hong lan sau de them chung nay phan tram
+const DU_TRAN := 24
+const THEM_MAY := 10
+# tay bua: [ten, nhan ti le, nhan xu, loi]
+const TAY := [["Vừa tay", 1.0, 1.0, "Tỉ lệ thường."], ["Nhẹ tay", 0.6, 1.0, "Khó lên hơn, nhưng hỏng không tụt, không nứt."], ["Mạnh tay", 1.4, 1.3, "Dễ lên hơn, hỏng thì tụt thêm một cấp và nứt. Bùa Giữ Cấp vô ích."]]
+const MOC_KHAC := {4: [["loi", 1], ["keo", 2]], 7: [["loi", 3], ["keo", 6]]}      # Khac An: tu do ve sau khong tut duoi moc nay
+const VA_NUT := [["dava", 3], ["keo", 1]]
 
 func cap_dap(id: String) -> int:
 	return int(game.st["dap"].get(id, 0))
@@ -186,6 +197,8 @@ func ten(id: String) -> String:
 func so(id: String) -> Dictionary:           # chi so mot mon da tinh cap dap
 	var s: Dictionary = game.DO.all[id]["so"].duplicate()
 	var n := cap_dap(id)
+	if nut(id):                              # mon nut: phan cong them cua dap do con mot nua
+		n = n / 2
 	if n > 0:
 		for k in s:
 			s[k] = roundf(s[k] * (1.0 + MOI_CAP * n)) + (1.0 if n >= 5 else 0.0)
@@ -194,24 +207,59 @@ func so(id: String) -> Dictionary:           # chi so mot mon da tinh cap dap
 func dap_duoc(id: String) -> bool:
 	return id != "" and game.DO.all[id]["o"] != "an" and int(game.st["items"].get(id, 0)) > 0 and cap_dap(id) < DAP_MAX
 
-func gia_dap(id: String) -> Array:           # [xu, so Da Mai]
-	var n := cap_dap(id)
-	return [int(gia_mot(game.DO.all[id]["cap"], n)), 1 + n / 2]
+func nut(id: String) -> bool:
+	return int(game.st["nut"].get(id, 0)) > 0
 
-func co_dap(id: String, may: bool) -> int:
-	var n := cap_dap(id)
-	return mini(100, CO_DAP[n] + 5 * int(game.st["hut"].get(id, 0)) + (15 if may else 0))
+func san_cap(id: String) -> int:             # moc da Khac An
+	return int(game.st["khac"].get(id, 0))
 
-# "" = khong dap duoc; "len", "tut", "giu"
-func dap(id: String, giu: bool, may: bool, ep := -1.0) -> String:
-	if not dap_duoc(id) or game.arena.fighting:
+func _du(can: Array) -> bool:
+	return can.all(func(x: Array) -> bool: return game.nang.n("vl", x[0]) >= x[1])
+
+func khac_duoc(id: String) -> bool:
+	return MOC_KHAC.has(cap_dap(id)) and san_cap(id) < cap_dap(id) and not nut(id) and _du(MOC_KHAC[cap_dap(id)])
+
+func khac_an(id: String) -> bool:
+	if game.arena.fighting or not khac_duoc(id):
+		return false
+	for x in MOC_KHAC[cap_dap(id)]:
+		game.nang.add("vl", x[0], -x[1])
+	game.st["khac"][id] = cap_dap(id)
+	game._save()
+	return true
+
+func va_nut(id: String) -> bool:
+	if game.arena.fighting or not nut(id) or not _du(VA_NUT):
+		return false
+	for x in VA_NUT:
+		game.nang.add("vl", x[0], -x[1])
+	game.st["nut"].erase(id)
+	game._sum()
+	game._save()
+	return true
+
+func gia_dap(id: String, tay := 0) -> Array:           # [xu, so Da Mai]
+	var n := cap_dap(id)
+	return [int(gia_mot(game.DO.all[id]["cap"], n) * TAY[tay][2]), 1 + n / 2]
+
+func co_dap(id: String, may: bool, tay := 0) -> int:
+	var n := cap_dap(id)
+	return clampi(int((CO_DAP[n] + mini(DU_TRAN, DU_HONG * int(game.st["hut"].get(id, 0))) + (THEM_MAY if may else 0)) * (TAY[tay][1] if CO_DAP[n] < 100 else 1.0)), 1, 100)
+
+func can_giu(id: String, tay := 0) -> int:   # nhat nay can may la Bua Giu Cap; 0 = khong can hoac khong dung duoc
+	return BUA_GIU[cap_dap(id)] if tay == 0 and cap_dap(id) > san_cap(id) else 0
+
+# "" = khong dap duoc; "len", "truot" (hong, khong mat cap), "giu", "tut", "nut" (tut va nut mon)
+func dap(id: String, giu: bool, may: bool, ep := -1.0, tay := 0) -> String:
+	if not dap_duoc(id) or nut(id) or game.arena.fighting:
 		return ""
-	var g := gia_dap(id)
+	var g := gia_dap(id, tay)
 	var nang = game.nang
-	if xu() < g[0] or nang.n("vl", "mai") < g[1] or giu and nang.n("vl", "giu") < 1 or may and nang.n("vl", "may") < 1:
+	var bua := can_giu(id, tay) if giu else 0
+	if xu() < g[0] or nang.n("vl", "mai") < g[1] or nang.n("vl", "giu") < bua or may and nang.n("vl", "may") < 1:
 		return ""
 	var n := cap_dap(id)
-	var co := co_dap(id, may)
+	var co := co_dap(id, may, tay)
 	tra(g[0])
 	nang.add("vl", "mai", -g[1])
 	if may and CO_DAP[n] < 100:
@@ -223,12 +271,18 @@ func dap(id: String, giu: bool, may: bool, ep := -1.0) -> String:
 		game.st["hut"].erase(id)
 	else:
 		game.st["hut"][id] = int(game.st["hut"].get(id, 0)) + 1
-		if giu:
-			nang.add("vl", "giu", -1)
+		if n < VE_GIU or tay == 1:
+			kq = "truot"
+		elif bua > 0:
+			nang.add("vl", "giu", -bua)
 			kq = "giu"
 		else:
-			game.st["dap"][id] = n - 1
-			kq = "tut"
+			var mat := 1 + int(n >= DE_VO and r.randf() < 0.5) + int(tay == 2)
+			game.st["dap"][id] = maxi(maxi(san_cap(id), VE_GIU - 1), n - mat)
+			kq = "tut" if int(game.st["dap"][id]) < n else "truot"
+			if tay == 2 or n >= DE_VO and r.randf() < 0.35:
+				game.st["nut"][id] = 1
+				kq = "nut"
 	game._sum()
 	game._save()
 	return kq
@@ -236,11 +290,12 @@ func dap(id: String, giu: bool, may: bool, ep := -1.0) -> String:
 # chuyen cap dap tu mon cu sang mon moi cung loai, hao mot cap
 func chuyen(tu: String, sang: String) -> bool:
 	var n := cap_dap(tu) - 1
-	if tu == sang or n < 1 or game.arena.fighting or not dap_duoc(sang) or game.DO.all[tu]["o"] != game.DO.all[sang]["o"] or n <= cap_dap(sang) or not tra(gia_chuyen(tu, sang)):
+	if tu == sang or n < 1 or nut(tu) or nut(sang) or game.arena.fighting or not dap_duoc(sang) or game.DO.all[tu]["o"] != game.DO.all[sang]["o"] or n <= cap_dap(sang) or not tra(gia_chuyen(tu, sang)):
 		return false
 	game.st["dap"].erase(tu)
-	game.st["hut"].erase(tu)
-	game.st["hut"].erase(sang)
+	for k in ["hut", "khac"]:
+		game.st[k].erase(tu)
+		game.st[k].erase(sang)
 	game.st["dap"][sang] = n
 	game._sum()
 	game._save()
@@ -250,13 +305,14 @@ func chuyen(tu: String, sang: String) -> bool:
 func gia_chuyen(tu: String, sang := "") -> int:
 	var g := 60 * cap_dap(tu)
 	if sang != "":
-		var hon: int = game.DO.all[sang]["cap"] - game.DO.all[tu]["cap"]
+		var cs: int = game.DO.all[sang]["cap"]
+		var hon: int = cs - int(game.DO.all[tu]["cap"])
 		for i in range(cap_dap(sang), cap_dap(tu) - 1):
-			g += maxi(0, int(gia_mot(hon, i) * 100.0 / CO_DAP[i]))
+			g += maxi(0, int((gia_mot(cs, i) - gia_mot(cs - hon, i)) * 100.0 / CO_DAP[i]))
 	return g
 
 func gia_mot(cap: int, n: int) -> float:      # xu cho mot nhat dap tu +n, mon cap nay
-	return 25.0 * cap * (n + 1) * (1.0 + n * 0.12) * (1.5 if n >= 7 else 1.0)
+	return 25.0 * cap * (n + 1) * (1.0 + n * 0.12) * (1.5 if n >= 7 else 1.0) * (DAP_TT[n] if cap == 5 else 1.0)
 
 # doi he: mon da co he, doi mot he sang he khac
 func gia_he(id: String) -> Array:            # [xu, da bac Troi cua he moi]
@@ -288,10 +344,12 @@ func _doi_id(tu: String, to: String) -> void:      # mot mon tu id nay sang id k
 	else:
 		st["items"].erase(tu)
 		if not da_co or cap_dap(tu) > cap_dap(to):
-			if st["dap"].has(tu):
-				st["dap"][to] = st["dap"][tu]
-		st["dap"].erase(tu)
-		st["hut"].erase(tu)
+			for k in ["dap", "nut", "khac"]:
+				st[k].erase(to)
+				if st[k].has(tu):
+					st[k][to] = st[k][tu]
+		for k in ["dap", "hut", "nut", "khac"]:
+			st[k].erase(tu)
 		if st["kham"].has(tu):
 			if st["kham"].has(to):
 				for s in st["kham"][tu]:
@@ -494,8 +552,9 @@ func roi(f: Dictionary, kieu: String) -> Array:      # mot con vua nga: tra ve v
 	return mon
 
 # do Than Thoai: chi boss san hai bac cao nhat, Lao Do va dinh Thap Chin Tang
-const CO_DO := {4: 3.0, 5: 7.0, 9: 10.0}
-const XUI_DO := 25
+const CO_DO := {4: 0.8, 5: 1.5, 9: 3.0}
+const XUI_DO := 80
+const CO_MANH := 5.0                         # hai bac cao nhat con roi le mot Manh Than Thoai (phan tram): di san lau thi chac chan du
 
 func gieo_do(bac: int) -> String:            # "" neu khong ra
 	if not CO_DO.has(bac):

@@ -7,6 +7,9 @@ const BAC_DA := ["", "Vụn", "Sáng", "Trời", "Thánh"]
 const DA_MAX := 4
 const GHEP := [0, 3, 3, 5]            # may vien cung mau, cung bac thi ghep len bac tren
 const GHEP_LOI := [0, 0, 0, 6]       # len bac Thanh con can them Loi Than
+const GHEP_CHAC := [0, 4, 5, 8]      # bo chung nay vien thi chac an, khong so vo
+const CO_GHEP := [0, 75, 60, 45]     # ghep lieu: it vien hon nhung co the vo
+const DU_VO := 10                    # moi lan vo, lan ghep lieu sau cua dung loai do de them
 const DA := {
 	"kim": {"ten": "Đá Trắng", "he": "Kim", "so": "cong", "v": [0, 4, 8, 13, 18]},
 	"moc": {"ten": "Đá Xanh", "he": "Mộc", "so": "mau", "v": [0, 8, 16, 28, 40]},
@@ -204,24 +207,37 @@ func go(id: String, i: int) -> void:
 		game.st["kham"].erase(id)
 	_xong("ne")
 
-func ghep_duoc(s: String) -> int:       # ghep duoc may vien bac tren
+func ghep_duoc(s: String, chac := false) -> int:       # ghep duoc may vien bac tren
 	var b := int(s.right(1))
 	if b < 1 or b >= DA_MAX:
 		return 0
-	var k: int = n("da", s) / GHEP[b]
+	var k: int = n("da", s) / (GHEP_CHAC if chac else GHEP)[b]
 	return k if GHEP_LOI[b] == 0 else mini(k, n("vl", "loi") / GHEP_LOI[b])
 
-func ghep_loi(s: String) -> String:     # "Ba viên X" / "Năm viên X và 3 Lõi Thần"
-	var b := int(s.right(1))
-	return "%s viên %s%s" % [{3: "Ba", 5: "Năm"}[GHEP[b]], ten_cua("da", s), " và %d Lõi Thần" % GHEP_LOI[b] if GHEP_LOI[b] > 0 else ""]
+func co_ghep(s: String) -> int:
+	return mini(100, CO_GHEP[int(s.right(1))] + DU_VO * int(game.st["nung"].get(s, 0)))
 
-func ghep(s: String) -> String:
+func ghep_loi(s: String) -> String:     # noi hai cach ghep
 	var b := int(s.right(1))
-	if game.arena.fighting or ghep_duoc(s) < 1:
+	return "Ghép liều %d viên: %d%% được, hỏng thì vỡ còn một viên.\nGhép chắc %d viên: luôn được.%s" % [GHEP[b], co_ghep(s), GHEP_CHAC[b], "\nCách nào cũng cần %d Lõi Thần, vỡ thì mất một nửa." % GHEP_LOI[b] if GHEP_LOI[b] > 0 else ""]
+
+# "" = khong ghep duoc, "vo" = da vo, con lai la vien moi
+func ghep(s: String, chac := false, ep := -1.0) -> String:
+	var b := int(s.right(1))
+	if game.arena.fighting or ghep_duoc(s, chac) < 1:
 		return ""
-	add("da", s, -GHEP[b])
+	if not chac and (ep if ep >= 0.0 else game.kho.r.randf() * 100.0) >= co_ghep(s):
+		add("da", s, 1 - GHEP[b])
+		if GHEP_LOI[b] > 0:
+			add("vl", "loi", -GHEP_LOI[b] / 2)
+		game.st["nung"][s] = int(game.st["nung"].get(s, 0)) + 1
+		_xong("do")
+		return "vo"
+	add("da", s, -(GHEP_CHAC if chac else GHEP)[b])
 	if GHEP_LOI[b] > 0:
 		add("vl", "loi", -GHEP_LOI[b])
+	if not chac:
+		game.st["nung"].erase(s)
 	var to := s.left(-1) + str(b + 1)
 	add("da", to, 1)
 	_xong("goi")
@@ -241,7 +257,8 @@ func bot(id: String) -> void:
 		return
 	it.erase(id)
 	game.st["dap"].erase(id)
-	game.st["hut"].erase(id)
+	for k in ["hut", "nut", "khac"]:
+		game.st[k].erase(id)
 	for s in game.st["kham"].get(id, []):
 		add("da", s, 1, false)
 	game.st["kham"].erase(id)

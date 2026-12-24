@@ -61,7 +61,7 @@ func _so() -> void:
 	g.st["xui_do"] = 0
 	for i in 5000:
 		ra += int(g.kho.gieo_do(5) != "")
-	dat(ra > 5000 * 0.07 and ra < 5000 * 0.13, "do Than Thoai boss bac 6: %.1f%%" % (ra / 50.0))
+	dat(ra > 5000 * 0.014 and ra < 5000 * 0.03, "do Than Thoai boss bac 6: %.1f%%" % (ra / 50.0))
 	dat(range(200).all(func(_i: int) -> bool: return g.kho.gieo_do(2) == ""), "boss thuong khong bao gio ra do Than Thoai")
 	dat(range(2000).all(func(_i: int) -> bool: return DO.goc[DO.roll_item(DO.roll_cap("boss", 0), {})]["cap"] < 5) and not g.tui._ds_che().any(func(k: String) -> bool: return DO.goc[k]["cap"] > 4), "  va khong roi thuong, khong che duoc")
 
@@ -71,13 +71,24 @@ func _dap() -> void:
 	g.st["xu"] = 1000000
 	g.st["vl"] = {"mai": 9999, "giu": 5, "may": 5}
 	var c0: float = g.g("cong")
-	for i in 4:
+	for i in 2:
 		dat(g.kho.dap("riu3", false, false, 99.0) == "len", "dap len +%d chac chan duoc" % (i + 1))
+	dat(g.kho.dap("riu3", false, false, 99.0) == "truot" and g.kho.cap_dap("riu3") == 2, "duoi +4 hong thi khong tut")
+	for i in 2: g.kho.dap("riu3", false, false, 0.0)
 	dat(g.g("cong") > c0, "  sat thuong tang %d len %d" % [c0, g.g("cong")])
 	dat(g.kho.dap("riu3", false, false, 99.5) == "tut" and g.kho.cap_dap("riu3") == 3, "+5 hong thi tut mot cap")
+	g.st["hut"].clear()
 	g.kho.dap("riu3", false, false, 0.0)
-	dat(g.kho.co_dap("riu3", false) == 80 and g.kho.dap("riu3", true, false, 99.5) == "giu" and g.kho.cap_dap("riu3") == 4 and g.nang.n("vl", "giu") == 4, "co bua giu cap thi khong tut, mat mot la")
-	dat(g.kho.co_dap("riu3", true) == 100, "hong mot lan thi lan sau de hon, them bua may man")
+	dat(g.kho.co_dap("riu3", false) == g.kho.CO_DAP[4] and g.kho.dap("riu3", true, false, 99.5) == "giu" and g.kho.cap_dap("riu3") == 4 and g.nang.n("vl", "giu") == 4, "co bua giu cap thi khong tut, mat mot la")
+	dat(g.kho.co_dap("riu3", true) == g.kho.CO_DAP[4] + g.kho.DU_HONG + g.kho.THEM_MAY, "hong mot lan thi lan sau de hon, them bua may man")
+	dat(g.kho.dap("riu3", false, false, 99.9, 1) == "truot" and g.kho.cap_dap("riu3") == 4 and g.nang.n("vl", "giu") == 4, "nhe tay: hong khong tut, khong mat bua")
+	dat(not g.kho.khac_an("riu3"), "thieu loi va keo thi khong khac an duoc")
+	g.st["vl"].merge({"loi": 9, "keo": 20, "dava": 9})
+	dat(g.kho.khac_an("riu3") and g.kho.san_cap("riu3") == 4 and g.nang.n("vl", "loi") == 8, "khac an o +4")
+	g.kho.dap("riu3", false, false, 0.0)
+	dat(g.kho.dap("riu3", true, false, 99.9, 2) == "nut" and g.kho.cap_dap("riu3") == 4 and g.nang.n("vl", "giu") == 4, "manh tay: hong la nut, an giu lai +4, bua khong mat")
+	dat(g.kho.dap("riu3", false, false, 0.0) == "" and g.kho.so("riu3")["cong"] < g.DO.all["riu3"]["so"]["cong"] * (1.0 + 4 * g.kho.MOI_CAP), "mon nut thi yeu di va khong dap tiep duoc")
+	dat(g.kho.va_nut("riu3") and not g.kho.nut("riu3") and g.nang.n("vl", "dava") == 6, "va lanh bang Da Va")
 	while g.kho.cap_dap("riu3") < 10:
 		g.kho.dap("riu3", false, false, 0.0)
 	dat(g.kho.dap("riu3", false, false, 0.0) == "" and int(g.st["items"]["riu3"]) == 1, "+10 la het")

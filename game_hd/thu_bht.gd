@@ -348,9 +348,9 @@ func _bang() -> void:
 				p.muon_giu = bat
 				p.dung()
 				await _nhip(2)
-				var l: String = p.loi_dap(n)
+				var l: String = p.loi_dap(n, "riu4.hoa")
 				var hien: bool = g.overlay.find_children("*", "Label", true, false).any(func(x: Label) -> bool: return x.text == l and x.is_visible_in_tree() and x.get_line_count() == 1)
-				dat(hien and p.loi_bo_cuc() == "" and l.contains("Giữ Cấp") == not bat and l.contains("Mua") == (la == 0), "  +%d, %d bua, %s: %s %s" % [n, la, "bat" if bat else "tat", l, p.loi_bo_cuc()])
+				dat(hien and p.loi_bo_cuc() == "" and (l.contains("vẫn giữ") if bat and la >= g.kho.BUA_GIU[n] else l.contains("cần 3 Bùa") if bat else l.contains("tụt")), "  +%d, %d bua, %s: %s %s" % [n, la, "bat" if bat else "tat", l, p.loi_bo_cuc()])
 	p.muon_giu = true
 	g.st["vl"]["giu"] = 3
 	# chuyen cap: gay3 +3 sang gay2
@@ -620,7 +620,7 @@ func _dap_thu(id: String, cach: int) -> Array:
 		var moc := 0
 		while moc < 3:
 			var n: int = kho.cap_dap(id)
-			var bua: bool = kho.CO_DAP[n] < 100
+			var bua: bool = kho.CO_DAP[n] < 100 and n >= 4
 			var gia: Array = kho.gia_dap(id)
 			t[0] += gia[0]
 			t[1] += gia[1]
@@ -631,10 +631,11 @@ func _dap_thu(id: String, cach: int) -> Array:
 				g.st["hut"].erase(id)
 			else:
 				g.st["hut"][id] = int(g.st["hut"].get(id, 0)) + 1
-				if cach > 0:
-					t[2] += 1.0
-				else:
-					g.st["dap"][id] = n - 1
+				if n >= kho.VE_GIU:
+					if cach > 0:
+						t[2] += kho.BUA_GIU[n]
+					else:
+						g.st["dap"][id] = maxi(3, n - 1)
 			if kho.cap_dap(id) >= DICH[moc]:
 				for i in 5:
 					tong[moc][i] += t[i] / LAN_DAP

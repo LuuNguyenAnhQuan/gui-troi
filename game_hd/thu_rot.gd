@@ -328,8 +328,9 @@ func _tui() -> void:
 	dat(g.spare(1).size() == n - 10, "  Va luon: mat muoi mon")
 	# da: tu tui sang kham
 	t.chon = {"loai": "da", "id": "thuy1"}
+	g.st["nung"]["thuy1"] = 9            # vo nhieu lan roi: lan nay chac duoc
 	t.dung()
-	await g._bam(g._nut("Ghép 3 lấy 1"))
+	await g._bam(g._nut("Ghép liều"))
 	dat(g.nang.n("da", "thuy2") == 1 and t.chon["id"] == "thuy2", "ghep da ngay trong tui")
 	await g._bam(g._nut("Khảm vào đồ"))
 	dat(t.kieu == "kham" and t.da == "thuy2", "sang the kham, giu vien da dang chon")

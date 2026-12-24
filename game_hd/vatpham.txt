@@ -31,7 +31,7 @@ trau2|Miếng Trầu Têm|bua|2|ngoc|#5aa04a|goi 8,mau 8||Miếng trầu là đ�
 bac2|Khánh Bạc|bua|2|chuong|#d5dce8|do 4,khi 8||Khánh đeo cổ trẻ con
 vuot2|Vuốt Cọp Bọc Đồng|bua|2|nanh|#e0a04a|chi 7,cong 4||Vuốt rụng, không phải giết cọp mà có
 da3|Chuỗi Đá Năm Màu|bua|3|vong|#b06fd0|do 6,khi 14,mau 15||Đá vụn từ chỗ vá trời
-lac3|Lông Chim Lạc|bua|3|long|#6fa0d0|toc 8,chi 7,hoi 6||Chim bay trên mặt trống đồng
+lac3|Lông Chim Lạc|bua|3|long|#6fa0d0|toc 10,chi 10,hoi 8||Chim bay trên mặt trống đồng
 dao3b|Bùa Gỗ Đào|bua|3|bua|#c97a5a|do 8,mau 15,goi 10||Gỗ đào xua tà ngày Tết
 ngoc4|Ngọc Trai Giếng Loa Thành|bua|4|ngoc|#ffffff|khi 20,mau 25,cong 8|dem|Rửa nước giếng Trọng Thủy thì sáng hơn
 rua4|Vuốt Rùa Thần|bua|4|nanh|#ffd23f|cong 8,chi 12,goi 12|vuot|Vuốt làm lẫy nỏ thần
@@ -52,7 +52,7 @@ sung2|Nhẫn Sừng|nhan|2|nhan|#8a6a50|do 3,khi 6||Tiện từ mẩu sừng tr�
 no3|Nỏ Cao Lỗ|vu|3|no|#a8744a|cong 14,chi 8,hoi 6||Ông Cao Lỗ chế nỏ, An Dương Vương nhờ thế mà giữ được thành
 kiem3|Kiếm Gỗ Đào|vu|3|kiem|#d08a6a|cong 13,khi 12,do 4||Thầy pháp cầm nó đi trước đám rước
 giao3|Giáo Đồng Đông Sơn|vu|3|giao|#c98a3c|cong 16,chi 7,toc 4||Mũi giáo hình lá mía, đào được ở bãi sông
-chuy3|Chùy Gai Làng Vũ|vu|3|chuy|#8a8a9c|cong 18,mau 15,do 4||Nặng đến nỗi phải hai người khiêng
+chuy3|Chùy Gai Làng Vũ|vu|3|chuy|#8a8a9c|cong 16,mau 15,do 4||Nặng đến nỗi phải hai người khiêng
 quat3|Quạt Nan Bà Nguyệt|vu|3|quat|#d9b070|cong 12,toc 8,khi 10||Quạt cho mát, cũng quạt cho tỉnh
 cung3|Cung Tre Thợ Săn|vu|3|cung|#b8a04a|cong 14,chi 10,toc 4||Dây cung bện từ sợi gai
 dao3s|Song Đao Hai Bà|vu|3|song|#d0d8ea|cong 14,hoi 10,toc 5||Hai bà ra trận, mỗi tay một lưỡi
@@ -71,7 +71,7 @@ trau3n|Nhẫn Trầu Cau|nhan|3|nhan|#d0503a|goi 8,mau 10,hoi 4||Vân lá trầu
 phach3n|Nhẫn Hổ Phách|nhan|3|nhan|#e8962e|cong 6,khi 8,toc 4||Trong nhẫn có con kiến ngủ từ xưa
 no4|Nỏ Liên Châu|vu|4|no|#ffd060|cong 19,chi 12,hoi 8|lienchau|Một phát ra nhiều mũi, giặc cứ tưởng trong thành đông quân lắm
 kiem4|Gươm Thuận Thiên|vu|4|kiem|#bfe4ff|cong 22,khi 14,mau 15|kiemkhi|Lưỡi vớt dưới nước, chuôi nhặt trên cây, ghép lại thì vừa
-chuy4|Roi Sắt Phù Đổng|vu|4|chuy|#aab8cc|cong 25,mau 25,do 5|chan|Vua cho đúc roi sắt nặng, cậu bé lên ba xách một tay
+chuy4|Roi Sắt Phù Đổng|vu|4|chuy|#aab8cc|cong 22,mau 22,do 5|chan|Vua cho đúc roi sắt nặng, cậu bé lên ba xách một tay
 dao4s|Gươm Mặt Trời Đăm Săn|vu|4|song|#ff9a4a|cong 21,toc 8,chi 9|chay|Đi bắt Nữ Thần Mặt Trời thì gươm cũng nóng theo
 giao4|Đinh Ba Thủy Tinh|vu|4|giao|#5ab8f0|cong 22,khi 15,chi 8|dongbang|Dâng nước lên tới đâu, chĩa ba lên tới đó
 gay4n|Gậy Như Ý|vu|4|gay|#ffb03a|cong 21,chi 8,hoi 10|nhuy|Bảo dài thì dài, bảo ngắn thì giắt vành tai

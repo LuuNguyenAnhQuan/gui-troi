@@ -18,10 +18,10 @@ Tiền là **Xu Trời**: quái, boss và việc bán đồ cho xu. Không dính
 ## 2. Đồ đạc
 - **Sáu ô:** vũ khí, áo, bùa, nhẫn, nhẫn, đồ ăn. Hai chiếc nhẫn phải khác nhau.
 - **Năm cấp:** Thường (trắng), Tốt (lục), Quý (tím), Thần (vàng), Thần Thoại (đỏ). Thêm 20 món tím và 20 món vàng.
-- **Thần Thoại (10 món):** không vá, không chế được. Chỉ rơi ở boss săn hai bậc cao nhất (3% và 7%) và Lão Dở (10%). 25 lần chưa ra thì lần sau chắc chắn ra.
+- **Thần Thoại (10 món):** không vá, không chế được. Rơi ở boss săn hai bậc cao nhất (0,8% và 1,5%), Lão Dở và đỉnh tháp (3%). 80 lần chưa ra thì lần sau chắc chắn ra. Ngoài ra ghép được từ Mảnh Thần Thoại (`35_chuyen_rieng.md`).
 - **Vũ khí mới có kiểu đánh riêng:** kiếm, giáo, chùy, nỏ, cung, quạt, song đao, câu liêm. Mỗi món có hình cầm tay, hiệu ứng và tiếng riêng.
 - **Vá đồ:** 10 món cùng cấp cộng Đá Vá (đồ cao cần thêm Keo Ngũ Sắc) ra 1 món cấp trên. Món có hệ, đã đập hoặc nằm trong bộ lưu sẵn được giữ lại.
-- **Đập đồ:** +1 tới +10. Tới +4 luôn thành công; từ +5 hỏng thì tụt một cấp, không bao giờ vỡ. Bùa Giữ Cấp chặn việc tụt.
+- **Đập đồ:** xem `36_dap_do.md`.
 
 ## 3. Hệ trên đồ
 | Cấp | Ra một hệ | Ra hai hệ |
@@ -73,7 +73,7 @@ Bấm Y để lên xuống. Vào trận thì tự xuống ngựa, nhưng chỉ s
 | Phượng Hoàng Lửa | boss săn hai bậc cao nhất, 6% |
 
 ## 8. Cân bằng (đo bằng máy)
-- **Đập một món Thần lên +10 ở cuối game:** khoảng 26 trận boss nếu chỉ dùng xu nhặt được, 13 trận nếu bán cả đồ rơi.
+- **Đập đồ:** số cũ hết đúng, xem `36_dap_do.md`.
 - **Phiêu Lưu:** mức sức mạnh boss đòi hỏi nâng lên 60 tới 265. Quái mạnh dần theo giai đoạn chứ không theo sức người chơi, nên mạnh lên vẫn thấy sướng tay.
 - **Trần chỉ số:** chờ chiêu 50%, chí mạng 75%, chạy nhanh 60%, chờ gọi bạn 60%, nạp Khí 200%, giảm đòn 60%. Một nhát của Khôi ăn nhiều nhất 25% máu boss (chưa tính khắc hệ và lúc boss ngã).
 - **Chuyển cấp đập** phải bù phần chênh giá giữa món cũ và món mới. **Bùa phát** ở Nhà Thuốc Nam: đánh đủ 3 trận mới nhận được lần nữa.

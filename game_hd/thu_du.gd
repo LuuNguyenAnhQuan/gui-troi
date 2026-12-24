@@ -123,10 +123,13 @@ func _da() -> void:
 	dat(g.nang.ghep("kim3") == "", "khong co Loi Than thi khong nung duoc")
 	g.nang.add("vl", "loi", 7)
 	dat(g.nang.ghep_duoc("kim3") == 1, "7 loi: nung duoc mot vien")
-	dat(g.nang.ghep("kim3") == "kim4" and g.nang.n("da", "kim3") == 6 and g.nang.n("vl", "loi") == 1 and g.nang.n("da", "kim4") == 2, "nung: tru 5 da, 6 loi, duoc mot vien Thanh")
+	dat(g.nang.ghep("kim3", false, 0.0) == "kim4" and g.nang.n("da", "kim3") == 6 and g.nang.n("vl", "loi") == 1 and g.nang.n("da", "kim4") == 2, "nung: tru 5 da, 6 loi, duoc mot vien Thanh")
 	dat(g.nang.ghep("kim4") == "", "bac Thanh la cao nhat")
 	g.st["da"]["hoa1"] = 3
-	dat(g.nang.ghep("hoa1") == "hoa2", "ghep bac thuong van 3 lay 1")
+	dat(g.nang.ghep("hoa1", false, 99.9) == "vo" and g.nang.n("da", "hoa1") == 1 and g.nang.co_ghep("hoa1") == 85, "ghep lieu hong: vo con mot vien, lan sau de hon")
+	g.st["da"]["hoa1"] = 7
+	dat(g.nang.ghep("hoa1", true, 99.9) == "hoa2" and g.nang.n("da", "hoa1") == 3, "ghep chac: bon vien, luon duoc")
+	dat(g.nang.ghep("hoa1", false, 0.0) == "hoa2", "ghep lieu: ba vien lay mot")
 	for m in g.nang.DA:
 		dat(g.art.spr.has("da_" + m + "4") and g.nang.DA[m]["v"][4] > g.nang.DA[m]["v"][3], "da %s: co hinh, manh hon bac Troi" % g.nang.ten_cua("da", m + "4"))
 	dat(g.art.spr.has("vl_loi") and g.bht.gia_ban("vl", "loi") == 0, "Loi Than co hinh, khong ban")

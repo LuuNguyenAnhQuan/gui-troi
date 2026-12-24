@@ -28,7 +28,7 @@ const TRO := ["vongquay", "aocau", "choide", "dapnieu", "oanquan", "thap"]
 
 # ---------- gia ca (xu) ----------
 # mua cua tiem theo gia nay, ban lai chi duoc mot phan nam: khong co vong nao ra loi
-const GIA_VL := {"go": 12, "dong": 12, "da": 12, "nep": 12, "hon": 90, "dava": 40, "keo": 120, "mai": 45, "loi": 400, "giu": 240, "may": 90, "ho": 80, "luc": 80,
+const GIA_VL := {"go": 12, "dong": 12, "da": 12, "nep": 12, "hon": 90, "dava": 40, "keo": 120, "mai": 45, "loi": 400, "manh": 2000, "giu": 240, "may": 90, "ho": 80, "luc": 80,
 	"thit": 14, "ca": 14, "rau": 10, "nam": 12, "tieu": 10, "mat": 16, "sen": 45}
 const BUA := ["giu", "may", "ho", "luc"]                 # bua ve cho ai nguoi nay giu, khong mua lai
 const GIA_DA := [0, 60, 170, 480, 0]                    # da Thanh khong ban o tiem
@@ -227,7 +227,7 @@ func mua(loai: String, id: String, n: int) -> bool:
 # ---------- ban ----------
 func gia_ban(loai: String, id: String) -> int:       # gia mot cai; 0 la khong mua
 	match loai:
-		"vl": return 0 if id in BUA or id == "loi" else maxi(1, GIA_VL.get(id, 0) / 5)
+		"vl": return 0 if id in BUA or id in ["loi", "manh"] else maxi(1, GIA_VL.get(id, 0) / 5)
 		"da": return BAN_DA[int(id.right(1))]
 		"do":
 			var d: Dictionary = game.DO.all[id]

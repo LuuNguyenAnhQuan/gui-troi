@@ -22,6 +22,7 @@ var tu := ""                 # chuyen cap: mon nguon; doi he: he dang chon doi
 var sang := ""
 var giu := false              # lan dap nay co dung bua khong
 var may := false
+var tay := 0                  # tay bua: 0 vua, 1 nhe, 2 manh
 var muon_giu := true         # nguoi choi co bat o bua khong; tu +4 co bua la dung
 var muon_may := true
 var hoi := {}                # {chu, nut, lam}: dang hoi lai
@@ -263,12 +264,16 @@ func _ren_dap() -> void:
 		return
 	var g: Array = kho.gia_dap(id)
 	var chac: bool = kho.CO_DAP[n] >= 100
-	giu = muon_giu and b.co("vl", "giu") > 0 and not chac
+	if chac:
+		tay = 0
+	g = kho.gia_dap(id, tay)
+	var bua: int = kho.can_giu(id, tay)
+	giu = muon_giu and bua > 0 and b.co("vl", "giu") >= bua
 	may = muon_may and b.co("vl", "may") > 0 and not chac
-	var co: int = kho.co_dap(id, may)
+	var co: int = kho.co_dap(id, may, tay)
 	chu("+%d  →  +%d" % [n, n + 1], Vector2(312, 99), 148, 13, Color("#c0501a"), true)
 	man.thanh = [co, 118.0]
-	var v := _doan_cuon(131, 163)
+	var v := _doan_cuon(131, 145)
 	var a: Dictionary = kho.so(id)
 	var nn: Dictionary = game.st["dap"].duplicate()
 	game.st["dap"][id] = n + 1
@@ -278,20 +283,40 @@ func _ren_dap() -> void:
 		var h := TUI.Hang.new()
 		h.dat(game.tui, TUI.SO[k][0], "%d%s" % [int(a[k]), TUI.SO[k][1]], int(c[k]) - int(a[k]), false)
 		v.add_child(h)
+	nut(kho.TAY[tay][0], Rect2(311, 146, 74, 18), "tabon" if tay > 0 else "go", func() -> void:
+		tay = (tay + 1) % 3
+		dung(), not chac and not kho.nut(id), 8)
+	var moc: int = kho.san_cap(id)
+	if kho.nut(id):
+		nut("Vá Nứt", Rect2(387, 146, 74, 18), "do", func() -> void: _hoi_vat(id, true), true, 8)
+	else:
+		nut("Đã khắc +%d" % moc if moc > 0 and not (kho.MOC_KHAC.has(n) and moc < n) else "Khắc Ấn", Rect2(387, 146, 74, 18), "go", func() -> void: _hoi_vat(id, false), kho.MOC_KHAC.has(n) and moc < n, 8)
 	_gia(166, "vl_xu", "Xu Trời", g[0], kho.xu())
 	_gia(180, "vl_mai", "Đá Mài", g[1], b.co("vl", "mai"))
-	_nut_bua("giu", "Giữ Cấp", 311, giu, chac, func() -> void: muon_giu = not giu)
+	_nut_bua("giu", "Giữ Cấp", 311, giu, bua == 0, func() -> void: muon_giu = not giu)
 	_nut_bua("may", "May Mắn", 387, may, chac, func() -> void: muon_may = not may)
-	chu(loi_dap(n), Vector2(312, 215), 148, 8, LUC if chac or giu else DO_, true)
-	var du: bool = kho.xu() >= g[0] and b.co("vl", "mai") >= g[1]
+	chu(loi_dap(n, id), Vector2(312, 215), 148, 8, LUC if not kho.nut(id) and (chac or giu or tay == 1 or n < kho.VE_GIU) else DO_, true)
+	var du: bool = not kho.nut(id) and kho.xu() >= g[0] and b.co("vl", "mai") >= g[1]
 	var toi := moc_toi(n)
 	nut("Đập!", Rect2(312, 229, 66, 24), "do", func() -> void: _dap(id), du, 12)
 	nut("Tới +%d" % toi, Rect2(381, 229, 80, 24), "do", func() -> void: _hoi_toi(id, toi), du and toi > n + 1, 11)
 
+# Khac An va Va Nut: noi ro mat gi roi moi lam
+func _hoi_vat(id: String, va: bool) -> void:
+	var kho = game.kho
+	var can: Array = kho.VA_NUT if va else kho.MOC_KHAC[kho.cap_dap(id)]
+	var ke := ", ".join(can.map(func(x: Array) -> String: return "%d %s (có %d)" % [x[1], b.ten("vl", x[0]), b.co("vl", x[0])]))
+	var s: String = "Món này bị nứt: phần cộng thêm nhờ đập còn một nửa, chưa đập tiếp được.\n\nVá lại cần %s." % ke if va else "Khắc Ấn ở +%d: từ nay đập hỏng không bao giờ tụt dưới mốc này.\n\nCần %s." % [kho.cap_dap(id), ke]
+	_hoi_lai(s, "Vá Nứt" if va else "Khắc Ấn", func() -> void:
+		if kho.va_nut(id) if va else kho.khac_an(id):
+			_xong("Lành rồi!" if va else "Đã khắc +%d" % kho.cap_dap(id), Color("#ffe14d"), "goi")
+		else:
+			_xong("Chưa đủ vật liệu", Color("#ff7a5a"), "do"))
+
 # o bua: dang co thi bat tat, het thi bam la mua mot la
 func _nut_bua(k: String, ten: String, x: float, bat: bool, chac: bool, doi: Callable) -> void:
 	var co: int = b.co("vl", k)
-	if co > 0 or chac:
+	if co >= (maxi(1, game.kho.can_giu(chon["id"], tay)) if k == "giu" else 1) or chac:
 		nut("%s %s (%d)" % ["☑" if bat else "☐", ten, co], Rect2(x, 195, 74, 18), "tabon" if bat else "go", func() -> void:
 			doi.call()
 			dung(), not chac, 8)
@@ -310,30 +335,32 @@ func moc_toi(n: int) -> int:
 	return 4 if n < 4 else (7 if n < 7 else game.kho.DAP_MAX)
 
 func _hoi_toi(id: String, toi: int) -> void:
-	if toi <= 4:                       # toi +4 lan nao cung len, khoi hoi
+	if toi <= 4:                       # toi +4 hong cung khong tut, khoi hoi
 		_dap_toi(id, toi)
 		return
 	var s: String = "Đập liên tục tới khi lên +%d.\n\n" % toi
-	s += "Tự dừng khi hết xu, hết Đá Mài hoặc hết Bùa Giữ Cấp." if giu else "Không dùng Bùa Giữ Cấp: mỗi lần hỏng tụt một cấp, rất tốn xu!"
+	s += "Tự dừng khi hết xu, hết Đá Mài hoặc hết Bùa Giữ Cấp." if giu else "Nhẹ tay: hỏng không tụt, nhưng lâu lên." if tay == 1 else "Không có Bùa Giữ Cấp: hỏng là tụt, từ +7 còn có thể nứt món. Nứt thì tự dừng."
 	if may:
 		s += "\nCó Bùa May Mắn thì dùng kèm."
 	_hoi_lai(s + "\n\nĐang có %s xu." % b.cham(game.kho.xu()), "Đập tới +%d" % toi, func() -> void: _dap_toi(id, toi))
 
 # tra ve {lan, xu, len, vi}: vi la ly do dung som, "" la da toi noi
-func dap_toi(id: String, toi: int, dung_giu: bool, dung_may: bool) -> Dictionary:
+func dap_toi(id: String, toi: int, dung_giu: bool, dung_may: bool, t := 0) -> Dictionary:
 	var kho = game.kho
 	var xu0: int = kho.xu()
 	var kq := {"lan": 0, "tu": kho.cap_dap(id), "vi": ""}
 	while kho.cap_dap(id) < toi:
 		var chac: bool = kho.CO_DAP[kho.cap_dap(id)] >= 100
-		var g: Array = kho.gia_dap(id)
-		if kho.xu() < g[0]:
+		var g: Array = kho.gia_dap(id, t)
+		if kho.nut(id):
+			kq["vi"] = "món bị nứt"
+		elif kho.xu() < g[0]:
 			kq["vi"] = "hết xu"
 		elif b.co("vl", "mai") < g[1]:
 			kq["vi"] = "hết Đá Mài"
-		elif not chac and dung_giu and b.co("vl", "giu") < 1:
+		elif dung_giu and b.co("vl", "giu") < kho.can_giu(id, t):
 			kq["vi"] = "hết Bùa Giữ Cấp"
-		elif kho.dap(id, dung_giu and not chac, dung_may and not chac and b.co("vl", "may") > 0) == "":
+		elif kho.dap(id, dung_giu, dung_may and not chac and b.co("vl", "may") > 0, -1.0, t) == "":
 			kq["vi"] = "không đập được"
 		if kq["vi"] != "":
 			break
@@ -343,7 +370,7 @@ func dap_toi(id: String, toi: int, dung_giu: bool, dung_may: bool) -> Dictionary
 	return kq
 
 func _dap_toi(id: String, toi: int) -> void:
-	var kq := dap_toi(id, toi, giu, may)
+	var kq := dap_toi(id, toi, giu or muon_giu and tay == 0, may, tay)
 	man.bua = 0.9
 	man.kq = "len" if kq["len"] > kq["tu"] else "giu"
 	if kq["vi"] == "":
@@ -354,32 +381,43 @@ func _dap_toi(id: String, toi: int) -> void:
 
 const NHAC_TU := 4            # tu cap nay dap khong bua ton gap may lan, nen nhac bat Bua Giu Cap
 
-func loi_dap(n: int) -> String:                # mot dong ngay tren nut Dap
+func loi_dap(n: int, id := "") -> String:                # mot dong ngay tren nut Dap
+	if id != "" and game.kho.nut(id):
+		return "Món đang nứt, phải vá mới đập được."
 	if game.kho.CO_DAP[n] >= 100:
 		return "Cấp này chắc chắn lên."
 	if giu:
-		return "Hỏng vẫn giữ +%d, mất một lá bùa." % n
+		return "Hỏng vẫn giữ +%d, mất %d lá bùa." % [n, game.kho.BUA_GIU[n]]
 	if n < NHAC_TU:
-		return "Hỏng thì tụt về +%d!" % (n - 1)
-	return ("Hỏng tụt về +%d. Nên bật Giữ Cấp!" if b.co("vl", "giu") > 0 else "Hỏng tụt về +%d. Mua Bùa Giữ Cấp đã!") % (n - 1)
+		return "Hỏng không tụt, chỉ tốn đồ."
+	if tay == 1:
+		return "Nhẹ tay: hỏng không tụt."
+	if id != "" and game.kho.san_cap(id) >= n:
+		return "Có Ấn +%d: không tụt%s." % [n, ", nhưng dễ nứt" if tay == 2 or n >= game.kho.DE_VO else ""]
+	if tay == 2:
+		return "Mạnh tay: hỏng là tụt nặng và nứt!"
+	if muon_giu and id != "" and game.kho.can_giu(id, tay) > b.co("vl", "giu"):
+		return "Cấp này cần %d Bùa Giữ Cấp, mới có %d." % [game.kho.can_giu(id, tay), b.co("vl", "giu")]
+	return "Hỏng có thể tụt hai cấp, nứt món!" if n >= game.kho.DE_VO else "Hỏng tụt về +%d. Nên dùng Giữ Cấp!" % (n - 1)
 
 func _dap(id: String) -> void:
 	var cu: int = game.kho.cap_dap(id)
-	var kq: String = game.kho.dap(id, giu, may)
+	var kq: String = game.kho.dap(id, giu, may, -1.0, tay)
 	if kq == "":
 		return
 	man.bua = 0.9
 	man.kq = kq
 	match kq:
 		"len": _xong("Lên +%d!" % (cu + 1), Color("#ffe14d"), "goi")
-		"giu": _xong("Hỏng, còn +%d" % cu, Color("#9fe8ff"), "do")
-		"tut": _xong("Hỏng, tụt về +%d" % (cu - 1), Color("#ff7a5a"), "do")
+		"giu", "truot": _xong("Hỏng, còn +%d" % cu, Color("#9fe8ff"), "do")
+		"tut": _xong("Hỏng, tụt về +%d" % game.kho.cap_dap(id), Color("#ff7a5a"), "do")
+		"nut": _xong("Nứt rồi! Còn +%d" % game.kho.cap_dap(id), Color("#ff7a5a"), "do")
 
 func _ren_chuyen() -> void:
 	var kho = game.kho
 	if tu == "" or kho.cap_dap(tu) < 2:
 		tu = ""
-		_dat(_ds_do(func(k: String) -> bool: return kho.cap_dap(k) >= 2).map(func(k: String) -> Dictionary:
+		_dat(_ds_do(func(k: String) -> bool: return kho.cap_dap(k) >= 2 and not kho.nut(k)).map(func(k: String) -> Dictionary:
 			var m := _the_do(k, "+%d" % kho.cap_dap(k))
 			m["lam"] = func() -> void:
 				tu = k
@@ -390,7 +428,7 @@ func _ren_chuyen() -> void:
 		return
 	var o: String = game.DO.all[tu]["o"]
 	var len: int = kho.cap_dap(tu) - 1
-	_dat(_ds_do(func(k: String) -> bool: return k != tu and game.DO.all[k]["o"] == o and kho.cap_dap(k) < len).map(func(k: String) -> Dictionary:
+	_dat(_ds_do(func(k: String) -> bool: return k != tu and game.DO.all[k]["o"] == o and kho.cap_dap(k) < len and not kho.nut(k)).map(func(k: String) -> Dictionary:
 		var m := _the_do(k, "+%d" % kho.cap_dap(k))
 		m["lam"] = func() -> void:
 			sang = k
@@ -517,16 +555,21 @@ func _q_tiemda() -> void:
 	var v := _doan_cuon(102, 176)
 	if the == "ghep":
 		var to: String = id.left(-1) + str(int(id.right(1)) + 1)
-		_doan(v, "%s ghép thành một viên %s." % [game.nang.ghep_loi(id), b.ten("da", to)], DAM, 9)
+		_doan(v, "Lên %s." % b.ten("da", to), DAM, 9)
+		_doan(v, game.nang.ghep_loi(id), DAM)
 		_doan(v, "Bây giờ: " + game.nang.loi_da(id), NHAT)
 		_doan(v, "Ghép xong: " + game.nang.loi_da(to), LUC, 9)
-		_doan(v, "Ghép ở đây không mất tiền.", NHAT)
 		_so_luong(180, game.nang.ghep_duoc(id))
-		nut("Ghép ra %d viên" % sl, Rect2(312, 229, 148, 24), "do", func() -> void:
-			var k := sl
-			for i in k:
-				game.nang.ghep(id)
-			_xong("+%d %s" % [k, b.ten("da", to)], Color("#ffe14d")), true, 11)
+		for q in [["Ghép liều", 312, false], ["Ghép chắc", 387, true]]:
+			nut("%s ×%d" % [q[0], mini(sl, maxi(1, game.nang.ghep_duoc(id, q[2])))], Rect2(q[1], 229, 73, 24), "do" if not q[2] else "go", func() -> void:
+				var k := 0
+				var vo := 0
+				for i in sl:
+					var ra: String = game.nang.ghep(id, q[2])
+					if ra == "": break
+					k += int(ra != "vo")
+					vo += int(ra == "vo")
+				_xong("+%d %s%s" % [k, b.ten("da", to), ", vỡ %d lần" % vo if vo > 0 else ""], Color("#ffe14d") if k > 0 else Color("#ff7a5a")), game.nang.ghep_duoc(id, q[2]) > 0, 9)
 		return
 	_loi_da(v, id)
 	_so_luong(180, n)

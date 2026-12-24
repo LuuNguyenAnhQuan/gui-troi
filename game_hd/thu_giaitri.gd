@@ -216,11 +216,11 @@ func _thap() -> void:
 	dat(c.thap_cao() == 30 and ["ho", "sat", "rong"].all(func(k: String) -> bool: return g.cuoi.co(k)), "toi dinh: co Bach Ho, Ngua Sat, Rong Vang; tong %d xu" % g.kho.xu())
 	var x: int = g.kho.xu()
 	var ra := 0
-	for i in 60:
+	for i in 160:
 		g.rot.ds.clear()
 		c.thap_thuong(30)
 		ra += g.rot.ds.filter(func(d: Dictionary) -> bool: return d["loai"] == "do" and g.DO.all[d["id"]]["cap"] == 5).size()
-	dat(g.kho.xu() == x and ra >= 2 and ra <= 20, "danh lai dinh thap 60 lan: khong them xu, ra %d mon Than Thoai" % ra)
+	dat(g.kho.xu() == x and ra >= 2 and ra <= 16, "danh lai dinh thap 160 lan: khong them xu, ra %d mon Than Thoai" % ra)
 	g.rot.ds.clear()
 
 func _luu() -> void:
