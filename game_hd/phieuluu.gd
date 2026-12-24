@@ -30,6 +30,14 @@ func ap(waves: Array) -> float:      # boss manh len bao nhieu lan khi minh thie
 					return clampf(float(BOSS[BOSS_QUAI[k]][1]) / maxf(suc(), 1.0), 1.0, 2.2)
 	return 1.0
 
+# Phieu Luu: do dac day nguoi som hon Cot Truyen, nen cang ve sau quai cang dai va dau hon. [mau, don]
+# Theo giai doan chu khong theo suc cua nguoi choi: manh len van thay suong tay.
+func kho_them() -> Array:
+	if not bat():
+		return [1.0, 1.0]
+	var t := clampf((float(game.st["stage"]) - 8.0) / 36.0, 0.0, 1.0)
+	return [1.0 + 0.45 * t, 1.0 + 1.0 * t]
+
 func boss_toi() -> Array:            # [ten, suc can] cua boss sap gap
 	for k in BOSS:
 		if int(game.st["stage"]) <= k:
