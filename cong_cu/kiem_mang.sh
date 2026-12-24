@@ -4,7 +4,7 @@ G=${GODOT:-$(command -v godot || echo /home/user/tools/godot)}; D="$(cd "$(dirna
 curl -s 127.0.0.1:7350/healthcheck >/dev/null || { echo "may chu chua mo"; exit 1; }
 E=$(timeout 60 $G --headless --path "$H" --check-only --script main.gd 2>&1 | grep -A2 "SCRIPT ERROR\|Parse Error" | head -12); [ -n "$E" ] && { echo "$E"; exit 1; }
 c() { # phan, thu muc may
-	mkdir -p "$O/$2"; local m="--headless" x=""; [ -n "$A" ] && { [ $1 = mangA ] || [ $1 = mangH ]; } && { m="--resolution 960x540 --rendering-driver opengl3 --audio-driver Dummy"; x="xvfb-run -a"; }
+	mkdir -p "$O/$2"; local m="--headless" x=""; [ -n "$A" ] && { [ $1 = mangA ] || [ $1 = mangH ] || [ $1 = mangK ]; } && { m="--resolution 960x540 --rendering-driver opengl3 --audio-driver Dummy"; x="xvfb-run -a"; }
 	XDG_DATA_HOME="$O/$2" timeout 110 $x $G $m --path "$H" -- --auto="${A:-$O}" --part=$1 $3 >"$O/$1.txt" 2>&1; }
 # RIENG_HAI=1: chi thu canh hai cua so mot may (can thu_*.json trong du an: DU_AN=thu muc xuat)
 A=$1; [ -n "$A" ] && mkdir -p "$A"

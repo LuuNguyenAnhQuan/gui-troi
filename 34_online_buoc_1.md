@@ -49,7 +49,7 @@ bash may_chu/quan_tri.sh tinh_hinh
 
 ## Đã kiểm
 
-- `may_chu/thu/thu.mjs`: 56 mục luật máy chủ, trong đó 45 người giả cùng vào phố, tự chia kênh 30 và 15 người. Mỗi người nhận nhiều nhất 4,7 KB mỗi giây.
+- `may_chu/thu/thu.mjs`: 68 mục luật máy chủ, trong đó 45 người giả cùng vào phố, tự chia kênh 30 và 15 người. Mỗi người nhận nhiều nhất 4,7 KB mỗi giây.
 - `cong_cu/kiem_mang.sh`: game thật chạy hai bản cùng lúc. Thấy nhau, nói chuyện, kết bạn, chặn; rớt mạng tự nối lại; tắt ngang rồi vào lại không mất đồ; đổi máy; hai máy cùng một tài khoản; máy chủ không trả lời.
 
 ## Chưa có, cần nhớ
