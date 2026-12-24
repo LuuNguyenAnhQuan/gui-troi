@@ -1310,6 +1310,7 @@ class OAnQuan extends Tro:
 const TANG := 30
 const BOSS_THAP := ["babi", "mada", "hotinh", "ngutinh", "phamnhan", "quychua"]
 const QUAI_THAP := [["dacon", "nang", "song", "chuot", "ran"], ["matroi", "linhan", "ambinh", "tom", "haiau"], ["ho", "khi", "bdao", "blua", "quyhang"], ["bua", "loan", "marung", "horung", "cungky"], ["saoroi", "caithanh", "thuytoc", "hondoi", "quytrao"], ["magio", "cuatuong", "khilong", "thienbinh", "dodang"]]
+const BOSS_HE := [[1.0, 1.0], [1.0, 1.0], [1.0, 1.15], [1.0, 1.0], [1.15, 1.25], [1.3, 1.35]]      # nhan mau, don
 const THU_THAP := {10: "ho", 20: "sat", 30: "rong"}
 const SUC_THAP := [30, 70, 115, 165, 205, 245]      # suc manh nen co cho moi nam tang
 var dang_leo := 0                # tang dang danh, 0 la khong
@@ -1335,7 +1336,7 @@ func thap_he(t: int) -> Array:               # he so mau, don cua quai thuong
 	var x := (t - 1) / float(TANG - 1)
 	var ds: Array = thap_dot(t).reduce(func(o: Array, w: Array) -> Array: return o + w, [])      # moi tang quai trau mong khac nhau: dua ve cung mot muc roi moi nhan len
 	var tb: float = ds.reduce(func(s: float, k: String) -> float: return s + game.arena.FOES[k]["hp"], 0.0) / ds.size()
-	return [lerpf(80.0, 430.0, x) / tb, lerpf(1.0, 4.2, x)]
+	return [lerpf(80.0, 520.0, x) / tb, lerpf(1.0, 5.4, x)]
 
 func thap_xu(t: int) -> int:
 	return 40 + 15 * t if t % 5 else 100 + 25 * t
@@ -1380,9 +1381,15 @@ func _nhip_thap() -> void:                   # quai vua hien ra: tinh lai suc th
 		return
 	var h := thap_he(dang_leo)
 	for f in a.foes:
-		if f.has("thap") or f["ai"] == "sanb":
+		if f.has("thap"):
 			continue
 		f["thap"] = true
+		if f["ai"] == "sanb":                # boss gan dinh thap du hon con o vung san
+			var B: Array = BOSS_HE[(dang_leo - 1) / 5]
+			f["max"] = roundf(f["max"] * B[0])
+			f["hp"] = f["max"]
+			f["dmg"] = roundf(f["dmg"] * B[1])
+			continue
 		var G: Dictionary = a.FOES[f["kind"]]
 		var ta := 2.2 if f.has("ta") else 1.0      # con tinh anh van day hon
 		var con: float = f["hp"] / maxf(f["max"], 1.0)
