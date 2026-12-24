@@ -47,7 +47,7 @@ func chay(game, part: String) -> void:
 func _moi() -> void:
 	g.st = g._new_state()
 	g.st["mon"] = "hoa"
-	g.st["wear"] = {"vu": "riu1", "ao": "ao1", "bua": "", "an": "com1"}
+	g.st["wear"] = {"vu": "riu1", "ao": "ao1", "bua": "", "nhan": "", "nhan2": "", "an": "com1"}
 	g.st["items"].merge({"riu1": 1, "ao1": 1, "com1": 1}, true)
 	g.st["party"] = ["coc", "gau", "cop"]
 	g.st["call"] = []

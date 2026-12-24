@@ -1345,6 +1345,9 @@ func cast(i: int) -> bool:
 	if i == 3:
 		game.lop.tren_man("tuyet", 0.75, {"col": m["col"], "chu": sk["ten"]})
 	_gear_fx("bua", 0.7)
+	if i == 3:                    # hai chiec nhan chi sang luc ra tuyet chieu, cho do roi
+		_gear_fx("nhan", 0.9)
+		_gear_fx("nhan2", 0.9)
 	pop(Vector2(hero["pos"]) + Vector2(0, -30), sk["ten"] + "!", m["col"], 0.9 if i < 3 else 1.6, 10 if i < 3 else 14)
 	game.am("k_%s%d" % [game.st["mon"], i], i == 3)
 	if i == 3 and game.has("vuot"):
@@ -1413,7 +1416,7 @@ func _gear_fx(o: String, t := 0.55, stay := true) -> void:
 		game.phep.sang_do(id, t, stay)
 		if o == "vu":
 			game.am(game.phep.tieng(id))
-		elif o == "bua" or stay:
+		elif o == "bua" or (stay and not o in ["nhan", "nhan2"]):
 			game.am("p_" + o)
 
 func _fx(kind: String, at: Vector2, r: float, t := 0.25, more := {}) -> void:
@@ -3548,6 +3551,10 @@ func _draw_fx(e: Dictionary) -> void:
 	var p: Vector2 = e["pos"]
 	var c := Color(e["col"], (1.0 - k) * 0.55)
 	match String(e["kind"]):
+		"do_moi":
+			game.phep.ve_do(e, k)
+		"ten", "kiemkhi":
+			game.phep.ve_ten(e, k)
 		"set":
 			var q := p + Vector2(8, -150)
 			for i in 6:

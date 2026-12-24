@@ -23,7 +23,8 @@ func buttons() -> Array:
 	if a.fighting:
 		if not a.can_tell().is_empty() or a.hero["state"] == "noi" or a.trong_duoc():
 			out.append({"id": "kenot", "pos": Vector2(296, 226), "r": 20.0, "icon": "trongda" if a.trong_duoc() else "i_noi", "key": "E", "hot": true})
-		out.append({"id": "com", "pos": Vector2(336, 246), "r": 18.0, "icon": "vp_" + game.st["wear"]["an"], "key": "H", "n": str(a.rice), "off": a.rice == 0})
+		if game.st["wear"]["an"] != "":
+			out.append({"id": "com", "pos": Vector2(336, 246), "r": 18.0, "icon": "vp_" + game.st["wear"]["an"], "key": "H", "n": str(a.rice), "off": a.rice == 0})
 		var m: Dictionary = a.mon()
 		if not m.is_empty() and not a.cuoi():
 			var sat := [Vector2(387, 198), Vector2(420, 171), Vector2(460, 165), Vector2(345, 206)]
@@ -42,6 +43,11 @@ func buttons() -> Array:
 	elif not game.training and (not a.fighting or game.tu.duoc()):
 		out.append({"id": "tu", "pos": Vector2(24, 124), "r": 17.0, "icon": "i_tu", "key": "F", "hot": game.tu.danh, "ten": ("Đang săn" if game.tu.san else "Tự đánh") if game.tu.danh else "Tự săn"})
 	out.append_array(game.tien.nut())
+	if not a.fighting and not game.training:
+		if not game.st["thu"].is_empty():
+			out.append({"id": "cuoithu", "pos": Vector2(24, 164), "r": 15.0, "icon": "c_" + (game.st["cuoi"] if game.st["cuoi"] != "" else game.st.get("cuoi_cu", game.st["thu"][-1])), "key": "Y", "hot": game.st["cuoi"] != "", "ten": "Thú cưỡi"})
+		if game.st["bo"].size() > 1:
+			out.append({"id": "doibo", "pos": Vector2(64, 164), "r": 15.0, "icon": "i_gui", "key": "P", "ten": "Đổi bộ"})
 	if not a.fighting and game.bht.o():
 		out.append({"id": "bht_ve", "pos": Vector2(68, 124), "r": 17.0, "icon": "i_ve", "key": "", "ten": "Trở về"})
 	elif not a.fighting and a.v9.o():
