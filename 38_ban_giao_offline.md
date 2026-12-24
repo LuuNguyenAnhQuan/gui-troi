@@ -9,11 +9,20 @@ Mã nằm ở nhánh `claude/online-vung-du` (gồm cả bản một mình lẫn
 | Mốc | Muốn | Đo được | Tin tới đâu |
 |---|---|---|---|
 | Xong hết nhiệm vụ | 40–50 giờ | robot 17 giờ; quy ra người 36–48 giờ, giữa khoảng 41 | hệ số robot → người (1,6–2,2) là phỏng đoán |
-| Đủ bộ đồ hoàn chỉnh | khoảng 70 giờ | giữa 71,7 giờ; 8 trên 10 người trong khoảng 64,6–76,1 | mô phỏng 24 người, thời gian mỗi việc là ước lượng |
+| Đủ bộ đồ hoàn chỉnh | khoảng 70 giờ | giữa 71,8 giờ; 8 trên 10 người trong khoảng 62–80 | mô phỏng 48 người, thời gian mỗi việc là ước lượng |
 
 Bộ hoàn chỉnh: 5 ô Thần Thoại +10, 15 đá bậc Trời, 5 môn võ Thông Thần. Phần giờ này chủ yếu đến từ **nội dung thêm**, không phải kéo dài thanh máu.
 
-Mô phỏng 70 giờ làm trước khi có phó bản chơi một mình. Phó bản cho phần thưởng ngang một con boss săn mỗi lần đi nhưng đi lâu hơn, nên em đoán mốc 70 giờ không ngắn đi đáng kể. Điều này **chưa đo lại**.
+Đo lại sau khi có phó bản và Leo Dốc (`--part=ktpb`, 48 người giả mỗi kiểu, thời gian mỗi việc vẫn là ước lượng):
+
+| Cách chơi | Hết nhiệm vụ | Đủ bộ, người giữa | 8 trên 10 người |
+|---|---|---|---|
+| Không vào phó bản | 43,9 giờ | 71,8 giờ | 61,9–80,1 |
+| Qua mỗi phó bản một lần, leo dốc năm lượt | 47,0 | 72,3 | 65,1–82,5 |
+| Như trên, cuối game dành 1/3 thời gian cày phó bản | 47,0 | 73,5 | 63,6–80,4 |
+| Như trên, cuối game chỉ cày phó bản | 47,0 | 72,6 | 64,0–83,1 |
+
+Tức là thích chơi kiểu nào cũng được, không kiểu nào bị thiệt. Lần đo đầu cho thấy chỉ cày phó bản mất tới 124 giờ, nên em đã sửa cho cả ba boss phó bản đều rơi đồ và boss cuối rơi hai phần.
 
 ## 2. Đã thêm gì
 
@@ -55,11 +64,11 @@ Tích, luật và chiêu của từng con giống bản online, xem bảng trong
 - Robot đứng lì không né: chỉ thắng lẻ tẻ ở mấy phó bản đầu, từ phó bản 6 trở đi thua hết. Tức là **né mới thắng**, không phải cứ đồ mạnh là qua.
 - Bốn con đang sát nút nhất: Hạn Thần, Hồ Tinh, Quỷ Chúa, Ngư Tinh. Nếu người thật kêu khó thì xem bốn con này trước.
 
-**Thưởng:** hai boss đầu cho vật liệu, boss cuối gieo đồ như một con boss săn cùng bậc. Lần đầu qua mỗi phó bản được thêm một món đồ và Lõi Thần.
+**Thưởng:** mỗi boss gieo đồ như một con boss săn cùng bậc, boss cuối rơi hai phần. Lần đầu qua mỗi phó bản được thêm một món đồ và Lõi Thần.
 
 ### Leo Dốc
 
-**Menu → Phó bản → Leo Dốc**, mở khi đã qua 3 phó bản. Hai mạng cho cả lượt. Mỗi tầng boss thêm 12% máu và 8% đòn, nhân dồn. Mười lá bùa, chồng tối đa ba lần, hết lượt là mất. Tầng 3, 6, 9, 12, 15 lần đầu tới thì được thêm một món đồ và Lõi Thần; ngoài ra mỗi tầng chỉ cho vật liệu như một chặng phó bản thường, để không thành chỗ cày nhanh hơn chỗ khác.
+**Menu → Phó bản → Leo Dốc**, mở khi đã qua 3 phó bản. Hai mạng cho cả lượt. Mỗi tầng boss thêm 12% máu và 8% đòn, nhân dồn. Mười lá bùa, chồng tối đa ba lần, hết lượt là mất. Tầng 3, 6, 9, 12, 15 lần đầu tới thì được thêm một món đồ và Lõi Thần; ngoài ra tầng chẵn rơi đồ như một boss săn, tầng lẻ chỉ cho vật liệu.
 
 Robot né khá (90%) ở đúng sức mạnh khuyên leo được **2 đến 20 tầng**, thường 8–13, mỗi lượt 6–22 phút. Đây là 9 lượt, chênh nhau nhiều vì bùa và boss bốc ra; 4 lượt trong đó bị bài đo cắt ngang (3 lượt vì hết 22 phút, 1 lượt vì đã tới tầng 20) nên chưa phải trần. Người thật chắc thấp hơn, chưa ai thử. Thoát game giữa lượt thì mất lượt, phần đã nhận vẫn còn.
 
@@ -76,7 +85,7 @@ Robot né khá (90%) ở đúng sức mạnh khuyên leo được **2 đến 20 
 | Đập đồ khó hay dễ | `CO_DAP`, `BUA_GIU`, `DAP_TT`, `DU_HONG` trong `kho.gd` |
 | Ghép đá | `GHEP`, `CO_GHEP`, `GHEP_CHAC` trong `nang.gd` |
 
-Đổi mấy dòng cuối thì chạy lại `cong_cu/kiem.sh ktdo` để xem mốc 70 giờ còn đúng không.
+Đổi mấy dòng cuối thì chạy lại `cong_cu/kiem.sh kt` để xem mốc 70 giờ còn đúng không.
 
 ## 5. Quyết định tự chọn trong lúc làm, và vì sao
 
@@ -112,7 +121,7 @@ cong_cu/kiem.sh -j 3
 | `pbtl` | nút Thử lại ngay |
 | `pbnhe` | đo khung hình khi bật Hình nhẹ (chỉ đo) |
 | `cr`, `crtrum` | chuyện riêng |
-| `ktdo` | mô phỏng 24 người tới đủ bộ |
+| `kt` | mô phỏng 24 người tới đủ bộ. `ktpb`: thêm phó bản và Leo Dốc |
 | `giaitri`, `phu` | trò ở phố chợ, thú, thuốc |
 | `luu` | lưu, file hỏng, ổ đĩa không ghi được |
 

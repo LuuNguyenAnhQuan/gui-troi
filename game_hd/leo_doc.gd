@@ -141,9 +141,12 @@ func danh(c: Vector2) -> bool:
 func _thuong(c: Vector2) -> void:
 	var g = b.g
 	var bac: int = b.BAC[m]
-	g.capdo.ha_boss(b.CAP[m], 0.2)
-	g.kho.them_xu(40 + 30 * bac)
-	g.rot.tha(c, [{"loai": "vl", "id": "mai", "n": 1 + bac / 2}, {"loai": "vl", "id": "dava", "n": 1 + bac / 3}, {"loai": "da", "id": g.rot.da_he(b.B[con]["he"]) + ("1" if bac < 3 else "2"), "n": 1}])
+	if tang % 2 == 0:                  # hai tang roi do mot lan nhu boss san; tang le cho vat lieu
+		g.rot.boss(c, bac)
+	else:
+		g.capdo.ha_boss(b.CAP[m], 0.2)
+		g.kho.them_xu(40 + 30 * bac)
+		g.rot.tha(c, [{"loai": "vl", "id": "mai", "n": 1 + bac / 2}, {"loai": "vl", "id": "dava", "n": 1 + bac / 3}, {"loai": "da", "id": g.rot.da_he(b.B[con]["he"]) + ("1" if bac < 3 else "2"), "n": 1}])
 	b.so()["lan"][con] = b.lan(con) + 1
 	var ky := tang > cao()
 	if ky:

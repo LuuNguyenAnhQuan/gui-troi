@@ -280,14 +280,12 @@ func _thuong(i: int, j: int, c: Vector2) -> void:
 	var dau := lan(k) == 0
 	so()["lan"][k] = lan(k) + 1
 	var b: int = BAC[i]
-	if j < 2:                         # hai chang dau: vat lieu va xu; do xin nam o boss cuoi
-		g.capdo.ha_boss(CAP[i], 0.2)
-		g.kho.them_xu(roundi((40 + 30 * b) * (2.0 if dau else 1.0)))
-		g.rot.tha(c, [{"loai": "vl", "id": "mai", "n": 1 + b / 2}, {"loai": "vl", "id": "dava", "n": 1 + b / 3}, {"loai": "da", "id": g.rot.da_he(B[k]["he"]) + ("1" if b < 3 else "2"), "n": 1}])
+	g.rot.boss(c, b)                  # boss nao cung roi nhu mot con boss san: mot luot ba boss dang gan bon lan san (do bang --part=ktpb)
+	if j < 2:
 		if dau:
 			g.lop.bang("Hạ được %s!" % B[k]["name"], "Ghi vào sổ phó bản: %d/30" % tong(), Color("#ffd23f"), 2.4)
 		return
-	g.rot.boss(c, b)
+	g.rot.boss(c + Vector2(0, 26), b)      # boss cuoi: them mot phan nua
 	var tg := roundi(g.clock - t0)
 	var cu := int(so()["tg"].get(str(i), 0))
 	if cu < 1 or tg < cu:

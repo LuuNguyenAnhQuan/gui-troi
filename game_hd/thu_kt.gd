@@ -1,6 +1,7 @@
 extends RefCounted
 # --part=kt: gieo thử nhiều người chơi, gọi đúng hàm rơi đồ và đập đồ của game, xem mấy giờ thì đủ bộ:
 #   5 món Thần Thoại đang đeo, đều +10, 15 đá bậc Trời, 5 môn võ Thông Thần.
+# --part=ktpb: như kt, thêm phó bản và Leo Dốc. KT_PB = phần của giờ cày sau cùng dành cho phó bản (0 tới 1).
 # --part=ktdo: điểm chỉ số từng món trong cùng cấp, cùng loại.
 # PHÚT dưới đây là giả định cho người chơi bình thường, không phải số đo người thật.
 var g
@@ -10,6 +11,8 @@ var PHUT := {
 	"ben_le": 240.0,       # bí mật, ải sự tích, tháp, câu cá
 	"hoi": 6.3,            # một hồi chuyện riêng; robot đo 16,6 phút một chuyện (năm hồi), nhân 1,9 cho người
 	"boss": 2.6,           # một lần hạ boss săn thần, kể cả đi, chờ, thua
+	"pb": 11.0,            # một lượt phó bản ba chặng (robot chừng 5-6 phút, nhân 1,9)
+	"leo": 15.0,           # một lượt Leo Dốc
 	"tui": 0.12}           # phần thời gian thêm để dọn gùi, đập đồ
 const BOSS_MOI_HOI := 0.25 # trong lúc làm chuyện riêng, cứ bốn hồi đi săn boss một lần
 const NGUOI := 24
@@ -20,6 +23,8 @@ var phut := 0.0
 var moc := {}
 var boss := 0
 var xu_luc := []
+var co_pb := false
+var phan_pb := 0.0
 
 func dat(ok: bool, s: String) -> void:
 	g._check(ok, s)
@@ -28,6 +33,8 @@ func chay(game, p: String) -> void:
 	g = game
 	g.busy = true
 	g.save_path = "user://khong_co_thu_muc/luu.json"      # khỏi ghi đĩa hàng vạn lần
+	co_pb = p == "ktpb"
+	phan_pb = float(OS.get_environment("KT_PB"))
 	match p:                         # thử giả định khác: chơi nhanh, chơi chậm
 		"ktnhanh": PHUT.merge({"truyen": 130.0, "ben_le": 120.0, "hoi": 5.5, "boss": 2.0}, true)
 		"ktcham": PHUT.merge({"truyen": 220.0, "ben_le": 240.0, "hoi": 7.5, "boss": 3.2}, true)
@@ -90,6 +97,29 @@ func _boss(bac: int) -> void:
 	g.nang.drops.clear()
 	g.toasts.clear()
 
+func _pho_ban(i: int, dau: bool) -> void:      # như pho_ban._thuong, đủ ba chặng
+	var b: int = g.arena.v9.pb.BAC[i]
+	phut += PHUT["pb"]
+	for j in 4: _boss(b)            # boss cuối rơi hai phần
+	if dau: _mon_moc(i)
+
+func _chang(b: int) -> void:
+	g.kho.them_xu(40 + 30 * b)
+	g.nang.add("vl", "mai", 1 + b / 2)
+	g.nang.add("vl", "dava", 1 + b / 3)
+	g.nang.add("da", g.nang.DA.keys().pick_random() + ("1" if b < 3 else "2"), 1)
+
+func _mon_moc(i: int) -> void:
+	g.nhap_do(g.rot.chon([2, 2, 3, 3, 3, 3, 4, 4, 4, 4][i]))
+	g.nang.add("vl", "loi", 1)
+
+func _leo(tang: int, moc_: Array) -> void:
+	phut += PHUT["leo"]
+	for i in tang:
+		if i % 2 == 1: _boss(5)
+		else: _chang(5)
+	for i in moc_: _mon_moc(9)
+
 func _mot(hat: int) -> void:
 	seed(hat)
 	g.kho.r.seed = hat
@@ -141,11 +171,19 @@ func _mot(hat: int) -> void:
 		g.nang.add("vl", "keo", 1)
 		g.nhap_do(g.DO.goc.keys().filter(func(k: String) -> bool: return g.DO.goc[k]["cap"] == 4 and g.DO.goc[k]["o"] != "an").pick_random())      # món Thần làm kỷ niệm
 		_don()
+		if co_pb and i % 6 == 5 and i / 6 < 10:      # mười phó bản rải đều trong lúc làm chuyện, mỗi cái qua một lần
+			_pho_ban(i / 6, true)
+	if co_pb:                        # năm lượt Leo Dốc, mỗi lượt thêm một mốc
+		for k in 5: _leo(3 * (k + 1), [k])
 	_moc("het chuyen")
 	xu_luc.append([g.kho.xu(), moc.keys()])
 	while not moc.has("du bo") and phut < TRAN_GIO * 60.0:
-		phut += PHUT["boss"] * (1.0 + PHUT["tui"])
-		_boss(5)
+		if randf() * (PHUT["pb"] * (1.0 - phan_pb) + PHUT["boss"] * phan_pb) < PHUT["boss"] * phan_pb:      # chia theo giờ, không theo số lượt
+			phut += PHUT["pb"] * PHUT["tui"]
+			_pho_ban(9, false)
+		else:
+			phut += PHUT["boss"] * (1.0 + PHUT["tui"])
+			_boss(5)
 		_don()
 	if not moc.has("du bo"): moc["du bo"] = TRAN_GIO
 
