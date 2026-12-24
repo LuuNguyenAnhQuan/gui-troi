@@ -281,7 +281,7 @@ func _process(dt: float) -> void:
 		if last_stage >= till:
 			finish("toi dich")
 			return
-	if clock - goal_t > 420.0:
+	if clock - goal_t > 900.0:
 		say("  ban %s, danh %s, phim %s, ke lai %s, con bai %s, cho day %s, toi %s, thoai %s" % [game.busy, a.fighting, keys, stuck, game.packs.size(), game.cho_ve, target(), game.dlg.visible])
 		say("  quai: %s | viec %s" % [a.foes.map(func(x): return [x["kind"], x["pos"], x["state"], x["hp"], x["khung"], x["stun"], x["t"]]), a.job])
 		fail("ket o giai doan %d, vung %s, cho %s" % [last_stage, game.room, a.hero["pos"]])
@@ -419,7 +419,7 @@ func walk(dt: float) -> void:
 	if not monkey: mac()
 	if game.pl.bat():
 		if game.things.any(func(x): return x["id"] == "bimat"): t = [game.room, "bimat"]
-		elif not lieu and clock - goal_t < 240.0 and game.pl.BOSS.has(int(game.st["stage"])) and game.pl.suc() < game.pl.BOSS[int(game.st["stage"])][1]:
+		elif not lieu and clock - goal_t < 120.0 and game.pl.BOSS.has(int(game.st["stage"])) and game.pl.suc() < game.pl.BOSS[int(game.st["stage"])][1]:
 			var v: Dictionary = game.st["san"][0]
 			t = [v["vung"], "bay"]
 			if game.room == v["vung"]:
@@ -517,7 +517,7 @@ func _luoi(dt: float) -> void:
 	luoi_t = 1.2
 	if not game.tien.the.is_empty() and game.tien.co_the(): tap(KEY_X); return
 	var s: int = game.st["stage"]
-	var yeu: bool = game.pl.bat() and game.pl.BOSS.has(s) and game.pl.suc() < game.pl.BOSS[s][1] and clock - goal_t < 300.0
+	var yeu: bool = game.pl.bat() and game.pl.BOSS.has(s) and game.pl.suc() < game.pl.BOSS[s][1] and clock - goal_t < 150.0
 	if yeu and game.tu.co_bay():
 		if not game.tu.san: tap(KEY_F)
 	elif not game.tu.chay:
