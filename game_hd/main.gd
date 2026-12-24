@@ -6042,7 +6042,7 @@ func _autotest() -> void:
 		await load("res://thu_rot.gd").new().chay(self, part)
 		_finish()
 		return
-	if part in ["kho", "kho2"]:
+	if part in ["kho", "kho2", "kho3"]:
 		var t = load("res://thu_kho.gd").new()
 		t.g = self
 		await t.chay(part)

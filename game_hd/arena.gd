@@ -3951,7 +3951,10 @@ func _draw_hero() -> void:
 		draw_circle(p + Vector2(0, -22), 6, Color("#1d1a26"))
 		draw_circle(p + Vector2(0, -22), 5, Color("#5aa6d0"))
 	var ang := d.angle()
-	if hero["state"] == "chem":
+	var ban: bool = game.phep.kieu().has("ban")
+	if ban and hero["state"] == "chem":        # no, cung: giuong thang ve phia quai, khong vung
+		draw_arc(p + d * 17.0, 7.0, ang - 1.1, ang + 1.1, 12, Color(tone, 0.8), 1.6)
+	elif hero["state"] == "chem":
 		var last: bool = hero["combo"] == 2
 		var k := clampf((hero["t"] - WIND) / HIT, 0.0, 1.0)
 		var flip := -1.0 if hero["combo"] == 1 else 1.0
@@ -3969,7 +3972,7 @@ func _draw_hero() -> void:
 					var z := lerpf(a0, a1, 0.25 + 0.25 * i)
 					hu.spr("sao", p + Vector2.from_angle(z) * (r + 5.0 + 7.0 * k), clock * 8.0 + i, 0.9, Color(game.DO.MAU[cap], 1.0 - 0.6 * k))
 		ang = a1
-	else:
+	elif not ban:
 		ang += 0.6 * side
 	if casting:
 		if hero["sk"]["kind"] in ["vong", "hut"]:
@@ -3977,7 +3980,13 @@ func _draw_hero() -> void:
 		elif hero["sk"]["kind"] != "luot":
 			ang = d.angle()
 	var arm: String = mon().get("arm", "riu")
-	if arm == "":
+	if (fighting or hero["state"] == "chem") and game.st["wear"]["vu"] != "" and not game.phep.kieu().is_empty():      # vu khi moi: cam dung mon dang deo
+		var t2: Texture2D = game.art.spr["vp_" + game.st["wear"]["vu"]]["tex"]
+		for z in ([-0.45, 0.45] if game.DO.all[game.st["wear"]["vu"]]["hinh"] == "song" else [0.0]):
+			draw_set_transform(p + Vector2.from_angle(ang + z) * 7.0, ang + z + PI / 4, Vector2.ONE * 1.25)
+			draw_texture(t2, Vector2(-3, -t2.get_height() + 3))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	elif arm == "":
 		# danh tay khong: hai nam tay
 		if hero["state"] in ["chem", "chieu"]:
 			for z in [-0.4, 0.4]:
@@ -3985,12 +3994,6 @@ func _draw_hero() -> void:
 				draw_circle(q, 4.0, Color("#1d1a26"))
 				draw_circle(q, 3.0, Color("#e8b98a"))
 				draw_arc(q, 6.0, 0, TAU, 14, Color(tone, 0.8), 1.5)
-	elif (fighting or hero["state"] == "chem") and game.st["wear"]["vu"] != "" and not game.phep.kieu().is_empty():      # vu khi moi: cam dung mon dang deo
-		var t2: Texture2D = game.art.spr["vp_" + game.st["wear"]["vu"]]["tex"]
-		for z in ([-0.45, 0.45] if game.DO.all[game.st["wear"]["vu"]]["hinh"] == "song" else [0.0]):
-			draw_set_transform(p + Vector2.from_angle(ang + z) * 7.0, ang + z + PI / 4, Vector2.ONE * 1.25)
-			draw_texture(t2, Vector2(-3, -t2.get_height() + 3))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	elif fighting or hero["state"] == "chem":
 		var x: Dictionary = game.art.spr[arm]
 		var reach := 14.0 if casting and hero["sk"]["kind"] == "dai" else 5.0
