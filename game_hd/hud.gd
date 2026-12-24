@@ -392,7 +392,7 @@ func _draw() -> void:
 		if a.v9.o():
 			o = "%s  ·  bấm TRỞ VỀ để về chỗ cũ" % game.maps[game.room]["name"]
 		if game.bht.o() and d.is_empty():
-			o = "%s  ·  bấm để chọn quán, tự chạy tới" % game.maps[game.room]["name"]
+			o = "%s · chọn quán" % game.maps[game.room]["name"]
 		if dang:
 			o = "Đang chạy" + ".".repeat(1 + int(game.clock * 3.0) % 3) + o.trim_prefix(game.maps[game.room]["name"])
 		_text(Vector2(30, 62), o, 8, Color("#ffd23f") if not d.is_empty() else Color("#d8e8ff"))

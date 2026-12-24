@@ -1,6 +1,6 @@
 extends RefCounted
 # --part=giaitri: luat, thuong, kinh te, luu mo cua sau tro o Bao Hoang Thien.  --part=giaitri2: bam that tung tro, chup hinh, bo cuc.  --part=giaitri3: leo thap that
-# --part=giaitrido0..5: robot danh that nam tang cua mot bac thap, voi suc manh dung nhu bang khuyen
+# --part=giaitrido0..5: robot danh that nam tang cua mot bac thap, voi suc manh dung nhu bang khuyen; giaitridomot0..5: khong ban nao; giaitridoyeu0..5: suc 80% muc khuyen
 var g
 var c                            # bht_choi
 
@@ -40,7 +40,9 @@ func chay(game, part: String) -> void:
 			_luu()
 		"giaitri2": await _bang()
 		"giaitri3": await _leo()
-		_: await _do_kho(int(part.right(1)))
+		"giaitrihinh": await _hinh()
+		"giaitricanh": await _canh()
+		_: await _do_kho(int(part.right(1)), not part.contains("mot"), 0.8 if part.contains("yeu") else 1.0)
 	moi()
 
 # ---------- luat va thuong ----------
@@ -517,7 +519,7 @@ func _leo() -> void:
 		await g._shot("tang_%d_xong" % t)
 
 # robot mac do gieo that, suc dung muc "Nen co", danh that tung tang
-func _do_kho(b: int) -> void:
+func _do_kho(b: int, co_ban := true, phan := 1.0) -> void:
 	var cb = load("res://thu_cb.gd").new()
 	cb.g = g
 	var tang := 0
@@ -530,8 +532,12 @@ func _do_kho(b: int) -> void:
 			g.st["stage"] = cb.GD[b]
 			g.st["bac"]["hoa"] = [1, 1, 2, 2, 3, 3][b]
 			g.st["vo"] = ["hoa"]
-			cb._ban(cb.BAN[b])
-			var can: int = c.SUC_THAP[b] + (15 if k == 5 else 3 * (k - 1))
+			if co_ban:
+				cb._ban(cb.BAN[b])
+			else:
+				g.st["party"] = []
+				g._sum()
+			var can: int = phan * (c.SUC_THAP[b] + (15 if k == 5 else 3 * (k - 1)))
 			var n := 0
 			while cb.suc() < can and n < 80:
 				g.rot.boss(Vector2(1100, 1196), b)
@@ -565,4 +571,80 @@ func _do_kho(b: int) -> void:
 				await g.get_tree().process_frame
 				if not g.busy:
 					break
-	dat(tang >= tong / 2, "robot danh %d tran thang %d" % [tong, tang])
+	dat(tang >= tong / 2 if co_ban and phan == 1.0 else tang > 0, "robot danh %d tran thang %d" % [tong, tang])
+
+# mon moi trong gui va tren tay, de nhin co that
+func _hinh() -> void:
+	for lo in 3:
+		moi()
+		var ds: Array = g.DO.goc.keys().filter(func(k: String) -> bool: return g.DO.goc[k]["cap"] >= 2)
+		g.st["items"] = {"riu1": 1, "ao1": 1, "com1": 1}
+		for k in ds.slice(lo * 28, lo * 28 + 28):
+			g.st["items"][k] = 1
+		g._open_bag()
+		await cho(0.4)
+		await g._shot("gui%d" % lo)
+		g._close_overlay()
+	for k in g.DO.goc:
+		if g.DO.goc[k]["o"] != "vu" or g.DO.goc[k]["cap"] < 3:
+			continue
+		moi()
+		g._wear_test([k])
+		g.bht_choi.dang_leo = 0
+		g.fight([["chuot"]], {})
+		await cho(0.7)
+		g.lop.don()
+		g.toasts.clear()
+		g.arena.hero["hp"] = 100.0
+		g.press("danh", true)
+		await cho(0.1)
+		await g._shot("tay_" + k)
+	dat(true, "chup xong")
+
+# khach di dao trong pho: duong di khong xuyen tuong, co noi, khong lam nang may
+func _canh() -> void:
+	moi()
+	await g.bht.vao()
+	await cho(0.3)
+	var v = g.bht_canh
+	var ket := ""
+	for k in v.KHACH:
+		dat(g.art.spr.has(k["h"]), "co hinh " + k["h"])
+		var d: Array = k["d"].duplicate()
+		if k["vong"]:
+			d.append(d[0])
+		for i in d.size() - 1:
+			for u in 60:
+				var p: Vector2 = d[i].lerp(d[i + 1], u / 59.0)
+				if g.blocked(p) and not ket.ends_with("%s doan %d; " % [k["h"], i]):
+					ket += "%s %s doan %d; " % [p.round(), k["h"], i]
+	dat(ket == "", "khach khong di xuyen vat can " + ket)
+	for a in v.ng:
+		g.arena.hero["pos"] = a["p"] + Vector2(34, 22)
+		v.noi = {}
+		v.cho_noi = 0.0
+		await cho(0.9)
+		g.lop.don()
+		g.toasts.clear()
+		dat(true, "%s: %s" % [a["k"]["h"], v.noi.get("loi", "(gan quan, khong noi)")])
+		await g._shot("canh_" + a["k"]["h"])
+	for q in [["cong", Vector2(1100, 1310)], ["mep", Vector2(420, 1220)], ["mep2", Vector2(1830, 1220)], ["day", Vector2(520, 650)]]:
+		g.arena.hero["pos"] = q[1]
+		await cho(0.9)
+		await g._shot("canh_" + q[0])
+	for q in [["quang truong", Vector2(1100, 860)], ["pho", Vector2(1250, 640)], ["cong", Vector2(1100, 1250)]]:
+		g.arena.hero["pos"] = q[1]
+		var ds: Array = []
+		await cho(0.3)
+		for _i in 240:
+			await g.get_tree().process_frame
+			ds.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+		var tay: Array = []
+		for _i in 240:
+			var t0 := Time.get_ticks_usec()
+			await g.get_tree().process_frame
+			tay.append((Time.get_ticks_usec() - t0) / 1000.0)
+		ds.sort()
+		tay.sort()
+		print("KHUNG %s: trung vi %.2f ms, 95%% %.2f ms (dong ho tuong %.2f)" % [q[0], ds[120], ds[228], tay[120]])
+		dat(ds[120] <= 4.0 or DisplayServer.get_name() != "headless", "khung hinh trung vi o " + q[0])

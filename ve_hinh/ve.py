@@ -926,7 +926,7 @@ def items():
         return f
     for l in open("../game_hd/vatpham.txt", encoding="utf-8"):
         if l.strip() and l[0] != "#":
-            p = l.split("|"); im, g = new(22, 22); ve_bht_mon.dang(p[4], g, C(p[5]), p[0]) or shape(p[4], C(p[5]))(g); ve_bht_mon.net(p[0], g, C(p[5])); assert im.getbbox(), p[4]; save("vp_" + p[0], outline(im))
+            p = l.split("|"); im, g = new(22, 22); ve_bht_mon.dang(p[4], g, C(p[5]), p[0]) or shape(p[4], C(p[5]))(g); ve_bht_mon.net(p[0], g, C(p[5])); assert im.getbbox(), p[4]; save("vp_" + p[0], outline(outline(im), C("#ffc83a")) if p[3].strip() == "5" else outline(im))      # do Than Thoai: them mot vien vang ngoai
     for n, up in (("ruong", 0), ("ruong_mo", 1)):
         im, g = new(26, 24); g.rectangle([3, 11, 22, 21], fill=C("#a8702c")); g.rectangle([3, 17, 22, 21], fill=C("#7a4a24"))
         if up: g.polygon([(3, 10), (5, 2), (20, 2), (22, 10)], fill=C("#7a4a24")); g.rectangle([5, 10, 20, 13], fill=INK)
