@@ -415,6 +415,8 @@ func them(k: String, bao: float, t: float, dmg: float, m := {}) -> Dictionary:
 	var v := {"k": k, "cho": 0.0, "bao": bao, "bao0": bao, "t": t, "t0": t, "dmg": dmg, "nghi": 0.0, "tuoi": 0.0}
 	v.merge(m, true)
 	ds.append(v)
+	v["cn"] = a.vs.ra[0]
+	v["cm"] = a.vs.ra[1] if a.vs.ra[1] != "" else k
 	return v
 
 func vach(p: Vector2, q: Vector2, w: float, bao: float, dmg: float, m := {}) -> Dictionary:
@@ -480,6 +482,7 @@ func step(dt: float) -> void:
 		if v["dmg"] > 0.0 and v["nghi"] <= 0.0 and cham(v, h(), 5.0):
 			v["nghi"] = 0.7 if v["t0"] > 0.5 else 9.0
 			var mau: float = a.hero["hp"]
+			a.vs.sap(v["cn"], v["cm"])
 			a.hit_hero(v["dmg"], _huong(v), a.job.get("id", ""))
 			if a.hero["hp"] < mau:
 				dem["trung"] += 1
@@ -594,6 +597,7 @@ func boss(f: Dictionary, dt: float) -> void:
 		if f["cham_nghi"] <= 0.0 and h().distance_to(f["pos"]) < f["r"] + 6.0:
 			f["cham_nghi"] = 0.6
 			var mau: float = a.hero["hp"]
+			a.vs.sap(a.vs.ra[0], a.vs.ra[1] if a.vs.ra[1] != "" else "than")
 			a.hit_hero(roundf(f["dmg"] * 1.1), f["vt"], f["kind"])
 			dem["trung"] += int(a.hero["hp"] < mau)
 	f["cham_nghi"] = maxf(0.0, f.get("cham_nghi", 0.0) - dt)
@@ -620,6 +624,8 @@ func _lay_da(f: Dictionary, m: String) -> void:
 	var D: float = f["dmg"]
 	var gi: bool = f["phase"] == 2
 	f["move"] = m
+	if SO.TEN_DON.has(m):
+		a.vs.ra = [String(SO.TEN_DON[m][0]).trim_suffix("!"), String(SO.TEN_DON[m][1]).left(1).to_lower() + String(SO.TEN_DON[m][1]).substr(1)]
 	f["state"] = "bao"
 	f["t"] = 0.8
 	f["n"] = 0
@@ -1069,6 +1075,7 @@ func _than_ca(f: Dictionary) -> void:
 		for i in range(1, 6):
 			if h().distance_to(khuc(f, i)) < 15.0:
 				f["cham_nghi"] = 0.6
+				a.vs.sap(a.vs.ra[0], a.vs.ra[1] if a.vs.ra[1] != "" else "than")
 				a.hit_hero(roundf(f["dmg"] * 0.8), f["vt"], f["kind"])
 				break
 

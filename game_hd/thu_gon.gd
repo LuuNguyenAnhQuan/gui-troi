@@ -272,7 +272,7 @@ func _dau_game() -> void:          # van moi tinh: Menu mo duoc, muc chua mo thi
 	for m in g.gon.muc():
 		if g.overlay.find_child("m_" + m["id"], true, false).disabled:
 			khoa.append(m["id"])
-	dat(khoa == ["vo", "cuoithu", "doibo", "san", "pho"], "van moi khoa dung nam muc %s" % [khoa])
+	dat(khoa == ["vo", "cuoithu", "doibo", "san", "phoban", "pho"], "van moi khoa dung sau muc %s" % [khoa])
 	await _dong()
 
 func _anh() -> void:

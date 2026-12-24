@@ -18,6 +18,8 @@ const CHANG := [[1.0, 1.0], [1.2, 1.06], [1.5, 1.14]]              # nhan mau, d
 const RIENG := {"pb6_2": [0.82, 0.74], "pb7_0": [0.92, 0.88], "pb7_2": [0.68, 0.74], "pb8_2": [0.72, 0.72], "pb9_2": [0.82, 0.8]}      # con nao net rieng kho qua thi bot rieng, do bang bai kiem pbd
 const QUAI := [80.0, 480.0, 1.0, 5.0]                              # quai nho: mau dau, mau cuoi, don dau, don cuoi
 const MANG := 3
+const AM := {"pb0_2": "bamuoi", "pb1_2": "nhaptrang", "pb2_1": "mada", "pb2_2": "namcheo", "pb3_2": "ke", "pb4_1": "dbang", "pb4_2": "chan", "pb5_1": "babi", "pb5_2": "moctinh", "pb6_2": "han",
+	"pb7_0": "ngutinh", "pb7_1": "quybien", "pb7_2": "congcong", "pb8_0": "hoabi", "pb8_2": "hotinh", "pb9_1": "thienloi", "pb9_2": "quychua"}      # 13 con kia co tieng rieng trong am.py
 const LUAT := {"giap": "Giáp dày: nó ra chiêu xong là HỞ, đánh lúc đó", "cuong": "Càng mất máu càng hung", "bay": "Đàn đi cùng che cho nó: dọn đàn trước", "khien": "Có khiên: chém vỡ khiên trước khi nổ",
 	"ne": "Hay lách: đánh lúc nó đang ra chiêu", "songlai": "Ngã rồi còn dậy một lần", "hutmau": "Trúng đòn là nó hút máu", "hoi": "Không bị đánh thì nó tự lành", "bayluon": "Bay cao khó trúng: ra chiêu xong nó đậu xuống",
 	"chia": "Mất máu thì tách bóng", "tui": "Trúng đòn là mất cơm", "cam": "Mọc rễ một chỗ, đứng xa vẫn bị vươn tới", "nong": "Đứng sát là bỏng", "doihe": "Lúc nó ĐỎ RỰC thì ngưng tay, đòn bị dội lại", "neu": "Chỗ trốn mỗi lần một ít đi"}
@@ -329,6 +331,7 @@ func _ra(f: Dictionary, d: Dictionary, to: Vector2) -> void:
 		i = (i + 1) % ds.size()
 	f["i"] = i
 	f["ten"] = ds[i][1]
+	a.vs.ra = [ds[i][1], ""]
 	f["move"] = "pb"
 	f["state"] = "bao"
 	f["dir"] = to.normalized()
@@ -511,6 +514,7 @@ func _luat(f: Dictionary, d: Dictionary, dt: float) -> void:
 			f["nong"] -= dt
 			if f["nong"] <= 0.0 and s.h().distance_to(f["pos"]) < f["r"] + 30.0:
 				f["nong"] = 1.2
+				a.vs.sap("hơi nóng quanh mình nó", "nong")
 				a.hit_hero(roundf(f["dmg"] * 0.12), s.h() - Vector2(f["pos"]), f["kind"])
 		"doihe":
 			f["do_"] = maxf(0.0, f["do_"] - dt)
@@ -564,6 +568,7 @@ func nhan(f: Dictionary) -> float:    # nhan vao sat thuong; -1 la khong trung
 				k *= 0.5
 				if not a.in_ally and f["nong"] <= f["gio"]:
 					f["nong"] = f["gio"] + 0.8
+					a.vs.sap("đòn dội lại", "doi")
 					a.hit_hero(roundf(f["dmg"] * 0.16), s.h() - Vector2(f["pos"]), f["kind"])
 	return k
 

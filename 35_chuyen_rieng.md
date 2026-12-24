@@ -22,7 +22,7 @@ Bộ đồ hoàn chỉnh: năm ô Thần Thoại +10, 15 đá bậc Trời, năm
 | Hồi | Ở đâu | Việc |
 |---|---|---|
 | 1 | nhà | hạ quái ngoài bãi, số con tăng dần theo số hồi đã xong (`SAN`) |
-| 2 | vùng thứ hai | lần theo 5 dấu, dấu chỉ lóe khi lại gần; dấu thứ 2 và thứ 4 có kẻ canh |
+| 2 | vùng thứ hai | lần theo 7 dấu, dấu chỉ lóe khi lại gần; dấu thứ 2 và thứ 4 có kẻ canh |
 | 3 | nhà | biến cố: che chở, đưa đi (`DUA`) hoặc vác đồ (`VAC`) |
 | 4 | vùng thứ hai | hạ bốn đầu đàn |
 | 5 | vùng thứ hai | hạ trùm có tên, về nghe lời kết |
@@ -55,7 +55,7 @@ Tiến độ: `st["cr"][mã] = [hồi, bước, đếm]`. Hồi 0–4, bằng 5 
 ## Kiểm
 - `cong_cu/kiem.sh cr crtrum`: `cr` thử dữ liệu, chỗ đứng, lưu, file hỏng, ghép mảnh và chơi trọn ba chuyện; `crtrum` cho đủ 62 trùm hiện ra.
 - `cong_cu/chup.sh cranh`: ảnh người nhờ, bảng N, dấu vết, bảng ghép, trùm.
-- Kết quả chạy: **[ĐIỀN SAU KHI CHẠY XONG]**
+- Kết quả chạy: `38_ban_giao_offline.md`, mục 7
 
 ## Chưa thử
 - Người thật chơi từ đầu tới cuối; điện thoại thật.

@@ -233,6 +233,9 @@ func _build_sounds() -> void:
 		w.mix_rate = 22050
 		w.data = du.slice(int(muc[n][0]), int(muc[n][0]) + int(muc[n][1]))
 		sounds[n] = w
+	for k in arena.v9.pb.AM:              # boss pho ban trung tich voi boss cu thi dung chung tieng
+		for d in ["b_", "d_"]:
+			sounds[d + k] = sounds[d + arena.v9.pb.AM[k]]
 	for i in 14:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -2972,6 +2975,8 @@ func fight(waves: Array, job := {}) -> bool:
 		thua += 1
 		tu.thua()
 		await noi("", "Khôi ngã. Nghỉ một lát rồi thử lại.")
+		if arena.vs.loi() != "" and not auto:
+			await noi("", arena.vs.loi())
 		var k := gon.boss_cua(big_boss)
 		if k != "" and not training:
 			thua_boss[k] = int(thua_boss.get(k, 0)) + 1

@@ -2,6 +2,8 @@
 
 **Tình trạng.** Chạy được trọn vòng trên máy chủ thử đặt trong máy làm việc: vào map, đánh, nhặt, về phố, PK, thế lực, bảng xếp hạng, 10 phó bản với 30 boss. **Chưa thuê máy chủ, chưa có người thật chơi, chưa thử điện thoại hay 4G.** Độ khó của boss mới chỉ được đo bằng máy đánh thử.
 
+**Phó bản nay có cả bản chơi một mình** (Menu → Phó bản), cùng 30 boss này: xem `38_ban_giao_offline.md`.
+
 Vào từ phố chung online, nút **Vùng Dữ**. Hành trang ở đây riêng, máy chủ giữ hết, không dính tới đồ trong cốt truyện.
 
 ## Map
@@ -117,7 +119,7 @@ Học từ Hero's Land cách mỗi con boss giữ một góc map, có giờ hồ
 ## Thêm hoặc sửa boss
 
 1. Sửa `may_chu/mo_dun/pho_ban.json`: tên, hình, cỡ, hệ, luật, chiêu. Chiêu có sẵn trong bảng `CHIEU` của `index.js` (19 kiểu), luật trong `LUAT_LOI` (15 kiểu).
-2. Chạy `python3 cong_cu/gop_vung_du.py`: ghi vào `index.js` và tự chọn chỗ thoáng trên map cho boss đứng.
+2. Chạy `python3 cong_cu/gop_vung_du.py`: ghi vào `index.js`, vào `game_hd/pho_ban_so.gd` (bản một mình) và tự chọn chỗ thoáng trên map cho boss đứng.
 3. Chạy `node may_chu/thu/thu_boss.mjs 3 85`: máy đánh hết 30 boss, báo con nào quá khó hay chiêu nào không ra.
 4. Mở máy chủ thử, chạy bài `mangJ` có hình để xem từng con.
 

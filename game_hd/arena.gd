@@ -197,6 +197,7 @@ var v7 = preload("res://viec7.gd").new()
 var v8 = preload("res://viec8.gd").new()
 var v10 = preload("res://viec9.gd").new()      # chuong 9 (v9 la vung san)
 var v9 = preload("res://san_boss.gd").new()      # vung san boss
+var vs = preload("res://vi_sao.gd").new()        # vi sao nga
 var hits := 0                   # dem nhat trung cho Luoi Tam Set
 var revived := false
 var ally_hit := false
@@ -254,12 +255,14 @@ func _init() -> void:
 	v8.a = self
 	v10.a = self
 	v9.a = self
+	vs.a = self
 	v9.nhap(FOES)
 
 # ---------- vao / ra tran ----------
 var ap := 1.0            # Phieu Luu: con thieu suc manh thi boss danh dau va dai suc hon
 
 func begin(ws: Array, j := {}) -> void:
+	vs.moi()
 	job = j.duplicate(true)
 	carrying = false
 	respawn = 9.0
@@ -1908,6 +1911,7 @@ func hit_hero(dmg: float, from: Vector2, de := "") -> void:
 			return
 	dmg *= ap
 	hero["hp"] -= dmg
+	vs.trung(dmg, de)
 	if de == "te":
 		hero["stun"] = maxf(hero["stun"], 0.9 if hero["db"].has("uot") else 0.5)
 		pop(Vector2(hero["pos"]) + Vector2(0, -34), "Tê!", Color("#ffe14d"), 1.0, 11)

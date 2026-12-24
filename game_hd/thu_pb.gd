@@ -32,6 +32,8 @@ func chay(game, part: String) -> void:
 		await _luat()
 	elif part.begins_with("pbd"):
 		await _do(int(part.substr(3, 1)), int(part.substr(4, 1)) if part.length() > 4 else -1)
+	elif part == "pbvs":
+		await _vi_sao()
 	elif part == "pbc":
 		await _chieu()
 	else:
@@ -110,6 +112,7 @@ func _luat() -> void:
 	dat(int(b.so()["mo"]) == 1 and b.tong() == 3, "robot di het pho ban dau trong %d giay, con %d mang" % [roundi(g.clock - t0), b.mang])
 	dat(b.khoa(1) == "" and int(b.so()["tg"].get("0", 0)) > 0, "mo pho ban hai, ghi ky luc %s" % str(b.so()["tg"]))
 	dat(not g.busy and not a.fighting and g.room == tu[0], "xong thi ve cho cu")
+	dat(range(3).all(func(j: int) -> bool: return g.am_dem.get("b_pb0_%d" % j, 0) > 0 and g.am_dem.get("d_pb0_%d" % j, 0) > 0), "ba boss deu gam luc ra va keu luc ra don")
 	b.mo_bang()
 	await g.get_tree().process_frame
 	g._close_overlay()
@@ -162,6 +165,40 @@ func _do(i: int, chi := -1) -> void:
 			print("DO %s %-20s %-8s %s thang %d %s" % [b.ma(i, j), b.B[b.ma(i, j)]["name"], b.B[b.ma(i, j)]["luat"], "ne" if khon > 0.0 else "khong_ne", th, tg])
 			if khon > 0.0:
 				dat(th >= 2, "%s: biet ne thi thang" % b.B[b.ma(i, j)]["name"])
+
+func _vi_sao() -> void:               # thua thi noi dung ten don, va meo dung loai don
+	var la := {}
+	for x in [[0, "babi"], [2, "hotinh"], [4, "nhaptrang"], [5, "quychua"], [-1, "pb1_1"], [-1, "pb7_2"], [-1, "pb8_2"]]:
+		if x[0] >= 0:
+			t.trang_bi(t.GIUA[x[0]])
+			t.vao(x[0])
+			await t.vao_tran(x[1])
+		else:
+			var i := int(x[1].substr(2, 1))
+			t.trang_bi(b.SUC[i])
+			await _vao(i)
+			b.chang = int(x[1].substr(4, 1))
+			g.busy = true
+			a.hero["pos"] = b._dat(b.cho_chang() + Vector2(0, 74))
+			_tran(x[1], b.cho_chang(), [false])
+			await cho(0.1)
+		var ho: Dictionary = a.v9.bo(x[1])
+		var ten: Array = ho["chieu"].map(func(c: Array) -> String: return c[1]) if ho.has("chieu") else a.v9.SO.TEN_DON.values().map(func(c: Array) -> String: return String(c[0]).trim_suffix("!"))
+		g.bot = false
+		var t0: float = g.clock
+		while a.fighting and g.clock - t0 < 40.0:
+			a.hero["guard"] = 0.0
+			await g.get_tree().process_frame
+		if a.fighting:
+			a._end(false)
+		var loi: String = a.vs.loi()
+		print("VS %s: %s" % [ho["name"], loi])
+		dat((ten + ["hơi nóng", "đòn của"]).any(func(n: String) -> bool: return n in loi) and "Mẹo: " in loi, "%s: noi duoc ten don" % x[1])
+		la[loi.get_slice("Mẹo: ", 1)] = 1
+		await cho(0.5)
+		g.busy = false
+		a.hero["hp"] = a.hero["max"]
+	dat(la.size() >= 4, "meo khac nhau theo don (%d)" % la.size())
 
 func _tran(k: String, c: Vector2, kq: Array) -> void:
 	kq[0] = await g.fight([[k]], {"kind": "sanb", "id": k, "mid": c + Vector2(0, -16), "ra": c + Vector2(0, -12)})
