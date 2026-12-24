@@ -33,6 +33,7 @@ var tro_thu = preload("res://tro_thu.gd").new()      # bang Tro Thu
 var kho = preload("res://kho.gd").new()        # xu, dap do, he, do an tieu hao, bo do
 var cuoi = preload("res://thu_cuoi.gd").new()  # thu cuoi
 var bht = preload("res://bht.gd").new()        # pho cho Bao Hoang Thien
+var bht_canh = preload("res://bht_canh.gd").new()      # khach di dao, den lac, may troi trong pho
 var bht_choi                     # bht_choi.gd: cac tro giai tri trong pho, null neu chua co
 var phep = preload("res://phep.gd").new()      # loai vu khi, phep moi cua do, hao quang bo he
 var tui = preload("res://tui.gd").new()        # giao dien tui do
@@ -96,6 +97,7 @@ func _ready() -> void:
 	tro_thu.game = self
 	cuoi.game = self
 	bht.game = self
+	bht_canh.game = self
 	if ResourceLoader.exists("res://bht_choi.gd"):
 		bht_choi = load("res://bht_choi.gd").new()
 		bht_choi.game = self
@@ -782,6 +784,8 @@ func draw_prop(c: CanvasItem, q: Array) -> void:
 			return
 		if st["met"].has("Trầm Hương"):
 			n = "chotvo"
+	if n.begins_with("bh_") and bht_canh.vat(c, n, Vector2(q[1], q[2]), Color(1, 1, 1, 0.45 if hide else 1.0)):
+		return
 	if canh.cay(c, n, Vector2(q[1], q[2]), Color(1, 1, 1, 0.45 if hide else 1.0)):
 		return
 	art.draw(c, n, Vector2(q[1], q[2]), 0, 0, false, false, 1.0, Color(1, 1, 1, 0.45 if hide else 1.0))
@@ -974,6 +978,8 @@ func _process(dt: float) -> void:
 	hud_goal.text = ""
 	hud_hint.text = ""
 	bht.nhip()
+	if overlay == null and bht.o():
+		bht_canh.nhip(minf(dt, 0.1))
 	if play and (arena.fighting or not busy):
 		if bot:
 			_bot()

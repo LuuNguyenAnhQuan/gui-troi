@@ -156,22 +156,25 @@ def canh_vat():
         r = random.Random(5); [g.point((x + r.randint(1, 6), y + r.randint(1, 5)), fill=C(r.choice(("#f4f0e4", "#5a586c", "#e85a3a")))) for x in (27, 36, 45, 54, 62) for y in (14, 22) for _ in range(5)]; el(g, 19, 18, 24, 25, C("#e8e4f0")); el(g, 72, 18, 77, 25, C("#5a586c"))
     one("bh_oan", 97, 43, oan)
 
-    def cong(g):                                                            # cong tam quan
+    def cong(g, treo=True):                                                            # cong tam quan
         for x in (22, 66, 156, 200): g.rectangle([x, 60, x + 15, 148], fill=C("#c0382c")); g.rectangle([x + 2, 62, x + 5, 146], fill=C("#e8684a")); g.rectangle([x + 11, 60, x + 15, 148], fill=C("#8a2424")); g.rectangle([x - 3, 144, x + 18, 156], fill=C("#b0acc0")); g.line([(x - 3, 144), (x + 18, 144)], fill=C("#e4e0ee"), width=2); [g.rectangle([x, y, x + 15, y + 3], fill=V) for y in (74, 134)]; g.line([(x + 3, 128), (x + 12, 116), (x + 4, 104), (x + 12, 92), (x + 5, 82)], fill=V, width=2)
         g.rectangle([10, 62, 228, 72], fill=C("#2f7a80")); g.line([(10, 62), (228, 62)], fill=V, width=2); g.line([(10, 72), (228, 72)], fill=V); [g.polygon([(x, 64), (x + 4, 67), (x, 70), (x - 4, 67)], fill=V) for x in range(18, 228, 12)]
         for cx in (44, 194): ngoi(g, cx, 38, 58, 22, 40, "#2f8a92", diem="#f0c050")
         g.rectangle([70, 40, 168, 62], fill=C("#b0342a")); ngoi(g, 119, 12, 38, 42, 66, "#2f8a92", diem="#f0c050"); el(g, 109, 0, 129, 18, V); el(g, 113, 4, 125, 14, C("#ff8a3a")); el(g, 116, 6, 122, 12, C("#fff2c0")); [g.polygon([(119 + s * 12, 9), (119 + s * 32, 1), (119 + s * 27, 9), (119 + s * 40, 6), (119 + s * 34, 13)], fill=C("#f0a030")) for s in (-1, 1)]
         bien(g, 80, 42, 158, 62, "#22305a"); el(g, 112, 45, 125, 58, V); el(g, 115, 48, 122, 55, C("#ff8a3a"))
         for t in (-1, 1): [el(g, 119 + t * x - 4, y - 3, 119 + t * x + 4, y + 3, V) for x, y in ((13, 55), (19, 52), (25, 55), (32, 54))]; g.line([(119 + t * 11, 58), (119 + t * 36, 58)], fill=V)
-        for x in (52, 98, 140, 186): longden(g, x, 86, 7, day=6)
-    one("bh_cong", 240, 158, cong)
+        for x in (52, 98, 140, 186) if treo else (): longden(g, x, 86, 7, day=6)
+    one("bh_cong", 240, 158, cong); one("bh_cong0", 240, 158, lambda g: cong(g, False))
 
     def den(g): g.rectangle([9, 14, 12, 60], fill=C("#8a3428")); g.line([(9, 16), (9, 58)], fill=C("#d8684a")); g.rectangle([5, 56, 16, 62], fill=C("#a8a4b8")); g.line([(5, 56), (16, 56)], fill=C("#dcd8e8")); g.polygon([(0, 14), (10, 3), (11, 3), (21, 14), (17, 12), (4, 12)], fill=C("#2f7a80")); el(g, 9, 0, 12, 4, V); g.rectangle([5, 14, 16, 28], fill=C("#ffd06a")); g.rectangle([8, 16, 13, 26], fill=C("#fff6cc")); [g.line([(x, 14), (x, 28)], fill=C("#8a3428")) for x in (5, 16)]; g.rectangle([4, 28, 17, 30], fill=C("#8a3428")); g.line([(6, 31), (6, 36)], fill=C("#e8402e")); g.line([(15, 31), (15, 36)], fill=C("#e8402e"))
     one("bh_den", 22, 64, den, foot=[10, 5])
-    def day(g):                                                             # day long den bac ngang duong, nguoi di duoi
+    def day(g, treo=True):                                                             # day long den bac ngang duong, nguoi di duoi
         [(g.rectangle([x, 8, x + 4, 94], fill=C("#8a3428")), g.line([(x + 1, 10), (x + 1, 92)], fill=C("#d8684a")), el(g, x - 1, 2, x + 5, 9, V), g.rectangle([x - 3, 90, x + 7, 97], fill=C("#a8a4b8"))) for x in (4, 162)]; P = [(8 + i * 8, 14 + 16 * (1 - ((i - 9.6) / 9.6) ** 2)) for i in range(20)]; g.line(P, fill=C("#6a3a24"), width=1)
-        [longden(g, int(P[i][0]), int(P[i][1]) + 9, 6 if i % 2 == 0 else 5, k) for i, k in ((2, "#e8402e"), (5, "#f0a030"), (8, "#e8402e"), (11, "#e86a9a"), (14, "#e8402e"), (17, "#f0a030"))]
-    one("bh_day", 171, 99, day)
+        if treo: [longden(g, int(P[i][0]), int(P[i][1]) + 9, 6 if i % 2 == 0 else 5, k) for i, k in ((2, "#e8402e"), (5, "#f0a030"), (8, "#e8402e"), (11, "#e86a9a"), (14, "#e8402e"), (17, "#f0a030"))]
+    one("bh_day", 171, 99, day); one("bh_day0", 171, 99, lambda g: day(g, False))      # bh_day0, bh_cong0: khong den; den ve roi tu bh_ld cho dung dua (bht_canh.gd)
+    fr = []
+    for r, k, dy in ((6, "#e8402e", 3), (5, "#f0a030", 3), (5, "#e86a9a", 3), (7, "#e8402e", 6)): im, g = new(18, 30); longden(g, 9, 2 + r + dy, r, k, dy); fr.append(outline(im))
+    save("bh_ld", sheet(fr, 1), 4, 1)
     def sap(g, c1, c2, ve): g.rectangle([4, 14, 7, 50], fill=C("#7a4e2c")); g.rectangle([56, 14, 59, 50], fill=C("#7a4e2c")); g.rectangle([8, 18, 55, 34], fill=C("#4a2c30")); ve(g); g.rectangle([3, 34, 60, 48], fill=C("#a8703c")); g.line([(3, 34), (60, 34)], fill=C("#e0b070"), width=2); [g.line([(x, 37), (x, 47)], fill=C("#8a5a30")) for x in range(9, 60, 8)]; [g.polygon([(i * 8, 4), (8 + i * 8, 4), (8 + i * 8, 15), (4 + i * 8, 19), (i * 8, 15)], fill=C(c1 if i % 2 else c2)) for i in range(8)]; g.line([(1, 3), (62, 3)], fill=C("#8a5a34"), width=3)
     one("bh_sap1", 64, 52, lambda g: sap(g, "#e8503a", "#fff0d8", lambda g: [(el(g, 9 + i * 9, 26, 17 + i * 9, 34, C(k)), g.point((12 + i * 9, 28), fill=C("#ffffff"))) for i, k in enumerate(("#ff8a3a", "#7ac05a", "#e83a4a", "#ffd23f", "#b86ad0"))]), foot=[52, 14])
     one("bh_sap2", 64, 52, lambda g: sap(g, "#3a8ab0", "#fff0d8", lambda g: [(g.rectangle([10 + i * 9, 20, 16 + i * 9, 34], fill=C(k)), g.line([(12 + i * 9, 21), (12 + i * 9, 34)], fill=lite(C(k), .5)), g.line([(10 + i * 9, 29), (16 + i * 9, 29)], fill=C("#ffe07a"))) for i, k in enumerate(("#c8324a", "#3f8a6a", "#6a4ab0", "#e8923a", "#3a6ac0"))]), foot=[52, 14])
@@ -214,6 +217,29 @@ def nguoi():
     def mu(g, r, b, x): g.rectangle([6, 1 + b, 15, 4 + b], fill=C("#ffffff")); el(g, 4, -3 + b, 17, 3 + b, C("#ffffff")); g.line([(6, 4 + b), (15, 4 + b)], fill=C("#c8ccd8")); g.line([(x, 20), (x, 11 + b)], fill=C("#a8703c")); el(g, x - 2, 8 + b, x + 1, 12 + b, C("#d8a868"))
     held("daubep", mu)
     held("chuongthu", lambda g, r, b, x: (g.line([(x, 22), (x, 9 + b)], fill=C("#8a5a34")), g.arc([x - 3, 4 + b, x + 2, 11 + b], 90, 300, fill=C("#d8c090"))))
+
+    # khach di cho may: chi di dao, noi vai cau
+    human("kd_tien", "#1e1a28", "#ffc0d8", "#fff0f4", trim="#ff7ab0", bun=True, skirt=True, skin="#f8d8b8", scarf="#ffe07a")
+    human("kd_ganh", "#2a2030", "#8a5a3a", "#2a2432", trim="#c8a068", hat="#e8d8a0", skirt=True, skin="#d8a070")
+    human("kd_do", "#d8d4dc", "#2a3450", "#e8e4d8", trim="#8a94b0", beard="#eceaf0", hat="#20202c", skirt=True, skin="#e0b48c")
+    human("kd_linh", "#2a2030", "#c8a040", "#8a2a2a", trim="#fff0b0", skin="#d8a070", scarf="#c8322e", armor="#e8d080")
+    human("kd_tieu", "#c8a088", "#b8743a", "#8a5428", trim="#e8b060", skin="#f0c8a0")
+    human("kd_say", "#2a2030", "#5a8a6a", "#4a4450", trim="#c8e0a0", bun=True, skin="#e89a80")
+    human("kd_be", "#1e1a28", "#e85a4a", "#3a5a9a", trim="#ffd86a", bun=True, skin="#f4c8a0")
+    held("kd_tien", lambda g, r, b, x: (el(g, x - 3, 11 + b, x + 2, 16 + b, C("#fff4d8")), g.line([(x, 16 + b), (x, 19 + b)], fill=C("#8a5a34"))))
+    held("kd_ganh", lambda g, r, b, x: (g.line([(0, 13 + b), (21, 13 + b)], fill=C("#d8b060")), [(g.line([(q, 13 + b), (q, 18)], fill=C("#6a4a2a")), g.rectangle([q - 2, 18, q + 2, 21], fill=C("#b8803c")), g.line([(q - 2, 17), (q + 2, 17)], fill=C(k), width=2)) for q, k in ((2, "#ff8a5a"), (19, "#8ade5a"))]))
+    held("kd_do", lambda g, r, b, x: g.rectangle([x - 3, 14 + b, x + 1, 17 + b], fill=C("#fff4d8")))
+    held("kd_linh", lambda g, r, b, x: (g.line([(x, 24), (x, 3 + b)], fill=C("#8a3428")), g.polygon([(x - 1, 4 + b), (x, 0 + b), (x + 1, 4 + b)], fill=C("#e8f0ff"))))
+    held("kd_tieu", lambda g, r, b, x: (g.line([(x, 24), (x, 11 + b)], fill=C("#a8803c")), g.polygon([(x - 2, 26), (x, 21), (x + 2, 26)], fill=C("#e0c060"))))
+    held("kd_say", lambda g, r, b, x: (el(g, x - 3, 14 + b, x + 1, 19 + b, C("#c8783a")), el(g, x - 2, 11 + b, x, 14 + b, C("#c8783a"))))
+    def lun(n):                                                            # em be: rut bot than va chan, them chong chong
+        im = Image.open(f"{OUT}/{n}.png"); fr = []
+        for r in range(3):
+            for c in range(4):
+                q = im.crop((c * 22, r * 28, c * 22 + 22, r * 28 + 28)); o = Image.new("RGBA", (22, 28)); o.paste(q.crop((0, 0, 22, 15)), (0, 5)); o.paste(q.crop((0, 17, 22, 20)), (0, 20)); o.paste(q.crop((0, 23, 22, 28)), (0, 23))
+                g = ImageDraw.Draw(o); x = 19; g.line([(x, 21), (x, 13)], fill=C("#8a5a34")); [g.line([(x, 12), (x + a, 12 + e)], fill=C(k)) for a, e, k in (((2, 0, "#ff5a5a"), (-2, 0, "#ffe05a"), (0, 2, "#5ab8ff"), (0, -2, "#6ade7a")) if c % 2 else ((1, 1, "#ff5a5a"), (-1, -1, "#ffe05a"), (-1, 1, "#5ab8ff"), (1, -1, "#6ade7a")))]; fr.append(outline(o))
+        save(n, sheet(fr, 3), 4, 3)
+    lun("kd_be")
 
 
 def hinh(g0): _nhap(g0); canh_vat(); nguoi()

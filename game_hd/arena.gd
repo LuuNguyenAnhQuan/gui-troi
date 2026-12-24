@@ -3486,6 +3486,8 @@ func _draw() -> void:
 		order.append([job["ban"].y + 9.0, "b", job["ban"]])
 	order.append([hero["pos"].y + 9.0, "h", hero])
 	game.rot.xep(order)
+	if game.bht.o():
+		game.bht_canh.xep(order)
 	order.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
 	for o in order:
 		match o[1]:
@@ -3505,7 +3507,10 @@ func _draw() -> void:
 			"f": _draw_foe(o[2])
 			"h": _draw_hero()
 			"roi": game.rot.ve(self, o[2])
+			"bht": o[2].call(self)
 	_ten_khoi()
+	if game.bht.o():
+		game.bht_canh.ve_loi(self)
 	for e in fx:
 		if e["kind"] == "rieng":
 			if e["theo"]:
@@ -3986,7 +3991,7 @@ func _draw_hero() -> void:
 		elif hero["sk"]["kind"] != "luot":
 			ang = d.angle()
 	var arm: String = mon().get("arm", "riu")
-	if (fighting or hero["state"] == "chem") and game.st["wear"]["vu"] != "" and not game.phep.kieu().is_empty():      # vu khi moi: cam dung mon dang deo
+	if (fighting or hero["state"] == "chem") and game.st["wear"]["vu"] != "" and (not game.phep.kieu().is_empty() or game.DO.gid(game.st["wear"]["vu"]) in ["riu5", "gay4n"]):      # vu khi moi: cam dung mon dang deo
 		var t2: Texture2D = game.art.spr["vp_" + game.st["wear"]["vu"]]["tex"]
 		for z in ([-0.45, 0.45] if game.DO.all[game.st["wear"]["vu"]]["hinh"] == "song" else [0.0]):
 			draw_set_transform(p + Vector2.from_angle(ang + z) * 7.0, ang + z + PI / 4, Vector2.ONE * 1.25)
