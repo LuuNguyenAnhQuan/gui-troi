@@ -36,6 +36,41 @@ func chay(game, part: String) -> void:
 		await _nhe(part.substr(5))
 	elif part == "pbvs":
 		await _vi_sao()
+	elif part == "pbleo":
+		await _leo()
+	elif part.begins_with("pbld"):
+		await _leo_do(int(part.substr(4)))
+	elif part == "pblx":                # anh Leo Doc
+		t.trang_bi(125)
+		g.st["stage"] = 30
+		_ha_het(5)
+		b.so()["leo"] = 4
+		b.bang = load("res://pho_ban_bang.gd").new()
+		b.bang.g = g
+		b.bang.b = b
+		b.bang.mo()
+		await g._shot("bang")
+		b.bang.chon = 10
+		b.bang._ve()
+		await g._shot("leo")
+		g._close_overlay()
+		await b.leo.vao()
+		await cho(1.0)
+		await g._shot("vao")
+		b.leo.bua = {"vuot": 1}
+		g.auto = false
+		b.danh()
+		await cho(1.0)
+		a.v9.con_boss()["hp"] = 1.0
+		await g._shot("danh")
+		a._end(true)
+		await cho(4.0)
+		await g._shot("chonbua")
+		g.auto = true
+		g.chosen.emit(0)
+		await cho(1.5)
+		b.bang.mo()
+		await g._shot("dangleo")
 	elif part == "pbtl":
 		await _thu_lai()
 	elif part == "pbc":
@@ -393,3 +428,127 @@ func _thu_lai() -> void:                # thua boss ngoai pho ban: hoi "Thu lai 
 	dat(job["n"] == [1], "tran sau khong bi dinh trang thai cua tran truoc")
 	g.thu_lai = false
 	g.busy = false
+
+func _cho_ranh(x: float) -> void:
+	var t0_: float = g.clock
+	while (g.busy or b._dang) and g.clock - t0_ < x:
+		await g.get_tree().process_frame
+
+func _ha_het(mo: int) -> void:           # coi nhu da ha het boss cua `mo` pho ban dau
+	b.so()["mo"] = mo
+	for i in mo:
+		for j in 3:
+			b.so()["lan"][b.ma(i, j)] = 1
+
+func _leo() -> void:                     # Leo Doc: mo khoa, boc boss, bua co tac dung that, thuong moc, het mang thi ve
+	var L = b.leo
+	t.trang_bi(125)
+	g.st["stage"] = 30
+	_ha_het(2)
+	dat(not L.mo_duoc(), "chua qua 3 pho ban thi chua mo Leo Doc")
+	_ha_het(4)
+	dat(L.mo_duoc() and L.ds_boss().size() == 12, "qua 4 pho ban: boc trong 12 boss")
+	var mau0: float = a.hero["max"]
+	var tu: Array = [g.room, a.hero["pos"]]
+	b.mo_bang()
+	await g.get_tree().process_frame
+	var nut: Array = g.overlay.find_children("leodoc", "Button", true, false)
+	dat(nut.size() == 1, "bang pho ban co nut Leo Doc")
+	nut[0].pressed.emit()
+	await g.get_tree().process_frame
+	g.overlay.find_children("vaoleo", "Button", true, false)[0].pressed.emit()
+	await cho(0.3)
+	await _cho_ranh(5.0)
+	dat(b.o() and L.dang() and b.mang == 2 and L.m == 3 and g._doc_luu(g.save_path).get("room", tu[0]) == tu[0], "vao duoc, hai mang, suc theo pho ban cao nhat")
+	var gap: Array = []
+	var dau := 0.0
+	for lan in 4:
+		L.bua = {} if lan == 0 else L.bua
+		var k: String = L.con
+		gap.append(k)
+		b.danh()
+		await cho(0.2)
+		var f: Dictionary = a.v9.con_boss()
+		if lan in [0, 3]:
+			var it: Array = a.v9.SO.IT_BAN[clampi(g.st["party"].size(), 0, 3)]
+			var R: Array = b.RIENG.get(k, [1.0, 1.0])
+			var goc1: float = f["max"] / (it[0] * R[0])        # da tru phan it ban, phan rieng cua con do
+			if lan == 0:
+				dau = goc1
+			dat(f["kind"] == k and goc1 > b.MAU[3] * 0.95 and goc1 < b.MAU[3] * 1.2 * pow(1.12, lan) and absf(goc1 / dau / pow(1.12, lan) - 1.0) < 0.02, "tang %d: %s mau %d dung muc" % [lan + 1, k, f["max"]])
+		f["hp"] = 0.0
+		a._end(true)
+		await cho(0.2)
+		await _cho_ranh(6.0)
+		dat(L.tang == lan + 1 and L.bua.values().reduce(func(x: int, y: int) -> int: return x + y, 0) == lan + 1 and b.chang == L.tang % 3, "xong tang %d, co %d la bua: %s" % [L.tang, lan + 1, L.chu_bua()])
+		g._close_overlay()
+	dat(gap[0] != gap[1] and gap[1] != gap[2] and gap[2] != gap[3], "khong gap mot con hai lan lien")
+	dat(L.cao() == 4 and int(b.so()["leo_moc"]) == 3, "ghi tang cao nhat 4, nhan moc 3")
+	# tung la bua
+	var F := {"stun": 0.0, "ho": 0.0}
+	L.bua = {}
+	g._sum()
+	var goc_: float = a.hero["max"]
+	L.bua = {"vuot": 2, "mau": 1, "da": 2, "hoi": 1, "ban": 1}
+	g._sum()
+	dat(absf(L.danh_manh(F) - 1.3) < 0.001 and absf(a.hero["max"] - roundf(goc_ * 1.2)) < 1.1 and absf(L.nhe() - 0.7744) < 0.001 and L.hoi() < 0.86 and L.ban() > 1.39, "vuot, mau, da, hoi, ban: dung so")
+	L.bua = {"ne": 1, "giot": 1, "lieu": 1, "ho": 1}
+	a.hero["hp"] = a.hero["max"] * 0.3
+	dat(absf(L.danh_manh(F) - 1.35) < 0.001 and absf(L.danh_manh({"ho": 1.0}) - 1.8225) < 0.001, "lieu, ho: dung so")
+	L.ne()
+	dat(a.hero["hp"] > a.hero["max"] * 0.34 and absf(L.danh_manh(F) - 1.5 * 1.35) < 0.001, "ne dep: hoi mau va danh manh 3 giay")
+	L.bua = {"vuot": 3, "khi": 1}
+	dat(range(30).all(func(_i: int) -> bool:
+		var q: Array = L.moi_chon()
+		return q.size() == 3 and not "vuot" in q and not "khi" in q), "la da chong het thi khong moi nua")
+	L.bua = {"mau": 2}
+	g._sum()
+	# thua hai lan thi ve
+	for lan in 2:
+		b.danh()
+		await cho(0.2)
+		a._end(false)
+		await cho(0.2)
+		await _cho_ranh(8.0)
+		if lan == 0:
+			dat(b.o() and b.mang == 1 and L.tang == 4, "thua mot lan: con mot mang, o nguyen tang")
+	dat(not b.o() and not L.on and g.room == tu[0] and L.bua.is_empty(), "het mang: ve cho cu, het bua")
+	dat(a.hero["max"] >= mau0 and a.hero["max"] == roundf(100.0 + g.g("mau")), "mau toi da tro lai nhu cu")
+	# vao pho ban thuong sau khi leo: khong dinh gi cua Leo Doc
+	await _vao(0)
+	dat(b.o() and not L.on and b.mang == 3 and b.he_so("pb0_0")[0] <= 1.01, "pho ban thuong khong dinh Leo Doc")
+	_ha_het(4)
+	await L.vao()
+	dat(L.dang() and b.goc[0] == tu[0], "dang trong pho ban thi leo thang duoc, van nho cho cu")
+	b.ve()
+	await cho(1.2)
+	dat(not L.on and g.room == tu[0], "bam Tro ve giua chung: ve cho cu")
+
+func _leo_do(i: int) -> void:            # do: robot ne leo duoc may tang voi suc nen co cua pho ban i
+	t.trang_bi(b.SUC[i])
+	g.st["stage"] = maxi(b.MO_TU[i], 24)
+	_ha_het(i + 1)
+	for lan in 2:
+		seed(500 + lan * 7 + i)
+		await cho(1.5)                    # cho man chuyen xong
+		await _cho_ranh(5.0)
+		await b.leo.vao()
+		await _cho_ranh(5.0)
+		var t0_: float = g.clock
+		a.v9.khon = 0.9
+		var cao := 0
+		while b.o() and g.clock - t0_ < 1300.0 and cao < 20:
+			if not g.busy and not b._dang:
+				b.danh()
+			g.bot = a.fighting
+			if b.leo.on:
+				cao = b.leo.tang
+			await g.get_tree().process_frame
+		g.bot = false
+		print("DO leo muc %d lan %d: %d tang, %d giay" % [i + 1, lan + 1, cao, roundi(g.clock - t0_)])
+		if b.o():                          # het gio giua tran: cho thua luon de lan sau bat dau sach
+			b.mang = 1
+			if a.fighting:
+				a._end(false)
+			await _cho_ranh(8.0)
+			b.ve()

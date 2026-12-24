@@ -309,7 +309,7 @@ func begin(ws: Array, j := {}) -> void:
 			break
 
 func refresh() -> void:
-	hero["max"] = 100.0 + game.g("mau")
+	hero["max"] = roundf((100.0 + game.g("mau")) * v9.pb.leo.mau())
 	hero["hp"] = hero["max"] if not fighting else minf(hero["hp"], hero["max"])
 
 func gain(x: float) -> void:
@@ -341,7 +341,7 @@ func power(f: Dictionary, dmg: float) -> float:
 		dmg *= 1.3
 	if f.get("kind", "") in game.nang.MA and game.nang.deo("dao3b"):
 		dmg *= 1.5
-	dmg *= game.phep.nhan(f)
+	dmg *= game.phep.nhan(f) * v9.pb.leo.danh_manh(f)
 	if f.get("ai", "") in BOSS and f.get("max", 0.0) >= 1000.0:      # do manh toi dau, mot nhat cung khong bay ca con boss
 		dmg = minf(dmg, f["max"] * TRAN_NHAT)
 	return dmg
@@ -1336,7 +1336,7 @@ func cast(i: int) -> bool:
 		khi = 0.0
 		shake = 0.2
 	else:
-		scd[i] = sk["cd"] * (1.0 - game.g("hoi") / 100.0)
+		scd[i] = sk["cd"] * (1.0 - game.g("hoi") / 100.0) * v9.pb.leo.hoi()
 	stats["sk"][sk["ten"]] = stats["sk"].get(sk["ten"], 0) + 1
 	hero["state"] = "chieu"
 	hero["t"] = 0.0
@@ -1638,6 +1638,8 @@ func _hurt(f: Dictionary, dmg: float, he: String, knock: Vector2) -> void:
 		return              # vua khung thi chua the bi chem tan ngay, va ban khong cuop don
 	if ally_hit:
 		dmg *= 1.4
+	if in_ally:
+		dmg *= v9.pb.leo.ban()
 	if f.get("lo", 0.0) > 0.0:
 		dmg *= 1.25
 	if f.get("nga", 0.0) > 0.0:
@@ -1858,6 +1860,7 @@ func hit_hero(dmg: float, from: Vector2, de := "") -> void:
 			stats["dodged"] += 1
 			gain(15.0)
 			game.phep.ne_dep()
+			v9.pb.leo.ne()
 			if game.has("lach"):
 				hero["hp"] = minf(hero["max"], hero["hp"] + 8.0)
 			pop(Vector2(hero["pos"]) + Vector2(0, -24), "Né đẹp!", Color("#9fe8ff"))
@@ -1910,6 +1913,8 @@ func hit_hero(dmg: float, from: Vector2, de := "") -> void:
 			hero["inv"] = 0.4
 			return
 	dmg *= ap
+	if v9.pb.leo.dang():
+		dmg = maxf(1.0, roundf(dmg * v9.pb.leo.nhe()))
 	hero["hp"] -= dmg
 	vs.trung(dmg, de)
 	if de == "te":

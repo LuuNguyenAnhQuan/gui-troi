@@ -94,7 +94,7 @@ func cap_vung(r: String) -> int:
 		if v9.SO.VUNG[i]["id"] == r:
 			return VUNG_SAN[mini(i, VUNG_SAN.size() - 1)]
 	if v9.pb.o():
-		return v9.pb.CAP[v9.pb.p]
+		return v9.pb.CAP[v9.pb.muc()]
 	if not VUNG.has(r):
 		return cap()
 	return maxi(VUNG[r], cap_gd(int(game.st["stage"])) - 4)

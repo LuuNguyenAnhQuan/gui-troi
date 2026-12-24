@@ -39,6 +39,7 @@ var g:
 var B := {}                           # ma boss -> so lieu kieu san_so.BOSS
 var hieu = preload("res://mang_vd_hieu.gd").new()
 var bang
+var leo = preload("res://leo_doc.gd").new()      # Leo Doc, dung chung san va luat boss
 var p := -1                           # dang o pho ban nao
 var chang := 0
 var mang := 0
@@ -48,6 +49,7 @@ var _dang := false                    # dang danh mot chang
 
 func _init() -> void:
 	hieu.san = San.new()
+	leo.b = self
 	for i in DS.size():
 		for j in 3:
 			var x: Dictionary = DS[i]["boss"][j]
@@ -104,7 +106,10 @@ func dung_phong(i: int) -> void:
 	g.grounds[PHONG] = g.grounds[r]
 	g.canh.ts.erase(PHONG)
 
-func vao(i: int) -> void:
+func muc() -> int:                    # muc suc cua noi dang danh
+	return leo.m if leo.dang() else p
+
+func vao(i: int, leo_ := false) -> void:
 	if g.busy or a.fighting or khoa(i) != "" or not duoc_mo():
 		return
 	g.busy = true
@@ -115,9 +120,12 @@ func vao(i: int) -> void:
 		goc = [g.room, a.hero["pos"].x, a.hero["pos"].y]
 		if s.o() and typeof(g.st.get("san_ve")) == TYPE_ARRAY and g.st["san_ve"].size() == 3:
 			goc = g.st["san_ve"].duplicate()
+	leo.tat()
+	if leo_:
+		leo.bat_dau()
 	dung_phong(i)
 	chang = 0
-	mang = MANG
+	mang = leo.MANG if leo_ else MANG
 	t0 = g.clock
 	var d: Array = DS[i]["cho"][0]
 	await g.travel(PHONG, _cho_vao(Vector2(d[0], d[1])))
@@ -148,6 +156,8 @@ func _ve() -> void:
 	if s._tuong(r, q):
 		q = Vector2(g.maps[r]["start"][0], g.maps[r]["start"][1])
 	p = -1
+	leo.tat()
+	g._sum()
 	await g.travel(r, q)
 	don()
 
@@ -161,6 +171,7 @@ func cho_goc() -> Array:              # cho dang dung tinh theo cot truyen, de s
 func nap(r: String) -> void:          # sap vao vung r: khong phai pho ban thi bo ban do muon
 	if r != PHONG and g.maps.has(PHONG):
 		p = -1
+		leo.tat()
 		g.maps.erase(PHONG)
 		g.grounds.erase(PHONG)
 
@@ -188,9 +199,11 @@ func cho_chang() -> Vector2:
 
 func bay() -> void:                   # goi trong enter()
 	if o() and chang < 3:
-		g._thing("pbcho", "Chặng %d: %s" % [chang + 1, DS[p]["boss"][chang]["ten"]], cho_chang(), "")
+		g._thing("pbcho", leo.ten() if leo.dang() else "Chặng %d: %s" % [chang + 1, DS[p]["boss"][chang]["ten"]], cho_chang(), "")
 
 func muc_tieu() -> String:
+	if leo.dang():
+		return leo.muc_tieu()
 	return "%s: chặng %d/3, tới vòng sáng · còn %d mạng" % [DS[p]["ten"], chang + 1, mang]
 
 func nhip() -> void:                  # moi khung hinh
@@ -216,9 +229,14 @@ func danh() -> bool:                  # danh mot chang: quai roi boss. Thua thi 
 	g.loot_kind = "bay"
 	g.chot_song = true
 	a.hero["pos"] = _dat(c + Vector2(0, 60))
-	var won: bool = await g.fight([[q[0], q[0], q[1]], [q[1], q[0], q[1], q[0]]], {"mid": c})
+	var won := false
+	if leo.dang():
+		g.loot_kind = cu
+		won = await leo.danh(c)
+	else:
+		won = await g.fight([[q[0], q[0], q[1]], [q[1], q[0], q[1], q[0]]], {"mid": c})
 	g.loot_kind = cu
-	if won:
+	if won and not leo.dang():
 		if lan(k) == 0 and not g.auto:
 			await g.noi(B[k]["name"].to_upper(), B[k]["tich"])
 			await g.noi(B[k]["name"].to_upper(), LUAT[B[k]["luat"]] + ".")
@@ -226,15 +244,18 @@ func danh() -> bool:                  # danh mot chang: quai roi boss. Thua thi 
 		won = await g.fight([[k]], {"kind": "sanb", "id": k, "mid": c + Vector2(0, -16), "ra": c + Vector2(0, -12)})
 		s.ds.clear()
 	if won:
-		_thuong(i, j, c)
-		chang += 1
+		if not leo.dang():
+			_thuong(i, j, c)
+			chang += 1
 	else:
 		mang -= 1
 		a.hero["pos"] = _cho_vao(c)
 		if mang > 0:
-			g.tu.bao("Ngã rồi! Còn %d mạng, đánh lại chặng này." % mang, 3.0)
+			g.tu.bao("Ngã rồi! Còn %d mạng, đánh lại %s này." % [mang, "tầng" if leo.dang() else "chặng"], 3.0)
 	if chang > 2 or mang < 1:
-		if mang < 1:
+		if mang < 1 and leo.dang():
+			leo.ket()
+		elif mang < 1:
 			g.lop.bang("Hết mạng", "Về kiếm thêm đồ rồi quay lại nhé", Color("#ff9a6a"), 2.4)
 		if not g.auto:
 			await g.get_tree().create_timer(3.0 if won else 1.2).timeout
@@ -286,8 +307,11 @@ func he_so(k: String) -> Array:       # san_boss.lv goi: [nhan mau, nhan don]
 	if la(k):
 		var x: Array = s.SO.IT_BAN[clampi(g.st["party"].size(), 0, 3)]
 		var R: Array = RIENG.get(k, [1.0, 1.0])
+		if leo.dang():
+			var L: Array = leo.he_so(k)
+			return [x[0] * R[0] * L[0], x[1] * R[1] * L[1]]
 		return [x[0] * R[0], x[1] * R[1]]
-	var u := p / 9.0
+	var u := muc() / 9.0
 	var F: Dictionary = a.FOES[k]
 	return [lerpf(QUAI[0], QUAI[1], u) / F["hp"], lerpf(QUAI[2], QUAI[3], u) * 9.0 / F["dmg"]]
 

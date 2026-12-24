@@ -264,7 +264,7 @@ func boss_cua(waves: Array) -> String:      # con boss trong tran nay, "" neu tr
 func suc_can(k: String) -> int:         # suc manh nen co de danh con boss nay, 0 la khong ro
 	var v9 = game.arena.v9
 	if v9.pb.la(k):
-		return v9.pb.SUC[int(k.substr(2, 1))]
+		return v9.pb.SUC[v9.pb.muc() if v9.pb.o() else int(k.substr(2, 1))]
 	if v9.SO.BOSS.has(k):
 		return v9.du_suc(v9.dang_du) if v9.dang_du > 0 else (game.cb.MOC[v9.bac_cua(k)]["tu"] if game.bht_choi.dang_leo < 1 else 0)
 	return int(game.pl.BOSS[game.pl.BOSS_QUAI[k]][1]) if game.pl.BOSS_QUAI.has(k) else 0

@@ -310,6 +310,7 @@ func h() -> Vector2:
 
 func bat() -> void:
 	ds.clear()
+	pb.leo.bat()
 	keo = 0.0
 	dem = {"trung": 0, "don": 0, "ne": 0}
 

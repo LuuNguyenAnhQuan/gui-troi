@@ -13,7 +13,9 @@ func mo() -> void:
 	g.hud.release_all()
 	g._window()
 	chon = b.p if b.o() else clampi(int(b.so()["mo"]), 0, 9)
-	if b.khoa(chon) != "":
+	if b.leo.dang():
+		chon = 10
+	elif b.khoa(chon) != "":
 		chon = maxi(0, chon - 1)
 	_ve()
 
@@ -24,6 +26,12 @@ func _ve() -> void:
 	var v: VBoxContainer = x._khung()
 	var suc: int = g.pl.suc()
 	var giua: Array = [g._label("Sổ boss %d/30" % b.tong(), 10, Color("#ffd23f")), g._label("Sức mạnh %d" % suc, 10, g.cb.moc(suc)["col"])]
+	if b.leo.mo_duoc():
+		var nl: Button = g._button("Leo Dốc", func() -> void:
+			chon = 10
+			_ve())
+		nl.name = "leodoc"
+		giua.append(nl)
 	if b.o():
 		giua.append(g._button("Về chỗ cũ", func() -> void:
 			g._close_overlay()
@@ -54,6 +62,9 @@ func _ve() -> void:
 	p.custom_minimum_size = Vector2(288, 208)
 	p.add_theme_stylebox_override("panel", x._hop(Color("#e0a83a"), Color("#1f1b2a")))
 	h.add_child(p)
+	if chon == 10:
+		_leo(x, p, suc)
+		return
 	var ok: bool = b.khoa(chon) == ""
 	x._chu(p, b.DS[chon]["ten"], Vector2(8, 4), 170, 13, Color("#ffd23f"))
 	x._chu(p, "Nên có %d" % b.SUC[chon], Vector2(180, 6), 100, 9, Color("#8fe08f") if suc >= b.SUC[chon] else Color("#ff9a7a"), 2)
@@ -70,6 +81,8 @@ func _ve() -> void:
 		l.position = Vector2(66, y + 14)
 		l.custom_minimum_size = Vector2(216, 0)
 		l.size = Vector2(216, 28)
+		l.max_lines_visible = 2            # tich dai thi cat, khong de len ten con duoi; cau day du co luc gap boss
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		p.add_child(l)
 	var tg := int(b.so()["tg"].get(str(chon), 0))
@@ -78,7 +91,34 @@ func _ve() -> void:
 		g._close_overlay()
 		b.vao(chon))
 	nut.name = "vao"
-	nut.disabled = not ok or b.o() and b.p == chon
+	nut.disabled = not ok or b.o() and b.p == chon and not b.leo.on
+	nut.position = Vector2(64, 181)
+	nut.custom_minimum_size = Vector2(160, 22)
+	p.add_child(nut)
+
+func _leo(x, p: Panel, suc: int) -> void:
+	var L = b.leo
+	x._chu(p, "Leo Dốc", Vector2(8, 4), 170, 13, Color("#ffd23f"))
+	var can: int = b.SUC[clampi(int(b.so()["mo"]), 1, 10) - 1]
+	x._chu(p, "Nên có %d" % can, Vector2(180, 6), 100, 9, Color("#8fe08f") if suc >= can else Color("#ff9a7a"), 2)
+	var l: Label = g._wrap("Boss bốc ngẫu nhiên trong %d con đã hạ, mỗi tầng một con, càng cao càng dai và đánh càng đau. Xong một tầng chọn một trong ba lá bùa, chỉ dùng trong lượt này. Hai mạng cho cả lượt, dừng lúc nào cũng được, thua không mất đồ." % L.ds_boss().size(), Color("#d8e8ff"))
+	l.add_theme_font_size_override("font_size", 9)
+	l.position = Vector2(8, 26)
+	l.custom_minimum_size = Vector2(272, 0)
+	l.size = Vector2(272, 60)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(l)
+	x._chu(p, "Cao nhất: tầng %d" % L.cao() if L.cao() > 0 else "Chưa leo lần nào", Vector2(8, 104), 272, 11, Color("#ffe9a8"), 1)
+	var moc: Array = L.MOC.filter(func(t: int) -> bool: return t > int(b.so().get("leo_moc", 0)))
+	x._chu(p, "Mốc thưởng kế: tầng %d (một món đồ và Lõi Thần)" % moc[0] if not moc.is_empty() else "Đã nhận đủ thưởng mốc", Vector2(8, 124), 272, 9, Color("#8fe08f"), 1)
+	if L.dang():
+		x._chu(p, "Đang ở tầng %d" % (L.tang + 1), Vector2(8, 142), 272, 9, Color("#ff9a6a"), 1)
+		x._chu(p, L.chu_bua() if not L.bua.is_empty() else "Chưa có bùa", Vector2(8, 156), 272, 8, Color("#d8e8ff"), 1)
+	var nut: Button = g._button("Bắt đầu leo", func() -> void:
+		g._close_overlay()
+		L.vao())
+	nut.name = "vaoleo"
+	nut.disabled = L.dang()
 	nut.position = Vector2(64, 181)
 	nut.custom_minimum_size = Vector2(160, 22)
 	p.add_child(nut)

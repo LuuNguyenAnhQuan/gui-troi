@@ -736,7 +736,7 @@ func enter(r: String, pos: Vector2) -> void:
 		lop.bien.clear()
 		lop.cho = pos
 		if not training:
-			lop.bang(maps[r]["name"], arena.v9.ten_bac() if arena.v9.nap_o(r) else "Ba chặng, ba boss, ba mạng" if arena.v9.pb.o() else "Phố chợ trên mây, ai cũng ghé được" if bht.o() else ("Vùng đất mới" if moi and int(st["stage"]) > 0 else ""), Color("#ffe9a8"), 2.4 if moi else 1.6)
+			lop.bang(maps[r]["name"], arena.v9.ten_bac() if arena.v9.nap_o(r) else ("Leo Dốc: boss bốc ngẫu nhiên, hai mạng" if arena.v9.pb.leo.on else "Ba chặng, ba boss, ba mạng") if arena.v9.pb.o() else "Phố chợ trên mây, ai cũng ghé được" if bht.o() else ("Vùng đất mới" if moi and int(st["stage"]) > 0 else ""), Color("#ffe9a8"), 2.4 if moi else 1.6)
 	var m: Dictionary = maps[r]
 	arena.visible = true
 	arena.hero["pos"] = pos
