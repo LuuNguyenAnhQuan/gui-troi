@@ -141,7 +141,7 @@ func bay() -> void:              # goi trong enter()
 	game.packs.clear()
 	for k in ban["spots"]:
 		var id: String = String(k).substr(4)
-		game._thing(k, NOI[id][0], Vector2(ban["spots"][k][0], ban["spots"][k][1]), id if game.art.spr.has(id) and id != "ve" else "")
+		game._thing(k, NOI[id][0], Vector2(ban["spots"][k][0], ban["spots"][k][1]), id if NOI[id][1] != "" and game.art.spr.has(id) else "")
 
 func nhip() -> void:             # moi khung hinh, main._process goi
 	var a = game.arena
@@ -151,7 +151,18 @@ func nhip() -> void:             # moi khung hinh, main._process goi
 		_danh = a.fighting
 	if o() and not a.fighting:
 		var t := thuoc()
+		_di_tiep()
 		game.goal = "Phố chợ trên mây: ghé quán nào thì bấm vào đây mà chọn" if t.is_empty() else "Phố chợ trên mây  ·  %s còn %d trận" % [THUOC[t["id"]]["ten"], int(t["con"])]
+
+func _di_tiep() -> void:         # bam "Di" o bang nhiem vu luc dang trong pho: ve cho cu roi chay tiep toi do
+	if not game.tu.chay or game.busy:
+		return
+	var d: Array = game.nang.dich(game.nang.dan)
+	if d.is_empty() or d[0] == "" or d[0] == PHONG:
+		return
+	await ve()
+	if not o():
+		game.tu.bat_chay()
 
 func noi_vat(id: String) -> void:      # bam noi chuyen canh mot nguoi
 	mo(id.substr(4))
