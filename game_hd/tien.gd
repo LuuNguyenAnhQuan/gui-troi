@@ -233,7 +233,9 @@ func suc_neu(id: String) -> int:
 	game.nv.cong_vao(g)            # cung thu tu voi main._sum
 	game.nang.cong_vao(g)
 	game.kho.cong_vao(g)
+	game.bht.cong_vao(g)
 	game.arena.v9.cong_vao(g)
+	game.nang.chan_tran(g)
 	game.gear = g
 	game.rieng = r
 	var s: int = game.pl.suc()

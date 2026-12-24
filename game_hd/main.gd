@@ -2945,6 +2945,8 @@ func _sum() -> void:
 	bht.cong_vao(gear)
 	if arena != null:
 		arena.v9.cong_vao(gear)
+	nang.chan_tran(gear)
+	if arena != null:
 		arena.refresh()
 
 func give(id: String) -> void:
@@ -3550,26 +3552,25 @@ func _doc_luu(p: String) -> Dictionary:
 func _load() -> bool:
 	var d := _doc_luu(save_path)
 	if d.is_empty():               # file hong: lay ban cua lan choi truoc
+		if FileAccess.file_exists(save_path):      # giu lai ban hong, dung de lan luu sau de len mat
+			DirAccess.copy_absolute(save_path, save_path + ".hong")
 		d = _doc_luu(save_path + ".cu")
 		if d.is_empty():
 			return false
 	else:
 		DirAccess.copy_absolute(save_path, save_path + ".cu")
 	st = _new_state()
+	var moi: Dictionary = st.duplicate(true)
 	st["che"] = "truyen"          # file luu cu la che do cot truyen
 	st["nv"] = "khoi"
 	st.merge(d, true)
-	st["stage"] = int(st["stage"])
+	kho.don(moi)
 	# file luu cu chua co vo: bu lai nhung mon da toi luot hoc
 	if st["vo"].is_empty() and st["stage"] >= 1:
 		st["vo"] = ["hoa"]
 		st["mon"] = "hoa"
 	if st["met"].has("Gấu") and not st["vo"].has("tho"):
 		st["vo"].append("tho")
-	for id in st["items"].keys():
-		st["items"][id] = int(st["items"][id])
-		if not DO.all.has(id):
-			st["items"].erase(id)
 	st["wear"] = DO.DAU.merged(st["wear"], true)
 	kho.nap(d)
 	# file luu truoc khi co bac vo: bu bi kip theo doan duong da di
@@ -6069,6 +6070,10 @@ func _autotest() -> void:
 		return
 	if part.begins_with("cb"):
 		await load("res://thu_cb.gd").new().chay(self, part)
+		_finish()
+		return
+	if part.begins_with("pha"):
+		await load("res://thu_pha.gd").new().chay(self, part)
 		_finish()
 		return
 	if part.begins_with("bht") and part != "bhtc":

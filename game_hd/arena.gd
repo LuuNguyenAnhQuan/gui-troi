@@ -174,6 +174,7 @@ var vang: Array = []            # du chan cua vo Thong Than, sap no
 var cds := {}
 var waves: Array = []
 var fighting := false
+const TRAN_NHAT := 0.25     # mot nhat cua Khoi an nhieu nhat tung nay mau boss (chua tinh khac he, boss dang nga)
 var rice := 3
 var freeze := 0.0
 var shake := 0.0
@@ -337,7 +338,10 @@ func power(f: Dictionary, dmg: float) -> float:
 		dmg *= 1.3
 	if f.get("kind", "") in game.nang.MA and game.nang.deo("dao3b"):
 		dmg *= 1.5
-	return dmg * game.phep.nhan(f)
+	dmg *= game.phep.nhan(f)
+	if f["ai"] in BOSS and f["max"] >= 1000.0:      # do manh toi dau, mot nhat cung khong bay ca con boss
+		dmg = minf(dmg, f["max"] * TRAN_NHAT)
+	return dmg
 
 # mon do cua ai su tich ra phep, cu 6 giay mot lan
 func _phep(id: String) -> void:
@@ -690,7 +694,7 @@ func _call2(id: String, d: Dictionary) -> void:
 			_heal(50.0)
 		"hanh":
 			hero["db"].clear()
-			rice += 1
+			rice = maxi(rice, rice + 1 if game.training else mini(rice + 1, game.kho.phan()))      # them luot an, khong the an qua so phan dang co
 			_heal(20.0)
 		"tolich":
 			hero["db"].clear()

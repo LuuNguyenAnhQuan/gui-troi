@@ -341,14 +341,14 @@ func _ren_chuyen() -> void:
 		chu("Món cũ về +0.", Vector2(312, 162), 148, 8, DO_, true)
 	elif ds.muc.is_empty():
 		chu("Không có món %s nào khác thấp hơn +%d." % [String(game.DO.TEN_O[o]).to_lower(), len], Vector2(312, 142), 148, 8, NHAT, true)
-	_gia(180, "vl_xu", "Xu Trời", kho.gia_chuyen(tu), kho.xu())
+	_gia(180, "vl_xu", "Xu Trời", kho.gia_chuyen(tu, sang), kho.xu())
 	nut("Chuyển cấp", Rect2(312, 204, 148, 23), "do", func() -> void:
 		var x := sang
 		if kho.chuyen(tu, sang):
 			_quen()
 			man.bua = 0.9
 			man.kq = "len"
-			_xong("%s +%d" % [game.DO.all[x]["ten"], kho.cap_dap(x)], Color("#ffe14d"), "goi"), sang != "" and kho.xu() >= kho.gia_chuyen(tu), 11)
+			_xong("%s +%d" % [game.DO.all[x]["ten"], kho.cap_dap(x)], Color("#ffe14d"), "goi"), sang != "" and kho.xu() >= kho.gia_chuyen(tu, sang), 11)
 	nut("Chọn món cũ khác", Rect2(312, 231, 148, 22), "go", func() -> void:
 		tu = ""
 		sang = ""
@@ -707,10 +707,10 @@ func _q_thaythuoc() -> void:
 		ds.muc = b.bat_mach().map(func(x: Array) -> Dictionary: return {"hinh": "vl_sen" if x[0] else "vl_rau", "ten": x[1], "tinh": true})
 		ds.cot = 1
 		ds.cao = 25.0
-		nut("Nhận bùa phát hôm nay" if b.phat_duoc() else "Mai quay lại nhận tiếp", Rect2(13, 236, 180, 23), "do", func() -> void:
+		nut("Nhận bùa phát hôm nay" if b.phat_duoc() else b.cho_phat(), Rect2(13, 236, 180, 23), "do", func() -> void:
 			if b.phat():
 				_xong("+1 Bùa Hộ Mệnh", Color("#ffe14d"), "goi"), b.phat_duoc(), 10)
-		chu("Mỗi ngày một lá Bùa Hộ Mệnh, không lấy tiền.", Vector2(200, 241), 0, 9, Color("#d8bc90"))
+		chu("Mỗi ngày một lá, đánh ít nhất %d trận rồi hãy quay lại." % b.PHAT_TRAN, Vector2(200, 241), 0, 9, Color("#d8bc90"))
 		return
 	var dang: Dictionary = b.thuoc()
 	_dat(b.THUOC.keys().map(func(k: String) -> Dictionary: return {"x": {"loai": "thuoc", "id": k}, "hinh": b.THUOC[k]["hinh"], "ten": b.THUOC[k]["ten"], "phu": "Còn %d trận" % int(dang["con"]) if dang.get("id", "") == k else _so_thuoc(k), "xu": b.THUOC[k]["gia"], "mo": game.kho.xu() < b.THUOC[k]["gia"]}))

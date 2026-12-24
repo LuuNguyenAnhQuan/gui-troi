@@ -242,9 +242,13 @@ func _luat() -> void:
 
 func _dem_do() -> int:
 	var x := 0
+	var an := 0
 	for k in g.st["items"]:
-		x += int(g.st["items"][k])
-	return x
+		if g.DO.all[k]["o"] == "an":
+			an += int(g.st["items"][k])
+		else:
+			x += int(g.st["items"][k])
+	return x + an / 3                    # mot mon do an roi ra la ba phan
 
 # ---------- tung don ----------
 func vao_tran(id: String, thu := false) -> void:

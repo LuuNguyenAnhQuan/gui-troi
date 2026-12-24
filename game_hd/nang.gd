@@ -12,6 +12,8 @@ const DA := {
 	"tho": {"ten": "Đá Vàng", "he": "Thổ", "so": "do", "v": [0, 2, 4, 7]}}
 const LO := [0, 1, 1, 2, 3, 3]         # so lo kham theo cap do
 const DO_MAX := 60.0                # giam don khong qua muc nay
+# tran cac chi so khac: qua day thi chieu khong con thoi gian cho, don nao cung chi mang
+const TRAN := {"do": DO_MAX, "chi": 75.0, "toc": 60.0, "hoi": 50.0, "goi": 60.0, "khi": 200.0}
 
 # ---------- vat lieu va cong thuc ----------
 const VL := {"go": "Gỗ Tre", "dong": "Đồng Thô", "da": "Da Lông", "nep": "Thóc Nếp", "hon": "Hồn Chuyện",
@@ -152,6 +154,11 @@ func cong_vao(gear: Dictionary) -> void:
 		gear["cong"] = gear.get("cong", 0.0) + 2.0 * k
 		gear["mau"] = gear.get("mau", 0.0) + 4.0 * k
 	gear["do"] = minf(gear.get("do", 0.0), DO_MAX)
+
+func chan_tran(gear: Dictionary) -> void:      # goi sau khi cong het moi nguon
+	for k in TRAN:
+		if gear.has(k):
+			gear[k] = minf(gear[k], TRAN[k])
 
 func du_mau() -> int:
 	var mau := {}
