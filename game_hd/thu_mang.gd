@@ -231,11 +231,22 @@ func chay() -> void:
 		g.st["xu"] = 2100
 		g._save()
 		await m.day()
+		g.fight([["dacon", "dacon"]])      # bi gianh nhan vat ngay giua tran
+		await doi(func() -> bool: return g.arena.fighting)
+		g.arena.hero["hp"] = 99999.0       # dung bi quai ha truoc
+		dat(g.arena.fighting, "dang danh nhau")
+		await cho(1.0)
+		m.ws.close()                       # rot mang giua tran: tran van chay
+		await doi(func() -> bool: return not m.song)
+		var t0: float = g.arena.clock
+		await cho(0.5)
+		dat(g.arena.fighting and g.arena.clock > t0, "rot mang giua tran, tran van chay")
+		dat(await doi(func() -> bool: return m.song, 12.0) and g.room != "", "noi lai giua tran")
 		print("SAN SANG")
 		await cho(40.0)              # cho may kia vao; bi day thi man nap lai, bai chay tiep o nhanh tren
 		dat(false, "may cu khong bi day ra")
 	elif p == "G":
-		await cho(9.0)
+		await cho(16.0)
 		g._title()
 		await cho(0.1)
 		await bam("Chơi online")

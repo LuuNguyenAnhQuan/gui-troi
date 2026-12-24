@@ -646,5 +646,6 @@ func _canh() -> void:
 			tay.append((Time.get_ticks_usec() - t0) / 1000.0)
 		ds.sort()
 		tay.sort()
+		# so cua Performance moi giay moi doi mot lan va lay khung cham nhat, nen cham theo dong ho tuong
 		print("KHUNG %s: trung vi %.2f ms, 95%% %.2f ms (dong ho tuong %.2f)" % [q[0], ds[120], ds[228], tay[120]])
-		dat(ds[120] <= 4.0 or DisplayServer.get_name() != "headless", "khung hinh trung vi o " + q[0])
+		dat(tay[120] <= 4.0 or DisplayServer.get_name() != "headless", "khung hinh trung vi o " + q[0])
