@@ -194,6 +194,10 @@ func _tran_cuoi() -> void:
 	g.enter(g.room, Vector2(400, 340))
 	if not won:
 		return
+	g.kho.them_xu(1000)
+	var qua: String = g.kho.gieo_do(9)          # boss manh nhat truyen: cung co do Than Thoai
+	if qua != "":
+		g.rot.tha(Vector2(g.arena.hero["pos"]), [{"loai": "do", "id": qua, "n": 1}])
 	await g._dim()
 	await g.say("", "Lão ngồi bệt xuống cạnh bếp, bé bằng đứa trẻ lên năm. Quyển sách trong tay lão mở ra trang cuối. Trang trắng.")
 	await g.noi("BÀ LẢ", "Ông ấy vốn là câu người ta nói khi buồn ngủ: “Thôi, mai kể tiếp.” Mai không đến, thành ra ông ấy phải đi giữ mãi.")
