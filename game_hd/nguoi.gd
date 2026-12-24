@@ -25,6 +25,7 @@ var wrong := {}
 var reads := {}
 var dodged := {}
 var goal_t := 0.0
+var dap_t := 0.0
 var last_stage := -1
 var frame_us: Array = []
 var shot := 0
@@ -400,6 +401,17 @@ func mac() -> void:          # deo mon cao cap nhat dang co
 		game.wear(m[o])
 		say("  deo %s, suc manh %d" % [game.DO.all[m[o]]["ten"], game.pl.suc()])
 
+func dap_do() -> void:       # tieu xu nhu nguoi choi: dap mon dang deo thap cap nhat, dung tien va da that; toi +6 thi thoi
+	if lieu or monkey: return
+	for lan in 60:
+		var ds: Array = game.st["wear"].values().filter(func(i: String) -> bool: return i != "" and game.DO.all[i]["o"] != "an" and game.kho.cap_dap(i) < 6)
+		if ds.is_empty(): return
+		ds.sort_custom(func(m: String, n: String) -> bool: return game.kho.cap_dap(m) < game.kho.cap_dap(n))
+		var c0: int = game.kho.cap_dap(ds[0])
+		var kq: String = game.kho.dap(ds[0], false, false)
+		if kq == "": return
+		say("  dap %s: %s, +%d -> +%d, suc %d, con %d xu" % [game.DO.all[ds[0]]["ten"], kq, c0, game.kho.cap_dap(ds[0]), game.pl.suc(), game.kho.xu()])
+
 func walk(dt: float) -> void:
 	key(KEY_J, false)
 	var a = game.arena
@@ -416,7 +428,11 @@ func walk(dt: float) -> void:
 		return
 	if stuck > 3.0: fail("Khoi di khong nhuc nhich o %s %s" % [game.room, me.round()])
 	var t := target()
-	if not monkey: mac()
+	if not monkey:
+		mac()
+		if clock > dap_t and game.pl.bat():
+			dap_t = clock + 60.0
+			dap_do()
 	if game.pl.bat():
 		if game.things.any(func(x): return x["id"] == "bimat"): t = [game.room, "bimat"]
 		elif not lieu and clock - goal_t < 120.0 and game.pl.BOSS.has(int(game.st["stage"])) and game.pl.suc() < game.pl.BOSS[int(game.st["stage"])][1]:
