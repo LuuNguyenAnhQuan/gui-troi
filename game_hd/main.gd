@@ -3535,7 +3535,7 @@ func _title() -> void:
 		if touch_only:               # dien thoai thoat bang nut Home; bot mot dong cho vua man hinh
 			opts.erase("Thoát")
 		if FileAccess.file_exists(THU_MOI):
-			opts.insert(opts.find("Phòng tập"), "Chơi thử chương mới")
+			opts.insert(opts.find("Phòng tập"), "Ván mạnh sẵn để thử")
 		var c := await choose(opts)
 		pick = opts[c]
 		if pick == "Chơi mới":
@@ -3561,7 +3561,7 @@ func _title() -> void:
 	elif pick.begins_with("Phòng"):
 		await _phong_tap()
 		_title()
-	elif pick == "Chơi thử chương mới" and _mo_thu():
+	elif pick == "Ván mạnh sẵn để thử" and _mo_thu():
 		enter(st["room"], Vector2(st["x"], st["y"]))
 		busy = false
 	elif pick == "Chơi tiếp" and _load():
