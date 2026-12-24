@@ -107,6 +107,9 @@ func _ready() -> void:
 	art = preload("res://art.gd").new()
 	art.load_all()
 	DO.read()
+	for id in DO.goc:              # mon chua co hinh rieng thi muon hinh mon cung loai
+		if not art.spr.has("vp_" + id):
+			art.spr["vp_" + id] = art.spr["vp_" + {"vu": "riu1", "ao": "ao1", "bua": "ngoc4", "nhan": "ngoc4", "an": "com1"}[DO.goc[id]["o"]]]
 	for id in DO.all:              # ban co he dung chung hinh voi mon goc
 		art.spr["vp_" + id] = art.spr["vp_" + DO.gid(id)]
 	st = _new_state()

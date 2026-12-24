@@ -102,7 +102,7 @@ func anh_do(id: String, p: Vector2, t: float) -> void:      # anh sang luon co q
 		var hat: Color = game.DO.HE_MAU[d["he"][0]] if not d["he"].is_empty() else Color(d["col"]).lightened(0.3)
 		var pha: float = {"vu": 0.0, "ao": 2.1, "bua": 4.2}.get(d["o"], 1.0)
 		for i in d["cap"] - 2:
-			var a := t * (1.3 if d["o"] != "ao" else -1.1) + pha + TAU * i / (d["cap"] - 2.0)
+			var a: float = t * (1.3 if d["o"] != "ao" else -1.1) + pha + TAU * i / (d["cap"] - 2.0)
 			hu.spr(HIEU[g][1], p + Vector2(cos(a) * 17.0, 3.0 + sin(a) * 7.0), a, 0.85, Color(hat, 0.75))
 
 # ---------- vao tran, moi khung hinh ----------
