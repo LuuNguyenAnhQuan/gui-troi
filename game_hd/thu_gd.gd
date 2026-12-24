@@ -59,6 +59,7 @@ func _dau() -> void:
 	dat(g.room == "" and nut("Chơi mới") != null, "bam bo qua khong lo bam vao nut ben duoi")
 	await cho(1.0)
 	await g._shot("man_dau")
+	_du_nut()
 	var k := Rect2(0, 0, 480, 270)
 	var truoc := Rect2()
 	for b in g.choice_box.get_children():
@@ -271,3 +272,15 @@ func _bang() -> void:                                # chup moi bang con lai, so
 			await g._shot("b_" + x[0])
 			g._close_overlay()
 		await cho(0.3)
+
+func _du_nut() -> void:                  # 5, 6, 7 nut o man dau deu phai nam gon trong man
+	for n in [5, 6, 7]:
+		var o := VBoxContainer.new()
+		g.ui.add_child(o)
+		var ten: Array = ["Chơi tiếp", "Chơi mới", "Ván mạnh sẵn để thử", "Phòng tập", "Cách chơi", "Cài đặt", "Thoát"].slice(0, n)
+		for t in ten:
+			o.add_child(g._button(t, func() -> void: pass))
+		g.dau.xep(o, ten)
+		var day: float = o.position.y + o.get_combined_minimum_size().y
+		g._check(day <= 270.0, "man dau %d nut nam gon, day %.0f" % [n, day])
+		o.free()

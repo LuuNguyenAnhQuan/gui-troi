@@ -121,7 +121,13 @@ func xep(o: VBoxContainer, opts: Array) -> void:
 		var b := o.get_child(i) as Button
 		if b == null or b.is_queued_for_deletion():
 			continue
-		game.gdn.to_nut(b, 12 if chinh else 10)
+		game.gdn.to_nut(b, 12 if chinh and cao > 23.0 else 10)
+		if cao < 24.0:                       # nhieu nut (co van luu, co ban thu): bop le tren duoi cho nut cuoi van trong man
+			for k in ["normal", "hover", "focus", "pressed", "hover_pressed", "disabled"]:
+				var h: StyleBox = b.get_theme_stylebox(k).duplicate()
+				h.content_margin_top = 1.0
+				h.content_margin_bottom = 1.0
+				b.add_theme_stylebox_override(k, h)
 		b.custom_minimum_size.y = cao
 		if not game.gdn.nhanh:
 			b.modulate.a = 0.0
