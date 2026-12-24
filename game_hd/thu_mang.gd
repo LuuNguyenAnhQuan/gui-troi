@@ -54,6 +54,12 @@ func tao(dn: String, ten: String) -> void:
 	await cho(0.1)
 	await bam("Chơi online")
 	await bam("Tạo tài khoản")
+	await cho(0.1)
+	await phim(KEY_Q, 113)
+	await phim(KEY_TAB)
+	await phim(KEY_M, 109)
+	var o: Array = g.ui.find_children("*", "LineEdit", true, false).filter(func(x: LineEdit) -> bool: return not x.is_queued_for_deletion())
+	dat(g.overlay != null and o[0].text == "q" and o[1].text == "m", "go phim that: chu vao dung o, Tab sang o ke tiep [%s] [%s]" % [o[0].text, o[1].text])
 	dien(dn, ten)
 	await g._shot("tao")
 	await bam("Tạo và vào chơi")
@@ -104,6 +110,16 @@ func chay() -> void:
 		dat(await doi(func() -> bool: return b["loi"] == "chào Khôi nhé"), "thay nguoi kia noi, chu khong bi doi ten")
 		await cho(0.3)
 		await g._shot("pho")
+		for cam in [true, false]:             # nut Chat khong de len nut nao, ca khi co can ao cua dien thoai
+			g.hud.pad_on = cam
+			var ds: Array = g.hud.buttons()
+			var de := ""
+			for i in ds.size():
+				for j in i:
+					if ds[i]["pos"].distance_to(ds[j]["pos"]) < ds[i]["r"] + ds[j]["r"]:
+						de += "%s/%s " % [ds[i]["id"], ds[j]["id"]]
+			dat(de == "" and ds.any(func(b: Dictionary) -> bool: return b["id"] == "chat"), "nut khong de nhau, can ao %s: %s" % [cam, de])
+			await g._shot("nut_%s" % cam)
 		m.pho.noi("chào bạn, đi săn không?")
 		await cho(1.4)
 		dat(m.pho.cham(b["p"]) == b["id"], "cham trung nguoi kia")
@@ -119,6 +135,14 @@ func chay() -> void:
 		go("Nói gì đó", "[img]res://hinh/xu.png[/img] cả nhà ơi Khôi đây")
 		await bam("Gửi")
 		dat(await doi(func() -> bool: return m.chat["tg"].any(func(c: Dictionary) -> bool: return c["id"] == m.toi["id"])), "noi o kenh the gioi")
+		var bang: Control = g.overlay
+		for k in [[KEY_M, 109], [KEY_Q, 113], [KEY_SPACE, 32], [KEY_J, 106], [KEY_SLASH, 47]]:
+			await phim(k[0], k[1])
+		dat(m.bang._o.text == "mq j/" and g.overlay == bang, "go phim that trong chat, khong dinh phim tat: [%s]" % m.bang._o.text)
+		await phim(KEY_ENTER)
+		await cho(0.3)
+		await phim(KEY_M, 109)
+		dat(g.overlay == bang and m.bang._o.text.contains("m"), "gui bang Enter xong go tiep duoc ngay: [%s]" % m.bang._o.text)
 		go("Nói gì đó", "câu thứ hai liền tay")
 		await bam("Gửi")
 		dat(await doi(func() -> bool: return m.bang._bao.text.contains("giây")), "noi don dap thi bao cho: " + m.bang._bao.text)
@@ -129,7 +153,10 @@ func chay() -> void:
 		m.bang.mo_chat("ban")
 		await cho(0.6)
 		await g._shot("ban")
-		g._close_overlay()
+		await phim(KEY_ESCAPE)
+		if g.overlay != null:
+			await phim(KEY_ESCAPE)
+		dat(g.overlay == null, "Esc dong khung chat")
 		g.gon.mo_menu()
 		dat(nut("") != null and g.overlay.find_children("m_chat", "Button", true, false).size() == 1, "menu co muc tro chuyen")
 		await g._shot("menu")
@@ -244,6 +271,16 @@ func chay() -> void:
 		await m.day()
 		await cho(1.0)
 		dat(await m.day() and not m._nghi, "mat tra loi cua may chu: nhan ra ban cua chinh minh")
+		# khoa phien hong giua chung: tu lam moi, khong ai phai dang nhap lai
+		m._tk = "hong.hong.hong"
+		g.st["xu"] = 1750
+		g._save()
+		await cho(1.0)
+		dat(await m.day(), "khoa phien hong: tu lam moi roi gui tiep")
+		m._het = 0.0
+		m.ws.close()
+		await doi(func() -> bool: return not m.song)
+		dat(await doi(func() -> bool: return m.song, 15.0), "phien het han dung luc rot mang: van tu noi lai")
 		# may chu tat: van choi, van ghi vao may
 		m.may = "127.0.0.1:9"
 		m.ws.close()
@@ -251,8 +288,23 @@ func chay() -> void:
 		g._save()
 		dat(not await m.day() and m.chua and not m._nghi, "khong toi duoc may chu: giu lai de gui sau")
 		dat(int(g._doc_luu(f)["xu"]) == 1800, "ban trong may van moi nhat")
+		m._no_t = 100.0
+		dat(await doi(func() -> bool: return m._da_bao and String(g.notice[0]).contains("Chưa gửi được")), "gui mai khong duoc thi bao nguoi choi")
+		m.may = "127.0.0.1"
+		await m.day()
+		dat(not m._da_bao and String(g.notice[0]).contains("Đã gửi"), "gui lai duoc thi bao yen tam")
 		m.may = "http://choi.vidu.vn"
 		dat(not m.kin(), "may chu ngoai ma khong co khoa thi khong gui mat khau")
+
+func phim(k: Key, chu := 0) -> void:
+	for d in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = k
+		e.physical_keycode = k
+		e.unicode = chu if d else 0
+		e.pressed = d
+		g.get_viewport().push_input(e, true)
+	await cho(0.05)
 
 func chuot(p: Vector2) -> InputEventMouseButton:
 	var e := InputEventMouseButton.new()

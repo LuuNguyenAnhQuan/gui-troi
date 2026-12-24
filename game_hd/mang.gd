@@ -14,6 +14,7 @@ const DUOI := "@guitroi.invalid"
 const FILE := "user://tai_khoan.json"
 const MAY_CHU := "127.0.0.1"       # dia chi san co; doi thanh may chu that khi thue xong
 const DAY_MOI := 15.0              # dang choi thi bay nhieu giay gui ban luu mot lan
+const NO_LAU := 90.0               # qua chung nay giay chua gui duoc thi bao nguoi choi mot lan
 const TOI_DA := 60                 # moi kenh nho bay nhieu cau
 
 var game
@@ -41,6 +42,8 @@ var chua := false                  # con ban chua gui
 var _ma: Array = []                # ma cac lan gui gan day, de nhan ra ban cua chinh minh
 var _day_t := 0.0
 var _dang_day := false
+var _no_t := 0.0                   # da bao lau chua gui duoc ban nao
+var _da_bao := false
 var _ban_cho := ""                 # chu JSON cua ban moi nhat
 # tro chuyen
 var kenh := {}                     # "tg" -> ma kenh; ma nguoi -> ma kenh rieng
@@ -117,7 +120,12 @@ func _http(cach: int, duong: String, than: String, dau: String, cho := 10.0) -> 
 func _api(cach: int, duong: String, than := "", cho := 10.0) -> Dictionary:
 	if not await _phien():
 		return {"ma": 0, "d": {}, "loi": "Mất kết nối với máy chủ."}
-	return await _http(cach, duong, than, "Bearer " + _tk, cho)
+	var r := await _http(cach, duong, than, "Bearer " + _tk, cho)
+	if r["ma"] == 401:             # phien bi huy truoc han (bi khoa, dang nhap noi khac): lam moi mot lan, khong duoc thi thoi han
+		_tk = ""
+		if await _phien():
+			r = await _http(cach, duong, than, "Bearer " + _tk, cho)
+	return r
 
 func rpc_goi(ten: String, d := {}, cho := 10.0) -> Dictionary:
 	return await _api(HTTPClient.METHOD_POST, "/v2/rpc/%s?unwrap" % ten, JSON.stringify(d), cho)
@@ -266,6 +274,10 @@ func day(cho := 10.0) -> bool:     # gui ban moi nhat len may chu
 				return false
 	elif r["ma"] == 200:
 		ban = str(r["d"]["ban"])
+		_no_t = 0.0
+		if _da_bao:
+			_da_bao = false
+			game.tu.bao("Đã gửi bản lưu lên máy chủ.", 4.0)
 		chua = _ban_cho != dang
 		_ghi_nho()
 	_dang_day = false
@@ -317,6 +329,10 @@ func _process(_dt: float) -> void:
 	if not on:
 		return
 	_day_t += dt
+	_no_t = _no_t + dt if chua else 0.0
+	if _no_t > NO_LAU and not _da_bao and not game.arena.fighting:
+		_da_bao = true
+		game.tu.bao("Chưa gửi được bản lưu lên máy chủ. Máy này vẫn giữ đủ, đừng đổi máy vội.", 6.0)
 	if chua and _day_t > DAY_MOI and not _dang_day:
 		_day_t = 0.0
 		day()

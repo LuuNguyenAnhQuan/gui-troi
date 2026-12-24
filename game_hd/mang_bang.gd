@@ -27,6 +27,7 @@ func _o_chu(goi_y: String, chu := "", kin := false, dai := 40) -> LineEdit:
 	o.text = chu
 	o.secret = kin
 	o.max_length = dai
+	o.keep_editing_on_text_submit = true      # gui xong go tiep duoc ngay
 	o.add_theme_font_size_override("font_size", 10)
 	o.add_theme_stylebox_override("normal", game._style(Color("#1c1420")))
 	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -179,7 +180,7 @@ func _cua_la(tao: bool) -> void:
 	for o in [o_dn, o_mk, o_ten, o_may]:
 		o.text_submitted.connect(func(_t: String) -> void: lam.call())
 	if not game.touch_only:
-		(o_dn if m.dn == "" else o_mk).grab_focus.call_deferred()
+		(o_dn if m.dn == "" else o_mk).edit.call_deferred()
 
 func _lay(l: Label) -> void:
 	var r: Dictionary = await m.lay_nhan_vat()
@@ -274,7 +275,7 @@ func _ve_chat() -> void:
 	h.add_child(gui)
 	_o.text_submitted.connect(func(_t: String) -> void: _gui())
 	if not game.touch_only:
-		_o.grab_focus.call_deferred()
+		_o.edit.call_deferred()
 	_bao = _tho("" if m.song else "Đang mất mạng, tự nối lại...", 8, DO)
 	than.add_child(_bao)
 	if kenh == "ban":

@@ -494,11 +494,16 @@ func _notification(what: int) -> void:
 
 # dang mo bang ma co nut sang thi Tab bi giao dien lay mat: dong bang truoc
 func _input(e: InputEvent) -> void:
-	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_TAB and overlay != null:
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_TAB and overlay != null and not dang_go():      # dang go chu thi Tab sang o ke tiep
 		_close_overlay()
 		get_viewport().set_input_as_handled()
 
+func dang_go() -> bool:          # con tro dang o mot o chu: phim la chu, khong phai phim tat
+	return get_viewport().gui_get_focus_owner() is LineEdit
+
 func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and dang_go() and e.keycode != KEY_ESCAPE:
+		return
 	var ok := false
 	var key := KEY_NONE
 	if e is InputEventKey and e.pressed and not e.echo:
