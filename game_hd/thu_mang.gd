@@ -74,12 +74,57 @@ func van_pha_dao() -> void:
 	await cho(0.1)
 	await bam("Ván mạnh sẵn để thử")
 	await g._shot("chonvanthu")
-	await bam("Đã phá đảo")
+	await bam("Vừa phá đảo")
 	await doi(func() -> bool: return g.room != "" and not g.busy)
 	dat(g.st["stage"] == 53 and g.arena.v9.du_cao() == 5 and int(g.st["vl"]["loi"]) >= 6, "van pha dao: mo do du toi %d, co %d loi than" % [g.arena.v9.du_cao(), int(g.st["vl"]["loi"])])
 	dat(g.st["da"].keys().any(func(k: String) -> bool: return k.ends_with("3") and int(g.st["da"][k]) >= 5), "  du da Troi de nung da Thanh")
 	await cho(1.0)
 	await g._shot("vanphadao")
+
+# van VIP (khong can may chu): khong mat mon nao khi doc, bo do, tung bang mo duoc, dung thu
+func vip() -> void:
+	DirAccess.remove_absolute(g.LUU_THU)
+	g._title()
+	await cho(0.1)
+	await bam("Ván mạnh sẵn để thử")
+	await bam("VIP")
+	await doi(func() -> bool: return g.room != "" and not g.busy)
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(g.THU_VIP))
+	dat(g.st["items"].size() == f["items"].size() and g.DO.goc.keys().all(func(i: String) -> bool: return g.st["items"].has(i)), "du moi mon: %d ma, %d mon goc" % [g.st["items"].size(), g.DO.goc.size()])
+	dat(g.st["kham"].size() == f["kham"].size() and g.st["kham"].values().all(func(a: Array) -> bool: return a.size() == 3) and g.st["dap"].size() == f["dap"].size(), "kham du, +10 du: %d mon" % g.st["dap"].size())
+	dat(g.st["da"].size() == 20 and g.st["vl"].size() == g.nang.VL.size() and int(g.st["xu"]) == 9999999, "du 20 loai da, %d vat lieu, xu" % g.st["vl"].size())
+	dat(g.st["thu"].size() == 10 and g.st["vo"].size() == g.VO.MON.size() and g.arena.v9.du_cao() == 10 and g.st["party"].size() + g.st["call"].size() >= 60, "du thu cuoi, vo, ban, do du 10")
+	dat(int(g.bht_choi.so()["quay"]) == 99, "99 luot quay")
+	await cho(1.0)
+	await g._shot("vip_pho")
+	for i in 5:
+		dat(g.kho.mac_bo(i) == 5 and g.kho.hao.size() == 1, "  bo %d: %s, hao quang %s, suc manh %d" % [i + 1, g.st["bo"][i]["ten"], g.kho.hao, g.pl.suc()])
+		await cho(0.3)
+	await g._shot("vip_bo")
+	for m in g.gon.muc():
+		if m["id"] in ["doibo", "cuoithu", "pho", "cai", "bando"]:
+			continue
+		dat(m["mo"] == "", "muc %s mo" % m["id"])
+		var t := Time.get_ticks_msec()
+		m["lam"].call()
+		await g.get_tree().process_frame
+		t = Time.get_ticks_msec() - t
+		await cho(0.4)
+		await g._shot("vip_" + m["id"])
+		dat(g.overlay != null and t < 400, "  bang mo sau %d ms" % t)
+		g._close_overlay()
+		await cho(0.2)
+	var n := int(g.st["da"]["kim4"])
+	g.nang.ghep("kim3")
+	dat(int(g.st["da"]["kim4"]) > n, "nung da Thanh")
+	dat(g.kho.dap("kiem4", true, true, 0.0) != "" and g.kho.cap_dap("kiem4") == 1, "dap do len +1")
+	g.nang.mo_viec()
+	await cho(0.3)
+	dat(not g.overlay.find_children("*", "Label", true, false).any(func(x: Label) -> bool: return "cách -" in x.text), "bang viec o pho: khong ghi cach -1 vung")
+	await bam("Đi nhanh")
+	dat(await doi(func() -> bool: return g.room != "baohoang" and not g.busy), "  di nhanh tu pho toi " + g.room)
+	g._save()
+	dat(g._doc_luu(g.LUU_THU)["items"].size() >= f["items"].size(), "luu lai du")
 
 func manh(dn: String, ten: String) -> void:
 	g._title()
@@ -90,7 +135,7 @@ func manh(dn: String, ten: String) -> void:
 	dien(dn, ten)
 	await bam("Tạo và vào chơi")
 	await g._shot("chonmanh")
-	await bam("Nhân vật mạnh sẵn")
+	await bam("Nhân vật VIP")
 	await doi(func() -> bool: return g.mang.on and not g.busy)
 
 func vao(dn: String) -> void:
@@ -114,11 +159,14 @@ func chay() -> void:
 	var m = g.mang
 	var ten := {"A": "Ánh" + ma, "B": "Bờm" + ma}
 	var p := String(g.part).right(1)
+	if p == "V":
+		await vip()
+		return
 	if p in ["H", "I"]:          # hai cua so tren mot may (bo thu cho nguoi dung): --nguoi=2 cho cua so sau
 		if p == "H":
 			await van_pha_dao()
 		await manh(p.to_lower() + "x" + ma, {"H": "Hến", "I": "Ích"}[p] + ma)
-		dat(m.on and g.st["stage"] == 36 and g.room == "baohoang", "nhan vat manh san online: vao thang pho")
+		dat(m.on and g.st["stage"] == 53 and g.st["items"].size() > 150 and g.room == "baohoang", "nhan vat VIP online: vao thang pho")
 		dat(m.FILE.ends_with("_2.json") == (p == "I"), "tai khoan rieng: " + m.FILE)
 		dat(await doi(func() -> bool: return m.pho.trong(), 20.0), "vao pho chung")
 		dat(await doi(func() -> bool: return m.pho.ng.values().any(func(b: Dictionary) -> bool: return b["ten"].ends_with(ma)), 60.0), "hai cua so thay nhau")

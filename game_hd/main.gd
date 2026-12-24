@@ -3691,6 +3691,7 @@ func _load() -> bool:
 # ban choi thu kem mot file luu dung ngay dau chuong moi; choi thu ghi rieng, khong dung toi van dang choi
 const THU_MOI := "res://thu_chuong_moi.json"
 const THU_PHA := "res://thu_pha_dao.json"      # van da pha dao: thu do du, da Thanh
+const THU_VIP := "res://thu_vip.json"          # du moi mon do, xu, da, vat lieu (cong_cu/tao_van_vip.py)
 var mau_thu := THU_MOI
 const LUU_THU := "user://choi_thu.json"
 func _mo_thu() -> bool:                # bat dau van thu moi tinh
@@ -3700,7 +3701,15 @@ func _mo_thu() -> bool:                # bat dau van thu moi tinh
 		return false
 	f.store_string(FileAccess.get_file_as_string(mau_thu))
 	f.close()
-	return _load()
+	if not _load():
+		return false
+	_vip_luot()
+	return true
+
+func _vip_luot() -> void:                # van VIP: nhieu luot quay, dap nieu, quy thuong lon de thu het tro
+	if mau_thu == THU_VIP:
+		var c: Dictionary = bht_choi.so()
+		c.merge({"quay": 99, "nieu": 99, "quy": 999999, "ngay": int(st["ngay"]), "luc": Time.get_unix_time_from_system()}, true)
 
 func _noi_van(p: String) -> String:      # "cấp 12, Làng Gióng"
 	var d := _doc_luu(p)
@@ -3760,17 +3769,18 @@ func _title() -> void:
 			on_moi = cua == "moi"
 			if on_moi:
 				var ks := ["Phiêu lưu: thoại ngắn, săn đồ, đánh boss", "Cốt truyện: đọc đủ lời thoại", "Quay lại"]
-				if mang.thu and FileAccess.file_exists(THU_MOI):
-					ks.append("Nhân vật mạnh sẵn, vào thẳng phố (chỉ máy chủ thử)")
+				if mang.thu and FileAccess.file_exists(THU_VIP):
+					ks.append("Nhân vật VIP, đủ mọi món đồ (chỉ máy chủ thử)")
 				var ko := await choose(ks)
 				if ko == 2:
 					continue
 				if ko == 3:
 					var fm := FileAccess.open(mang.duong_luu(), FileAccess.WRITE)
-					fm.store_string(FileAccess.get_file_as_string(THU_MOI))
+					fm.store_string(FileAccess.get_file_as_string(THU_VIP))
 					fm.close()
 					save_path = mang.duong_luu()
 					on_manh = true
+					mau_thu = THU_VIP
 					on_moi = false
 					break
 				che_moi = ["pl", "truyen"][ko]
@@ -3796,10 +3806,10 @@ func _title() -> void:
 				save_path = LUU_THU
 				pick = "Chơi tiếp"
 		if pick == "Ván mạnh sẵn để thử" and FileAccess.file_exists(THU_PHA):
-			var c3 := await choose(["Đã phá đảo: độ dữ, Lõi Thần, đá Thánh", "Giữa truyện: phố chợ, đồ Thần Thoại, thú cưỡi", "Quay lại"])
-			if c3 == 2:
+			var c3 := await choose(["VIP: đủ mọi món đồ, 10 triệu xu", "Vừa phá đảo: săn thần, độ dữ", "Giữa truyện: đi tiếp cốt truyện", "Quay lại"])
+			if c3 == 3:
 				continue
-			mau_thu = [THU_PHA, THU_MOI][c3]
+			mau_thu = [THU_VIP, THU_PHA, THU_MOI][c3]
 		if pick != "Cài đặt":
 			break
 		_open_settings(true)
@@ -3823,6 +3833,8 @@ func _title() -> void:
 		else:
 			enter(st["room"], Vector2(st["x"], st["y"]))
 			_nho_lai()
+			if on_manh:
+				_vip_luot()
 		mang.bat_dau(mang.bang.chao)
 		busy = false
 		if on_moi or on_manh:

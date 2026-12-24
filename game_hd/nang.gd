@@ -776,7 +776,7 @@ func _viec(l: VBoxContainer, gi: String, ten: String, them: String) -> void:
 	var o := ""
 	if not d.is_empty():
 		var w := qua(d[0]).size() - 1
-		o = "  %s%s" % [game.maps[d[0]]["name"], " (ngay đây)" if w == 0 else " (cách %d vùng)" % w]
+		o = "  %s%s" % [game.maps[d[0]]["name"], " (ngay đây)" if w == 0 else (" (cách %d vùng)" % w if w > 0 else "")]
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 0)
 	box.custom_minimum_size = Vector2(286, 0)
