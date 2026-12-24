@@ -51,6 +51,11 @@ var shake_on := true
 var lop                           # lop.gd: hieu ung ngoai chieu thuc
 var nut_dung: Button              # nut tam dung khi dang nghe thoai hoac chon cau
 var roi := ""                     # roi tran giua chung: "tran" = lui ra, "doi" = doi mon trong phong tap, "nghi" = thoi tap
+var chot_song := false            # dang danh bay quai, san than, leo thap: tat ngang thi giu ca do vua roi, chi lui ve cho dung truoc tran
+var luu_t := 0.0                  # dem toi lan tu luu ke tiep
+var luu_cuoi := ""                # noi dung vua ghi, giong het thi khoi ghi lai
+var truoc_luc := -1.0             # lan cuoi cat them mot ban du phong
+var yen_den := 0.0                # vua mo lai van: bay quai ben canh cho mot lat moi danh
 var chot := {}                    # trang thai luc bat dau noi chuyen/vao bay quai; thoat giua chung thi quay ve day
 var lui := -1                     # cau chon nao la "Quay lai"
 static var ve_lan := 0            # so lan da ve man dau (cho bai thu)
@@ -170,7 +175,7 @@ func _player() -> void:
 	var at: Array = Array(OS.get_cmdline_user_args()).filter(func(a: String) -> bool: return a.begins_with("--choi="))
 	if at.is_empty():
 		return
-	var p: Node = load("res://nguoi.gd").new()
+	var p: Node = load("res://cay.gd" if OS.get_cmdline_user_args().has("--cay") else "res://nguoi.gd").new()
 	p.game = self
 	p.dir = at[0].substr(7)
 	save_path = p.dir + "/luu.json"
@@ -187,6 +192,8 @@ func _player() -> void:
 			p.nv = a.substr(5)
 		elif a == "--lieu":
 			p.lieu = true
+		elif a == "--ghi":
+			p.ghi = true
 		elif a == "--san":
 			p.san = true
 		elif a == "--luoi":
@@ -473,7 +480,7 @@ func _notification(what: int) -> void:
 		hud.release_all()
 		if room != "" and not auto:      # an nut Home: may co the tat game luc nao khong hay, luu ngay
 			_save()
-	elif what == NOTIFICATION_WM_CLOSE_REQUEST and hud != null and room != "" and not auto:
+	elif what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT] and hud != null and room != "" and not auto:
 		_save()
 
 # dang mo bang ma co nut sang thi Tab bi giao dien lay mat: dong bang truoc
@@ -868,6 +875,8 @@ func _packs() -> void:
 		if clock > q[1] and Vector2(q[0]["pos"][0], q[0]["pos"][1]).distance_to(arena.hero["pos"]) > 170.0:
 			cho_ve.erase(q)
 			packs.append(q[0])
+	if clock < yen_den:
+		return
 	for p in packs:
 		if st["stage"] < p.get("min", 0):
 			continue
@@ -875,7 +884,8 @@ func _packs() -> void:
 			packs.erase(p)
 			busy = true
 			var s: Array = maps[room]["start"]
-			_chot(Vector2(s[0], s[1]))
+			_chot()
+			chot_song = true
 			loot_kind = "bay"
 			var won := await fight(p["waves"])
 			loot_kind = "truyen"
@@ -1019,6 +1029,7 @@ func _process(dt: float) -> void:
 	arena.v9.nhip()
 	if room != "" and not busy and not arena.fighting and overlay == null:
 		capdo.xet_truyen()
+	_tu_luu(dt)
 	hud.queue_redraw()
 	arena.queue_redraw()
 	queue_redraw()
@@ -3442,7 +3453,7 @@ func _fill_settings(from_title: bool) -> void:
 				_save()
 				get_tree().quit()))
 	if not chot.is_empty():
-		v.add_child(_label("Thoát bây giờ thì lần sau đứng ở đầu vùng này." if loot_kind == "bay" else "Đang giữa câu chuyện: thoát bây giờ thì lần sau chơi lại từ đầu đoạn này.", 9, Color("#ffd8a8")))
+		v.add_child(_label("Thoát bây giờ thì lần sau đứng ngay trước trận này, đồ đã rơi vẫn giữ." if chot_song else "Đang giữa câu chuyện: thoát bây giờ thì lần sau chơi lại từ đầu đoạn này.", 9, Color("#ffd8a8")))
 
 # dung tran dang danh; doan truyen goi fight() tu xu nhu khi chua thang
 func _roi_tran(kieu: String) -> void:
@@ -3466,6 +3477,7 @@ func _chot(x := Vector2.INF) -> void:
 
 func _tha() -> void:
 	chot = {}
+	chot_song = false
 	_save()
 
 # ve man hinh dau tu bat cu dau: luu roi nap lai ca man, moi doan truyen dang do deu bo
@@ -3498,24 +3510,81 @@ func _doc_cai_dat() -> void:
 func _save() -> void:
 	if training:
 		return
-	if not chot.is_empty():        # dang giua cau chuyen: chi giu ban luc bat dau, de khong bao gio ket nua chung
+	luu_t = 0.0
+	if not chot.is_empty() and not chot_song:      # dang giua cau chuyen: chi giu ban luc bat dau, de khong bao gio ket nua chung
+		if arena.fighting:                         # nhung do, kinh nghiem vua kiem trong tran thi khong duoc mat
+			for k in KIEM_DUOC:
+				chot[k] = st[k].duplicate(true) if st[k] is Dictionary or st[k] is Array else st[k]
 		_ghi_luu(chot)
 		return
-	st["room"] = room
-	st["x"] = arena.hero["pos"].x
-	st["y"] = arena.hero["pos"].y
+	if chot_song:
+		for k in ["room", "x", "y"]:
+			st[k] = chot[k]
+	else:
+		st["room"] = room
+		st["x"] = arena.hero["pos"].x
+		st["y"] = arena.hero["pos"].y
+	_nho()
 	_ghi_luu(st)
 
-# ghi ra file tam roi moi thay file cu: may tat giua luc ghi thi van con ban cu nguyen ven
+# tat ngang luc nao cung duoc: dang choi thi cu vai giay ghi mot lan
+const LUU_MOI := 4.0
+const KIEM_DUOC := ["items", "wear", "exp", "diem", "xu", "vl", "da", "trang", "xui", "gio", "ngay"]
+func _tu_luu(dt: float) -> void:
+	if auto or training or room == "":
+		return
+	luu_t += dt
+	if luu_t >= LUU_MOI and fade.modulate.a < 0.05 and (not busy or not chot.is_empty()):
+		_save()
+
+# nhung thu nho nho cua vung dang dung: bay nao da ha, boss con hoi suc bao lau, dang nho dan duong toi dau
+func _nho() -> void:
+	var xy := func(p: Dictionary) -> Array: return [p["pos"][0], p["pos"][1]]
+	st["dang"] = {"vung": st["room"], "con": packs.map(xy), "cho": cho_ve.map(func(q: Array) -> Array: return xy.call(q[0]) + [maxf(0.0, q[1] - clock)]),
+		"hoi": arena.v9.con_het(), "dan": nang.dan}
+
+func _nho_lai() -> void:              # goi sau enter() khi mo lai van
+	var d = st.get("dang", {})
+	yen_den = clock + 3.0
+	if typeof(d) != TYPE_DICTIONARY or d.get("vung", "") != room:
+		return
+	arena.v9.nap_hoi(d.get("hoi", {}))
+	var dan := str(d.get("dan", ""))
+	if dan == "chinh" or (dan.begins_with("vung:") and maps.has(dan.substr(5))) or (dan.begins_with("san:") and int(dan.substr(4)) < st["san"].size()):
+		nang.dan = dan
+	if typeof(d.get("con")) != TYPE_ARRAY or typeof(d.get("cho")) != TYPE_ARRAY:
+		return
+	var o := func(p: Dictionary) -> Vector2: return Vector2(p["pos"][0], p["pos"][1])
+	var con: Array = d["con"].filter(func(x) -> bool: return typeof(x) == TYPE_ARRAY and x.size() == 2).map(func(x: Array) -> Vector2: return Vector2(float(x[0]), float(x[1])))
+	var cho: Array = d["cho"].filter(func(x) -> bool: return typeof(x) == TYPE_ARRAY and x.size() == 3)
+	for p in packs.duplicate():
+		if con.has(o.call(p)) or o.call(p).distance_to(arena.hero["pos"]) < 62.0:      # con, hoac chinh la bay dang danh do
+			continue
+		packs.erase(p)
+		for x in cho:
+			if Vector2(float(x[0]), float(x[1])) == o.call(p):
+				cho_ve.append([p, clock + clampf(float(x[2]), 0.0, 14.0)])
+
+# ghi ra file tam roi moi thay file cu: may tat giua luc ghi thi van con ban cu nguyen ven.
+# Moi phut cat them mot ban .truoc: mat dien dung luc dia chua kip ghi xong thi mat nhieu nhat chung mot phut.
 func _ghi_luu(d: Dictionary) -> void:
+	var chu := JSON.stringify(d)
+	if chu == luu_cuoi:
+		return
 	var f := FileAccess.open(save_path + ".tam", FileAccess.WRITE)
 	if f == null:
 		return
-	f.store_string(JSON.stringify(d))
+	f.store_string(chu)
 	var ok := f.get_error() == OK
 	f.close()
-	if ok:
-		DirAccess.rename_absolute(save_path + ".tam", save_path)
+	if not ok:
+		return
+	if truoc_luc < 0.0 or clock - truoc_luc > 60.0:
+		truoc_luc = clock
+		if FileAccess.file_exists(save_path):
+			DirAccess.copy_absolute(save_path, save_path + ".truoc")
+	if DirAccess.rename_absolute(save_path + ".tam", save_path) == OK:
+		luu_cuoi = chu
 
 func _doc_luu(p: String) -> Dictionary:
 	if not FileAccess.file_exists(p):
@@ -3527,10 +3596,15 @@ func _doc_luu(p: String) -> Dictionary:
 
 func _load() -> bool:
 	var d := _doc_luu(save_path)
-	if d.is_empty():               # file hong: lay ban cua lan choi truoc
+	if d.is_empty():               # file hong: lay ban cat gan nhat, roi moi toi ban cua lan choi truoc
 		if FileAccess.file_exists(save_path):      # giu lai ban hong, dung de lan luu sau de len mat
 			DirAccess.copy_absolute(save_path, save_path + ".hong")
-		d = _doc_luu(save_path + ".cu")
+		var phu := [save_path + ".cu", save_path + ".truoc"]
+		if FileAccess.get_modified_time(phu[1]) > FileAccess.get_modified_time(phu[0]):
+			phu.reverse()
+		d = _doc_luu(phu[0])
+		if d.is_empty():
+			d = _doc_luu(phu[1])
 		if d.is_empty():
 			return false
 	else:
@@ -3577,14 +3651,31 @@ func _load() -> bool:
 
 # ban choi thu kem mot file luu dung ngay dau chuong moi; choi thu ghi rieng, khong dung toi van dang choi
 const THU_MOI := "res://thu_chuong_moi.json"
-func _mo_thu() -> bool:
-	save_path = "user://choi_thu.json"
+const LUU_THU := "user://choi_thu.json"
+func _mo_thu() -> bool:                # bat dau van thu moi tinh
+	save_path = LUU_THU
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f == null:
 		return false
 	f.store_string(FileAccess.get_file_as_string(THU_MOI))
 	f.close()
 	return _load()
+
+func _noi_van(p: String) -> String:      # "cấp 12, Làng Gióng"
+	var d := _doc_luu(p)
+	return "cấp %d" % capdo.cap_tu(int(d["exp"])) if d.has("exp") else "đang chơi dở"
+
+# co ca van chinh lan van thu: hoi choi tiep van nao, van vua choi nam tren. "" = quay lai
+func _chon_van(chinh: String) -> String:
+	if _doc_luu(LUU_THU).is_empty() or chinh == LUU_THU:
+		return chinh
+	if _doc_luu(chinh).is_empty() and _doc_luu(chinh + ".truoc").is_empty():
+		return LUU_THU
+	var ds := [chinh, LUU_THU]
+	if FileAccess.get_modified_time(LUU_THU) > FileAccess.get_modified_time(chinh):
+		ds.reverse()
+	var c := await choose(ds.map(func(p: String) -> String: return ("Ván thử, " if p == LUU_THU else "Ván của mình, ") + _noi_van(p)) + ["Quay lại"])
+	return ds[c] if c < 2 else ""
 
 func _title() -> void:
 	room = ""
@@ -3593,9 +3684,11 @@ func _title() -> void:
 	nv.cho_moi = nv.doc_luu()
 	st = _new_state()
 	var pick := ""
+	var chinh := save_path
 	while true:
+		save_path = chinh
 		var opts := ["Chơi mới", "Phòng tập", "Cách chơi", "Cài đặt", "Thoát"]
-		if FileAccess.file_exists(save_path):
+		if FileAccess.file_exists(save_path) or FileAccess.file_exists(save_path + ".truoc") or not _doc_luu(LUU_THU).is_empty():
 			opts.push_front("Chơi tiếp")
 		if touch_only:               # dien thoai thoat bang nut Home; bot mot dong cho vua man hinh
 			opts.erase("Thoát")
@@ -3617,6 +3710,19 @@ func _title() -> void:
 			gdn.mo_cach_choi()
 			await closed
 			continue
+		if pick == "Chơi tiếp":
+			var van := await _chon_van(chinh)
+			if van == "":
+				continue
+			save_path = van
+			break
+		if pick == "Ván mạnh sẵn để thử" and not _doc_luu(LUU_THU).is_empty():
+			var c2 := await choose(["Chơi tiếp ván thử", "Bắt đầu lại ván thử", "Quay lại"])
+			if c2 == 2:
+				continue
+			if c2 == 0:
+				save_path = LUU_THU
+				pick = "Chơi tiếp"
 		if pick != "Cài đặt":
 			break
 		_open_settings(true)
@@ -3631,6 +3737,7 @@ func _title() -> void:
 		busy = false
 	elif pick == "Chơi tiếp" and _load():
 		enter(st["room"], Vector2(st["x"], st["y"]))
+		_nho_lai()
 		busy = false
 	else:
 		st = _new_state()
@@ -6036,6 +6143,10 @@ func _autotest() -> void:
 			await _shot("%s_%s" % [k[2], k[4]])
 		arena._end(false)
 		lock = Rect2()
+		_finish()
+		return
+	if part == "luu":
+		await load("res://thu_luu.gd").new().chay(self, part)
 		_finish()
 		return
 	if part.begins_with("cap") or part.begins_with("bando"):

@@ -125,6 +125,20 @@ func muc_tieu() -> String:
 func con_hoi(id: String) -> float:
 	return maxf(0.0, float(hoi.get(id, 0.0)) - g.clock)
 
+func con_het() -> Dictionary:            # de ghi vao file luu: boss -> con bao nhieu giay
+	var d := {}
+	for id in hoi:
+		if con_hoi(id) > 0.0:
+			d[id] = ceilf(con_hoi(id))
+	return d
+
+func nap_hoi(d) -> void:
+	hoi.clear()
+	if typeof(d) == TYPE_DICTIONARY:
+		for id in d:
+			if SO.BOSS.has(id):
+				hoi[id] = g.clock + clampf(float(d[id]), 0.0, SO.HOI[bac_cua(id)])
+
 func nhip() -> void:                    # moi khung hinh ngoai tran
 	if o() and not a.fighting:
 		g.goal = muc_tieu()
@@ -186,6 +200,7 @@ func thach(id: String) -> bool:
 		tw.tween_method(func(q: Vector2) -> void: a.hero["pos"] = q, h(), p, 0.3)
 		await tw.finished
 	a.hero["pos"] = p
+	g.chot_song = not g.chot.is_empty()
 	var won: bool = await g.fight([[id]], {"kind": "sanb", "id": id, "mid": c + Vector2(0, -16), "ra": c + Vector2(0, -12)})
 	ds.clear()
 	if not won:

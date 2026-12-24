@@ -1,0 +1,357 @@
+extends "res://nguoi.gd"
+# --cay: choi tiep sau pha dao cho toi khi het thu de nhan. Tran nao cung danh that; di duong va bang bieu thi tinh bu gio.
+# Khac nguoi.gd: ne don boss san thi co luc lo dang nhu nguoi thuong (LO), khong phai luc nao cung nhin kip.
+const LO := 0.22                 # phan thoi gian khong kip nhin bao truoc
+const GIO := {"vung": 6.0, "boss": 4.0, "bimat": 25.0, "ca": 14.0, "quay": 6.0, "bang": 12.0, "ai": 20.0, "tang": 5.0, "dap": 1.5}      # giay bu cho viec bo qua
+var dang := false
+var bu := 0.0                    # tong giay bu
+var chia_bu := {}
+var t0 := 0.0                    # gio choi truoc doan nay (--truoc=)
+var mocs := {}
+var thay := {}                   # moi mon goc tung co
+var thua_o := {}                 # ten -> [so lan thua lien, suc luc thua]
+var tran := {}                   # loai -> [thang, thua, giay]
+var lo_t := 0.0
+var lo_on := false
+var dot := 0.0
+var bao_t := 0.0
+var tui_t := 0.0
+var phan_dau: Dictionary = {}
+
+func _init() -> void:
+	cay = true
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--truoc="): t0 = float(a.substr(8))
+		if a.begins_with("--giong="): seed(int(a.substr(8)))
+
+func gio_s() -> String:
+	var s := int(t0 + clock + bu)
+	return "%d:%02d" % [s / 3600, s / 60 % 60]
+
+func them_gio(k: String, n := 1.0) -> void:
+	bu += GIO[k] * n
+	chia_bu[k] = chia_bu.get(k, 0.0) + GIO[k] * n
+	game.troi.tick(minf(GIO[k] * n, 60.0))          # ngay trong game cung troi theo
+
+func fight(dt: float) -> void:
+	if not game.arena.v9.co():
+		super.fight(dt)
+		return
+	lo_t -= dt
+	if lo_t < 0.0:
+		lo_on = randf() < LO
+		lo_t = randf_range(0.5, 1.3)
+	game.arena.v9.khon = 0.0 if lo_on else 1.0
+	game.arena.v9.lai_bot()
+	go(game.arena.move * 10.0)
+
+# nguoi choi biet mon Than Thoai chua dap van dang deo: so bang chi so goc, dap va da chuyen sang sau
+func _goc(id: String) -> float:
+	var d: Dictionary = game.DO.all[id]
+	var t: float = 5.0 * game.DO.phep(id).size() + 2.0 * d["he"].size() + (40.0 if d["cap"] == 5 else 0.0)
+	for k in d["so"]: t += d["so"][k] * float({"cong": 0.6, "mau": 0.35, "do": 0.6}.get(k, 0.3))
+	return t
+
+func mac() -> void:
+	if int(game.st["stage"]) < 53:
+		super.mac()
+		return
+	var st: Dictionary = game.st
+	for o in ["vu", "ao", "bua", "nhan"]:
+		var ds: Array = st["items"].keys().filter(func(k: String) -> bool: return game.DO.all[k]["o"] == o)
+		ds.sort_custom(func(a: String, b: String) -> bool: return _goc(a) > _goc(b))
+		if o != "nhan":
+			if not ds.is_empty() and _goc(ds[0]) > _goc(st["wear"][o]) + 0.01: _deo(ds[0], o)
+			continue
+		var hai: Array = ds.slice(0, 2)
+		var giu_: Array = ["nhan", "nhan2"].filter(func(c: String) -> bool: return hai.has(st["wear"][c]))
+		for c in giu_: hai.erase(st["wear"][c])
+		for c in ["nhan", "nhan2"]:
+			if not giu_.has(c) and not hai.is_empty(): _deo(hai.pop_front(), c)
+
+func _deo(id: String, o: String) -> void:
+	game.st["wear"][o] = id
+	game._sum()
+	tui_t = 0.0
+	say("  deo %s, suc %d" % [game.DO.all[id]["ten"], game.pl.suc()])
+
+func walk(dt: float) -> void:
+	if int(game.st["stage"]) < 53:
+		game.visible = false
+		super.walk(dt)
+		return
+	if not mocs.has("PHA DAO"):
+		mocs["PHA DAO"] = t0 + clock
+		say("MOC PHA DAO | %s | suc %d, cap %d, %d tran, thua %d" % [gio_s(), game.pl.suc(), game.capdo.cap(), fights, losses])
+	go(Vector2.ZERO); key(KEY_J, false)
+	goal_t = clock
+	if dang: return
+	dang = true
+	await _viec()
+	dang = false
+
+func target() -> Array:              # hai thay day vo khong bat buoc: nguoi choi ky tinh ghe hoc
+	var s := int(game.st["stage"])
+	if s in [5, 6, 7, 8] and not game.st["vo"].has("thuy"): return ["dong", "chai"]
+	if s in [11, 12, 13] and not game.st["vo"].has("kim"): return ["lang", "ren"]
+	return super.target()
+
+func nghi(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+# ---------- moc ----------
+func _tat_ca() -> Dictionary:
+	var g = game
+	var st: Dictionary = g.st
+	for id in st["items"]: thay[g.DO.gid(id)] = true
+	var w: Array = g.DO.O_HE.map(func(o: String) -> String: return st["wear"][o])
+	var da3 := 0
+	for id in w:
+		for x in st["kham"].get(id, []): da3 += int(x.ends_with("3"))
+	var do_goc: Array = g.DO.goc.keys()
+	return {"cap 60": [g.capdo.cap(), 60],
+		"5 o do Than Thoai": [w.filter(func(i: String) -> bool: return i != "" and g.DO.all[i]["cap"] == 5).size(), 5],
+		"5 mon +10": [w.reduce(func(t: int, i: String) -> int: return t + (g.kho.cap_dap(i) if i != "" else 0), 0), 50],
+		"15 da bac Troi": [da3, 15],
+		"5 mon vo Thong Than": [st["vo"].reduce(func(t: int, m: String) -> int: return t + g.nang.bac(m), 0), 15],
+		"36 sao san than": [g.arena.v9.tong_sao(), 36],
+		"thap 30 tang": [g.bht_choi.thap_cao(), 30],
+		"du 10 do Than Thoai": [do_goc.filter(func(k: String) -> bool: return g.DO.goc[k]["cap"] == 5 and thay.has(k)).size(), 10],
+		"du moi mon do": [do_goc.filter(func(k: String) -> bool: return thay.has(k)).size(), do_goc.size()],
+		"moi bi mat": [st["bimat"].size(), g.pl.BIMAT.size()],
+		"moi ai su tich": [st["ai"].size(), g.nang.AI.size()],
+		"10 thu cuoi": [st["thu"].size(), 10],
+		"24 loai ca": [g.bht_choi.loai_ca(), 24]}
+
+const NHAN_VAT := ["cap 60", "5 o do Than Thoai", "5 mon +10", "15 da bac Troi", "5 mon vo Thong Than", "36 sao san than", "thap 30 tang"]
+func moc() -> bool:
+	var t := _tat_ca()
+	for k in t:
+		if t[k][0] >= t[k][1] and not mocs.has(k):
+			mocs[k] = t0 + clock + bu
+			say("MOC %s | %s | suc %d" % [k, gio_s(), game.pl.suc()])
+	if not mocs.has("FULL NHAN VAT") and NHAN_VAT.all(func(k: String) -> bool: return mocs.has(k)):
+		mocs["FULL NHAN VAT"] = t0 + clock + bu
+		say("MOC FULL NHAN VAT | %s | suc %d" % [gio_s(), game.pl.suc()])
+	if clock > bao_t:
+		bao_t = clock + 600.0
+		say("TINH HINH %s: suc %d, xu %d, %s, tran %s" % [gio_s(), game.pl.suc(), game.kho.xu(), JSON.stringify(t), JSON.stringify(tran)])
+	return t.keys().all(func(k: String) -> bool: return mocs.has(k))
+
+func het() -> void:
+	say("KET CAY: %s" % JSON.stringify({"mocs": mocs, "tran": tran, "ca": game.st["ca"].values().reduce(func(a, b): return a + b, 0), "bu": bu, "bu_chia": chia_bu, "danh": dot, "tong": t0 + clock + bu, "suc": game.pl.suc(), "xu": game.kho.xu(), "con": _tat_ca(), "vl": game.st["vl"], "da": game.st["da"], "wear": game.st["wear"].values(), "dap": game.st["dap"]}))
+	finish("cay xong")
+
+func ghi_tran(k: String, thang: bool, tu: float) -> void:
+	if not tran.has(k): tran[k] = [0, 0, 0.0]
+	tran[k][0 if thang else 1] += 1
+	tran[k][2] += clock - tu
+	dot += clock - tu
+	thua_o[k] = [0, 0] if thang else [thua_o.get(k, [0, 0])[0] + 1, game.pl.suc()]
+
+func ngan(k: String) -> bool:        # vua thua hai lan o day thi cho manh them da
+	var x: Array = thua_o.get(k, [0, 0])
+	return x[0] >= 2 and game.pl.suc() < x[1] + 4 * (x[0] - 1)
+
+# ---------- chon viec ----------
+func _viec() -> void:
+	if game.room == "" or game.busy: return
+	game.visible = false                    # khoi ton suc ve, chay nhanh hon
+	await nghi(0.3)
+	if int(game.st["stage"]) < 53: finish("chua pha dao"); return
+	if clock > tui_t:
+		tui_t = clock + 240.0
+		_tui()
+	if moc(): het(); return
+	var c = game.bht_choi
+	# 1. bi mat con sot: bam Di nhanh roi tim
+	for r in game.pl.BIMAT:
+		if not game.st["bimat"].has(r):
+			await _toi(r)
+			game.arena.hero["pos"] = game.pl.cho_bimat(r)
+			them_gio("bimat")
+			game.pl.dao()
+			await nghi(0.5)
+			return
+	# 2. ai su tich
+	for k in game.nang.AI:
+		if not game.st["ai"].has(k) and not ngan("ai " + k) and (game.nang.co_mon(k) or game.nang.che(k)):
+			await _toi(game.nang.AI[k]["room"])
+			game.arena.hero["pos"] = Vector2(game.nang.AI[k]["pos"]) + Vector2(0, 26)
+			them_gio("ai")
+			var tu := clock
+			game.busy = true; game._chot()
+			await game.nang.vao_ai(k)
+			game.busy = false; game._tha()
+			ghi_tran("ai " + k, game.st["ai"].has(k), tu)
+			mac()
+			return
+	# 3. thap
+	var t: int = c.thap_cao() + 1
+	if t <= 30 and game.pl.suc() >= c.SUC_THAP[(t - 1) / 5] - 10 and not ngan("thap %d" % t):
+		await _leo(t)
+		return
+	if mocs.has("FULL NHAN VAT") and c.loai_ca() < 24:
+		tui_t = 0.0
+		return
+	# 4. san boss
+	if await _san(): return
+	await nghi(1.0)
+
+func _toi(r: String) -> void:
+	if game.room == r: return
+	game.enter(r, Vector2(game.maps[r]["start"][0], game.maps[r]["start"][1]))
+	game.packs.clear()
+	them_gio("vung")
+	await nghi(0.3)
+
+func _leo(t: int) -> void:
+	if not game.bht.o():
+		await game.bht.vao()
+		them_gio("vung")
+	them_gio("tang")
+	var tu := clock
+	var ok: bool = await game.bht_choi.leo(t)
+	ghi_tran("thap %d" % t, ok, tu)
+
+func _san() -> bool:
+	var v = game.arena.v9
+	var t := _tat_ca()
+	var suc: int = game.pl.suc()
+	var tren := 0
+	for b in 6:
+		if v.vao_duoc(b) and suc >= game.cb.MOC[b]["tu"] - 12 and not v.SO.VUNG[b]["boss"].all(func(k: String) -> bool: return ngan(k)): tren = b
+	var can_do: bool = t["du 10 do Than Thoai"][0] < 10
+	var chi_cap: bool = not can_do and t["36 sao san than"][0] >= 36 and not mocs.has("cap 60")
+	if chi_cap and game.bht_choi.thap_cao() >= 30:      # chi con thieu cap: thap co quai ngang cap minh, nhieu kinh nghiem nhat
+		await _leo(29)
+		return true
+	var ds: Array = []
+	for b in range(tren, -1, -1):
+		for k in v.SO.VUNG[b]["boss"]:
+			if ngan(k): continue
+			if b == tren or v.lan(k) < 10: ds.append([b, k])
+	if ds.is_empty(): fail("khong con boss nao danh duoc"); return false
+	var san: Array = ds.filter(func(x: Array) -> bool: return v.con_hoi(x[1]) <= 0.0)
+	if san.is_empty(): return false
+	var b: int = san[0][0]
+	var k: String = san[0][1]
+	if game.room != v.SO.VUNG[b]["id"]:
+		if game.bht.o(): await game.bht.ve()
+		await v.vao(b)
+		them_gio("vung")
+		await nghi(0.3)
+	if game.room != v.SO.VUNG[b]["id"]: fail("khong vao duoc vung san %d" % b); return false
+	game.packs.clear()
+	them_gio("boss")
+	var tu := clock
+	var n: int = v.lan(k)
+	var c0: int = t["du 10 do Than Thoai"][0]
+	game.busy = true; game._chot()
+	await v.thach(k)
+	game.busy = false; game._tha()
+	ghi_tran(k, v.lan(k) > n, tu)
+	mac()
+	if _tat_ca()["du 10 do Than Thoai"][0] > c0: tui_t = 0.0
+	return true
+
+# ---------- don gui: nang vo, ghep da, kham, va, dap, ban, mua ----------
+func _tui() -> void:
+	var g = game
+	var st: Dictionary = g.st
+	them_gio("bang")
+	mac()
+	for m in st["vo"]: g.nang.len_bac(m)
+	var w: Array = g.DO.O_HE.map(func(o: String) -> String: return st["wear"][o]).filter(func(i: String) -> bool: return i != "")
+	# da: go khoi do cu, ghep, kham vien cao nhat
+	for id in st["kham"].keys():
+		if not w.has(id):
+			while st["kham"].has(id): g.nang.go(id, 0)
+	for b in ["1", "2"]:
+		for m in g.nang.DA:
+			while g.nang.ghep(m + b) != "": pass
+	for id in w:
+		for lan in 8:
+			var lo: Array = st["kham"].get(id, [])
+			var tot := ""
+			for s in st["da"]:
+				if int(st["da"][s]) > 0 and not lo.any(func(x: String) -> bool: return x.left(-1) == s.left(-1)) and (tot == "" or s.right(1) > tot.right(1)): tot = s
+			var cung := -1                                     # thay chinh vien cung mau bac thap hon
+			for i in lo.size():
+				for s in st["da"]:
+					if int(st["da"][s]) > 0 and s.left(-1) == lo[i].left(-1) and s.right(1) > lo[i].right(1): cung = i
+			if cung >= 0:
+				g.nang.go(id, cung); continue
+			if tot == "": break
+			if lo.size() < g.nang.LO[g.DO.all[id]["cap"]]:
+				if not g.nang.kham(id, tot): break
+				continue
+			var kem := -1
+			for i in lo.size():
+				if lo[i].right(1) < tot.right(1) and (kem < 0 or lo[i].right(1) < lo[kem].right(1)): kem = i
+			if kem < 0: break
+			g.nang.go(id, kem)
+	# chuyen cap dap tu mon cu cung loai
+	for id in w:
+		for cu in st["dap"].keys():
+			if not w.has(cu) and g.DO.all[cu]["o"] == g.DO.all[id]["o"] and g.kho.cap_dap(cu) > g.kho.cap_dap(id) + 1: g.kho.chuyen(cu, id)
+	# mon trung: va khi du muoi, con lai do Than ban lay xu
+	for cap in [1, 2, 3]:
+		while g.kho.du_va(cap) and _trung(cap) >= 10:
+			if g.merge_up(cap) == "": break
+	_tat_ca()
+	for id in st["items"].keys():
+		var d: Dictionary = g.DO.all[id]
+		if d["o"] == "an" or d["cap"] < 4 or w.has(id): continue
+		var con: Array = g.kho.dang_co(d["gid"])
+		if con.size() > 1 or int(st["items"][id]) > 1: g.bht.ban_di("do", id, int(st["items"][id]) - int(con.size() == 1))
+	# dap: do Than Thoai toi +10, do khac toi +7
+	for lan in 200:
+		var ds: Array = w.filter(func(i: String) -> bool: return g.kho.cap_dap(i) < (10 if g.DO.all[i]["cap"] == 5 else 7))
+		if ds.is_empty(): break
+		ds.sort_custom(func(a: String, b: String) -> bool: return g.kho.cap_dap(a) < g.kho.cap_dap(b))
+		var id: String = ds[0]
+		var n: int = g.kho.cap_dap(id)
+		var gia: Array = g.kho.gia_dap(id)
+		var giu := n >= 6
+		var may := n >= 4
+		var them: int = (g.bht.gia_mua("vl", "giu") if giu and g.nang.n("vl", "giu") < 1 else 0) + (g.bht.gia_mua("vl", "may") if may and g.nang.n("vl", "may") < 1 else 0) + maxi(0, gia[1] - g.nang.n("vl", "mai")) * g.bht.gia_mua("vl", "mai")
+		if g.kho.xu() < gia[0] + them: break
+		if giu and g.nang.n("vl", "giu") < 1: g.bht.mua("vl", "giu", 1)
+		if may and g.nang.n("vl", "may") < 1: g.bht.mua("vl", "may", 1)
+		if g.nang.n("vl", "mai") < gia[1]: g.bht.mua("vl", "mai", gia[1] - g.nang.n("vl", "mai"))
+		if g.kho.dap(id, giu, may) == "": break
+		them_gio("dap")
+	# dap xong moi toi thu cuoi, hang hiem, vong quay, ao cau
+	var du_dap: bool = w.all(func(i: String) -> bool: return g.kho.cap_dap(i) >= (10 if g.DO.all[i]["cap"] == 5 else 7))
+	for c in ["trau", "ga", "voi", "ngua"]:
+		if not g.cuoi.co(c) and g.kho.xu() >= g.cuoi.DS[c]["gia"] + (0 if du_dap else 6000) and g.kho.tra(g.cuoi.DS[c]["gia"]): g.cuoi.them(c)
+	if du_dap:
+		for i in g.bht.hang().size():
+			var h: Dictionary = g.bht.hang()[i]
+			if not h["het"] and (h["loai"] == "do" and not thay.has(g.DO.gid(h["id"])) or h["loai"] == "da" and not mocs.has("15 da bac Troi")): g.bht.mua_hiem(i)
+		for id in g.DO.goc:                                   # che not mon con thieu
+			if not thay.has(id) and g.nang.che(id): thay[id] = true
+	var c = g.bht_choi
+	while not g.cuoi.co("lan") and (int(c.so()["quay"]) > 0 or du_dap and g.kho.xu() > 1200):
+		if not c.quay_tra(): break
+		c.quay_thuong(c.quay_gieo())
+		them_gio("quay")
+	if mocs.has("FULL NHAN VAT") and c.loai_ca() < 24:        # du manh roi moi thong tha di cau
+		for i in 10:
+			var moi := 2 if g.nang.n("vl", "mat") > 0 else (1 if g.nang.n("vl", "nep") > 0 else 0)
+			if moi > 0: g.nang.add("vl", c.MOI[moi][1], -1)
+			c.ca_duoc(c.ca_gieo(moi))
+			them_gio("ca")
+	for x in ["rong", "phuong", "sat", "ho", "lan"]:
+		if g.cuoi.co(x):
+			if g.cuoi.dang() != x: g.cuoi.chon(x)
+			break
+	mac()
+
+func _trung(cap: int) -> int:
+	var s: Array = game.spare(cap)
+	var d := {}
+	for id in s:
+		if not game.st["wear"].values().has(id): d[id] = true
+	return s.size() - d.size()

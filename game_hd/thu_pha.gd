@@ -171,6 +171,8 @@ func _file_cut() -> void:
 	var f := FileAccess.open(g.save_path + ".cu", FileAccess.WRITE)
 	f.store_string("{")
 	f.close()
+	if FileAccess.file_exists(g.save_path + ".truoc"):
+		DirAccess.remove_absolute(g.save_path + ".truoc")
 	dat(not g._load() and FileAccess.get_file_as_string(g.save_path + ".hong") == chu.left(90), "ca hai ban deu cut: bao khong mo duoc, giu lai ban hong")
 	_moi()
 	g._save()

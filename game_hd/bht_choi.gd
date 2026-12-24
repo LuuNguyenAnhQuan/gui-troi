@@ -1423,6 +1423,7 @@ func leo(t: int) -> bool:                    # danh mot tang, ngay truoc cua tha
 	game.get_tree().process_frame.connect(_nhip_thap)
 	var cu: String = game.loot_kind
 	game.loot_kind = "bay"
+	game.chot_song = true
 	var won: bool = await game.fight(dot, job)
 	game.loot_kind = cu
 	game.get_tree().process_frame.disconnect(_nhip_thap)

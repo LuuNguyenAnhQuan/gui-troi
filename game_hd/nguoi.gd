@@ -236,6 +236,11 @@ func answer_choice() -> void:
 func _process(dt: float) -> void:
 	clock += dt
 	var a0 = game.arena
+	if ghi and game.room != "" and clock > ghi_t:         # --ghi: moi nua giay mot dong trang thai, cho cong_cu/tat_ngang.py doi chieu
+		ghi_t = clock + 0.5
+		var vat := 0
+		for k in game.st["items"]: vat += int(game.st["items"][k])
+		print("TT %s" % JSON.stringify([game.st["stage"], game.st["exp"], game.room, roundi(a0.hero["pos"].x), roundi(a0.hero["pos"].y), game.st["xu"], vat, a0.fighting, game.busy, game.save_path.get_file(), game.packs.size(), game.chot_song]))
 	if t_begin > 0: frame_us.append((Time.get_ticks_usec() - t_begin) / 1000.0)
 	if t_begin > 0 and clock > 1.0 and frame_us[-1] > slow and not monkey:
 		say("  khung %.0f ms: %s, chien %s, troi %s, quai %d, fx %d" % [frame_us[-1], game.room, a0.fighting, game.troi.id(), a0.foes.size(), a0.fx.size()])
@@ -280,7 +285,7 @@ func _process(dt: float) -> void:
 		say("  GD %d: cap %d (muc %d), %d tran, thua %d" % [last_stage, game.capdo.cap(), game.capdo.cap_gd(last_stage), fights, losses])
 		goal_t = clock
 		say("GIAI DOAN %d o %s | theo %s | goi %s | do %d | suc %d | san %d | bi mat %d" % [last_stage, game.room, game.st["party"], game.st["call"], game.st["items"].size(), game.pl.suc(), game.st["san_xong"], game.st["bimat"].size()])
-		if last_stage >= till:
+		if last_stage >= till and not cay:
 			finish("toi dich")
 			return
 	if clock - goal_t > 900.0:
@@ -729,6 +734,9 @@ func mash() -> void:
 	idle = idle + 1.0 / 60.0 if game.busy and not game.arena.fighting and not game.dlg.visible and game.overlay == null and game.choice_box.get_child_count() == 0 else 0.0
 	if idle > 6.0: fail("treo: busy ma khong co gi tren man hinh, vung %s giai doan %d" % [game.room, last_stage])
 
+var ghi := false
+var cay := false              # cay.gd: choi tiep sau pha dao
+var ghi_t := 0.0
 var limit := 2400.0
 var till := 37
 var che := "truyen"
