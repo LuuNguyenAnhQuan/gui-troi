@@ -8,10 +8,10 @@ var game
 const O_QUEN := {"go": ["vu", "bua", "nhan"], "dong": ["vu", "ao", "nhan"], "da": ["ao", "bua"], "nep": ["an", "bua"]}
 const ROI_TA := [0, 76, 22, 2]           # quai tinh anh: ti le Thuong, Tot, Quy, Than
 const CO_TA := 0.025                     # moi con trong bai co chung nay co hoi la tinh anh, moi tran toi da mot con
-const DA_BAY := 0.36                     # bay quai: co hoi roi mot vien da
+const DA_BAY := 0.26                     # bay quai: co hoi roi mot vien da
 const BOSS_ROI := [[0, 72, 27, 1], [0, 55, 41, 4], [0, 28, 62, 10], [0, 14, 68, 18], [0, 5, 67, 28], [0, 0, 60, 40]]
 const BOSS_MON := [2, 2, 3, 3, 3, 4]     # so mon do moi lan ha boss, theo bac
-const BOSS_DA := [[2, 0.1], [2, 0.25], [3, 0.4], [3, 0.55], [4, 0.7], [4, 0.85]]     # so da, phan da bac cao
+const BOSS_DA := [[2, 0.1], [2, 0.2], [2, 0.35], [2, 0.5], [3, 0.6], [3, 0.7]]     # so da, phan da bac cao
 const XUI_THAN := 12                     # chung nay boss bac 2 tro len khong ra do Than thi lan sau chac chan ra
 const CHUOI_LAU := 16.0                  # khong ha them con nao trong chung nay giay thi dut chuoi
 const HUT := 42.0                        # lai gan chung nay thi vat bay vao nguoi
@@ -224,7 +224,7 @@ func boss(pos: Vector2, bac: int) -> Array:
 		game.st["xui_than"] = 0 if co_than else int(game.st.get("xui_than", 0)) + 1
 	for i in BOSS_DA[bac][0]:
 		var cao: bool = randf() < BOSS_DA[bac][1]
-		mon.append({"loai": "da", "id": game.nang.DA.keys().pick_random() + (("3" if bac >= 4 and randf() < 0.3 else "2") if cao else "1"), "n": 1})
+		mon.append({"loai": "da", "id": game.nang.DA.keys().pick_random() + (("3" if bac >= 4 and randf() < 0.25 else "2") if cao else "1"), "n": 1})
 	for i in 3:
 		mon.append({"loai": "vl", "id": ["go", "dong", "da", "nep"].pick_random(), "n": 2 + bac})
 	mon.append({"loai": "vl", "id": "hon", "n": 1 + bac / 2})
@@ -243,7 +243,7 @@ static func sang(x: Dictionary) -> int:          # vat sang co nao: 1 thuong .. 
 	match x["loai"]:
 		"do": return x["cap"]
 		"da": return int(String(x["id"]).right(1))
-		"vl": return 2 if x["id"] == "hon" else 1
+		"vl": return 2 if x["id"] == "hon" else (4 if x["id"] == "loi" else 1)
 	return 1
 
 func _tha(p: Vector2, mon: Array, quai: String) -> void:

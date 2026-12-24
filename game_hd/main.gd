@@ -77,6 +77,7 @@ var auto := false
 var thoai: Control             # bong thoai che do Phieu Luu
 var pl = preload("res://phieuluu.gd").new()
 var thua := 0
+var thua_boss := {}              # boss -> so lan thua lien, thang thi xoa; de nhac nang do
 var xong_nap := 0               # ms tu luc mo den luc nap xong (gdnhanh in ra)
 var che_moi := "truyen"         # che do cho van moi
 var cho_ve: Array = []          # bay quai doi quay lai (Phieu Luu)
@@ -960,7 +961,7 @@ func _update_goal() -> void:
 		50: g = "Sang Vườn Đào, phía đông Ngũ Hành Sơn" if room != "vuondao" else "Gặp bà áo vàng ngồi bên bàn đá"
 		51: g = "Vào quán lá ở Vườn Đào, hỏi ông nấu kê"
 		52: g = "Về Đỉnh Mù, theo lối phía đông Vườn Đào" if room != "dinhvo" else "Tới bên bếp lửa"
-		53: g = "Đã kết truyện. Đã kể %d chuyện, còn bạn chưa rủ: %d" % [t9.dem_chuyen(), left_side().size()]
+		53: g = "Đã kết truyện. Đã kể %d chuyện, còn bạn chưa rủ: %d" % [t9.dem_chuyen(), left_side().size()] if arena.v9.tong_dau() > 0 or not pl.bat() and left_side().size() > 0 else "Đã kết truyện. Cổng Săn Thần giờ có boss dữ hơn, rơi Lõi Thần"
 	if training:
 		g = "Phòng tập: đánh hết các đợt"
 	if pl.bat() and pl.BOSS.has(int(st["stage"])):
@@ -2897,6 +2898,7 @@ func fight(waves: Array, job := {}) -> bool:
 		troi.set_hour(0.0)
 		troi.turn("quang", 200.0)
 	tien.bo = false
+	var big_boss: Array = waves.duplicate(true)      # arena lay dan tung dot ra khoi waves
 	var la_boss: bool = waves.any(func(w: Array) -> bool: return w.any(func(k: String) -> bool: return HOI.has(k)))
 	rot.vao(waves, "boss" if la_boss else loot_kind, not la_boss)
 	if job.get("kind", "") == "sanb":      # boss vung san: phan thuong do rot.boss lo, khong chia o day
@@ -2933,7 +2935,13 @@ func fight(waves: Array, job := {}) -> bool:
 		thua += 1
 		tu.thua()
 		await noi("", "Khôi ngã. Nghỉ một lát rồi thử lại.")
+		var k := gon.boss_cua(big_boss)
+		if k != "" and not training:
+			thua_boss[k] = int(thua_boss.get(k, 0)) + 1
+			if int(thua_boss[k]) % 2 == 0:
+				await noi("", gon.loi_thua(k, int(thua_boss[k])))
 	elif not training:
+		thua_boss.erase(gon.boss_cua(big_boss))
 		if waves.any(func(w: Array) -> bool: return w.has("han")):
 			rot.ket(true, [{"loai": "do", "id": "riu4", "n": 1}])
 		elif waves.any(func(w: Array) -> bool: return w.has("ke")):
@@ -3466,7 +3474,7 @@ func _roi_tran(kieu: String) -> void:
 func _new_state() -> Dictionary:
 	nang.dan = ""
 	nang.drops.clear()
-	return nang.fresh().merged(kho.fresh()).merged(capdo.fresh()).merged({"nv": nv.cho_moi, "che": che_moi, "san": [], "san_xong": 0, "bimat": [], "stage": 0, "party": [], "call": [], "met": [], "seen": [], "vo": [], "mon": "", "items": {"riu1": 1, "ao1": 1, "com1": 12}, "wear": DO.DAU.duplicate(), "xui": 0, "ruong": [], "com": [], "nghe": [], "ket": [], "cau": 0, "dake": [], "gio": 7.0, "ngay": 1, "tiet": "quang", "tiet_t": 60.0, "biet": [], "room": "nui", "x": 300.0, "y": 250.0})
+	return nang.fresh().merged(kho.fresh()).merged(capdo.fresh()).merged({"nv": nv.cho_moi, "che": che_moi, "san": [], "san_xong": 0, "hung": {}, "du": 0, "bimat": [], "stage": 0, "party": [], "call": [], "met": [], "seen": [], "vo": [], "mon": "", "items": {"riu1": 1, "ao1": 1, "com1": 12}, "wear": DO.DAU.duplicate(), "xui": 0, "ruong": [], "com": [], "nghe": [], "ket": [], "cau": 0, "dake": [], "gio": 7.0, "ngay": 1, "tiet": "quang", "tiet_t": 60.0, "biet": [], "room": "nui", "x": 300.0, "y": 250.0})
 
 func _chot(x := Vector2.INF) -> void:
 	st["room"] = room
@@ -5793,7 +5801,7 @@ func _moi_kho() -> void:
 		for x in st[k]:
 			dem[k] += int(st[k][x])
 	print("  200 bay quai: da %d, trang %d, vat lieu %s" % [dem["da"], dem["trang"], st["vl"]])
-	_check(dem["da"] > 60 and dem["da"] < 120 and dem["trang"] > 70 and dem["trang"] < 130 and not st["trang"].has("hoa"), "ti le roi, trang bo qua mon da toi dinh")
+	_check(dem["da"] > 38 and dem["da"] < 90 and dem["trang"] > 70 and dem["trang"] < 130 and not st["trang"].has("hoa"), "ti le roi, trang bo qua mon da toi dinh")
 	# luu
 	st["ai"] = ["da3"]
 	st["kham"] = {"riu4": ["kim2"]}
@@ -6147,6 +6155,10 @@ func _autotest() -> void:
 			await _shot("%s_%s" % [k[2], k[4]])
 		arena._end(false)
 		lock = Rect2()
+		_finish()
+		return
+	if part == "du" or part == "duanh" or part.begins_with("dudo"):
+		await load("res://thu_du.gd").new().chay(self, part)
 		_finish()
 		return
 	if part == "luu":

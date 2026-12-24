@@ -11,6 +11,17 @@ const MOI_SAO := {"cong": 1.0, "mau": 2.0}
 # di 0, 1, 2, 3 ban: he so mau, don cua boss (so do ben duoi la khi du 3 ban)
 const IT_BAN := [[0.6, 0.85], [0.75, 0.9], [0.88, 0.95], [1.0, 1.0]]
 
+# Do du: mo sau khi ket truyen. Muoi hai boss deu duoc keo ve suc cua bac cao nhat roi moi manh them theo tung do.
+const DU_MO_TU := 53             # giai doan bat dau co do du
+const DU_MAX := 10
+const DU_LEN := 3                # ha chung nay boss khac nhau o do dang danh thi mo do ke tiep
+const DU_KEO := [[3.0, 3.7], [3.2, 2.3], [2.0, 1.75], [1.35, 2.1], [1.25, 1.3], [1.0, 1.0]]      # [mau, don] keo boss tung bac len ngang bac cuoi
+const DU_RIENG := {"mada": [0.9, 0.8], "namcheo": [0.85, 0.75], "ngutinh": [0.9, 0.8], "moctinh": [0.85, 1.0], "nhaptrang": [0.85, 1.0]}      # con nao dai tran hay de thua hon han thi bot rieng
+const DU_GOC := [1.05, 1.05]      # do 1 so voi boss bac cuoi luc thuong
+const DU_THEM := [0.2, 0.08]    # moi do ke tiep them chung nay
+const DU_SUC := [330, 32]        # suc nen co: do 1, moi do them
+const DAU := {"cong": 0.4, "mau": 1.0}      # thuong vinh vien moi do moi cua mot boss (12 boss x 10 do = 120 dau)
+
 # mau, dmg: nhan vao quai nho (va quai theo hau) trong vung; roi: dong gioi thieu tren the
 const VUNG := [
 	{"id": "sanmay", "boss": ["babi", "bamuoi"], "mau": 0.8, "dmg": 0.8, "roi": "2 món · Tốt, Quý"},

@@ -498,6 +498,8 @@ func _spawn(k: String, p: Vector2) -> void:
 		if not v9.lv(k).is_empty():             # vung san: he so theo bac vung, khong theo cot truyen
 			lv = v9.lv(k)
 		f["cap"] = game.capdo.cap_gd(int(game.st["stage"])) + 1 if f["ai"] in BOSS and f["ai"] != "sanb" else game.capdo.cap_vung(game.room)
+		if f["ai"] == "sanb" and v9.dang_du > 0:
+			f["cap"] = game.capdo.MAX
 		var hc: float = game.capdo.he_quai(f["cap"])
 		lv = [lv[0] * hc, lv[1] * hc]
 		f["max"] = roundf(f["hp"] * lv[0])

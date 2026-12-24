@@ -16,7 +16,7 @@
 | Vàng | Thổ | Giảm đòn % | 2 | 4 | 7 |
 
 - Số lỗ: đồ Thường 1, Tốt 1, Quý 2, Thần 3. Mỗi món chỉ nhận một viên mỗi màu.
-- Gỡ đá không mất đá. Ba viên giống nhau ghép thành một viên bậc trên.
+- Gỡ đá không mất đá. Ba viên giống nhau ghép thành một viên bậc trên. Bậc thứ tư, **Thánh** (sát thương +18%, máu +40, khí +25%, chí mạng +13%, giảm đòn +9%), cần năm viên Trời cùng màu và 6 Lõi Thần; xem mục Độ dữ trong `26_san_than.md`.
 - Đeo đủ năm màu: thêm 8% sát thương và 15 máu. Giảm đòn cộng tối đa 60%.
 - Đá rơi khi thắng trận và mở rương. Boss luôn cho 2 viên Sáng.
 

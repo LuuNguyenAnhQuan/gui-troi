@@ -17,6 +17,7 @@ var keo := 0.0                   # Khoi dang bi keo ve cho nao
 var keo_ve := Vector2.ZERO
 var dem := {"trung": 0, "don": 0, "ne": 0}
 var rd := RandomNumberGenerator.new()
+var dang_du := 0                 # do du cua tran dang danh, 0 la boss thuong
 
 func _init() -> void:
 	rd.seed = 90210
@@ -167,6 +168,51 @@ func cong_vao(gear: Dictionary) -> void:      # main._sum goi
 	if t > 0:
 		for k in SO.MOI_SAO:
 			gear[k] = gear.get(k, 0.0) + SO.MOI_SAO[k] * t
+	var d := tong_dau()
+	if d > 0:
+		for k in SO.DAU:
+			gear[k] = gear.get(k, 0.0) + SO.DAU[k] * d
+
+# ---------- do du (sau khi ket truyen) ----------
+# st["hung"] = boss -> do cao nhat da ha; st["du"] = do dang chon. Do mo toi dau thi tinh lai tu so, khong luu rieng.
+func du_mo() -> bool:
+	return int(g.st["stage"]) >= SO.DU_MO_TU
+
+func hung(id: String) -> int:
+	var d = g.st.get("hung")
+	return clampi(int(d.get(id, 0)), 0, SO.DU_MAX) if typeof(d) == TYPE_DICTIONARY else 0
+
+func so_da(l: int) -> int:              # may boss da ha o do l tro len
+	return SO.BOSS.keys().filter(func(k: String) -> bool: return hung(k) >= l).size()
+
+func du_cao() -> int:                   # do cao nhat dang mo
+	if not du_mo():
+		return 0
+	var l := 1
+	while l < SO.DU_MAX and so_da(l) >= SO.DU_LEN:
+		l += 1
+	return l
+
+func du() -> int:                       # do dang chon
+	return clampi(int(g.st.get("du", 0)), 0, du_cao())
+
+func chon_du(l: int) -> void:
+	g.st["du"] = clampi(l, 0, du_cao())
+
+func du_suc(l: int) -> int:
+	return SO.DU_SUC[0] + SO.DU_SUC[1] * (l - 1)
+
+func du_he(l: int) -> Array:            # [mau, don] so voi boss bac cuoi luc thuong
+	return [SO.DU_GOC[0] + SO.DU_THEM[0] * (l - 1), SO.DU_GOC[1] + SO.DU_THEM[1] * (l - 1)]
+
+func du_loi(l: int) -> int:             # moi lan ha duoc may Loi Than
+	return 1 + l / 3
+
+func tong_dau() -> int:
+	var t := 0
+	for id in SO.BOSS:
+		t += hung(id)
+	return t
 
 func noi_vat(id: String) -> void:       # bam E canh cong hoac boss
 	if id == "congsan":
@@ -201,8 +247,13 @@ func thach(id: String) -> bool:
 		await tw.finished
 	a.hero["pos"] = p
 	g.chot_song = not g.chot.is_empty()
+	dang_du = du()
+	var l := dang_du
+	if l > 0:
+		g.lop.bang("%s · độ dữ %d" % [SO.BOSS[id]["name"], l], "Nên có sức mạnh %d, mình %d" % [du_suc(l), g.pl.suc()], Color("#ff9a6a"), 2.0)
 	var won: bool = await g.fight([[id]], {"kind": "sanb", "id": id, "mid": c + Vector2(0, -16), "ra": c + Vector2(0, -12)})
 	ds.clear()
+	dang_du = 0
 	if not won:
 		var s: Array = g.maps[g.room]["start"]
 		a.hero["pos"] = Vector2(s[0], s[1])
@@ -215,13 +266,31 @@ func thach(id: String) -> bool:
 		g._sum()
 		if not dau:
 			g.lop.bang("Chiến tích %s: %d sao" % [SO.BOSS[id]["name"], sao(id)], "Mỗi sao: mạnh thêm 1%, máu thêm 2, giữ mãi mãi", Color("#ffd23f"), 2.6)
-	g.rot.boss(c, b)
+	g.rot.boss(c, b if l == 0 else SO.VUNG.size() - 1)
+	if l > 0:
+		_thuong_du(id, l, c)
 	if dau:                              # lan dau: thuong them
 		g.lop.bang("Hạ được %s!" % SO.BOSS[id]["name"], "Lần đầu: thưởng thêm, được 1 sao chiến tích", Color("#ffd23f"), 2.6)
 		var he: String = g.rot.da_he(SO.BOSS[id]["he"])
 		g.rot.tha(c + Vector2(0, 20), [{"loai": "do", "id": g.rot.chon([2, 3, 3, 3, 4, 4][b]), "n": 1}, {"loai": "da", "id": he + ("1" if b < 1 else ("2" if b < 4 else "3")), "n": 1}, {"loai": "vl", "id": "hon", "n": 2 + b}])
 	g._save()
 	return true
+
+func _thuong_du(id: String, l: int, c: Vector2) -> void:
+	var moi := l > hung(id)
+	var cao := du_cao()
+	var n := du_loi(l)
+	if moi:
+		if typeof(g.st.get("hung")) != TYPE_DICTIONARY:
+			g.st["hung"] = {}
+		n += l - hung(id)
+		g.st["hung"][id] = l
+		g._sum()
+	g.rot.tha(c + Vector2(0, 20), [{"loai": "vl", "id": "loi", "n": n}])
+	if du_cao() > cao:
+		g.lop.bang("Mở độ dữ %d!" % du_cao(), "Boss dữ hơn, Lõi Thần rơi nhiều hơn. Chọn ở Cổng Săn Thần", Color("#ffd23f"), 3.0)
+	elif moi:
+		g.lop.bang("%s: qua độ dữ %d" % [SO.BOSS[id]["name"], l], "Dấu săn thần %d/%d: mạnh thêm, giữ mãi mãi" % [tong_dau(), SO.BOSS.size() * SO.DU_MAX], Color("#ffd23f"), 2.6)
 
 # ---------- trong tran ----------
 func co() -> bool:
@@ -237,10 +306,20 @@ func bat() -> void:
 
 func lv(k: String) -> Array:            # he so mau, don cho quai sinh ra trong vung san; [] = tinh nhu thuong
 	if SO.BOSS.has(k):
-		return SO.IT_BAN[clampi(g.st["party"].size(), 0, 3)]
+		var x: Array = SO.IT_BAN[clampi(g.st["party"].size(), 0, 3)]
+		if dang_du < 1:
+			return x
+		var K: Array = SO.DU_KEO[bac_cua(k)]
+		var D := du_he(dang_du)
+		var R: Array = SO.DU_RIENG.get(k, [1.0, 1.0])
+		return [x[0] * K[0] * D[0] * R[0], x[1] * K[1] * D[1] * R[1]]
 	if not o():
 		return []
 	var v: Dictionary = SO.VUNG[bac()]
+	if dang_du > 0:                      # quai theo hau cung keo len ngang bac cuoi
+		var D := du_he(dang_du)
+		var V: Dictionary = SO.VUNG[-1]
+		return [V["mau"] * D[0], V["dmg"] * D[1]]
 	return [v["mau"], v["dmg"]]
 
 func con_boss() -> Dictionary:
@@ -261,7 +340,7 @@ func nhan(f: Dictionary) -> float:
 	return 1.0
 
 func pha(f: Dictionary) -> void:
-	if f["phase"] == 1 and f["hp"] < f["max"] * 0.5:
+	if f["phase"] == 1 and f["hp"] < f["max"] * (0.5 + 0.02 * dang_du):      # cang du cang noi gian som
 		f["phase"] = 2
 		f["i"] = 0
 		if not f["state"] in ["bao", "danh"]:
@@ -484,7 +563,7 @@ func boss(f: Dictionary, dt: float) -> void:
 				f["state"] = "rest"
 				f["an"] = false
 				f["vt"] = Vector2.ZERO
-				f["t"] = d["nghi"][f["phase"] - 1]
+				f["t"] = d["nghi"][f["phase"] - 1] * (1.0 - 0.03 * dang_du)
 	if f.get("vt", Vector2.ZERO) != Vector2.ZERO:
 		f["qua"] = f["vt"].x < 0.0
 		f["pos"] = trong_san(Vector2(f["pos"]) + Vector2(f["vt"]) * dt, 20.0)

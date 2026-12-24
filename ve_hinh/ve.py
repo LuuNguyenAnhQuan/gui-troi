@@ -985,13 +985,17 @@ def them():                                                         # da kham, v
     W = C("#ffffff"); HE = {"kim": "#e6ebf7", "moc": "#6fce5a", "thuy": "#4aa8f0", "hoa": "#ff6a3a", "tho": "#f0b83a"}
     for h, col in HE.items():
         c = C(col)
-        for b in (1, 2, 3):
+        for b in (1, 2, 3, 4):
             im, g = new(22, 22)
             if b == 1: P = [(6, 9), (11, 6), (16, 9), (15, 15), (9, 16)]; g.polygon(P, fill=dark(c, .15)); g.polygon([(6, 9), (11, 6), (12, 11)], fill=lite(c, .4)); g.polygon([(12, 11), (16, 9), (15, 15)], fill=dark(c, .4))
             elif b == 2: g.polygon([(11, 2), (18, 8), (15, 18), (7, 18), (4, 8)], fill=c); g.polygon([(11, 2), (4, 8), (11, 9)], fill=lite(c, .55)); g.polygon([(11, 9), (18, 8), (15, 18)], fill=dark(c, .32)); g.polygon([(11, 9), (15, 18), (7, 18)], fill=dark(c, .12)); g.point((8, 6), fill=W)
             else:
                 [g.line([(11 - 10 * math.cos(a), 11 - 10 * math.sin(a)), (11 + 10 * math.cos(a), 11 + 10 * math.sin(a))], fill=C("#ffe08a")) for a in (math.pi / 4, 3 * math.pi / 4)]
                 g.polygon([(11, 1), (17, 6), (19, 12), (11, 20), (3, 12), (5, 6)], fill=c); g.polygon([(11, 1), (5, 6), (3, 12), (9, 9)], fill=lite(c, .6)); g.polygon([(11, 1), (17, 6), (13, 9), (9, 9)], fill=lite(c, .3)); g.polygon([(17, 6), (19, 12), (11, 20), (13, 9)], fill=dark(c, .3)); g.ellipse([8, 8, 13, 13], fill=W); g.ellipse([9, 9, 12, 12], fill=C("#fff4b0"))
+                if b == 4:                                              # bac Thanh: them vanh vang, bon goc nhon, loi sao trang
+                    g.ellipse([0, 0, 21, 21], outline=C("#ffd23f")); g.ellipse([1, 1, 20, 20], outline=C("#c8862a"))
+                    [g.polygon(q, fill=C("#fff0a0")) for q in (((8, 0), (13, 0), (11, 4), (10, 4)), ((8, 21), (13, 21), (11, 17), (10, 17)), ((0, 8), (0, 13), (4, 11), (4, 10)), ((21, 8), (21, 13), (17, 11), (17, 10)))]
+                    g.polygon([(10, 5), (12, 9), (16, 10), (12, 12), (10, 16), (9, 12), (5, 10), (9, 9)], fill=W)
             save(f"da_{h}{b}", outline(im))
     def ic(n, fn): im, g = new(22, 22); fn(g); save(n, outline(im))
     T, L = C("#8a6242"), C("#c99a5e")

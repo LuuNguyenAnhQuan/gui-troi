@@ -13,10 +13,11 @@ const LOI_BO := {"kim": "Chí mạng +8%, thỉnh thoảng kiếm sáng chém qu
 	"hoa": "Sát thương +10%, quái lại gần bị bỏng", "tho": "Giảm đòn 8%, đá xoay quanh hất quái ra"}
 
 # ---------- nguyen lieu moi ----------
-const NL := {"dava": "Đá Vá", "keo": "Keo Ngũ Sắc", "mai": "Đá Mài Thiêng", "giu": "Bùa Giữ Cấp", "may": "Bùa May Mắn", "ho": "Bùa Hộ Mệnh", "luc": "Bùa Sức Voi",
+const NL := {"dava": "Đá Vá", "keo": "Keo Ngũ Sắc", "mai": "Đá Mài Thiêng", "loi": "Lõi Thần", "giu": "Bùa Giữ Cấp", "may": "Bùa May Mắn", "ho": "Bùa Hộ Mệnh", "luc": "Bùa Sức Voi",
 	"thit": "Thịt Rừng", "ca": "Cá Tươi", "rau": "Rau Rừng", "nam": "Nấm Hương", "tieu": "Tiêu Rừng", "mat": "Mật Ong", "sen": "Hạt Sen"}
 const LOI_NL := {"dava": "Mảnh đá vụn từ những chỗ trời đã vá. Vá mười món cùng cấp thành một món cấp trên thì cần nó.", "keo": "Nữ Oa nấu đá năm màu, phần đặc lại dưới đáy lò là thứ này. Dùng vá đồ Quý và đồ Thần.",
 	"mai": "Mài một lần, đồ bén thêm một chút. Dùng đập đồ ở chỗ Lò Rèn Trời.", "giu": "Đập hỏng thì cấp vẫn còn nguyên. Mỗi lần đập dùng một lá.", "may": "Thêm 15% cơ hội đập thành công. Mỗi lần đập dùng một lá.",
+	"loi": "Cái lõi còn nóng trong ngực boss dữ. Năm viên đá Trời cùng màu nung với sáu lõi thì thành đá Thánh. Chỉ boss có độ dữ ở Cổng Săn Thần mới rơi.",
 	"ho": "Trận tới vào là có khiên đỡ 60 sát thương. Tự dùng khi gặp boss.", "luc": "Trận tới sát thương +12%. Tự dùng khi gặp boss.",
 	"thit": "Thú rừng rơi ra. Nướng hay nấu đều ngon.", "ca": "Quái nước rơi ra, hoặc câu ở ao Vạn Giới.", "rau": "Quái cây cỏ rơi ra.", "nam": "Quái rừng và ma quỷ rơi ra.", "tieu": "Quái lửa và quái đá rơi ra.", "mat": "Chim chóc và tinh quái rơi ra.", "sen": "Hiếm, quái nào cũng có thể rơi. Trong đầm Bảo Hoàng Thiên cũng câu được."}
 const NAU := ["thit", "ca", "rau", "nam", "tieu", "mat", "sen", "nep"]
@@ -96,7 +97,7 @@ func _so(x: Variant) -> int:
 	return int(x) if typeof(x) in [TYPE_INT, TYPE_FLOAT] else (int(String(x).to_float()) if typeof(x) == TYPE_STRING else 0)
 
 func _la_da(s: String) -> bool:
-	return s.length() > 1 and game.nang.DA.has(s.left(-1)) and s.right(1) in ["1", "2", "3"]
+	return s.length() > 1 and game.nang.DA.has(s.left(-1)) and s.right(1) in ["1", "2", "3", "4"]
 
 func _loc_ds(k: String, co: Dictionary) -> void:
 	var out: Array = []

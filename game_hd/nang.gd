@@ -3,13 +3,16 @@ extends RefCounted
 var game
 
 # ---------- da kham: nam mau nhu da va troi, moi mau ba bac ----------
-const BAC_DA := ["", "Vụn", "Sáng", "Trời"]
+const BAC_DA := ["", "Vụn", "Sáng", "Trời", "Thánh"]
+const DA_MAX := 4
+const GHEP := [0, 3, 3, 5]            # may vien cung mau, cung bac thi ghep len bac tren
+const GHEP_LOI := [0, 0, 0, 6]       # len bac Thanh con can them Loi Than
 const DA := {
-	"kim": {"ten": "Đá Trắng", "he": "Kim", "so": "cong", "v": [0, 4, 8, 13]},
-	"moc": {"ten": "Đá Xanh", "he": "Mộc", "so": "mau", "v": [0, 8, 16, 28]},
-	"thuy": {"ten": "Đá Lam", "he": "Thủy", "so": "khi", "v": [0, 5, 10, 18]},
-	"hoa": {"ten": "Đá Đỏ", "he": "Hỏa", "so": "chi", "v": [0, 3, 6, 10]},
-	"tho": {"ten": "Đá Vàng", "he": "Thổ", "so": "do", "v": [0, 2, 4, 7]}}
+	"kim": {"ten": "Đá Trắng", "he": "Kim", "so": "cong", "v": [0, 4, 8, 13, 18]},
+	"moc": {"ten": "Đá Xanh", "he": "Mộc", "so": "mau", "v": [0, 8, 16, 28, 40]},
+	"thuy": {"ten": "Đá Lam", "he": "Thủy", "so": "khi", "v": [0, 5, 10, 18, 25]},
+	"hoa": {"ten": "Đá Đỏ", "he": "Hỏa", "so": "chi", "v": [0, 3, 6, 10, 13]},
+	"tho": {"ten": "Đá Vàng", "he": "Thổ", "so": "do", "v": [0, 2, 4, 7, 9]}}
 const LO := [0, 1, 1, 2, 3, 3]         # so lo kham theo cap do
 const DO_MAX := 60.0                # giam don khong qua muc nay
 # tran cac chi so khac: qua day thi chieu khong con thoi gian cho, don nao cung chi mang
@@ -17,7 +20,7 @@ const TRAN := {"do": DO_MAX, "chi": 75.0, "toc": 60.0, "hoi": 50.0, "goi": 60.0,
 
 # ---------- vat lieu va cong thuc ----------
 const VL := {"go": "Gỗ Tre", "dong": "Đồng Thô", "da": "Da Lông", "nep": "Thóc Nếp", "hon": "Hồn Chuyện",
-	"dava": "Đá Vá", "keo": "Keo Ngũ Sắc", "mai": "Đá Mài Thiêng", "giu": "Bùa Giữ Cấp", "may": "Bùa May Mắn", "ho": "Bùa Hộ Mệnh", "luc": "Bùa Sức Voi",
+	"dava": "Đá Vá", "keo": "Keo Ngũ Sắc", "mai": "Đá Mài Thiêng", "loi": "Lõi Thần", "giu": "Bùa Giữ Cấp", "may": "Bùa May Mắn", "ho": "Bùa Hộ Mệnh", "luc": "Bùa Sức Voi",
 	"thit": "Thịt Rừng", "ca": "Cá Tươi", "rau": "Rau Rừng", "nam": "Nấm Hương", "tieu": "Tiêu Rừng", "mat": "Mật Ong", "sen": "Hạt Sen"}
 const VL_CHE := ["go", "dong", "da", "nep", "hon"]      # nam thu dung o the Che tao
 const TU := {"go": ["khi", "san", "gian", "blua", "matroi", "ly", "bua", "loan", "bongr", "chudong", "rechu", "gianhan", "remo", "hoabi", "hoabi2", "khilong", "laodo"], "dong": ["dalan", "dacon", "linhan", "ambinh", "quyhang", "bdao", "ke", "han", "thu5", "hontron", "congcong", "caithanh", "giatran", "loiphong", "quytrao", "thienbinh", "chotda"],
@@ -201,11 +204,24 @@ func go(id: String, i: int) -> void:
 		game.st["kham"].erase(id)
 	_xong("ne")
 
+func ghep_duoc(s: String) -> int:       # ghep duoc may vien bac tren
+	var b := int(s.right(1))
+	if b < 1 or b >= DA_MAX:
+		return 0
+	var k: int = n("da", s) / GHEP[b]
+	return k if GHEP_LOI[b] == 0 else mini(k, n("vl", "loi") / GHEP_LOI[b])
+
+func ghep_loi(s: String) -> String:     # "Ba viên X" / "Năm viên X và 3 Lõi Thần"
+	var b := int(s.right(1))
+	return "%s viên %s%s" % [{3: "Ba", 5: "Năm"}[GHEP[b]], ten_cua("da", s), " và %d Lõi Thần" % GHEP_LOI[b] if GHEP_LOI[b] > 0 else ""]
+
 func ghep(s: String) -> String:
 	var b := int(s.right(1))
-	if game.arena.fighting or b >= 3 or n("da", s) < 3:
+	if game.arena.fighting or ghep_duoc(s) < 1:
 		return ""
-	add("da", s, -3)
+	add("da", s, -GHEP[b])
+	if GHEP_LOI[b] > 0:
+		add("vl", "loi", -GHEP_LOI[b])
 	var to := s.left(-1) + str(b + 1)
 	add("da", to, 1)
 	_xong("goi")

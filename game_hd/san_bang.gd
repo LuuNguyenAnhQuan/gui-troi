@@ -77,6 +77,8 @@ func _the() -> void:
 	luoi.columns = 3
 	luoi.add_theme_constant_override("h_separation", 5)
 	luoi.add_theme_constant_override("v_separation", 5)
+	if s.du_mo():
+		v.add_child(_hang_du())
 	v.add_child(luoi)
 	var minh: int = g.cb.bac(g.pl.suc())
 	for b in 6:
@@ -85,7 +87,7 @@ func _the() -> void:
 		var mo_: bool = s.vao_duoc(b)
 		var day: bool = s.o() and s.bac() == b
 		var c := Button.new()
-		c.custom_minimum_size = Vector2(145, 98)
+		c.custom_minimum_size = Vector2(145, 98 if not s.du_mo() else 92)
 		var nen: Color = Color(M["col"]).darkened(0.74) if mo_ else Color("#1a1722")
 		c.add_theme_stylebox_override("normal", _hop(M["col"] if mo_ else Color("#4a4458"), nen))
 		c.add_theme_stylebox_override("hover", _hop(Color.WHITE, nen.lightened(0.12)))
@@ -97,7 +99,7 @@ func _the() -> void:
 		c.pressed.connect(func() -> void: _bam(bac))
 		luoi.add_child(c)
 		_chu(c, M["ten"], Vector2(6, 2), 90, 11, M["col"] if mo_ else Color("#8a849a"))
-		_chu(c, s.khoang(b), Vector2(82, 4), 57, 8, Color("#efe3c6") if mo_ else Color("#8a849a"), 2)
+		_chu(c, s.khoang(b) if s.du() < 1 else "độ dữ %d" % s.du(), Vector2(82, 4), 57, 8, Color("#efe3c6") if mo_ else Color("#8a849a"), 2)
 		_chu(c, g.art.san[V["id"]]["name"], Vector2(6, 16), 134, 8, Color("#d8e8ff") if mo_ else Color("#8a849a"))
 		for i in 2:
 			var id: String = V["boss"][i]
@@ -105,8 +107,8 @@ func _the() -> void:
 			c.add_child(_anh(id, o, mo_))
 			var n: int = s.lan(id)
 			if n > 0:
-				_chu(c, "x%d" % n, Vector2(o.position.x + 44, 56), 24, 8, Color("#ffd23f"))
-		_chu(c, V["roi"], Vector2(4, 69), 137, 8, Color("#ffe9a8") if mo_ else Color("#8a849a"), 1)
+				_chu(c, "x%d" % n if s.hung(id) < 1 else "dữ %d" % s.hung(id), Vector2(o.position.x + (44 if s.hung(id) < 1 else 38), 56), 30, 8, Color("#ffd23f") if s.hung(id) < 1 else Color("#ff9a6a"))
+		_chu(c, V["roi"] if s.du() < 1 else "%s · %d Lõi Thần" % [s.SO.VUNG[-1]["roi"].get_slice(" ·", 0), s.du_loi(s.du())], Vector2(4, 67), 137, 8, Color("#ffe9a8") if mo_ else Color("#8a849a"), 1)
 		var tt := ""
 		var mau := Color("#8fe08f")
 		if day:
@@ -114,12 +116,41 @@ func _the() -> void:
 		elif not mo_:
 			tt = "Khóa: cần %d sức mạnh" % g.cb.MOC[b - 1]["tu"]
 			mau = Color("#ff9a7a")
-		elif b > minh:
+		elif b > minh or s.du() > 0 and g.pl.suc() < s.du_suc(s.du()):
 			tt = "Hơi quá sức! Vào thử"
 			mau = Color("#ffb27a")
 		else:
 			tt = "Vào săn"
-		_chu(c, tt, Vector2(4, 82), 137, 9, mau, 1)
+		_chu(c, tt, Vector2(4, 82 if not s.du_mo() else 77), 137, 9, mau, 1)
+
+func _hang_du() -> HBoxContainer:            # chon do du: chi hien sau khi ket truyen
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 5)
+	var l: int = s.du()
+	var cao: int = s.du_cao()
+	for x in [-1, 1]:
+		var k: int = l + x
+		var b: Button = g._button("–" if x < 0 else "+", func() -> void:
+			s.chon_du(k)
+			_the())
+		b.custom_minimum_size = Vector2(30, 20)
+		b.disabled = k < 0 or k > cao
+		h.add_child(b)
+		if x < 0:
+			var t: Label = g._label("Boss thường" if l < 1 else "Độ dữ %d" % l, 11, Color("#ffe9a8") if l < 1 else Color("#ff9a6a"))
+			t.custom_minimum_size = Vector2(74, 0)
+			t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			h.add_child(t)
+	var suc: int = g.pl.suc()
+	var tt := "Bấm + để boss dữ hơn, rơi Lõi Thần nung đá Thánh"
+	if l > 0:
+		tt = "Nên có %d sức mạnh" % s.du_suc(l)
+		if l == cao and cao < s.SO.DU_MAX:
+			tt += " · hạ %d/%d boss để mở độ %d" % [s.so_da(l), s.SO.DU_LEN, l + 1]
+		else:
+			tt += " · đã hạ %d/%d boss" % [s.so_da(l), s.SO.BOSS.size()]
+	h.add_child(g._label(tt, 9, Color("#d8e8ff") if l < 1 else (Color("#8fe08f") if suc >= s.du_suc(l) else Color("#ffb27a"))))
+	return h
 
 func _bam(b: int) -> void:
 	if b <= g.cb.bac(g.pl.suc()):
@@ -148,7 +179,7 @@ func _bam(b: int) -> void:
 func _so() -> void:
 	so_mo = true
 	var v := _khung()
-	_dau(v, "Sổ săn thần · %d/36 sao" % s.tong_sao(), "Sáu cổng", func() -> void: _the())
+	_dau(v, "Sổ săn thần · %d/36 sao" % s.tong_sao() if not s.du_mo() else "Sổ săn · %d/36 sao · %d/%d dấu" % [s.tong_sao(), s.tong_dau(), s.SO.BOSS.size() * s.SO.DU_MAX], "Sáu cổng", func() -> void: _the())
 	var cuon := ScrollContainer.new()
 	cuon.custom_minimum_size = Vector2(448, 208)
 	cuon.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -168,7 +199,7 @@ func _so() -> void:
 		o.add_child(_anh(id, Rect2(4, 3, 52, 38), n > 0))
 		_chu(o, B["name"] if n > 0 else "???", Vector2(62, 3), 150, 11, Color("#ffe9a8"))
 		_chu(o, "%s · hệ %s" % [g.cb.MOC[b]["ten"], B["he"]], Vector2(214, 4), 130, 8, g.cb.MOC[b]["col"])
-		_chu(o, (("%d lần · đủ 3 sao" % n) if s.sao(id) >= 3 else "%d/%d lần · %d sao" % [n, s.SO.SAO[s.sao(id)], s.sao(id)]) if n > 0 else "Chưa hạ: có thưởng thêm", Vector2(316, 4), 114, 8, Color("#8fe08f") if n > 0 else Color("#ffb27a"), 2)
+		_chu(o, (("%d lần · đủ 3 sao" % n) if s.sao(id) >= 3 and s.hung(id) < 1 else ("%d lần · đã qua độ dữ %d" % [n, s.hung(id)]) if s.hung(id) > 0 else "%d/%d lần · %d sao" % [n, s.SO.SAO[s.sao(id)], s.sao(id)]) if n > 0 else "Chưa hạ: có thưởng thêm", Vector2(316, 4), 114, 8, Color("#8fe08f") if n > 0 else Color("#ffb27a"), 2)
 		var l: Label = g._wrap(B["tich"], Color("#d8e8ff") if n > 0 else Color("#8a849a"))
 		l.position = Vector2(62, 18)
 		l.custom_minimum_size = Vector2(366, 0)

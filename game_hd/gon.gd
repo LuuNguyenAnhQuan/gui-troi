@@ -101,8 +101,9 @@ func tinh_kham() -> Dictionary:    # chi tinh, chua dong vao gui: {da, kham, vao
 			deo.append(id)
 	deo.sort_custom(func(x: String, y: String) -> bool: return DO.all[x]["cap"] > DO.all[y]["cap"] if DO.all[x]["cap"] != DO.all[y]["cap"] else x < y)
 	var out := {"vao": 0, "ghep": 0}
+	var loi: int = game.nang.n("vl", "loi")
 	var cao := func(m: String) -> int:
-		for b in [3, 2, 1]:
+		for b in [4, 3, 2, 1]:
 			if int(da.get(m + str(b), 0)) > 0:
 				return b
 		return 0
@@ -132,11 +133,17 @@ func tinh_kham() -> Dictionary:    # chi tinh, chua dong vao gui: {da, kham, vao
 				da[tot] = int(da[tot]) - 1
 				out["vao"] += 1
 				doi = true
-		for b in [1, 2]:                     # het cho cho vien thap: ghep len
+		for b in [1, 2, 3]:                  # het cho cho vien thap: ghep len
 			for m in UU:
-				var k: int = int(da.get(m + str(b), 0)) / 3
+				var k: int = int(da.get(m + str(b), 0)) / game.nang.GHEP[b]
+				var gl: int = game.nang.GHEP_LOI[b]
+				if gl > 0:                   # da Thanh: moi luot mot vien, de lo thieu mau nao con kham mau do
+					k = mini(1, mini(k, loi / gl))
+					if not _can_thanh(deo, kham, da, m):
+						k = 0
 				if k > 0:
-					da[m + str(b)] = int(da[m + str(b)]) - 3 * k
+					loi -= gl * k
+					da[m + str(b)] = int(da[m + str(b)]) - game.nang.GHEP[b] * k
 					da[m + str(b + 1)] = int(da.get(m + str(b + 1), 0)) + k
 					out["ghep"] += k
 					doi = true
@@ -156,9 +163,16 @@ func tinh_kham() -> Dictionary:    # chi tinh, chua dong vao gui: {da, kham, vao
 	for k in da.keys():
 		if int(da[k]) <= 0:
 			da.erase(k)
+	out["loi"] = loi
 	out["da"] = da
 	out["kham"] = kham
 	return out
+
+# con mon dang deo nao mang vien mau nay ma chua phai bac Thanh thi moi dang nung them
+func _can_thanh(deo: Array, kham: Dictionary, da: Dictionary, m: String) -> bool:
+	if int(da.get(m + "4", 0)) > 0:
+		return false
+	return deo.any(func(id: String) -> bool: return kham.get(id, []).any(func(s: String) -> bool: return s.left(-1) == m and s.right(1) != "4"))
 
 func tu_kham() -> int:
 	if game.arena.fighting:
@@ -167,6 +181,7 @@ func tu_kham() -> int:
 	if x["vao"] < 1:                       # khong kham them duoc gi thi de yen da trong gui
 		return 0
 	game.st["da"] = x["da"]
+	game.nang.add("vl", "loi", int(x["loi"]) - game.nang.n("vl", "loi"), false)
 	game.st["kham"] = x["kham"]
 	game._sum()
 	game._save()
@@ -232,6 +247,32 @@ func _tim() -> Array:
 		if xu >= 200:
 			out.append({"id": "ban", "icon": "vl_xu", "ten": "Bán đồ dư", "phu": "Đồ trùng, đồ yếu bán được %s xu." % game.bht.cham(xu), "nut": "Tới Phú Ông", "lam": func() -> void: toi_quan("nhabuon")})
 	return out
+
+# ---------- thua boss ----------
+func boss_cua(waves: Array) -> String:      # con boss trong tran nay, "" neu tran quai thuong
+	for w in waves:
+		for k in w:
+			if game.arena.FOES[k]["ai"] in game.arena.BOSS:
+				return k
+	return ""
+
+func suc_can(k: String) -> int:         # suc manh nen co de danh con boss nay, 0 la khong ro
+	var v9 = game.arena.v9
+	if v9.SO.BOSS.has(k):
+		return v9.du_suc(v9.dang_du) if v9.dang_du > 0 else (game.cb.MOC[v9.bac_cua(k)]["tu"] if game.bht_choi.dang_leo < 1 else 0)
+	return int(game.pl.BOSS[game.pl.BOSS_QUAI[k]][1]) if game.pl.BOSS_QUAI.has(k) else 0
+
+# loi nhac sau moi hai lan thua lien: noi ro lam duoc gi ngay, khong chi bao "manh len di"
+func loi_thua(k: String, n: int) -> String:
+	var s := "Thua %s %d lần rồi." % [game.arena.FOES[k]["name"], n]
+	var can := suc_can(k)
+	var suc: int = game.pl.suc()
+	if can > suc:
+		s += " Sức mạnh mình %d, trận này nên có %d." % [suc, can]
+	var ds: Array = viec().filter(func(x: Dictionary) -> bool: return x["id"] in ["deo", "vo", "va", "dap", "an"])
+	if not ds.is_empty():
+		return s + " Trong gùi còn việc chưa làm: %s. Bấm nút Mạnh lên để làm luôn." % ", ".join(ds.slice(0, 3).map(func(x: Dictionary) -> String: return String(x["ten"]).to_lower()))
+	return s + (" Đi Cổng Săn Thần kiếm thêm đồ rồi quay lại nhé." if game.arena.v9.duoc_mo() else " Đánh quái quanh đây kiếm thêm đồ rồi quay lại nhé.")
 
 # mon dang deo dang dap nhat: duoi +4 chac chan len; tu +4 thi chi nhac khi da co bua giu cap. Mon cap cao truoc, cap dap thap truoc
 func mon_dap() -> String:
@@ -304,7 +345,7 @@ func bang_manh() -> void:
 		v.add_child(game._label("Đồ, đá, võ đều đã dùng hết cỡ những gì đang có.", 10))
 		v.add_child(game._label("Muốn mạnh thêm thì đi kiếm đồ mới:", 9, Color("#d8c8a8")))
 		if game.arena.v9.duoc_mo():
-			_hang(v, {"id": "san", "icon": "i_san", "ten": "Săn thần", "phu": "Boss rơi đồ tốt nhất, đánh lại được sau hơn một phút.", "nut": "Chọn boss", "lam": game.arena.v9.mo_bang})
+			_hang(v, {"id": "san", "icon": "i_san", "ten": "Săn thần", "phu": "Boss rơi đồ tốt nhất, đánh lại được sau hơn một phút." if game.arena.v9.du_cao() < 1 else "Chọn độ dữ để rơi Lõi Thần, nung đá Thánh. Đang mở tới độ %d." % game.arena.v9.du_cao(), "nut": "Chọn boss", "lam": game.arena.v9.mo_bang})
 		if game.tu.co_bay():
 			_hang(v, {"id": "tu", "icon": "i_tu", "ten": "Tự săn quái", "phu": "Khôi tự đi đánh quái quanh đây, bạn chỉ việc nhặt đồ.", "nut": "Săn luôn", "lam": func() -> void:
 				if not game.tu.danh:

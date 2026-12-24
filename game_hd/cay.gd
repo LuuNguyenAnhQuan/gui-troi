@@ -135,9 +135,13 @@ func _tat_ca() -> Dictionary:
 	var w: Array = g.DO.O_HE.map(func(o: String) -> String: return st["wear"][o])
 	var da3 := 0
 	for id in w:
-		for x in st["kham"].get(id, []): da3 += int(x.ends_with("3"))
+		for x in st["kham"].get(id, []): da3 += int(int(x.right(1)) >= 3)
+	var da4 := 0
+	for id in w:
+		for x in st["kham"].get(id, []): da4 += int(x.ends_with("4"))
 	var do_goc: Array = g.DO.goc.keys()
-	return {"cap 60": [g.capdo.cap(), 60],
+	return {"mo do du 5": [g.arena.v9.du_cao(), 5], "mo do du 10": [g.arena.v9.du_cao(), 10], "120 dau san than": [g.arena.v9.tong_dau(), 120], "15 da Thanh": [da4, 15],
+		"cap 60": [g.capdo.cap(), 60],
 		"5 o do Than Thoai": [w.filter(func(i: String) -> bool: return i != "" and g.DO.all[i]["cap"] == 5).size(), 5],
 		"5 mon +10": [w.reduce(func(t: int, i: String) -> int: return t + (g.kho.cap_dap(i) if i != "" else 0), 0), 50],
 		"15 da bac Troi": [da3, 15],
@@ -251,7 +255,13 @@ func _san() -> bool:
 		if v.vao_duoc(b) and suc >= game.cb.MOC[b]["tu"] - 12 and not v.SO.VUNG[b]["boss"].all(func(k: String) -> bool: return ngan(k)): tren = b
 	var can_do: bool = t["du 10 do Than Thoai"][0] < 10
 	var chi_cap: bool = not can_do and t["36 sao san than"][0] >= 36 and not mocs.has("cap 60")
-	if chi_cap and game.bht_choi.thap_cao() >= 30:      # chi con thieu cap: thap co quai ngang cap minh, nhieu kinh nghiem nhat
+	# do du: chon do cao nhat vua suc, uu tien boss chua qua do do
+	var l := 0
+	if suc >= v.du_suc(1) - 20:
+		for x in range(1, v.du_cao() + 1):
+			if suc >= v.du_suc(x) - 20 and not v.SO.BOSS.keys().all(func(k: String) -> bool: return v.hung(k) >= x or ngan("%s du %d" % [k, x])): l = x
+		if l == 0 and v.tong_dau() >= 120: l = v.du_cao()
+	if chi_cap and l < 1 and game.bht_choi.thap_cao() >= 30:      # chi con thieu cap: thap co quai ngang cap minh, nhieu kinh nghiem nhat
 		await _leo(29)
 		return true
 	var ds: Array = []
@@ -259,7 +269,13 @@ func _san() -> bool:
 		for k in v.SO.VUNG[b]["boss"]:
 			if ngan(k): continue
 			if b == tren or v.lan(k) < 10: ds.append([b, k])
-	if ds.is_empty(): fail("khong con boss nao danh duoc"); return false
+	if ds.is_empty() and l < 1: fail("khong con boss nao danh duoc"); return false
+	if l > 0:
+		ds = []
+		for b in 6:
+			for k in v.SO.VUNG[b]["boss"]:
+				if (v.hung(k) < l or v.tong_dau() >= 120 and (v.lan(k) < 10 or t["36 sao san than"][0] >= 36)) and not ngan("%s du %d" % [k, l]): ds.append([b, k])
+	game.st["du"] = l
 	var san: Array = ds.filter(func(x: Array) -> bool: return v.con_hoi(x[1]) <= 0.0)
 	if san.is_empty(): return false
 	var b: int = san[0][0]
@@ -278,7 +294,7 @@ func _san() -> bool:
 	game.busy = true; game._chot()
 	await v.thach(k)
 	game.busy = false; game._tha()
-	ghi_tran(k, v.lan(k) > n, tu)
+	ghi_tran(k if l < 1 else "%s du %d" % [k, l], v.lan(k) > n, tu)
 	mac()
 	if _tat_ca()["du 10 do Than Thoai"][0] > c0: tui_t = 0.0
 	return true
@@ -319,6 +335,7 @@ func _tui() -> void:
 				if lo[i].right(1) < tot.right(1) and (kem < 0 or lo[i].right(1) < lo[kem].right(1)): kem = i
 			if kem < 0: break
 			g.nang.go(id, kem)
+	g.gon.tu_kham()                                            # co Loi Than thi nung da Thanh
 	# chuyen cap dap tu mon cu cung loai
 	for id in w:
 		for cu in st["dap"].keys():

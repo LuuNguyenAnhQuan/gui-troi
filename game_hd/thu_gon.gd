@@ -23,13 +23,13 @@ func chay(game, part: String) -> void:
 	await _giu()
 	await _dau_game()
 
-func _gia_da(da: Dictionary, kham: Dictionary) -> int:      # tong da quy ra vien Vun
+func _gia_da(da: Dictionary, kham: Dictionary) -> int:      # tong da quy ra vien Vun; mot vien Thanh la nam vien Troi
 	var n := 0
 	for k in da:
-		n += int(da[k]) * int(pow(3, int(k.right(1)) - 1))
+		n += int(da[k]) * [0, 1, 3, 9, 45][int(k.right(1))]
 	for id in kham:
 		for s in kham[id]:
-			n += int(pow(3, int(s.right(1)) - 1))
+			n += [0, 1, 3, 9, 45][int(s.right(1))]
 	return n
 
 func _kham() -> void:

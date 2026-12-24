@@ -500,16 +500,16 @@ func _q_tiemda() -> void:
 				_loi_da(v, id))
 		return
 	var co: Array = []
-	for c in ["1", "2", "3"]:
+	for c in ["1", "2", "3", "4"]:
 		for m in game.nang.DA:
 			var n: int = b.co("da", m + c)
-			if n >= (3 if the == "ghep" else 1) and not (the == "ghep" and c == "3"):
-				co.append({"x": {"loai": "da", "id": m + c}, "ten": b.ten("da", m + c), "phu": "Đang có %d" % n, "phai": "→ %d" % (n / 3) if the == "ghep" else "", "xu": b.gia_ban("da", m + c) if the == "ban" else 0})
+			if n >= 1 and (the != "ghep" or game.nang.ghep_duoc(m + c) > 0):
+				co.append({"x": {"loai": "da", "id": m + c}, "ten": b.ten("da", m + c), "phu": "Đang có %d" % n, "phai": "→ %d" % game.nang.ghep_duoc(m + c) if the == "ghep" else "", "xu": b.gia_ban("da", m + c) if the == "ban" else 0})
 	if not chon.is_empty() and not co.any(func(m: Dictionary) -> bool: return m["x"] == chon):
 		chon = {}
 	_dat(co)
 	if co.is_empty():
-		_trong("Chưa có ba viên đá nào giống nhau để ghép." if the == "ghep" else "Trong gùi chưa có viên đá khảm nào.")
+		_trong("Chưa có đủ đá giống nhau để ghép." if the == "ghep" else "Trong gùi chưa có viên đá khảm nào.")
 		return
 	var id: String = chon["id"]
 	var n: int = b.co("da", id)
@@ -517,11 +517,11 @@ func _q_tiemda() -> void:
 	var v := _doan_cuon(102, 176)
 	if the == "ghep":
 		var to: String = id.left(-1) + str(int(id.right(1)) + 1)
-		_doan(v, "Ba viên %s ghép thành một viên %s." % [b.ten("da", id), b.ten("da", to)], DAM, 9)
+		_doan(v, "%s ghép thành một viên %s." % [game.nang.ghep_loi(id), b.ten("da", to)], DAM, 9)
 		_doan(v, "Bây giờ: " + game.nang.loi_da(id), NHAT)
 		_doan(v, "Ghép xong: " + game.nang.loi_da(to), LUC, 9)
 		_doan(v, "Ghép ở đây không mất tiền.", NHAT)
-		_so_luong(180, n / 3)
+		_so_luong(180, game.nang.ghep_duoc(id))
 		nut("Ghép ra %d viên" % sl, Rect2(312, 229, 148, 24), "do", func() -> void:
 			var k := sl
 			for i in k:

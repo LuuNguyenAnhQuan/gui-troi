@@ -60,3 +60,30 @@ Lần đo đầu dùng bộ khảm có hai viên cùng màu trong một món, tr
 - Mộc Tinh: máu 11200, đòn 76. Phạm Nhan: đòn 76.
 
 Số lần hạ boss để lên bậc, giả lập 24 người chơi (bài `cb`): 2, 4, 3, 7, 10 lần (giữa). Người xui nhất: 3, 10, 11, 11, 19 lần. San thêm 40 lần ở bậc cuối thì sức mạnh khoảng 261 đến 266.
+
+## Độ dữ (sau khi kết truyện)
+Từ giai đoạn 53, trong bảng Cổng Săn Thần có nút **–** và **+** để chọn boss thường hoặc độ dữ 1 đến 10.
+
+- Hạ 3 boss khác nhau ở một độ thì mở độ kế tiếp.
+- Ở độ dữ, cả 12 boss được kéo lên ngang bậc cuối rồi mới mạnh thêm, nên vùng thấp cũng đáng đánh lại.
+- Mỗi độ: máu thêm khoảng 19%, đòn thêm khoảng 8% của độ 1. Boss nghỉ ngắn hơn 3% và nổi giận sớm hơn 2% máu mỗi độ. Thời gian báo trước đòn giữ nguyên, nên vẫn né được.
+- Sức mạnh nên có: 330 ở độ 1, thêm 32 mỗi độ, tới 618 ở độ 10.
+- Mỗi boss qua một độ mới được dấu vĩnh viễn: sát thương +0,4%, máu +1. Đủ là 120 dấu.
+- Rơi **Lõi Thần**: 1 đến 4 viên mỗi lần, lần đầu qua độ được thêm.
+- **Đá Thánh** là bậc đá khảm thứ tư: 5 đá Trời cùng màu cộng 6 Lõi Thần. Đây là chỗ dùng cho đá Trời dư.
+- Boss thường và Tháp Chín Tầng không đổi.
+
+Chỉnh số ở `san_so.gd` (`DU_...`, `DAU`) và `nang.gd` (`GHEP`, `GHEP_LOI`). Lưu: `st["hung"]` là độ cao nhất đã hạ của từng boss, `st["du"]` là độ đang chọn. Độ đang mở được tính lại từ `hung`, để sau này máy chủ chỉ cần giữ một sổ.
+
+Máy đánh, né được khoảng 78% đòn, mỗi boss một trận:
+
+| Độ | Nhân vật | Thắng | Giây |
+|---|---|---|---|
+| 1 | vừa phá đảo, sức mạnh 235 (thiếu gần 100) | 4/12 | 32–104 |
+| 5 | tối đa kiểu cũ, sức mạnh 570 | 12/12 | 39–59 |
+| 8 | thêm 8 đá Thánh, sức mạnh 612 | 12/12 | 46–77 |
+| 10 | đủ 15 đá Thánh, sức mạnh 641 | 12/12 | 53–82 |
+
+Năm con đánh lâu hoặc dễ thua hơn hẳn (Ma Da, Sấu Năm Chèo, Ngư Tinh, Mộc Tinh, Quỷ Nhập Tràng) được bớt riêng ở `DU_RIENG`.
+
+Bài kiểm: `du` luật; `duanh` chụp ảnh; `dudo5` đo độ 5 (cần biến `DU_LUU` trỏ tới một bản lưu).

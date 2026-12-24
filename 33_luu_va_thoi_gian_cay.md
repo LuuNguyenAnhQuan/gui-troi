@@ -23,9 +23,23 @@ Trận nào cũng đánh thật. Đi lại, mở bảng, câu cá, quay thưởn
 
 Ván 3 thua Lão Dở 10 lần liền ở sức mạnh khoảng 235 (game khuyên 265). Robot mang đồ sẵn trong túi đi đập và khảm thì lên 318, đánh hai lần nữa là thắng.
 
-## 3. Nhận xét cân bằng
-- Phần cuối ngắn: sau phá đảo khoảng 3 đến 4 giờ là hết đồ để kiếm.
-- Bậc săn cao nhất cần 250, còn nhân vật tối đa tới khoảng 500 đến 540, nên boss cuối thành dễ.
-- Đủ 15 đá Trời ngay lúc phá đảo: đá khảm đang rơi quá nhiều.
-- Người chơi quên nâng đồ dễ kẹt ở Lão Dở. Nên thêm lời nhắc sau hai lần thua.
+## 3. Nhận xét cân bằng, và đã sửa gì
+- Phần cuối ngắn, nhân vật tối đa (sức mạnh 500–540) mạnh gấp đôi bậc săn cao nhất: đã thêm **độ dữ 1–10** cho 12 boss, 120 dấu vĩnh viễn và **đá Thánh** (`26_san_than.md`).
+- Đá khảm rơi quá nhiều, dư gần 300 viên Trời: bãi quái rơi ít hơn (36% xuống 26%), boss săn từ vùng 3 rơi ít hơn một viên. Đá Trời dư dùng để nung đá Thánh.
+- Người chơi quên nâng đồ dễ kẹt ở Lão Dở: cứ thua một boss hai lần liền, game nói sức mạnh nên có và kể tên việc làm được ngay trong gùi (đeo đồ, khảm đá, nâng võ, đập đồ).
 - Boss Phạm Nhan bớt 7% máu (14500 xuống 13500), vì người né khá vẫn thua 2 trong 3 trận.
+
+Robot thử lại sau khi sửa:
+
+- Chơi từ đầu một ván: phá đảo 1:03, thua 3 trận, tức cốt truyện không khó lên. Ván này chạy trước lần chỉnh số cuối của độ dữ, phần cốt truyện không đổi.
+- Hai ván chơi tiếp từ một bản lưu vừa phá đảo (tính là 1:12):
+
+| Mốc | Ván 1 | Ván 2 |
+|---|---|---|
+| Mở độ dữ 5 | 1:59 | 1:57 |
+| Mở độ dữ 10 | 3:16 | 3:48 |
+| 15 đá Thánh | 3:26 | 4:16 |
+| 120 dấu săn thần | 3:44 | 4:35 |
+| Năm món +10 | 4:22 | 5:28 |
+
+Robot thua 3 và 12 trận tính tới lúc đủ 120 dấu. Hai ván dừng khi chưa đủ 36 sao, vì robot cứ chọn mãi hai boss đầu; đã sửa cách chọn, chưa chạy lại hết ván.
