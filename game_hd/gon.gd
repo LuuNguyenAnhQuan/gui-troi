@@ -242,7 +242,7 @@ func _tim() -> Array:
 		var id := mon_dap()
 		if id != "":
 			var c: int = kho.cap_dap(id)
-			out.append({"id": "dap", "icon": "vl_mai", "ten": "Đập đồ", "phu": "%s lên +%d%s." % [kho.ten(id), c + 1, ", chắc chắn được" if kho.CO_DAP[c] >= 100 else ", đã có Bùa Giữ Cấp"], "nut": "Tới lò rèn", "lam": func() -> void: toi_quan("loren", id)})
+			out.append({"id": "dap", "icon": "vl_mai", "ten": "Đập đồ", "phu": "%s lên +%d%s." % [kho.ten(id), c + 1, ", chắc chắn được" if kho.CO_DAP[c] >= 100 else ", hỏng không tụt" if c < kho.VE_GIU else ", đã có Bùa Giữ Cấp"], "nut": "Tới lò rèn", "lam": func() -> void: toi_quan("loren", id)})
 		if kho.tong_an() < 3:
 			out.append({"id": "an", "icon": "i_com", "ten": "Sắp hết đồ ăn", "phu": "Còn %d phần. Nấu thêm ở Bếp Ông Táo." % kho.tong_an(), "nut": "Tới bếp", "lam": func() -> void: toi_quan("daubep")})
 		var xu := 0
@@ -288,7 +288,7 @@ func mon_dap() -> String:
 			continue
 		var c: int = kho.cap_dap(id)
 		var g: Array = kho.gia_dap(id)
-		if c >= 7 or kho.xu() < g[0] or game.nang.n("vl", "mai") < g[1] or kho.CO_DAP[c] < 100 and game.nang.n("vl", "giu") < 1:
+		if c >= 7 or kho.xu() < g[0] or game.nang.n("vl", "mai") < g[1] or kho.nut(id) or game.nang.n("vl", "giu") < kho.can_giu(id):
 			continue
 		var d: float = game.DO.all[id]["cap"] * 10.0 - c
 		if d > diem:

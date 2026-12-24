@@ -1,6 +1,6 @@
 extends RefCounted
 # Chuyện riêng (game.cr): mỗi bạn đồng hành đã rủ có một chuỗi 5 hồi. Chỉ có ở chế độ chơi một mình.
-#   hồi 0 săn quái quanh nhà · 1 lần theo dấu ở vùng thứ hai · 2 biến cố (giữ, đưa, vác) · 3 hạ ba đầu đàn · 4 trùm, rồi về nghe kết
+#   hồi 0 săn quái quanh nhà · 1 lần theo dấu ở vùng thứ hai · 2 biến cố (giữ, đưa, vác) · 3 hạ bốn đầu đàn · 4 trùm, rồi về nghe kết
 # Lời kể nằm trong chuyen_rieng.txt. Tiến độ: st["cr"][id] = [hồi, bước, đếm]; bước 0 chưa nhận, 1 đang làm, 2 về trả.
 # Mảnh Thần Thoại (vl "manh"): xong một chuyện được một mảnh, đủ GHEP mảnh thì chọn một món Thần Thoại chưa có.
 var game
@@ -13,9 +13,9 @@ var _cho := {}
 const HOI := 5
 const MO_CUNG := 3                 # mỗi lúc theo nhiều nhất ba chuyện
 const GHEP := 15                   # số mảnh đổi một món Thần Thoại
-const SAN := [28, 48]              # số quái phải hạ ở hồi 0: chuyện đầu .. chuyện cuối
-const DAU := 5
-const DAN := 3
+const SAN := [40, 70]              # số quái phải hạ ở hồi 0: chuyện đầu .. chuyện cuối
+const DAU := 7
+const DAN := 4
 const MANH := [1.6, 0.8]           # chuyện cuối cùng: quái thêm chừng này máu, đòn
 const DUA := ["phuc", "moclan", "nguulang", "cop", "tho", "su", "ly", "chu"]
 const VAC := ["khoaphu", "ailac", "congc", "cua", "dnoi", "khuongtn", "nuong", "tiem", "chungquy"]
@@ -277,7 +277,7 @@ func _nguoi(id: String) -> void:
 		0: await game.noi(t, d["nho"])
 		1: await game.noi(t, "Quanh đây yên rồi. Giờ sang %s, lần theo %s giúp." % [game.maps[d["v2"]]["name"], d["vat"].left(1).to_lower() + d["vat"].substr(1)])
 		2: await game.noi(t, d["bien"])
-		3: await game.noi(t, "Đứng sau chuyện này là %s. Muốn gặp nó phải hạ ba con đầu đàn ở %s đã." % [d["trum"], game.maps[d["v2"]]["name"]])
+		3: await game.noi(t, "Đứng sau chuyện này là %s. Muốn gặp nó phải hạ bốn con đầu đàn ở %s đã." % [d["trum"], game.maps[d["v2"]]["name"]])
 		4: await game.noi(t, "%s ra mặt rồi. Lần này là lần cuối." % d["trum"])
 	if await game.choose(["Tớ giúp.", "Để sau."]) == 1:
 		return
@@ -328,7 +328,7 @@ func _lam(id: String) -> void:
 			var n := dem(id)
 			if n % 2 == 1:
 				await game.noi("", "Vừa cúi xuống thì có tiếng động sau lưng. Có kẻ canh sẵn!")
-				if not await _danh(_dot(id, [3, 4, 4])):
+				if not await _danh(_dot(id, [4, 4, 5])):
 					return
 			await game.noi("", d["dau"] if n == DAU - 1 else "Nhặt được: %s. Dấu còn mới, kẻ kia đi chưa xa." % d["vat"])
 			_tien(id)
@@ -339,13 +339,13 @@ func _lam(id: String) -> void:
 			await game.noi(d["trum"].to_upper(), d["noi"])
 			if await game.choose(["Đánh.", "Chưa phải lúc."]) == 1:
 				return
-			if await _danh(_dot(id, [4, 5]) + [_dot(id, [2])[0]], {"tuong": d["quai"], "ten_tuong": d["trum"], "nhan": 11.0}):
+			if await _danh(_dot(id, [4, 5]) + [_dot(id, [2])[0]], {"tuong": d["quai"], "ten_tuong": d["trum"], "nhan": 16.0}):
 				_tien(id)
 
 func _bien_co(id: String) -> void:
 	var o := cho_nha(id)
 	var hinh: String = "tui" if game.st["party"].has(id) else (game.LOOK[id][1] if game.LOOK.has(id) else "giong")
-	var m: float = 190.0 * he()[1] * (1.0 + 0.02 * minf(float(game.st["stage"]), 53.0))
+	var m: float = 600.0 * he()[1] * (1.0 + 0.02 * minf(float(game.st["stage"]), 53.0))
 	var job := {}
 	var xa := _xa(o)
 	var w := _dot(id, [3, 4, 4, 5, 5])
@@ -353,7 +353,7 @@ func _bien_co(id: String) -> void:
 		job = {"kind": "hotong", "ten": "Đưa %s tới nơi an toàn" % ten(id), "hinh": hinh, "pos": o, "b": xa, "hp": m, "max": m}
 		w = _dot(id, [3, 4, 4, 5])
 	elif xa != Vector2.INF and id in VAC:
-		job = {"kind": "ganh", "ten": "Vác đồ giúp %s" % ten(id), "lay": "Nặng đấy, đi!", "roi": "Rơi mất rồi!", "quai": quai_vung(id)[0], "do": "tui", "a": xa, "b": o, "need": 6, "done": 0}
+		job = {"kind": "ganh", "ten": "Vác đồ giúp %s" % ten(id), "lay": "Nặng đấy, đi!", "roi": "Rơi mất rồi!", "quai": quai_vung(id)[0], "do": "tui", "a": xa, "b": o, "need": 12, "done": 0}
 		w = _dot(id, [2])
 	else:
 		job = {"kind": "giu", "ten": "Che chở cho %s" % ten(id), "hinh": hinh, "pos": o, "hp": m, "max": m}

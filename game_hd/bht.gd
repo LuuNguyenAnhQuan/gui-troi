@@ -28,7 +28,7 @@ const TRO := ["vongquay", "aocau", "choide", "dapnieu", "oanquan", "thap"]
 
 # ---------- gia ca (xu) ----------
 # mua cua tiem theo gia nay, ban lai chi duoc mot phan nam: khong co vong nao ra loi
-const GIA_VL := {"go": 12, "dong": 12, "da": 12, "nep": 12, "hon": 90, "dava": 40, "keo": 120, "mai": 45, "loi": 400, "giu": 240, "may": 90, "ho": 80, "luc": 80,
+const GIA_VL := {"go": 12, "dong": 12, "da": 12, "nep": 12, "hon": 90, "dava": 40, "keo": 120, "mai": 45, "loi": 400, "manh": 2000, "giu": 240, "may": 90, "ho": 80, "luc": 80,
 	"thit": 14, "ca": 14, "rau": 10, "nam": 12, "tieu": 10, "mat": 16, "sen": 45}
 const BUA := ["giu", "may", "ho", "luc"]                 # bua ve cho ai nguoi nay giu, khong mua lai
 const GIA_DA := [0, 60, 170, 480, 0]                    # da Thanh khong ban o tiem
@@ -52,7 +52,17 @@ const THUOC := {
 	"gan": {"ten": "Thang Bổ Gân", "gia": 90, "so": {"cong": 6.0}, "hinh": "vl_tieu", "loi": "Ngải cứu, dây đau xương, một nhúm tiêu rừng. Uống vào, tay búa chắc hẳn."},
 	"huyet": {"ten": "Thang Bổ Huyết", "gia": 90, "so": {"mau": 35.0}, "hinh": "vl_mat", "loi": "Hà thủ ô chín lần đồ, chín lần phơi. Người xưa uống mà tóc bạc đen lại."},
 	"mat": {"ten": "Thang Mát Gan", "gia": 90, "so": {"khi": 18.0}, "hinh": "vl_rau", "loi": "Rau má, nhân trần, lá vối. Bụng nhẹ thì khí đi thông."},
-	"than": {"ten": "Thang An Thần", "gia": 90, "so": {"hoi": 8.0}, "hinh": "vl_sen", "loi": "Tim sen sao vàng hạ thổ. Đầu óc tĩnh, chiêu ra nhanh."}}
+	"than": {"ten": "Thang An Thần", "gia": 90, "so": {"hoi": 8.0}, "hinh": "vl_sen", "loi": "Tim sen sao vàng hạ thổ. Đầu óc tĩnh, chiêu ra nhanh."},
+	"cam": {"ten": "Thang Cầm Máu", "vl": [["rau", 4], ["sen", 2]], "so": {"do": 4.0}, "hinh": "vl_rau", "loi": "Cỏ mực giã với lá sen. Đứt tay đắp vào là se, uống thì da thịt chắc lại."},
+	"sang": {"ten": "Thang Sáng Mắt", "vl": [["ca", 3], ["sen", 2]], "so": {"chi": 4.0}, "hinh": "vl_ca", "loi": "Gan cá hấp hoa cúc. Nhìn con ruồi đậu bên kia sông cũng rõ."},
+	"cuoc": {"ten": "Thang Khỏe Chân", "vl": [["thit", 3], ["tieu", 3]], "so": {"toc": 6.0}, "hinh": "vl_thit", "loi": "Gừng, quế, tiêu, hầm với gân. Phu khiêng kiệu ngày xưa uống trước khi lên đèo."},
+	"hiep": {"ten": "Thang Hiệp Khí", "vl": [["nam", 3], ["mat", 2]], "so": {"goi": 8.0}, "hinh": "vl_nam", "loi": "Nấm lim ngâm mật. Cả bọn uống chung một bát, gọi nhau nghe liền."}}
+# Hai thang ngam cung luc: vi nao sinh ra vi kia thi ca hai manh len, khac nhau thi ca hai yeu di
+const VI := {"gan": "moc", "hiep": "moc", "huyet": "hoa", "cuoc": "hoa", "than": "tho", "cam": "kim", "mat": "thuy", "sang": "thuy"}
+const TEN_VI := {"moc": "Mộc (chua)", "hoa": "Hỏa (đắng)", "tho": "Thổ (ngọt)", "kim": "Kim (cay)", "thuy": "Thủy (mặn)"}
+const SINH := {"moc": "hoa", "hoa": "tho", "tho": "kim", "kim": "thuy", "thuy": "moc"}
+const KHAC_VI := {"moc": "tho", "tho": "thuy", "thuy": "hoa", "hoa": "kim", "kim": "moc"}
+const DAC := 1.6                 # sac dac: ton gap ba, manh gap chung nay
 const TRAN_THUOC := 8
 
 static func cham(n: int) -> String:         # 12500 -> "12.500"
@@ -227,7 +237,7 @@ func mua(loai: String, id: String, n: int) -> bool:
 # ---------- ban ----------
 func gia_ban(loai: String, id: String) -> int:       # gia mot cai; 0 la khong mua
 	match loai:
-		"vl": return 0 if id in BUA or id == "loi" else maxi(1, GIA_VL.get(id, 0) / 5)
+		"vl": return 0 if id in BUA or id in ["loi", "manh"] else maxi(1, GIA_VL.get(id, 0) / 5)
 		"da": return BAN_DA[int(id.right(1))]
 		"do":
 			var d: Dictionary = game.DO.all[id]
@@ -372,6 +382,7 @@ func nau(id: String, noi: int) -> int:               # tra nguyen lieu, nhan nga
 	for x in CONG_THUC[id]:
 		game.nang.add("vl", x[0], -x[1] * noi)
 	them("do", id, MOI_NOI * noi)
+	game.bht_choi.viec("nau", noi)
 	du()["nau"] = int(du().get("nau", 0)) + noi
 	game._save()
 	return MOI_NOI * noi
@@ -384,34 +395,79 @@ func thuong_lua(id: String, noi: int, trung: int) -> int:     # canh lua trung h
 	return n
 
 # ---------- thay thuoc ----------
-func thuoc() -> Dictionary:
-	var t = du().get("thuoc", {})
+func _thang(o: String) -> Dictionary:
+	var t = du().get(o, {})
 	return t if typeof(t) == TYPE_DICTIONARY and THUOC.has(t.get("id", "")) and int(t.get("con", 0)) > 0 else {}
 
-func uong(id: String) -> bool:
-	if game.arena.fighting or not game.kho.tra(THUOC[id]["gia"]):
+func thuoc() -> Dictionary:
+	return _thang("thuoc")
+
+func ds_thuoc() -> Array:                            # cac thang dang ngam, nhieu nhat hai
+	return ["thuoc", "thuoc2"].map(_thang).filter(func(t: Dictionary) -> bool: return not t.is_empty())
+
+static func hop(a: String, c: String) -> int:        # 1 hop vi, -1 ky nhau, 0 khong lien quan
+	var x: String = VI[a]
+	var y: String = VI[c]
+	return 1 if SINH[x] == y or SINH[y] == x else (-1 if KHAC_VI[x] == y or KHAC_VI[y] == x else 0)
+
+func he_thuoc() -> float:
+	var t := ds_thuoc()
+	return [0.5, 1.0, 1.25][hop(t[0]["id"], t[1]["id"]) + 1] if t.size() == 2 else 1.0
+
+func gia_thuoc(id: String, dac := false) -> Array:   # [[loai, ma, so]...]
+	var k := 3 if dac else 1
+	var t: Dictionary = THUOC[id]
+	return t["vl"].map(func(x: Array) -> Array: return ["vl", x[0], x[1] * k]) if t.has("vl") else [["xu", "xu", t["gia"] * k]]
+
+func du_thuoc(id: String, dac := false) -> bool:
+	return gia_thuoc(id, dac).all(func(x: Array) -> bool: return (game.kho.xu() if x[0] == "xu" else co("vl", x[1])) >= x[2])
+
+func o_uong(id: String) -> String:                   # uong vao cho nao: thang dang ngam, cho trong, hay thang sap het
+	var a := _thang("thuoc")
+	var c := _thang("thuoc2")
+	if a.get("id", "") == id or a.is_empty() and c.get("id", "") != id:
+		return "thuoc"
+	if c.is_empty() or c["id"] == id:
+		return "thuoc2"
+	return "thuoc" if int(a["con"]) <= int(c["con"]) else "thuoc2"
+
+func uong(id: String, dac := false) -> bool:
+	if game.arena.fighting or not du_thuoc(id, dac):
 		return false
-	du()["thuoc"] = {"id": id, "con": TRAN_THUOC}
+	for x in gia_thuoc(id, dac):
+		if x[0] == "xu":
+			game.kho.tra(x[2])
+		else:
+			game.nang.add("vl", x[1], -x[2])
+	du()[o_uong(id)] = {"id": id, "con": TRAN_THUOC, "dac": dac}
 	game._sum()
 	game._save()
 	return true
 
+func so_thuoc(t: Dictionary) -> Dictionary:          # chi so that cua mot thang dang ngam
+	var ra := {}
+	for k in THUOC[t["id"]]["so"]:
+		ra[k] = THUOC[t["id"]]["so"][k] * (DAC if t.get("dac", false) else 1.0) * he_thuoc()
+	return ra
+
 func cong_vao(gear: Dictionary) -> void:             # main._sum goi
-	var t := thuoc()
-	if not t.is_empty():
-		for k in THUOC[t["id"]]["so"]:
-			gear[k] = gear.get(k, 0.0) + THUOC[t["id"]]["so"][k]
+	for t in ds_thuoc():
+		var so := so_thuoc(t)
+		for k in so:
+			gear[k] = gear.get(k, 0.0) + so[k]
 
 func _het_tran() -> void:
-	var t := thuoc()
 	du()["tran"] = int(du().get("tran", 0)) + 1
-	if t.is_empty():
-		return
-	t["con"] = int(t["con"]) - 1
-	if t["con"] <= 0:
-		du().erase("thuoc")
-		game.tu.bao("Thang thuốc đã hết tác dụng.", 3.0)
-		game._sum()
+	game.cuoi.het_tran()
+	for o in ["thuoc", "thuoc2"]:
+		var t := _thang(o)
+		if t.is_empty():
+			continue
+		t["con"] = int(t["con"]) - 1
+		if t["con"] <= 0:
+			du().erase(o)
+			game.tu.bao("%s đã hết tác dụng." % THUOC[t["id"]]["ten"], 3.0)
+			game._sum()
 
 const PHAT_TRAN := 3             # giua hai lan phat phai danh chung nay tran, khoi ngu lien tuc de lay bua
 
@@ -459,7 +515,7 @@ func bat_mach() -> Array:        # [[tot hay khong, loi], ...]: nhin nguoi ma kh
 		if w.get(k, "") != "" and game.DO.all[w[k]]["cap"] >= 2 and game.kho.cap_dap(w[k]) < 4 and (yeu == "" or game.kho.cap_dap(w[k]) < game.kho.cap_dap(yeu)):
 			yeu = w[k]
 	if yeu != "":
-		out.append([false, "%s mới +%d. Đập tới +4 thì chắc chắn lên, cứ yên tâm." % [game.DO.all[yeu]["ten"], game.kho.cap_dap(yeu)]])
+		out.append([false, "%s mới +%d. Dưới +4 hụt cũng không tụt, cứ yên tâm đập." % [game.DO.all[yeu]["ten"], game.kho.cap_dap(yeu)]])
 	if co("vl", "ho") + co("vl", "luc") < 1:
 		out.append([false, "Trong gùi không có Bùa Hộ Mệnh hay Bùa Sức Voi. Gặp boss dễ thiệt."])
 	if out.is_empty():

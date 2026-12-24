@@ -115,7 +115,7 @@ func vip() -> void:
 		g._close_overlay()
 		await cho(0.2)
 	var n := int(g.st["da"]["kim4"])
-	g.nang.ghep("kim3")
+	g.nang.ghep("kim3", false, 0.0)
 	dat(int(g.st["da"]["kim4"]) > n, "nung da Thanh")
 	dat(g.kho.dap("kiem4", true, true, 0.0) != "" and g.kho.cap_dap("kiem4") == 1, "dap do len +1")
 	g.nang.mo_viec()

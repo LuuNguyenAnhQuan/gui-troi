@@ -17,13 +17,14 @@ const LUC := Color("#8fe08f")
 const DO_ := Color("#ff9a7a")
 const DEN := Color("#1d1a26")
 
-const TEN := {"vongquay": "Vòng Quay Trăng Sao", "aocau": "Ao Vạn Giới", "choide": "Sới Chọi Dế", "dapnieu": "Sân Đập Niêu", "oanquan": "Chiếu Ô Ăn Quan", "thap": "Tháp Chín Tầng Mây"}
+const TEN := {"vongquay": "Vòng Quay Trăng Sao", "aocau": "Ao Vạn Giới", "choide": "Sới Chọi Dế", "dapnieu": "Sân Đập Niêu", "oanquan": "Chiếu Ô Ăn Quan", "thap": "Tháp Chín Tầng Mây", "duathu": "Trường Đua Mây"}
 const LUAT := {
 	"vongquay": "Mỗi ngày quay miễn phí một lượt, lượt sau 100 xu.\nTỉ lệ từng ô ghi ngay bên cạnh, không giấu.\nÔ quý nhất là Kỳ Lân. Quay 150 lượt chưa gặp thì lượt kế chắc chắn gặp.",
 	"aocau": "Chọn mồi rồi quăng câu. Phao CHÌM HẲN thì chạm ngay, phao mới nhấp nháy thì đừng vội.\nLúc kéo: GIỮ tay để ô xanh đi lên, THẢ ra thì đi xuống. Giữ cá nằm trong ô xanh tới khi đầy thanh.\nĐủ 12 loài được Rùa Vàng. Trọn 24 loài có quà lớn.",
 	"choide": "Nhìn dáng con dế bên kia rồi chọn đòn khắc nó trước khi hết giờ:\nDựng râu là sắp CẮN: mình NÉ.\nCúi đầu là sắp HÚC: mình CẮN.\nLùi chân là sắp NÉ: mình HÚC.\nDế giỏi biết giả vờ, đổi dáng giữa chừng. Cho dế ăn rau thì lên cấp.",
 	"dapnieu": "Nhìn kỹ niêu nào đựng gì, rồi khăn sẽ bịt mắt lại.\nBấm Trái, Phải để dò từng bước, nghe bà con mách. Tới dưới niêu thì Đập!\nMỗi ván ba gậy, mỗi ngày ba ván. Có người mách thật, có người trêu.",
 	"oanquan": "Chọn một ô bên mình, rải sỏi sang trái hoặc phải, mỗi ô một viên.\nHết sỏi mà ô kế còn sỏi thì bốc lên rải tiếp. Gặp một ô trống thì ĂN ô sau nó.\nGặp ô quan hoặc hai ô trống liền thì mất lượt. Mỗi quan tính 10.\nHết quan, tàn dân, thu quân, kéo về: ai nhiều hơn thì thắng.",
+	"duathu": "Ba con thú khác chạy cùng. Về nhất mới thắng.\nBấm nửa trên, nửa dưới đường đua (hoặc nút Lên, Xuống) để đổi làn, tránh rào.\nNhặt mật ong rồi bấm Phi! để chạy vọt. Vấp rào thì chậm hẳn lại.\nThú nhanh, cấp cao thì chạy khỏe hơn, nhưng lái khéo thì trâu cũng thắng ngựa.",
 	"thap": "Ba mươi tầng, đánh ngay ở sân dưới chân tháp. Thắng tầng nào thì lên tầng trên.\nCứ năm tầng có một boss giữ cửa. Càng cao càng khó, không theo cốt truyện mà theo số tầng.\nThua thì đứng lại chân tháp, không mất gì. Tầng đã qua đánh lại vẫn rơi đồ, nhưng quà lên tầng chỉ có một lần."}
 
 # ---------- so tay trong file luu ----------
@@ -34,12 +35,48 @@ func so() -> Dictionary:
 	if typeof(b.get("choi")) != TYPE_DICTIONARY:
 		b["choi"] = {}
 	var c: Dictionary = b["choi"]
-	c.merge({"ngay": -1, "luc": 0.0, "quy": QUY, "quay": 1, "nieu": NIEU, "xui": 0, "luat": [], "de_cap": 1, "de_no": 0, "de_ha": 0, "oq": [], "tron": false})
+	c.merge({"ngay": -1, "luc": 0.0, "quy": QUY, "quay": 1, "nieu": NIEU, "xui": 0, "luat": [], "de_cap": 1, "de_no": 0, "de_ha": 0, "oq": [], "tron": false, "hoi": [], "phieu": 0, "dua": 0})
 	var nay := int(game.st.get("ngay", 1))
 	var luc := Time.get_unix_time_from_system()
 	if int(c["ngay"]) != nay and (int(c["ngay"]) < 0 or luc - float(c["luc"]) >= DOI_NGAY or luc < float(c["luc"])):
-		c.merge({"ngay": nay, "luc": luc, "quy": QUY, "quay": 1, "nieu": NIEU}, true)
+		c.merge({"ngay": nay, "luc": luc, "quy": QUY, "quay": 1, "nieu": NIEU, "hoi": []}, true)
 	return c
+
+# ---------- hoi hom nay: ba viec moi ngay, tra bang phieu ----------
+const HOI := {"cau": ["Câu 4 con cá ở Ao Vạn Giới", 4, "vl_ca"], "de": ["Thắng 2 trận chọi dế", 2, "bh_de"], "nieu": ["Đập trúng 2 niêu có quà", 2, "bh_nieu"], "oq": ["Thắng 1 ván Ô Ăn Quan", 1, "bh_oan"],
+	"thap": ["Thắng 2 trận ở Tháp Chín Tầng Mây", 2, "bh_thap"], "quay": ["Quay 2 lượt Vòng Quay Trăng Sao", 2, "bh_quay"], "nau": ["Nấu 3 nồi ở bếp Ông Táo", 3, "vl_thit"], "nuoi": ["Cho thú cưỡi ăn 20 phần", 20, "vl_rau"], "dua": ["Thắng 1 cuộc Đua Thú", 1, "c_ngua"]}
+const DOI_PHIEU := [["dava", 2, 1], ["mai", 2, 2], ["keo", 1, 3], ["may", 1, 3], ["giu", 1, 6], ["loi", 1, 12]]      # vat, so, phieu
+var thu_dua := ""                # con dang dem di dua
+
+func hoi() -> Array:             # [[ma, da lam]...]
+	var c := so()
+	if typeof(c["hoi"]) != TYPE_ARRAY or c["hoi"].size() != 3 or not c["hoi"].all(func(x) -> bool: return typeof(x) == TYPE_ARRAY and x.size() == 2 and HOI.has(x[0])):
+		var r := RandomNumberGenerator.new()
+		r.seed = hash(int(c["ngay"]) * 7919 + 13)
+		var ds: Array = HOI.keys().filter(func(k: String) -> bool: return not game.st["thu"].is_empty() or not k in ["nuoi", "dua"])
+		c["hoi"] = []
+		for i in 3:
+			c["hoi"].append([ds.pop_at(r.randi() % ds.size()), 0])
+	return c["hoi"]
+
+func viec(k: String, n := 1) -> void:        # cac tro goi khi lam xong mot viec
+	var h := hoi()
+	for x in h:
+		if x[0] != k or int(x[1]) >= HOI[k][1]:
+			continue
+		x[1] = mini(HOI[k][1], int(x[1]) + n)
+		if x[1] >= HOI[k][1]:
+			var du: bool = h.all(func(y: Array) -> bool: return int(y[1]) >= HOI[y[0]][1])
+			so()["phieu"] = int(so()["phieu"]) + (3 if du else 1)
+			game.tu.bao("Xong ba việc hội hôm nay! +3 phiếu." if du else "Xong một việc hội: +1 phiếu.", 3.0)
+
+func doi_phieu(q: Array) -> bool:
+	if int(so()["phieu"]) < q[2]:
+		return false
+	so()["phieu"] = int(so()["phieu"]) - q[2]
+	them_vl(q[0], q[1])
+	game._save()
+	return true
 
 func tu_quy(k: int) -> int:                  # lay xu tu quy ngay, tra ve so that su duoc
 	var c := so()
@@ -77,7 +114,7 @@ func mo(id: String) -> void:
 	if not TEN.has(id) or game.dlg.visible or game.room == "" or game.arena.fighting or game.training:
 		return
 	game.hud.release_all()
-	tro = {"vongquay": VongQuay, "aocau": AoCau, "choide": ChoiDe, "dapnieu": DapNieu, "oanquan": OAnQuan, "thap": Thap}[id].new()
+	tro = {"vongquay": VongQuay, "aocau": AoCau, "choide": ChoiDe, "dapnieu": DapNieu, "oanquan": OAnQuan, "thap": Thap, "duathu": DuaThu}[id].new()
 	tro.m = self
 	tro.g = game
 	tro.id = id
@@ -226,6 +263,7 @@ func quay_tra() -> bool:                     # tru luot mien phi hoac 100 xu
 	return game.kho.tra(GIA_QUAY)
 
 func quay_thuong(i: int) -> String:          # cap thuong ngay, tra ve loi bao
+	viec("quay")
 	var c := so()
 	c["xui"] = 0 if i == 0 else int(c["xui"]) + 1
 	var s := ""
@@ -383,6 +421,7 @@ func ca_gieo(moi: int) -> String:
 	return ds[ri(ds.size())]
 
 func ca_duoc(k: String) -> Array:            # ghi so, cap thuong; tra ve cac dong bao
+	viec("cau")
 	var ca: Dictionary = game.st["ca"]
 	var dau := int(ca.get(k, 0)) < 1
 	ca[k] = int(ca.get(k, 0)) + 1
@@ -668,6 +707,7 @@ func de_mau() -> int:
 	return 4 + int(so()["de_cap"]) / 2
 
 func de_thang(i: int) -> String:             # thuong khi ha doi thu thu i
+	viec("de")
 	var c := so()
 	var s := ""
 	if i >= int(c["de_ha"]):
@@ -847,6 +887,8 @@ const BUOC_CHAN := 17.0
 
 func nieu_mo(k: int) -> String:              # vo nieu dung thu thu k
 	var d: Array = TRONG_NIEU[k]
+	if d[2] > 0:
+		viec("nieu")
 	if d[3] != "":
 		them_vl(d[3], d[2])
 		game._save()
@@ -1115,6 +1157,7 @@ func oq_may(b: Dictionary, kho_: int) -> Array:            # may chon nuoc
 	return tot[ri(tot.size())]
 
 func oq_thuong(k: int) -> String:            # thang ban choi thu k
+	viec("oq")
 	var c := so()
 	var s := ""
 	var dau: bool = not c["oq"].any(func(v) -> bool: return int(v) == k)      # so doc tu file luu la float
@@ -1354,6 +1397,7 @@ func thap_qua(t: int) -> String:             # dong gioi thieu qua lan dau
 	return s
 
 func thap_thuong(t: int) -> void:            # goi sau khi thang tang t
+	viec("thap")
 	var tam: Vector2 = game.arena.hero["pos"]
 	if t > thap_cao():
 		game.st["thap"] = t
@@ -1506,3 +1550,217 @@ class Thap extends Tro:
 			giua(c, "c_" + m.THU_THAP[x], Vector2(X, 142), 0.5, Color.WHITE if co else Color(0.25, 0.2, 0.35))
 			chu(c, "Tầng %d%s" % [x, ": đã có" if co else ""], Vector2(X - 48, 160), 96, 8, LUC if co else TRANG, 1, 3)
 			j += 1
+
+# ==================== dua thu ====================
+# [ten, toc doi thu, xu lan dau, xu cac lan sau]
+const DUONG := [["Vòng Ao Sen", 134.0, 80, 20], ["Đường Đê", 146.0, 160, 30], ["Dốc Mây", 158.0, 260, 40], ["Cầu Vồng", 171.0, 400, 50], ["Cổng Nhà Trời", 184.0, 600, 60]]
+const DAI_DUA := 4200.0
+
+func dua_toc(id: String) -> float:           # toc chay thang, chua tinh phi va vap
+	return 100.0 + game.cuoi.toc(id)
+
+func dua_thang(k: int) -> String:
+	viec("dua")
+	var c := so()
+	var s := ""
+	if k >= int(c["dua"]):
+		c["dua"] = k + 1
+		game.kho.them_xu(DUONG[k][2])
+		s = "Lần đầu thắng %s: +%d xu" % [DUONG[k][0], DUONG[k][2]]
+		if k == DUONG.size() - 1:
+			them_vl("loi", 1)
+			s += ", 1 Lõi Thần"
+	else:
+		var x := tu_quy(DUONG[k][3])
+		s = "Về nhất! +%d xu" % x if x > 0 else "Về nhất! Quỹ hôm nay hết xu, coi như được tiếng."
+	game._save()
+	return s
+
+class DuaThu extends Tro:
+	var buoc_ := "chon"          # chon, dem, chay, xong
+	var k := 0
+	var thu := ""
+	var lan := 1
+	var y := 0.0
+	var x := 0.0
+	var phi := 0.0               # con dang phi
+	var vap := 0.0
+	var mat := 1                 # so lan phi con lai
+	var t := 0.0
+	var vat: Array = []          # [x, lan, "rao" hay "mat"]
+	var ban: Array = []          # doi thu: [ma, x, toc, pha]
+	var hang := 0
+	const LAN := [92.0, 126.0, 160.0]
+	const TOI := 92.0            # cho dung cua minh tren man
+	func vao() -> void:
+		thu = m.thu_dua if g.cuoi.co(m.thu_dua) else g.cuoi.dang()
+		if thu == "" and not g.st["thu"].is_empty():
+			thu = g.st["thu"][0]
+		k = mini(int(m.so()["dua"]), m.DUONG.size() - 1)
+		y = LAN[1]
+	func dung() -> void:
+		san.don()
+		phu.text = con_quy()
+		if buoc_ in ["chon", "xong"]:
+			for i in m.DUONG.size():
+				var j: int = i
+				var o := nut(m.DUONG[i][0], Rect2(8 + i * 87, 40, 84, 24), func() -> void:
+					k = j
+					dung(), "luc" if i == k else "go", i > int(m.so()["dua"]))
+				o.add_theme_font_size_override("font_size", 9)
+				o.size.x = 84
+			nut("Đua lại" if buoc_ == "xong" else "Vào vạch!", Rect2(154, 178, 140, 26), bat, "luc", thu == "")
+		else:
+			nut("Lên", Rect2(8, 180, 62, 26), func() -> void: doi(-1))
+			nut("Xuống", Rect2(76, 180, 62, 26), func() -> void: doi(1))
+			nut("Phi! (%d)" % mat, Rect2(346, 180, 94, 26), phong, "luc", mat < 1)
+	func bat() -> void:
+		var r := RandomNumberGenerator.new()
+		r.randomize()
+		bat_dau(r)
+	func bat_dau(r: RandomNumberGenerator) -> void:
+		x = 0.0
+		lan = 1
+		phi = 0.0
+		vap = 0.0
+		mat = 1
+		t = 3.0
+		vat = []
+		var cu := -1
+		var p := 420.0
+		while p < m.DAI_DUA - 200.0:         # luon chua it nhat mot lan trong
+			var trong := r.randi() % 3
+			var hai := r.randf() < 0.25 + 0.1 * k
+			for l in 3:
+				if l != trong and (hai or l == (trong + 1) % 3):
+					vat.append([p, l, "rao"])
+			if r.randf() < 0.42 and trong != cu:
+				vat.append([p + 70.0, trong, "mat"])
+			cu = trong
+			p += r.randf_range(190.0, 260.0)
+		var ds: Array = g.cuoi.DS.keys().filter(func(a: String) -> bool: return a != thu)
+		ban = []
+		for i in 3:
+			ban.append([ds.pop_at(r.randi() % ds.size()), 0.0, m.DUONG[k][1] * [0.94, 0.97, 1.0][i] * r.randf_range(0.985, 1.015), r.randf() * TAU])
+		buoc_ = "dem"
+		loi = ""
+		dung()
+	func doi(d: int) -> void:
+		if buoc_ == "chay":
+			lan = clampi(lan + d, 0, 2)
+	func phong() -> void:
+		if buoc_ == "chay" and mat > 0 and phi <= 0.0 and vap <= 0.0:
+			mat -= 1
+			phi = 1.5
+			g.sfx("ne")
+			dung()
+	func cham(p: Vector2, nhan: bool) -> void:
+		if nhan and p.y > 60.0 and p.y < 176.0:
+			doi(-1 if p.y < y else 1)
+	func buoc(dt: float) -> void:
+		loi_t = maxf(0.0, loi_t - dt)
+		if buoc_ == "dem":
+			var cu := ceili(t)
+			t -= dt
+			if ceili(t) != cu:
+				g.sfx("nhat" if t > 0.0 else "goi")
+			if t <= 0.0:
+				buoc_ = "chay"
+			return
+		if buoc_ != "chay":
+			return
+		t += dt
+		y = move_toward(y, LAN[lan], dt * 190.0)
+		phi = maxf(0.0, phi - dt)
+		vap = maxf(0.0, vap - dt)
+		var v: float = m.dua_toc(thu) * (0.35 if vap > 0.0 else (1.65 if phi > 0.0 else 1.0))
+		x += v * dt
+		for q in vat.duplicate():
+			if absf(q[0] - x) < 15.0 and absf(LAN[q[1]] - y) < 15.0:
+				vat.erase(q)
+				if q[2] == "mat":
+					mat = mini(3, mat + 1)
+					g.sfx("nhat_vl")
+					dung()
+				elif phi <= 0.0:             # dang phi thi hat tung rao
+					vap = 0.9
+					g.sfx("trung")
+		for b in ban:
+			b[1] += b[2] * (1.0 + 0.09 * sin(t * 0.9 + b[3])) * dt
+		if x >= m.DAI_DUA:
+			hang = 1 + ban.filter(func(b: Array) -> bool: return b[1] >= m.DAI_DUA).size()
+			buoc_ = "xong"
+			if hang == 1:
+				g.nang.drops.clear()
+				noi(m.dua_thang(k), VANG, 99.0)
+				g.sfx("goi")
+			else:
+				noi("Về thứ %d. %s" % [hang, "Suýt nữa!" if hang == 2 else "Cho nó ăn thêm, hay né rào khéo hơn?"], TRANG, 99.0)
+			dung()
+	func con(c: Control, id: String, p: Vector2, chay: bool, kk := 0.62) -> void:
+		var s: Dictionary = g.art.spr["c_" + id]
+		c.draw_set_transform(p, 0.0, Vector2(1.0, 0.35))
+		c.draw_circle(Vector2.ZERO, s["w"] * kk * 0.36, Color(0, 0, 0, 0.28))
+		c.draw_set_transform(Vector2.ZERO)
+		hinh(c, "c_" + id, p + Vector2(0, 2 - (absf(sin(t * 11.0 + p.y)) * 3.0 if chay else 0.0)), int((g.clock * 9.0 if chay else g.clock * 2.0) + p.y), false, kk)
+	func ve(c: Control) -> void:
+		var lech := x if buoc_ in ["chay", "xong", "dem"] else 0.0
+		c.draw_rect(Rect2(0, 0, 448, 76), Color("#8ed0f0"))
+		for i in 7:                          # may xa, may gan
+			var a := fposmod(i * 90.0 - lech * 0.15, 560.0) - 60.0
+			c.draw_circle(Vector2(a, 44 + i % 3 * 7), 17, Color(1, 1, 1, 0.75))
+			c.draw_circle(Vector2(a + 17, 49 + i % 3 * 7), 13, Color(1, 1, 1, 0.75))
+			c.draw_circle(Vector2(a - 16, 51 + i % 3 * 7), 11, Color(1, 1, 1, 0.75))
+		c.draw_rect(Rect2(0, 70, 448, 108), Color("#c99a5c"))
+		for i in 3:
+			c.draw_rect(Rect2(0, 73 + i * 34, 448, 33), Color("#d8ad70") if i % 2 == 0 else Color("#d0a264"))
+		for i in 16:                         # vet co chay lui
+			var a := fposmod(i * 31.0 - lech, 480.0) - 16.0
+			c.draw_rect(Rect2(a, 82 + (i * 37) % 90, 7, 1), Color("#b58548"))
+			c.draw_rect(Rect2(a, 70, 14, 4), Color("#6db85a"))
+			c.draw_rect(Rect2(a + 9, 175, 16, 4), Color("#6db85a"))
+		c.draw_rect(Rect2(0, 178, 448, 32), Color("#4f8f46"))
+		var dich: float = m.DAI_DUA - lech + TOI
+		if buoc_ != "chon" and dich < 470.0:
+			for i in 26:
+				c.draw_rect(Rect2(dich + (i % 2) * 5, 74 + i * 4, 5, 4), Color.WHITE)
+				c.draw_rect(Rect2(dich + 5 - (i % 2) * 5, 74 + i * 4, 5, 4), DEN)
+		if buoc_ in ["chay", "dem", "xong"]:
+			for l in 3:
+				for q in vat:
+					var a: float = q[0] - lech + TOI
+					if q[1] == l and a > -30.0 and a < 480.0:
+						if q[2] == "rao":
+							hinh(c, "rao", Vector2(a, LAN[l] + 8.0))
+						else:
+							giua(c, "vl_mat", Vector2(a, LAN[l] - 6.0 + sin(g.clock * 5.0 + q[0]) * 2.0), 0.9)
+				var b: Array = ban[l]
+				var bx: float = b[1] - lech + TOI
+				if bx > -60.0 and bx < 510.0:
+					con(c, b[0], Vector2(bx, LAN[l] + 5.0), buoc_ == "chay", 0.5)
+				if absf(y - LAN[l]) < 17.0:
+					if phi > 0.0:
+						for i in 5:
+							c.draw_line(Vector2(TOI - 26 - i * 5, y - 18 + i * 6), Vector2(TOI - 58 - fmod(g.clock * 90.0 + i * 13, 26.0), y - 18 + i * 6), Color(1, 1, 1, 0.75), 1.5)
+					con(c, thu, Vector2(TOI, y + 8.0), buoc_ == "chay" and vap <= 0.0, 0.66)
+					if vap > 0.0:
+						chu(c, "Oái!", Vector2(TOI - 30, y - 42), 60, 11, DO_)
+			c.draw_rect(Rect2(12, 8, 424, 6), Color(0, 0, 0, 0.45))      # ban do nho
+			for b in ban:
+				c.draw_circle(Vector2(12 + 424.0 * minf(1.0, b[1] / m.DAI_DUA), 11), 3.0, Color("#ff8a5a"))
+			c.draw_circle(Vector2(12 + 424.0 * minf(1.0, x / m.DAI_DUA), 11), 4.0, Color("#ffe14d"))
+			if buoc_ == "chay":
+				chu(c, "Đang thứ %d" % (1 + ban.filter(func(b: Array) -> bool: return b[1] > x).size()), Vector2(0, 17), 448, 11, VANG)
+			if buoc_ == "dem":
+				chu(c, str(ceili(t)), Vector2(0, 90), 448, 40, VANG)
+		else:
+			if thu == "":
+				chu(c, "Chưa có thú cưỡi. Mua một con ở Chuồng Thú Trời đã.", Vector2(0, 110), 448, 11, TRANG)
+			else:
+				con(c, thu, Vector2(224, 150), false, 1.0)
+				chu(c, "%s, cấp %d" % [g.cuoi.DS[thu]["ten"], g.cuoi.cap(thu)], Vector2(0, 74), 448, 11, VANG)
+		if buoc_ in ["chon", "xong"]:
+			var d: Array = m.DUONG[k]
+			chu(c, "%s: đối thủ %d, thú mình %d. %s" % [d[0], d[1], m.dua_toc(thu) if thu != "" else 0, "Thắng lần đầu +%d xu." % d[2] if k >= int(m.so()["dua"]) else "Đã thắng đường này."], Vector2(0, 18), 448, 10, TRANG)
+		if buoc_ == "xong":
+			ve_loi(c, 110)

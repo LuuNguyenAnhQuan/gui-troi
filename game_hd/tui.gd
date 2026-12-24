@@ -452,12 +452,14 @@ func _the_vat() -> void:                     # da, vat lieu, bi kip
 				_doan(v, "%s %s: %s" % ["▸" if str(b) == id.right(1) else "  ", game.nang.BAC_DA[b], game.DO.CHI_SO[d["so"]] % d["v"][b]], DAM if str(b) == id.right(1) else NHAT)
 			_doan(v, "Mỗi món nhận một viên mỗi màu. Gỡ ra không mất đá. Đeo đủ năm màu: sát thương +8%, máu +15.", NHAT)
 			_doan(v, "Quái hệ %s hay rơi đá này." % d["he"], NHAT)
-			if id.right(1) == "3":
-				_doan(v, "%s ghép thành một viên Thánh. Đang có %d lõi." % [game.nang.ghep_loi(id), game.nang.n("vl", "loi")], NHAT)
+			if id.right(1) != "4":
+				_doan(v, game.nang.ghep_loi(id) + ("\nĐang có %d lõi. Ghép chắc ở Tiệm Đá." % game.nang.n("vl", "loi") if id.right(1) == "3" else "\nGhép chắc ở Tiệm Đá."), NHAT)
 			nut(man, "Khảm vào đồ", Rect2(330, 236, 66, 21), "do", func() -> void: xem_kham("", id), n > 0)
-			nut(man, "Bậc cao nhất" if id.right(1) == "4" else "Ghép %d lấy 1" % game.nang.GHEP[int(id.right(1))], Rect2(399, 236, 67, 21), "go", func() -> void:
+			nut(man, "Bậc cao nhất" if id.right(1) == "4" else "Ghép liều %d%%" % game.nang.co_ghep(id), Rect2(399, 236, 67, 21), "go", func() -> void:
 				var got: String = game.nang.ghep(id)
-				if got != "":
+				if got == "vo":
+					game.tu.bao("Đá vỡ mất rồi, còn lại một viên.", 3.0)
+				elif got != "":
 					chon = {"loai": "da", "id": got}
 				dung(), game.nang.ghep_duoc(id) > 0)
 		"vl":
@@ -660,9 +662,9 @@ func _the_kham() -> void:
 		nang.kham(id, da)
 		xem_kham(id, da), no == "")
 	var cao: bool = da.right(1) == "4"
-	nut(man, "Bậc cao nhất" if cao else "Nung đá Thánh" if da.right(1) == "3" else "Ghép %d → 1 %s" % [nang.GHEP[int(da.right(1))], nang.BAC_DA[int(da.right(1)) + 1]], Rect2(394, 236, 73, 21), "go", func() -> void:
+	nut(man, "Bậc cao nhất" if cao else "Ghép liều %d%%" % nang.co_ghep(da), Rect2(394, 236, 73, 21), "go", func() -> void:
 		var got: String = nang.ghep(da)
-		xem_kham(id, got if got != "" else da), nang.ghep_duoc(da) > 0, 8)
+		xem_kham(id, da if got in ["", "vo"] else got), nang.ghep_duoc(da) > 0, 8)
 
 func _the_che() -> void:
 	var id: String = chon["id"]

@@ -410,7 +410,7 @@ func mac() -> void:          # deo mon cao cap nhat dang co
 func dap_do() -> void:       # tieu xu nhu nguoi choi: dap mon dang deo thap cap nhat, dung tien va da that; toi +6 thi thoi
 	if lieu or monkey: return
 	for lan in 60:
-		var ds: Array = game.st["wear"].values().filter(func(i: String) -> bool: return i != "" and game.DO.all[i]["o"] != "an" and game.kho.cap_dap(i) < 6)
+		var ds: Array = game.st["wear"].values().filter(func(i: String) -> bool: return i != "" and game.DO.all[i]["o"] != "an" and game.kho.cap_dap(i) < 5 and not game.kho.nut(i))
 		if ds.is_empty(): return
 		ds.sort_custom(func(m: String, n: String) -> bool: return game.kho.cap_dap(m) < game.kho.cap_dap(n))
 		var c0: int = game.kho.cap_dap(ds[0])

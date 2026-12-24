@@ -215,6 +215,8 @@ func boss(pos: Vector2, bac: int) -> Array:
 	var than_thoai: String = game.kho.gieo_do(bac)
 	if than_thoai != "":
 		mon.append({"loai": "do", "id": than_thoai, "n": 1})
+	if bac >= 4 and not game.mang.on and game.kho.r.randf() * 100.0 < game.kho.CO_MANH:      # chuyen rieng chi co khi choi mot minh
+		mon.append({"loai": "vl", "id": "manh", "n": 1})
 	game.kho.them_xu(100 * (bac + 1))
 	mon += [{"loai": "vl", "id": "mai", "n": 2 + bac}, {"loai": "vl", "id": "dava", "n": 2 + bac / 2}, {"loai": "vl", "id": "keo", "n": 1 + bac / 3}]
 	if bac >= 4 and not game.cuoi.co("phuong") and game.kho.r.randf() < 0.06:
@@ -243,7 +245,7 @@ static func sang(x: Dictionary) -> int:          # vat sang co nao: 1 thuong .. 
 	match x["loai"]:
 		"do": return x["cap"]
 		"da": return int(String(x["id"]).right(1))
-		"vl": return 2 if x["id"] == "hon" else (4 if x["id"] == "loi" else 1)
+		"vl": return 2 if x["id"] == "hon" else (4 if x["id"] in ["loi", "manh"] else 1)
 	return 1
 
 func _tha(p: Vector2, mon: Array, quai: String) -> void:

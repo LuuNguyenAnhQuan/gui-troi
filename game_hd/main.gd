@@ -5863,7 +5863,7 @@ func _moi_kho() -> void:
 	_check(nang.kham("ao2", "tho1") and g("do") == 0.0, "  do khong deo thi khong tinh")
 	nang.go("riu4", 0)
 	_check(nang.n("da", "kim1") == 7 and g("cong") == c0, "go da ra khong mat")
-	_check(nang.ghep("kim1") == "kim2" and nang.n("da", "kim1") == 4 and nang.n("da", "kim2") == 1, "ghep 3 lay 1 bac tren")
+	_check(nang.ghep("kim1", false, 0.0) == "kim2" and nang.n("da", "kim1") == 4 and nang.n("da", "kim2") == 1, "ghep 3 lay 1 bac tren")
 	_check(nang.ghep("moc3") == "" and nang.ghep("hoa1") == "", "  bac cuoi va thieu da thi khong ghep")
 	st["items"]["riu2"] = 1
 	st["items"]["gay2"] = 8
@@ -5943,7 +5943,8 @@ func _moi_kho() -> void:
 	nang.bang_kham("riu4", "kim1")
 	await _bam(_nut("Khảm vào"))
 	_check(st["kham"].get("riu4", []) == ["kim1"], "bam nut Kham vao")
-	await _bam(_nut("Ghép 3"))
+	st["nung"]["kim1"] = 9               # vo nhieu lan roi: lan nay chac duoc
+	await _bam(_nut("Ghép liều"))
 	_check(nang.n("da", "kim2") == 1, "bam nut Ghep")
 	nang.kham("riu4", "hoa2")
 	nang.bang_kham("riu4", "hoa2")
@@ -6196,6 +6197,10 @@ func _moi_ai() -> void:
 func _autotest() -> void:
 	seed(7)
 	save_path = "user://test_%s.json" % part
+	if part.begins_with("phu"):       # thuoc, nuoi thu, hoi hom nay, dua thu
+		await load("res://thu_phu.gd").new().chay(self, part)
+		_finish()
+		return
 	if part.begins_with("mang"):      # choi online: can may chu dang mo, xem cong_cu/kiem_mang.sh
 		var tm = load("res://thu_mang.gd").new()
 		tm.g = self

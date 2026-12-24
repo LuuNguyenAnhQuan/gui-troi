@@ -6,10 +6,10 @@ Chỉ có khi chơi một mình, cả Cốt truyện lẫn Phiêu lưu. Đang n�
 
 | Mốc | Muốn đạt | Đo được |
 |---|---|---|
-| Một người chơi bình thường làm hết mọi nhiệm vụ | 40–50 giờ | **[CHƯA ĐO]** |
-| Đủ bộ đồ hoàn chỉnh | khoảng 70 giờ | **[CHƯA ĐO]** |
+| Một người chơi bình thường làm hết mọi nhiệm vụ | 40–50 giờ | ước 36–48 giờ, giữa khoảng 41 (chưa có người thật chơi) |
+| Đủ bộ đồ hoàn chỉnh | khoảng 70 giờ | giữa 71,7 giờ; 8 trên 10 người nằm trong 64,6–76,1 (máy tính thử 24 người) |
 
-Bộ đồ hoàn chỉnh: năm ô Thần Thoại +10, 15 đá bậc Trời, năm môn võ Thông Thần. Giờ của người thật chỉ là ước lượng từ robot; khi điền số phải ghi rõ hệ số quy đổi và cách đo. Trước khi thêm phần này, robot chơi hết mọi thứ trong khoảng 4:30–5:54 (`33_luu_va_thoi_gian_cay.md`).
+Bộ đồ hoàn chỉnh: năm ô Thần Thoại +10, 15 đá bậc Trời, năm môn võ Thông Thần. Robot làm một chuyện hết 16–17,4 phút, tức khoảng 17 giờ cho 62 chuyện; người thật lấy gấp 1,6–2,2 lần, hệ số này là phỏng đoán. Đo lại: `cong_cu/do_chuyen.sh` và `cong_cu/kiem.sh ktdo`. Trước khi thêm phần này, robot chơi hết mọi thứ trong khoảng 4:30–5:54 (`33_luu_va_thoi_gian_cay.md`).
 
 ## Mở khi nào
 - Đã rủ được bạn đó, và đã từng tới cả hai vùng của chuyện (nhà của bạn và "vùng thứ hai").
@@ -24,7 +24,7 @@ Bộ đồ hoàn chỉnh: năm ô Thần Thoại +10, 15 đá bậc Trời, năm
 | 1 | nhà | hạ quái ngoài bãi, số con tăng dần theo số hồi đã xong (`SAN`) |
 | 2 | vùng thứ hai | lần theo 5 dấu, dấu chỉ lóe khi lại gần; dấu thứ 2 và thứ 4 có kẻ canh |
 | 3 | nhà | biến cố: che chở, đưa đi (`DUA`) hoặc vác đồ (`VAC`) |
-| 4 | vùng thứ hai | hạ ba đầu đàn |
+| 4 | vùng thứ hai | hạ bốn đầu đàn |
 | 5 | vùng thứ hai | hạ trùm có tên, về nghe lời kết |
 
 Trong mã, hồi đếm từ 0. Bãi quái mọc lại khi đang săn cho hồi 1, kể cả ở Cốt truyện. Quái của chuyện khỏe dần theo tổng số hồi đã xong, không theo sức của người chơi (`MANH`).
@@ -33,7 +33,7 @@ Trong mã, hồi đếm từ 0. Bãi quái mọc lại khi đang săn cho hồi 
 - Mỗi hồi: kinh nghiệm, xu, 1 Hồn Chuyện, 1 Đá Mài Thiêng.
 - Hết chuyện: chọn một trong ba món Thần, 1 Keo Ngũ Sắc, 1 **Mảnh Thần Thoại**.
 - Đủ `GHEP` mảnh thì bấm N, chọn Ghép, lấy một món Thần Thoại chưa có. Mảnh không bán được.
-- Tỉ lệ rơi đồ Thần Thoại của boss và giá đập đồ sau khi cân lại: **[CHƯA CHỐT]**
+- Tỉ lệ rơi đồ Thần Thoại: 0,8% / 1,5% / 3%, 80 lần xui thì chắc chắn ra. Đập đồ: `36_dap_do.md`.
 
 ## Dữ liệu
 `game_hd/chuyen_rieng.txt`, mỗi dòng 11 cột cách nhau bằng `|`: mã bạn, tên chuyện, vùng thứ hai, vật phải tìm, tên trùm, loài quái làm trùm, lời nhờ, manh mối, biến cố, trùm nói, lời kết. Lời biến cố phải khớp kiểu chơi của hồi 3.
