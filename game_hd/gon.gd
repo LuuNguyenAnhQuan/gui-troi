@@ -20,15 +20,26 @@ func muc() -> Array:               # [{id, ten, icon, mo: chua mo thi ghi vi sao
 		{"id": "cuoithu", "ten": "Thú cưỡi", "icon": "c_" + (thu if thu != "" else "trau"), "mo": "Mua ở phố chợ" if thu == "" else "", "lam": func() -> void: game.cuoi.ke()},
 		{"id": "doibo", "ten": "Đổi bộ đồ", "icon": "vp_ao3", "mo": "Cần lưu hai bộ" if st["bo"].size() < 2 else "", "lam": func() -> void: game.kho.bo_ke()},
 		{"id": "bando", "ten": "Bản đồ", "icon": "i_bando", "mo": "", "lam": game._open_map},
-		{"id": "san", "ten": "Săn thần", "icon": "i_san", "mo": "" if v9.duoc_mo() else "Đi tiếp sẽ mở", "lam": v9.mo_bang},
-		{"id": "phoban", "ten": "Phó bản", "icon": "i_danh", "mo": "" if v9.pb.duoc_mo() else "Đi tiếp sẽ mở", "lam": v9.pb.mo_bang},
-		{"id": "pho", "ten": "Rời phố chợ" if bht.o() else "Phố chợ", "icon": "i_ve" if bht.o() else "vl_xu", "mo": "" if bht.duoc_mo() else "Đi tiếp sẽ mở", "lam": bht.ve if bht.o() else bht.vao},
+		{"id": "san", "ten": "Săn thần", "icon": "i_san", "mo": "" if v9.duoc_mo() else con_may(v9.SO.MO_TU), "lam": v9.mo_bang},
+		{"id": "phoban", "ten": "Phó bản", "icon": "i_danh", "mo": "" if v9.pb.duoc_mo() else con_may(v9.pb.MO_TU[0]), "lam": v9.pb.mo_bang},
+		{"id": "pho", "ten": "Rời phố chợ" if bht.o() else "Phố chợ", "icon": "i_ve" if bht.o() else "vl_xu", "mo": "" if bht.duoc_mo() else con_may(bht.MO_TU), "lam": bht.ve if bht.o() else bht.vao},
 		{"id": "so", "ten": "Trợ thủ", "icon": "i_lenh", "mo": "", "lam": game._open_book},
 		{"id": "cai", "ten": "Cài đặt", "icon": "i_cai", "mo": "", "lam": game._open_settings}]
 	if game.mang.on:
 		ds.insert(ds.size() - 1, {"id": "chat", "ten": "Trò chuyện", "icon": "i_noi", "mo": "", "cham": game.mang.so_chua_doc() > 0, "lam": game.mang.bang.mo_chat})
 		ds.push_front({"id": "vungdu", "ten": "Vùng Dữ", "icon": "i_danh", "mo": "", "lam": game.mang.vd.mo})
 	return ds
+
+func con_may(tu: int) -> String:    # con may doan truyen nua thi mo
+	var n: int = tu - int(game.st["stage"])
+	return "Còn %d đoạn truyện" % n if n > 0 else "Chưa vào được"
+
+func bao_mo(cu: int, moi: int) -> void:      # truyen vua sang doan moi: co gi mo thi bao mot cau
+	var v9 = game.arena.v9
+	for i in v9.pb.MO_TU.size():
+		if cu < v9.pb.MO_TU[i] and moi >= v9.pb.MO_TU[i] and v9.pb.duoc_mo() and v9.pb.khoa(i) == "":
+			game.tu.bao("Mở phó bản %s: vào Menu, chọn Phó bản. Nên có %d sức mạnh." % [v9.pb.DS[i]["ten"], v9.pb.SUC[i]], 6.0)
+			return
 
 func duoc() -> bool:
 	return not (game.busy or game.dlg.visible or game.room == "" or game.arena.fighting or game.training)

@@ -98,7 +98,13 @@ func _luat() -> void:
 		var m: Dictionary = g.maps[b.DS[i]["map"]]
 		dat(b.DS[i]["cho"].all(func(c: Array) -> bool: return m["solid"][int(c[1] + 7) >> 3][int(c[0]) >> 3] == "0"), b.DS[i]["ten"] + ": cho danh khong nam trong tuong")
 	g.st["stage"] = 5
-	dat(not b.duoc_mo() and b.khoa(0) != "", "dau game chua mo")
+	dat(not b.duoc_mo() and b.khoa(0) == "Còn 5 đoạn truyện nữa" and g.gon.con_may(b.MO_TU[0]) == "Còn 5 đoạn truyện", "dau game chua mo, noi ro con may doan")
+	g.st["stage"] = 9
+	g._stage(10)
+	dat("Rừng Mất Ngủ" in String(g.notice[0]), "truyen toi doan 10 thi bao mo pho ban")
+	g.notice = ["", 0.0]
+	g._stage(14)
+	dat(not "Phó bản" in String(g.notice[0]), "pho ban 2 con khoa vi chua qua pho ban 1: khong bao nham")
 	g.st["stage"] = 22
 	dat(b.khoa(0) == "" and b.khoa(1) != "", "mo pho ban dau, chua qua thi chua toi pho ban sau")
 	t.trang_bi(75)

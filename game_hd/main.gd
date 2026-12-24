@@ -1223,8 +1223,10 @@ func _interact() -> void:
 func _stage(n: int) -> void:
 	if n > int(st["stage"]):
 		lop.hien("xong_viec", arena.hero["pos"], 1.1)
+	var cu := int(st["stage"])
 	st["stage"] = n
 	enter(room, arena.hero["pos"])
+	gon.bao_mo(cu, n)
 	_save()
 
 func _talk(id: String) -> void:

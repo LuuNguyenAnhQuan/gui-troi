@@ -87,7 +87,7 @@ func duoc_mo() -> bool:
 
 func khoa(i: int) -> String:          # "" la vao duoc
 	if int(g.st["stage"]) < MO_TU[i]:
-		return "Đi tiếp cốt truyện sẽ mở"
+		return "Còn %d đoạn truyện nữa" % (MO_TU[i] - int(g.st["stage"]))
 	if i > int(so()["mo"]):
 		return "Qua %s trước đã" % DS[i - 1]["ten"]
 	return ""
