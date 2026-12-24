@@ -249,7 +249,7 @@ func enter(fresh: bool) -> void:
 
 # ban dem co them mot dam ma troi lang thang
 func _night_pack() -> void:
-	if game.arena.v9.o():
+	if game.arena.v9.o() or game.arena.v9.pb.o():
 		return
 	var m: Dictionary = game.maps[game.room]
 	for i in 40:

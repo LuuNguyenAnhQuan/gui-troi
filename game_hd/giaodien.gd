@@ -164,8 +164,9 @@ func chan_dung(ten: String) -> String:
 		return game.nv.hinh()
 	if hinh_ten.is_empty():
 		for k in game.arena.FOES:
-			if game.art.spr.has(k):
-				hinh_ten[String(game.arena.FOES[k]["name"]).to_upper()] = k
+			var h: String = game.arena.FOES[k].get("hinh", k)
+			if game.art.spr.has(h):
+				hinh_ten[String(game.arena.FOES[k]["name"]).to_upper()] = h
 		for k in game.arena.FRIENDS:
 			hinh_ten[String(game.arena.FRIENDS[k]["name"]).to_upper()] = k
 		for k in game.LOOK:

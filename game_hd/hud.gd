@@ -50,6 +50,8 @@ func buttons() -> Array:
 			out.append({"id": "manh", "pos": Vector2(68, 172) if not game.st["thu"].is_empty() else Vector2(24, 172), "r": 15.0, "icon": "vl_mai", "key": "", "ten": "Mạnh lên"})
 	if not a.fighting and game.bht.o():
 		out.append({"id": "bht_ve", "pos": Vector2(68, 113), "r": 17.0, "icon": "i_ve", "key": "", "ten": "Trở về"})
+	elif not a.fighting and a.v9.pb.o():
+		out.append({"id": "pbve", "pos": Vector2(68, 124), "r": 17.0, "icon": "i_ve", "key": "", "ten": "Trở về"})
 	elif not a.fighting and a.v9.o():
 		out.append({"id": "sanve", "pos": Vector2(68, 124), "r": 17.0, "icon": "i_ve", "key": "", "ten": "Trở về"})
 	elif not a.fighting and a.v9.duoc_mo():
@@ -406,6 +408,8 @@ func _draw() -> void:
 			o += "  (bấm để tự chạy tới)" if game.touch_only else "  (bấm hoặc C: tự chạy tới)"
 		if a.v9.o():
 			o = "%s  ·  bấm TRỞ VỀ để về chỗ cũ" % game.maps[game.room]["name"]
+		if a.v9.pb.o():
+			o = "Bấm TRỞ VỀ để bỏ dở, về chỗ cũ"
 		if game.bht.o() and d.is_empty():
 			o = "%s · chọn quán" % game.maps[game.room]["name"]
 		if dang:

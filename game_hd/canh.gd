@@ -64,7 +64,7 @@ func _doi(r: String) -> void:
 	nuoc.visible = m.has("nuoc")
 	if nuoc.visible:
 		if not ts.has(r):
-			ts[r] = ImageTexture.create_from_image(game.art.image("nuoc_" + r))
+			ts[r] = ImageTexture.create_from_image(game.art.image("nuoc_" + str(m.get("ten_nuoc", r))))
 		nuoc.texture = ts[r]
 		nuoc.material.set_shader_parameter("kt", Vector2(m["w"], m["h"]))
 

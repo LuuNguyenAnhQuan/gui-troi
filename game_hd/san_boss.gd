@@ -17,12 +17,18 @@ var keo := 0.0                   # Khoi dang bi keo ve cho nao
 var keo_ve := Vector2.ZERO
 var dem := {"trung": 0, "don": 0, "ne": 0}
 var rd := RandomNumberGenerator.new()
+var pb = preload("res://pho_ban.gd").new()      # pho ban choi mot minh: 30 boss danh bang bo vat o day
 var dang_du := 0                 # do du cua tran dang danh, 0 la boss thuong
 
 func _init() -> void:
 	rd.seed = 90210
+	pb.s = self
 
-static func nhap(foes: Dictionary) -> void:      # them quai cua vung san vao bang chung
+func bo(id: String) -> Dictionary:      # so lieu mot boss, san than hay pho ban
+	return pb.B[id] if pb.la(id) else SO.BOSS[id]
+
+func nhap(foes: Dictionary) -> void:      # them quai cua vung san vao bang chung
+	foes.merge(pb.B)
 	foes.merge(SO.BOSS)
 	foes.merge(SO.PHU)
 
@@ -106,6 +112,7 @@ func _tuong(r: String, p: Vector2) -> bool:
 	return y < 0 or y >= s.size() or x < 0 or x >= s[0].length() or s[y][x] == "1"
 
 func bay() -> void:                     # goi trong enter(): cong va hai boss
+	pb.bay()
 	if not o() or g.training:
 		return
 	var m: Dictionary = g.maps[g.room]
@@ -143,6 +150,7 @@ func nap_hoi(d) -> void:
 func nhip() -> void:                    # moi khung hinh ngoai tran
 	if o() and not a.fighting:
 		g.goal = muc_tieu()
+	pb.nhip()
 
 # ---------- so san than ----------
 func so() -> Dictionary:
@@ -314,7 +322,7 @@ func lv(k: String) -> Array:            # he so mau, don cho quai sinh ra trong 
 		var R: Array = SO.DU_RIENG.get(k, [1.0, 1.0])
 		return [x[0] * K[0] * D[0] * R[0], x[1] * K[1] * D[1] * R[1]]
 	if not o():
-		return []
+		return pb.he_so(k) if pb.o() else []
 	var v: Dictionary = SO.VUNG[bac()]
 	if dang_du > 0:                      # quai theo hau cung keo len ngang bac cuoi
 		var D := du_he(dang_du)
@@ -331,6 +339,8 @@ func con_boss() -> Dictionary:
 func nhan(f: Dictionary) -> float:
 	if f["ai"] != "sanb":
 		return 1.0
+	if pb.la(f["kind"]):
+		return pb.nhan(f)
 	if f.get("an", false):               # lan duoi nuoc, tang hinh: khong danh trung
 		return -1.0
 	if f["kind"] == "nhaptrang" and a.foes.any(func(x: Dictionary) -> bool: return x["kind"] == "linhmieu"):
@@ -349,11 +359,13 @@ func pha(f: Dictionary) -> void:
 		noi(Vector2(f["pos"]) + Vector2(0, -cao(f) - 6.0), "NỔI GIẬN!", "#ff6a4a", 1.8, 14)
 
 func ha(f: Dictionary) -> void:          # boss guc: tan ca dan theo hau
+	if pb.la(f["kind"]) and pb.ha(f):
+		return
 	g.rot.cuoi = f["pos"]
 	g.am("no")
 	a.shake = 0.35
 	g.lop.cham = 0.5
-	g.lop.hien("hoa_giai", f["pos"], 1.6, {"r": f["r"], "kind": f["kind"], "he": f["he"], "col": a.MAU_HE[f["he"]]})
+	g.lop.hien("hoa_giai", f["pos"], 1.6, {"r": f["r"], "kind": bo(f["kind"]).get("hinh", f["kind"]), "he": f["he"], "col": a.MAU_HE[f["he"]]})
 	g.lop.tren_man("ha_xong", 0.35)
 	ds.clear()
 	a.shots.clear()
@@ -378,6 +390,8 @@ func chu_viec() -> Array:
 	var f := con_boss()
 	if f.is_empty():
 		return ["", "", "#d8e8ff", -1.0, ""]
+	if pb.la(f["kind"]):
+		return pb.chu_viec()
 	if f["stun"] > 0.3:
 		return ["", "Nó đang choáng: chém đi!", "#8fe08f", -1.0, ""]
 	if f["state"] in ["bao", "danh"] and SO.TEN_DON.has(f["move"]):
@@ -392,6 +406,8 @@ func khung_y(y: float) -> float:
 	return maxf(minf(y, f["pos"].y - minf(cao(f), 78.0) - 84.0), h().y - 226.0)
 
 func cao(f: Dictionary) -> float:
+	if pb.la(f["kind"]):
+		return pb.cao(f)
 	return g.art.spr[f["kind"]]["h"] * 0.82
 
 # ---------- dat don ----------
@@ -431,6 +447,7 @@ func trong_san(p: Vector2, le := 26.0) -> Vector2:
 
 # ---------- vat: chay, cham ----------
 func step(dt: float) -> void:
+	pb.buoc(dt)
 	if keo > 0.0:
 		keo -= dt
 		var d: Vector2 = keo_ve - h()
@@ -466,6 +483,7 @@ func step(dt: float) -> void:
 			a.hit_hero(v["dmg"], _huong(v), a.job.get("id", ""))
 			if a.hero["hp"] < mau:
 				dem["trung"] += 1
+				pb.trung(v)
 				if v.has("keo"):
 					keo = 0.55
 					keo_ve = v["keo"]
@@ -484,11 +502,14 @@ func _huong(v: Dictionary) -> Vector2:
 	return h() - Vector2(v.get("p", h())) + Vector2(0.1, 0.1)
 
 func _no(v: Dictionary) -> void:         # het bao truoc, don giang xuong
+	if v.has("xong"):
+		v["xong"].call()
+	pb.no(v)
 	if v["dmg"] > 0.0 and v["k"] in ["vach", "tron", "quat", "vanh", "san", "o"]:
 		a.shake = maxf(a.shake, 0.12)
 		g.am("no" if v["k"] in ["san", "o"] else "vung")
 		if v["k"] == "tron":
-			g.lop.hien("no_dat", v["p"], 0.4, {"r": v["r"], "col": a.MAU_HE[SO.BOSS[a.job["id"]]["he"]]})
+			g.lop.hien("no_dat", v["p"], 0.4, {"r": v["r"], "col": a.MAU_HE[bo(a.job["id"])["he"]]})
 
 func _di_bay(v: Dictionary) -> void:     # vat bay ra roi ve, hoac bay vong
 	var k: float = 1.0 - v["t"] / v["t0"]
@@ -531,6 +552,9 @@ func cham(v: Dictionary, p: Vector2, le: float) -> bool:
 
 # ---------- bo nao boss ----------
 func boss(f: Dictionary, dt: float) -> void:
+	if pb.la(f["kind"]):
+		pb.boss(f, dt)
+		return
 	var p: Vector2 = f["pos"]
 	var to: Vector2 = h() - p
 	f["mat_dau"] = maxf(0.0, f.get("mat_dau", 0.0) - dt)

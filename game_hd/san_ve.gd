@@ -2,7 +2,7 @@ extends RefCounted
 # Ve don danh, boss vung san va vat tren ban do san. s = san_boss.gd, c = arena.
 
 func _mau(s) -> Color:
-	return s.a.MAU_HE[s.SO.BOSS[s.a.job["id"]]["he"]]
+	return s.a.MAU_HE[s.bo(s.a.job["id"])["he"]]
 
 func _quat(c: CanvasItem, p: Vector2, g: float, mo: float, r: float, col: Color) -> void:
 	var ds: PackedVector2Array = [p]
@@ -210,6 +210,7 @@ func _vong(s, v: Dictionary) -> void:
 # phan bay tren dau: bi nem, dinh ba, bua, dau bay, lua ma, cay neu
 func tren(s) -> void:
 	var c: CanvasItem = s.a
+	s.pb.ve_tren(c)
 	var art = s.g.art
 	for v in s.ds:
 		if v["cho"] > 0.0:
@@ -283,6 +284,9 @@ func _tia_set(c: CanvasItem, p: Vector2, t: float) -> void:
 
 # ---------- than boss ----------
 func boss(s, f: Dictionary) -> void:
+	if s.pb.la(f["kind"]):
+		s.pb.ve_boss(f)
+		return
 	var a = s.a
 	var art = s.g.art
 	var p: Vector2 = f["pos"]
@@ -334,6 +338,9 @@ func boss(s, f: Dictionary) -> void:
 
 # ---------- cong va boss dung cho tren ban do ----------
 func vat(s, t: Dictionary) -> void:
+	if t["id"] == "pbcho":
+		s.pb.ve_cho(t)
+		return
 	var a = s.a
 	var g = s.g
 	var p: Vector2 = t["pos"]

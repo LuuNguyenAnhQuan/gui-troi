@@ -61,3 +61,12 @@ g = lambda x: json.dumps(x, ensure_ascii=False)
 j = j[:a] + "var PHO_BAN = [\n" + ",\n".join("\t" + g(p) for p in pho["ds"]) + "\n];\nvar NGOAI = " + g(pho["ngoai"]) + ";\n" + j[e:]
 open(f, "w", encoding="utf8").write(j)
 print(len(pho["ds"]), "pho ban,", sum(len(p["boss"]) for p in pho["ds"]), "boss")
+
+# ban offline doc chung mot nguon: game_hd/pho_ban_so.gd (cho dung ba chang: gan cong truoc, xa cong sau)
+ds = []
+for i, p in enumerate(pho["ds"]):
+    v = vung["pho%d" % i]; ch = []
+    for _ in range(3): ch.append(max((c for c in v["cho"] if c not in ch), key=lambda c: min((c[0] - q[0]) ** 2 + (c[1] - q[1]) ** 2 for q in ch + [tuple(v["dau"])])))
+    ch.sort(key=lambda c: (c[0] - v["dau"][0]) ** 2 + (c[1] - v["dau"][1]) ** 2)
+    ds.append({**p, "cho": ch})
+open(H + "/pho_ban_so.gd", "w", encoding="utf8").write("extends RefCounted\n# cong_cu/gop_vung_du.py ghi tu may_chu/mo_dun/pho_ban.json, dung sua tay. chieu: [ma chieu, ten, tham so]; cho: ba cho dung boss tren ban do.\nconst DS := [\n" + ",\n".join("\t" + g(p) for p in ds) + "]\n")

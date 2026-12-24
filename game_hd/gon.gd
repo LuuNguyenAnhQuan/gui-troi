@@ -21,6 +21,7 @@ func muc() -> Array:               # [{id, ten, icon, mo: chua mo thi ghi vi sao
 		{"id": "doibo", "ten": "Đổi bộ đồ", "icon": "vp_ao3", "mo": "Cần lưu hai bộ" if st["bo"].size() < 2 else "", "lam": func() -> void: game.kho.bo_ke()},
 		{"id": "bando", "ten": "Bản đồ", "icon": "i_bando", "mo": "", "lam": game._open_map},
 		{"id": "san", "ten": "Săn thần", "icon": "i_san", "mo": "" if v9.duoc_mo() else "Đi tiếp sẽ mở", "lam": v9.mo_bang},
+		{"id": "phoban", "ten": "Phó bản", "icon": "i_danh", "mo": "" if v9.pb.duoc_mo() else "Đi tiếp sẽ mở", "lam": v9.pb.mo_bang},
 		{"id": "pho", "ten": "Rời phố chợ" if bht.o() else "Phố chợ", "icon": "i_ve" if bht.o() else "vl_xu", "mo": "" if bht.duoc_mo() else "Đi tiếp sẽ mở", "lam": bht.ve if bht.o() else bht.vao},
 		{"id": "so", "ten": "Trợ thủ", "icon": "i_lenh", "mo": "", "lam": game._open_book},
 		{"id": "cai", "ten": "Cài đặt", "icon": "i_cai", "mo": "", "lam": game._open_settings}]
@@ -262,6 +263,8 @@ func boss_cua(waves: Array) -> String:      # con boss trong tran nay, "" neu tr
 
 func suc_can(k: String) -> int:         # suc manh nen co de danh con boss nay, 0 la khong ro
 	var v9 = game.arena.v9
+	if v9.pb.la(k):
+		return v9.pb.SUC[int(k.substr(2, 1))]
 	if v9.SO.BOSS.has(k):
 		return v9.du_suc(v9.dang_du) if v9.dang_du > 0 else (game.cb.MOC[v9.bac_cua(k)]["tu"] if game.bht_choi.dang_leo < 1 else 0)
 	return int(game.pl.BOSS[game.pl.BOSS_QUAI[k]][1]) if game.pl.BOSS_QUAI.has(k) else 0

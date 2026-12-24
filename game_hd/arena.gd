@@ -3741,6 +3741,9 @@ func _draw_coc() -> void:
 			draw_colored_polygon(PackedVector2Array([q + h, q + h.orthogonal() * 0.7 - h * 0.5, q - h.orthogonal() * 0.7 - h * 0.5]), Color("#ffe14d"))
 
 func _draw_foe(f: Dictionary) -> void:
+	if f.has("pbg"):                 # bong cua boss pho ban
+		v9.pb.ve_boss(f)
+		return
 	if f["ai"] == "sanb":
 		v9.ve_san.boss(v9, f)
 		return

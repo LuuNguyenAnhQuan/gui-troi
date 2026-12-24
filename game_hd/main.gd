@@ -656,6 +656,7 @@ func press(id: String, down: bool) -> void:
 		"boqua_do": tien.the.pop_front()
 		"san": arena.v9.mo_bang()
 		"sanve": arena.v9.ve()
+		"pbve": arena.v9.pb.ve()
 		"bht_ds": bht.mo_ds()
 		"chat": mang.bang.mo_chat()
 		"bht_ve": bht.ve()
@@ -726,14 +727,14 @@ func enter(r: String, pos: Vector2) -> void:
 		lop.bien.clear()
 		lop.cho = pos
 		if not training:
-			lop.bang(maps[r]["name"], arena.v9.ten_bac() if arena.v9.nap_o(r) else "Phố chợ trên mây, ai cũng ghé được" if bht.o() else ("Vùng đất mới" if moi and int(st["stage"]) > 0 else ""), Color("#ffe9a8"), 2.4 if moi else 1.6)
+			lop.bang(maps[r]["name"], arena.v9.ten_bac() if arena.v9.nap_o(r) else "Ba chặng, ba boss, ba mạng" if arena.v9.pb.o() else "Phố chợ trên mây, ai cũng ghé được" if bht.o() else ("Vùng đất mới" if moi and int(st["stage"]) > 0 else ""), Color("#ffe9a8"), 2.4 if moi else 1.6)
 	var m: Dictionary = maps[r]
 	arena.visible = true
 	arena.hero["pos"] = pos
 	arena.ROOM = Rect2(6, 12, m["w"] - 12, m["h"] - 20)
 	arena.set_party(st["party"])
 	_sum()
-	if not st["seen"].has(r) and not arena.v9.o() and not bht.o():      # vung san khong tinh la vung cot truyen
+	if not st["seen"].has(r) and not arena.v9.o() and not bht.o() and not arena.v9.pb.o():      # vung san khong tinh la vung cot truyen
 		st["seen"].append(r)
 	if fresh:
 		if not grounds.has(r):
@@ -1063,7 +1064,7 @@ func _process(dt: float) -> void:
 	queue_redraw()
 
 func draw_thing(c: CanvasItem, t: Dictionary) -> void:
-	if t["id"] == "congsan" or t["id"].begins_with("sanboss"):
+	if t["id"] in ["congsan", "pbcho"] or t["id"].begins_with("sanboss"):
 		arena.v9.ve_san.vat(arena.v9, t)
 		return
 	var p: Vector2 = t["pos"]
@@ -1216,6 +1217,8 @@ func _talk(id: String) -> void:
 	thoai.xoa()
 	if id == "bimat":
 		pl.dao()
+		return
+	if id == "pbcho":                  # toi gan la tu vao tran
 		return
 	if id == "congsan" or id.begins_with("sanboss"):
 		await arena.v9.noi_vat(id)
@@ -3615,7 +3618,7 @@ func _nho_lai() -> void:              # goi sau enter() khi mo lai van
 # ghi ra file tam roi moi thay file cu: may tat giua luc ghi thi van con ban cu nguyen ven.
 # Moi phut cat them mot ban .truoc: mat dien dung luc dia chua kip ghi xong thi mat nhieu nhat chung mot phut.
 func _ghi_luu(d: Dictionary) -> void:
-	var chu := JSON.stringify(d)
+	var chu := JSON.stringify(arena.v9.pb.ghi(d))
 	if chu == luu_cuoi:
 		return
 	var f := FileAccess.open(save_path + ".tam", FileAccess.WRITE)
@@ -6214,6 +6217,10 @@ func _moi_ai() -> void:
 func _autotest() -> void:
 	seed(7)
 	save_path = "user://test_%s.json" % part
+	if part.begins_with("pb"):        # pho ban choi mot minh
+		await load("res://thu_pb.gd").new().chay(self, part)
+		_finish()
+		return
 	if part.begins_with("phu"):       # thuoc, nuoi thu, hoi hom nay, dua thu
 		await load("res://thu_phu.gd").new().chay(self, part)
 		_finish()
