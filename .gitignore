@@ -1,0 +1,14 @@
+game_hd/hinh/*.import
+game_hd/.godot/
+khoa_ky/
+game/
+__pycache__/
+may_chu/rieng/
+*.keystore
+*.jks
+*.apk
+*.idsig
+xuat/
+may_chu/windows/*.exe
+may_chu/**/du_lieu/
+*.uid.tmp

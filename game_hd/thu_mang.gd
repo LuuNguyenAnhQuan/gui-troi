@@ -1,0 +1,410 @@
+extends RefCounted
+# Thu choi online voi may chu that: chay bang cong_cu/kiem_mang.sh (can may chu dang mo, va gio that nen khong dung --fixed-fps).
+# mangF, mangG: mot tai khoan vao hai may cung luc, may vao truoc phai lui ra.
+# mangA, mangB: hai nguoi cung luc. mangC: vao lai sau khi A bi tat ngang. mangD: cung tai khoan A, may khac. mangE: may A cu quay lai, da bi may khac choi tiep.
+var g
+var ma := OS.get_environment("THU_MANG")
+const MK := "matkhau-thu-1"
+
+func dat(b: bool, s: String) -> void:
+	g._check(b, s)
+
+func cho(giay: float) -> void:
+	await g.get_tree().create_timer(giay, true, false, true).timeout
+
+func doi(f: Callable, giay := 12.0) -> bool:
+	var han := Time.get_ticks_msec() + int(giay * 1000)
+	while Time.get_ticks_msec() < han:
+		if f.call():
+			return true
+		await g.get_tree().process_frame
+	return false
+
+func nut(chu: String) -> Button:
+	for b in g.ui.find_children("*", "Button", true, false):
+		if b.text.begins_with(chu) and b.is_visible_in_tree() and not b.disabled and not b.is_queued_for_deletion():
+			return b
+	return null
+
+func bam(chu: String) -> bool:
+	if not await doi(func() -> bool: return nut(chu) != null):
+		dat(false, "khong thay nut " + chu)
+		g._finish()              # mot nut khong co thi ca bai phia sau vo nghia: dung luon
+		await g.closed
+	if g.choice_box.is_ancestor_of(nut(chu)):      # danh sach bo qua cu bam trong 0,35 giay dau
+		await doi(func() -> bool: return int(g.clock * 1000.0) - g.pick_at > 400)
+	nut(chu).pressed.emit()
+	await cho(0.15)
+	return true
+
+func go(goi_y: String, chu: String) -> void:
+	for o in g.ui.find_children("*", "LineEdit", true, false):
+		if o.placeholder_text.begins_with(goi_y) and not o.is_queued_for_deletion():
+			o.text = chu
+
+func dien(dn: String, ten := "") -> void:
+	go("chữ thường", dn)
+	go("ít nhất", MK)
+	go("địa chỉ", "127.0.0.1")
+	if ten != "":
+		go("mọi người", ten)
+
+func tao(dn: String, ten: String) -> void:
+	g._title()
+	await cho(0.1)
+	await bam("Chơi online")
+	await bam("Tạo tài khoản")
+	await cho(0.1)
+	await phim(KEY_Q, 113)
+	await phim(KEY_TAB)
+	await phim(KEY_M, 109)
+	var o: Array = g.ui.find_children("*", "LineEdit", true, false).filter(func(x: LineEdit) -> bool: return not x.is_queued_for_deletion())
+	dat(g.overlay != null and o[0].text == "q" and o[1].text == "m", "go phim that: chu vao dung o, Tab sang o ke tiep [%s] [%s]" % [o[0].text, o[1].text])
+	dien(dn, ten)
+	await g._shot("tao")
+	await bam("Tạo và vào chơi")
+	await bam("Phiêu lưu")
+	await doi(func() -> bool: return g.nv.man != null)
+	g.nv.man.xong.emit("khoi")
+	await doi(func() -> bool: return g.mang.on and not g.busy)
+
+func van_pha_dao() -> void:
+	DirAccess.remove_absolute(g.LUU_THU)
+	g._title()
+	await cho(0.1)
+	await bam("Ván mạnh sẵn để thử")
+	await g._shot("chonvanthu")
+	await bam("Vừa phá đảo")
+	await doi(func() -> bool: return g.room != "" and not g.busy)
+	dat(g.st["stage"] == 53 and g.arena.v9.du_cao() == 5 and int(g.st["vl"]["loi"]) >= 6, "van pha dao: mo do du toi %d, co %d loi than" % [g.arena.v9.du_cao(), int(g.st["vl"]["loi"])])
+	dat(g.st["da"].keys().any(func(k: String) -> bool: return k.ends_with("3") and int(g.st["da"][k]) >= 5), "  du da Troi de nung da Thanh")
+	await cho(1.0)
+	await g._shot("vanphadao")
+
+# van VIP (khong can may chu): khong mat mon nao khi doc, bo do, tung bang mo duoc, dung thu
+func vip() -> void:
+	DirAccess.remove_absolute(g.LUU_THU)
+	g._title()
+	await cho(0.1)
+	await bam("Ván mạnh sẵn để thử")
+	await bam("VIP")
+	await doi(func() -> bool: return g.room != "" and not g.busy)
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(g.THU_VIP))
+	dat(g.st["items"].size() == f["items"].size() and g.DO.goc.keys().all(func(i: String) -> bool: return g.st["items"].has(i)), "du moi mon: %d ma, %d mon goc" % [g.st["items"].size(), g.DO.goc.size()])
+	dat(g.st["kham"].size() == f["kham"].size() and g.st["kham"].values().all(func(a: Array) -> bool: return a.size() == 3) and g.st["dap"].size() == f["dap"].size(), "kham du, +10 du: %d mon" % g.st["dap"].size())
+	dat(g.st["da"].size() == 20 and g.st["vl"].size() == g.nang.VL.size() and int(g.st["xu"]) == 9999999, "du 20 loai da, %d vat lieu, xu" % g.st["vl"].size())
+	dat(g.st["thu"].size() == 10 and g.st["vo"].size() == g.VO.MON.size() and g.arena.v9.du_cao() == 10 and g.st["party"].size() + g.st["call"].size() >= 60, "du thu cuoi, vo, ban, do du 10")
+	dat(int(g.bht_choi.so()["quay"]) == 99, "99 luot quay")
+	await cho(1.0)
+	await g._shot("vip_pho")
+	for i in 5:
+		dat(g.kho.mac_bo(i) == 5 and g.kho.hao.size() == 1, "  bo %d: %s, hao quang %s, suc manh %d" % [i + 1, g.st["bo"][i]["ten"], g.kho.hao, g.pl.suc()])
+		await cho(0.3)
+	await g._shot("vip_bo")
+	for m in g.gon.muc():
+		if m["id"] in ["doibo", "cuoithu", "pho", "cai", "bando"]:
+			continue
+		dat(m["mo"] == "", "muc %s mo" % m["id"])
+		var t := Time.get_ticks_msec()
+		m["lam"].call()
+		await g.get_tree().process_frame
+		t = Time.get_ticks_msec() - t
+		await cho(0.4)
+		await g._shot("vip_" + m["id"])
+		dat(g.overlay != null and t < 400, "  bang mo sau %d ms" % t)
+		g._close_overlay()
+		await cho(0.2)
+	var n := int(g.st["da"]["kim4"])
+	g.nang.ghep("kim3")
+	dat(int(g.st["da"]["kim4"]) > n, "nung da Thanh")
+	dat(g.kho.dap("kiem4", true, true, 0.0) != "" and g.kho.cap_dap("kiem4") == 1, "dap do len +1")
+	g.nang.mo_viec()
+	await cho(0.3)
+	dat(not g.overlay.find_children("*", "Label", true, false).any(func(x: Label) -> bool: return "cách -" in x.text), "bang viec o pho: khong ghi cach -1 vung")
+	await bam("Đi nhanh")
+	dat(await doi(func() -> bool: return g.room != "baohoang" and not g.busy), "  di nhanh tu pho toi " + g.room)
+	g._save()
+	dat(g._doc_luu(g.LUU_THU)["items"].size() >= f["items"].size(), "luu lai du")
+
+func manh(dn: String, ten: String) -> void:
+	g._title()
+	await cho(0.1)
+	await bam("Chơi online")
+	await bam("Tạo tài khoản")
+	await cho(0.1)
+	dien(dn, ten)
+	await bam("Tạo và vào chơi")
+	await g._shot("chonmanh")
+	await bam("Nhân vật VIP")
+	await doi(func() -> bool: return g.mang.on and not g.busy)
+
+func vao(dn: String) -> void:
+	g._title()
+	await cho(0.1)
+	await bam("Chơi online")
+	dien(dn)
+	await bam("Vào chơi")
+	await doi(func() -> bool: return g.mang.on and not g.busy)
+
+func toi_pho(x: float) -> void:
+	g.st["stage"] = 53
+	g.st["thu"] = ["trau", "rong"]
+	g.st["vo"] = ["hoa"]
+	g.st["mon"] = "hoa"
+	await g.bht.vao()
+	g.arena.hero["pos"] = Vector2(x, 1100)
+
+func chay() -> void:
+	g.auto = false               # bam nut that
+	var m = g.mang
+	var ten := {"A": "Ánh" + ma, "B": "Bờm" + ma}
+	var p := String(g.part).right(1)
+	if p == "V":
+		await vip()
+		return
+	if p in ["H", "I"]:          # hai cua so tren mot may (bo thu cho nguoi dung): --nguoi=2 cho cua so sau
+		if p == "H":
+			await van_pha_dao()
+		await manh(p.to_lower() + "x" + ma, {"H": "Hến", "I": "Ích"}[p] + ma)
+		dat(m.on and g.st["stage"] == 53 and g.st["items"].size() > 150 and g.room == "baohoang", "nhan vat VIP online: vao thang pho")
+		dat(m.FILE.ends_with("_2.json") == (p == "I"), "tai khoan rieng: " + m.FILE)
+		dat(await doi(func() -> bool: return m.pho.trong(), 20.0), "vao pho chung")
+		dat(await doi(func() -> bool: return m.pho.ng.values().any(func(b: Dictionary) -> bool: return b["ten"].ends_with(ma)), 60.0), "hai cua so thay nhau")
+		await g._shot("haicuaso" + p)
+		dat(await m.day() and not m.chua, "luu len may chu")
+		await cho(4.0)
+		return
+	if p == "A":
+		await tao("an" + ma, ten["A"])
+		dat(m.on and g.room == "nui" and g.ten_hien() == ten["A"], "tao nhan vat online, vao game: " + g.ten_hien())
+		dat(g.save_path == m.duong_luu(), "van online ghi rieng, khong dung van offline")
+		g.st["xu"] = 777
+		g._save()
+		dat(await m.day() and m.ban != "" and not m.chua, "gui ban luu len may chu")
+		await toi_pho(1050.0)
+		dat(await doi(func() -> bool: return m.pho.trong()), "vao pho chung")
+		dat(await doi(func() -> bool: return m.pho.ng.values().any(func(a: Dictionary) -> bool: return a["ten"] == ten["B"]), 25.0), "thay nguoi kia trong pho")
+		var b: Dictionary = m.pho.ng.values().filter(func(a: Dictionary) -> bool: return a["ten"] == ten["B"])[0]
+		var thay: Array = [b["toi"]]
+		dat(await doi(func() -> bool:
+			if b["toi"] != thay[-1]:
+				thay.append(b["toi"])
+			return b["toi"].distance_to(Vector2(1110, 1100)) < 3.0, 5.0), "thay nguoi kia dung dung cho %s" % [thay])
+		dat(await doi(func() -> bool: return b["toi"].x > 1125.0), "thay nguoi kia di")
+		dat(await doi(func() -> bool: return b["cuoi"] == "rong"), "thay nguoi kia cuoi rong")
+		dat(await doi(func() -> bool: return b["loi"] == "chào Khôi nhé"), "thay nguoi kia noi, chu khong bi doi ten")
+		await cho(0.3)
+		await g._shot("pho")
+		for cam in [true, false]:             # nut Chat khong de len nut nao, ca khi co can ao cua dien thoai
+			g.hud.pad_on = cam
+			var ds: Array = g.hud.buttons()
+			var de := ""
+			for i in ds.size():
+				for j in i:
+					if ds[i]["pos"].distance_to(ds[j]["pos"]) < ds[i]["r"] + ds[j]["r"]:
+						de += "%s/%s " % [ds[i]["id"], ds[j]["id"]]
+			dat(de == "" and ds.any(func(b: Dictionary) -> bool: return b["id"] == "chat"), "nut khong de nhau, can ao %s: %s" % [cam, de])
+			await g._shot("nut_%s" % cam)
+		m.pho.noi("chào bạn, đi săn không?")
+		await cho(1.4)
+		dat(m.pho.cham(b["p"]) == b["id"], "cham trung nguoi kia")
+		g.hud.visible = true
+		g.get_viewport().push_input(chuot(b["p"] - g.cam), true)
+		dat(await doi(func() -> bool: return g.overlay != null and nut("Kết bạn") != null), "cham vao thi mo the")
+		await cho(0.7)
+		await g._shot("the")
+		await bam("Kết bạn")
+		dat(await doi(func() -> bool: return m.tinh(b["id"]) == 0, 15.0), "hai ben thanh ban")
+		m.bang.mo_chat("tg")
+		dat(await doi(func() -> bool: return m.kenh.has("tg")), "vao kenh the gioi")
+		go("Nói gì đó", "[img]res://hinh/xu.png[/img] cả nhà ơi Khôi đây")
+		await bam("Gửi")
+		dat(await doi(func() -> bool: return m.chat["tg"].any(func(c: Dictionary) -> bool: return c["id"] == m.toi["id"])), "noi o kenh the gioi")
+		var bang: Control = g.overlay
+		for k in [[KEY_M, 109], [KEY_Q, 113], [KEY_SPACE, 32], [KEY_J, 106], [KEY_SLASH, 47]]:
+			await phim(k[0], k[1])
+		dat(m.bang._o.text == "mq j/" and g.overlay == bang, "go phim that trong chat, khong dinh phim tat: [%s]" % m.bang._o.text)
+		await phim(KEY_ENTER)
+		await cho(0.3)
+		await phim(KEY_M, 109)
+		dat(g.overlay == bang and m.bang._o.text.contains("m"), "gui bang Enter xong go tiep duoc ngay: [%s]" % m.bang._o.text)
+		go("Nói gì đó", "câu thứ hai liền tay")
+		await bam("Gửi")
+		dat(await doi(func() -> bool: return m.bang._bao.text.contains("giây")), "noi don dap thi bao cho: " + m.bang._bao.text)
+		dat(m.bang._o.text == "câu thứ hai liền tay", "cau chua gui duoc van con trong o")
+		await cho(0.4)
+		await g._shot("chat")
+		dat(await doi(func() -> bool: return m.chat.has(b["id"]) and m.chat[b["id"]].any(func(c: Dictionary) -> bool: return c["t"] == "bí mật nha")), "nhan duoc tin rieng")
+		m.bang.mo_chat("ban")
+		await cho(0.6)
+		await g._shot("ban")
+		await phim(KEY_ESCAPE)
+		if g.overlay != null:
+			await phim(KEY_ESCAPE)
+		dat(g.overlay == null, "Esc dong khung chat")
+		g.gon.mo_menu()
+		dat(nut("") != null and g.overlay.find_children("m_chat", "Button", true, false).size() == 1, "menu co muc tro chuyen")
+		await g._shot("menu")
+		g._close_overlay()
+		# dut mang roi noi lai
+		m.ws.close()
+		await doi(func() -> bool: return not m.song)
+		dat(not m.pho.trong(), "dut mang: nguoi khac bien mat, van choi tiep duoc")
+		dat(await doi(func() -> bool: return m.song and m.pho.trong(), 15.0), "tu noi lai va vao lai pho")
+		m.tin.append({"t": "Tối nay 20 giờ máy chủ bảo trì 15 phút", "loai": "chu"})
+		m.tin_t = 0.0
+		await cho(0.8)
+		await g._shot("tin")
+		# tat ngang: da ghi vao may ma chua kip gui
+		g.st["xu"] = 999
+		g._save()
+		dat(m.chua, "co ban chua gui")
+	elif p == "B":
+		await tao("bom" + ma, ten["B"])
+		await toi_pho(1110.0)
+		dat(await doi(func() -> bool: return m.pho.ng.values().any(func(a: Dictionary) -> bool: return a["ten"] == ten["A"]), 25.0), "B thay A")
+		await cho(2.0)
+		print("B dung o ", g.arena.hero["pos"])
+		g.arena.hero["pos"] = Vector2(1150, 1100)
+		await cho(1.2)
+		g.cuoi.chon("rong")
+		await cho(1.2)
+		m.pho.noi("chào Khôi nhé")
+		dat(await doi(func() -> bool: return m.chat["khu"].any(func(c: Dictionary) -> bool: return c["t"].begins_with("chào bạn"))), "B nghe A noi")
+		dat(await doi(func() -> bool: return m.ban_be.any(func(x: Dictionary) -> bool: return x["tt"] == 2), 20.0), "B nhan loi moi ket ban")
+		var a: String = m.ban_be[0]["id"]
+		m.bang.mo_chat("ban")
+		await bam("Nhận lời")
+		dat(await doi(func() -> bool: return m.tinh(a) == 0), "B nhan loi")
+		dat(await doi(func() -> bool: return m.chat["tg"].any(func(c: Dictionary) -> bool: return c["t"].begins_with("[img]")), 20.0), "B thay cau the gioi, nguyen chu")
+		m.mo_rieng(a, ten["A"])
+		await doi(func() -> bool: return m.kenh.has(a))
+		m.noi_cau(a, "bí mật nha", func(l: String) -> void: dat(l == "", "B gui tin rieng " + l))
+		dat(await doi(func() -> bool: return m.pho.ng.is_empty(), 30.0), "A roi pho thi B thay trong")
+		await m.chan(a)
+		dat(m.da_chan(a) and not m.chat["tg"].any(func(c: Dictionary) -> bool: return c["id"] == a), "chan A: cau cua A bien mat")
+	elif p == "C":
+		g._title()
+		await cho(0.1)
+		await bam("Chơi online")
+		dat(nut("Tài khoản khác") != null, "nho tai khoan, khong hoi mat khau lai")
+		await g._shot("quen")
+		await bam("Vào chơi")
+		await doi(func() -> bool: return m.on and not g.busy)
+		dat(int(g.st["xu"]) == 999, "tat ngang truoc khi gui: vao lai khong mat, xu %d" % int(g.st["xu"]))
+		dat(await m.day() and not m.chua, "gui bu ban con no")
+		dat(not FileAccess.get_file_as_string("user://tai_khoan.json").contains(MK), "khong ghi mat khau ra may")
+	elif p == "D":
+		await vao("an" + ma)
+		dat(int(g.st["xu"]) == 999 and g.ten_hien() == ten["A"], "may khac thay dung nhan vat, xu %d" % int(g.st["xu"]))
+		g.st["xu"] = 1500
+		g._save()
+		dat(await m.day(), "may khac choi tiep va luu")
+	elif p == "F" and g.ve_lan > 0:        # da bi day ve man dau (nap lai ca man)
+		g._title()
+		await cho(0.5)
+		dat(g.ui.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.contains("vừa vào ở máy khác")), "may cu ve man dau, noi ro vi sao")
+		await g._shot("bi_day")
+		dat(int(g._doc_luu("user://online_%s.json" % str(m.toi["id"]).left(8)).get("xu", 0)) == 2100, "ban trong may cu con nguyen")
+	elif p == "F":
+		await cho(0.5)
+		g._title()
+		await cho(0.1)
+		await bam("Chơi online")
+		await bam("Vào chơi")
+		await doi(func() -> bool: return m.on and not g.busy and m.song)
+		g.st["xu"] = 2100
+		g._save()
+		await m.day()
+		g.fight([["dacon", "dacon"]])      # bi gianh nhan vat ngay giua tran
+		await doi(func() -> bool: return g.arena.fighting)
+		g.arena.hero["hp"] = 99999.0       # dung bi quai ha truoc
+		dat(g.arena.fighting, "dang danh nhau")
+		await cho(1.0)
+		m.ws.close()                       # rot mang giua tran: tran van chay
+		await doi(func() -> bool: return not m.song)
+		var t0: float = g.arena.clock
+		await cho(0.5)
+		dat(g.arena.fighting and g.arena.clock > t0, "rot mang giua tran, tran van chay")
+		dat(await doi(func() -> bool: return m.song, 12.0) and g.room != "", "noi lai giua tran")
+		print("SAN SANG")
+		await cho(40.0)              # cho may kia vao; bi day thi man nap lai, bai chay tiep o nhanh tren
+		dat(false, "may cu khong bi day ra")
+	elif p == "G":
+		await cho(16.0)
+		g._title()
+		await cho(0.1)
+		await bam("Chơi online")
+		await bam("Vào chơi")
+		await doi(func() -> bool: return m.on and not g.busy and m.song)
+		dat(int(g.st["xu"]) == 2100, "may moi co dung ban may cu vua luu: xu %d" % int(g.st["xu"]))
+		await cho(6.0)
+		dat(m.song and m.on, "may moi choi tiep binh thuong, khong bi day nguoc")
+	elif p == "E":
+		# gia nhu may cu con mot ban chua gui, noi tiep ban truoc khi may khac choi
+		g._title()
+		await cho(0.6)
+		var f := "user://online_%s.json" % str(m.toi["id"]).left(8)
+		var n: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(f + ".nho"))
+		n["chua"] = true
+		var w := FileAccess.open(f + ".nho", FileAccess.WRITE)
+		w.store_string(JSON.stringify(n))
+		w.close()
+		await bam("Chơi online")
+		await bam("Vào chơi")
+		await doi(func() -> bool: return m.on and not g.busy)
+		dat(int(g.st["xu"]) == 1500 and FileAccess.file_exists(f + ".khac"), "theo ban moi hon tren may chu, cat rieng ban cu: xu %d" % int(g.st["xu"]))
+		# ban gui di toi noi ma khong nhan duoc tra loi
+		g.st["xu"] = 1600
+		g._save()
+		var cu: String = m.ban
+		await m.day()
+		m.ban = cu
+		m.chua = true
+		g.st["xu"] = 1700
+		g._save()
+		await cho(1.0)
+		await m.day()
+		await cho(1.0)
+		dat(await m.day() and not m._nghi, "mat tra loi cua may chu: nhan ra ban cua chinh minh")
+		# khoa phien hong giua chung: tu lam moi, khong ai phai dang nhap lai
+		m._tk = "hong.hong.hong"
+		g.st["xu"] = 1750
+		g._save()
+		await cho(1.0)
+		dat(await m.day(), "khoa phien hong: tu lam moi roi gui tiep")
+		m._het = 0.0
+		m.ws.close()
+		await doi(func() -> bool: return not m.song)
+		dat(await doi(func() -> bool: return m.song, 15.0), "phien het han dung luc rot mang: van tu noi lai")
+		# may chu tat: van choi, van ghi vao may
+		m.may = "127.0.0.1:9"
+		m.ws.close()
+		g.st["xu"] = 1800
+		g._save()
+		dat(not await m.day() and m.chua and not m._nghi, "khong toi duoc may chu: giu lai de gui sau")
+		dat(int(g._doc_luu(f)["xu"]) == 1800, "ban trong may van moi nhat")
+		m._no_t = 100.0
+		dat(await doi(func() -> bool: return m._da_bao and String(g.notice[0]).contains("Chưa gửi được")), "gui mai khong duoc thi bao nguoi choi")
+		m.may = "127.0.0.1"
+		await m.day()
+		dat(not m._da_bao and String(g.notice[0]).contains("Đã gửi"), "gui lai duoc thi bao yen tam")
+		m.may = "http://choi.vidu.vn"
+		dat(not m.kin(), "may chu ngoai ma khong co khoa thi khong gui mat khau")
+
+func phim(k: Key, chu := 0) -> void:
+	for d in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = k
+		e.physical_keycode = k
+		e.unicode = chu if d else 0
+		e.pressed = d
+		g.get_viewport().push_input(e, true)
+	await cho(0.05)
+
+func chuot(p: Vector2) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	e.position = p
+	return e

@@ -1,0 +1,120 @@
+# tên|khuôn|nhiệm vụ|đối thủ|mẹo thắng
+Thần Trụ Trời|GV|Vác ba khối đá về dựng lại ba cột|Gió Trời thổi ngang|Đợi gió ngớt rồi mới bước; gió đẩy là rơi đá
+Ông Đùng|GC|Giữ quãng đê cho ông đắp nốt|Bầy Sóng Nhỏ, ba đợt|Đánh con đang đào chân đê trước
+Nữ thần Mặt Trời|DN|Chạy theo bóng râm đi đánh thức cô em|Nắng gắt đốt chỗ trống|Chỉ dừng trong bóng mây, mây trôi thì chạy tiếp
+Thần Mưa|HT|Dẫn đám mây qua ba cánh đồng bị quên|Bụi Hạn cuốn mây|Đi trước mây để dọn quái, đừng để mây bị vây
+Cóc|SB|Đánh lui bầy quái nắng, rủ cua, ong, gấu, cọp lên kiện|BOSS Hạn Thần|Hệ Thủy đánh đau nhất; chạy khỏi vòng đất nứt
+Thần Lúa|NP|Quét sạch sân kho trước khi rước lúa|Chuột Kho chui từ bốn hang|Lấp hang trước, đánh chuột sau
+Bà Mụ|NT|Tìm lại tiếng cười rơi ở ba góc nhà cho đứa bé|Không có|Nghe tiếng khúc khích to dần để biết hướng
+Âu Cơ|GV|Mang tin từ núi xuống biển rồi mang tin về|Mây Mù che lối|Đi theo tiếng trống của các con
+Lạc Long Quân|SB|Dẫn nước vào hang rồi đánh yêu cáo|Cáo Chín Đuôi|Bóng thật là con có bóng đổ dưới đất; mỗi lần trúng mất một đuôi
+Ông Thu Tha|GC|Giữ bếp lửa cho buổi mo trọn đêm|Bóng Rừng, sợ lửa|Đứng gần bếp thì quái yếu đi; nhớ thêm củi
+Dịt Dàng|NP|Dập ba gốc cây chu đang nổi giận|Rễ Chu Đồng|Rễ đỏ sắp quật thì né, rễ xanh thì chém
+Chử Làu|GV|Tìm đất sét ba màu đem về cho ngài nặn|Người Đất Nặn Hỏng|Đất đổi màu khi ướt, đừng đi qua vũng nước
+Sơn Tinh|GC|Giữ đê qua ba đợt lũ|Binh tôm cua của Thủy Tinh|Đợt ba nước dâng: lên chỗ cao mà đánh
+Thánh Gióng|HT|Gom cơm năm nhà, đưa xe sắt tới lò rèn|Lính Ân phục đường|Lính khiên phải đánh từ sau lưng
+Lang Liêu|GC|Canh nồi bánh suốt một đêm|Gió Lùa thổi tắt bếp, Chuột trộm gạo|Tiếp củi giữa hai đợt, để lửa tắt là nấu lại
+Mai An Tiêm|GV|Thả ba quả dưa đúng con nước|Chim Biển mổ dưa|Nhìn sóng: chỉ thả khi nước rút
+Chử Đồng Tử|HT|Hộ tống ba thuyền buôn về bến|Thuồng Luồng Con lật thuyền|Đánh lúc nó nổi lên thở
+Tân Lang|NT|Ghép lời kể của đá, cau và dây trầu|Không có|Ba lời đều đúng một nửa, xếp theo thứ tự ai đi trước
+Sứ Việt Thường|HT|Đưa chim trĩ trắng qua ba chặng thông ngôn|Kẻ Săn Trĩ|Chim hoảng khi có tiếng nổ, chặn kẻ bắn xa trước
+Lý Ông Trọng|DS|Đấu vật cho ông biết sức mình|Lý Ông Trọng|Đòn chậm mà rộng: né vào trong, đừng né lùi
+An Dương Vương|SB|Tắt tiếng gà canh ba để thành thôi đổ|BOSS Bạch Kê Tinh|Bịt tai sau cột khi nó hít hơi gáy
+Mỵ Châu|NT|Nhặt lông ngỗng theo đúng đường nàng đi|Bóng Truy Binh đuổi sau|Đừng đánh, cứ đi; đứng lại là bóng bắt kịp
+Tấm|DN|Đi qua bốn kiếp: chim, cây, khung cửi, quả thị|Bóng Dao, Bóng Lửa|Mỗi kiếp chạy một kiểu: chim bay, cây đứng yên
+Thạch Sanh|SB|Diệt Chằn Tinh rồi xuống hang đại bàng|BOSS Chằn Tinh, Đại Bàng Tinh|Chằn Tinh tàng hình thì nhìn dấu chân
+Sọ Dừa|HT|Lùa đàn bò theo tiếng sáo về chuồng|Hổ Đồi|Đứng giữa hổ và con bò đi chậm nhất
+Anh Khoai|NP|Chặt và ghép đủ trăm đốt tre|Gia Nhân Phú Ông|Dụ gia nhân chạm vào tre rồi hô khắc nhập
+Tô Thị|GV|Đem ba lá thư đi biển lên núi|Gió Núi giật thư|Nấp sau tảng đá khi cây rạp xuống
+Chú Cuội|GC|Giữ gốc đa khỏi bay|Rễ bật từng cái, Khỉ phá rễ|Chạy vòng ấn lại rễ, đánh khỉ khi rảnh
+Từ Thức|NT|Tìm cửa động theo hoa mẫu đơn|Không có|Hoa nở về hướng cửa động
+Trương Chi|NT|Đưa chén ngọc xuôi sông theo tiếng hát|Không có|Lái thuyền tới chỗ tiếng hát rõ nhất
+Táo Quân|GC|Dọn bếp và thả ba cá chép kịp giờ|Bồ Hóng, Mèo Hoang|Mèo rình cá: đuổi mèo trước, dọn sau
+Thị Kính|NT|Tìm ba người dám làm chứng cho bà|Không có|Người im lặng nhất là người biết
+Tích Chu|GV|Lấy nước suối tiên đem về cho bà|Đá Lăn, Rắn Suối|Nước đổ khi trúng đòn; chọn đường vòng cho chắc
+Người Em|DN|Nhặt vàng rồi chạy về lưng chim|Đảo sụp dần|Nhặt đủ ba gang thì dừng, tham là chìm
+Dã Tràng|NT|Tìm ngọc theo lời loài vật trên bãi|Sóng xóa dấu|Hỏi chim trước, hỏi cua sau
+Em bé thông minh|NT|Giải ba câu đố của quan|Không có|Hỏi ngược lại một câu cũng khó như thế
+Cậu bé vú sữa|GC|Chăm cây qua bốn mùa|Sâu, Gió Bấc, Nắng Hạn|Mỗi mùa một loại quái, đổi hệ cho khớp
+Chàng Dê|HT|Đi cùng cô út qua chợ mà không lộ chuyện|Kẻ Tò Mò rình theo|Đánh lạc hướng, đừng đánh người
+Ngọc Tâm|DS|Đỡ ba nhát giận của chàng rồi phân xử|Ngọc Tâm|Mỗi nhát mạnh hơn nhát trước; đỡ xong phải nói
+Liễu Hạnh|NT|Qua ba lần thử lòng ở quán bên đường|Không có|Trả lại thứ không phải của mình
+Man Nương|GV|Vớt khúc gỗ thần, kéo về làng|Nước xiết|Bốn người mới kéo nổi: gọi bạn trong danh sách
+Thiên Y A Na|GC|Gieo vụ mới và giữ ruộng tới lúc trổ|Châu Chấu Đàn|Châu chấu sợ khói: đốt rơm đầu gió
+Bà Chúa Xứ|HT|Hộ tống chín cô gái khiêng tượng xuống núi|Cướp Biên Giới|Không được chạm tượng, chỉ dọn đường
+Từ Đạo Hạnh|DS|Đấu phép rồi chọn buông hay trả thù|Bóng Kiếp Trước của ông|Bóng làm y như mình: đứng yên thì nó cũng yên
+Không Lộ|HT|Dắt trâu vàng về theo tiếng chuông|Trâu Vàng lồng lên|Gõ chuông lúc trâu cúi đầu, không lúc nó chạy
+Tô Lịch|SB|Nhổ cọc yểm dưới lòng sông|BOSS Cọc Yểm|Bảy cọc, nhổ đúng thứ tự sao
+Linh Lang|HT|Đưa cờ và voi tới tay hoàng tử|Lính Phục Bờ Sông|Voi sợ lửa, dập đuốc trước
+Lý Phục Man|DN|Phi ngựa về Cổ Sở trước khi trời tối|Truy Binh|Nhảy rào thì ngựa nhanh hơn một nhịp
+Thần Đồng Cổ|GC|Lau và gõ trống đá báo tin|Quân Phản Loạn, ba đợt|Mỗi tiếng trống choáng cả đợt, để dành cho đợt ba
+Mỵ Ê|NT|Lập đàn bên sông và nghe hết lời bà|Không có|Đừng chọn câu nào, để bà nói xong
+Lê Lợi|SB|Vớt lưỡi gươm, tìm chuôi trên cây|Tướng Giặc Giáp Sắt|Ghép đủ gươm mới chém vỡ được giáp
+Ải Lậc Cậc|GV|Kéo cày theo vết chân ông|Đá Ngầm dưới ruộng|Né chỗ đất gồ lên
+Nàng Ủa|HT|Đi cùng nàng tới nhà người thương|Người Đòi Sính Lễ|Ném trả từng món lễ, họ nhặt là hết đuổi
+Anh Yêu|GV|Hái thuốc và chăm người ốm qua ba mùa|Khí Lạnh|Đi giữa các đống lửa, đừng đứng lâu ngoài sương
+Nàng Dâu H'Mông|DN|Đưa lời hát vượt núi về bản mẹ|Người Đuổi Bắt|Tắt đuốc, đi theo tiếng khèn
+Báo Luông|NP|Tìm giống lúa trong bầy chim đêm|Bầy Chim Đêm|Đánh con bay chậm nhất, nó đang no
+Đăm Săn|DN|Cùng chàng chạy tới nhà Mặt Trời|Rừng Sáp Đen chảy dần|Mặt trời lên thì sáp chảy: chỉ dừng trên rễ cây
+Xinh Nhã|SB|Phá buôn địch tìm lại mẹ|Tù Trưởng Khiên Đồng|Khiên chỉ che trước mặt, để đồng đội giữ chân rồi vòng sau
+Đăm Noi|GC|Dựng lại nhà rông, giữ thợ khỏi quái|Quỷ Ăn Thịt Rừng|Quỷ sợ chiêng, gõ chiêng khi nó há miệng
+Giông|DS|Thử sức rồi kết nghĩa|Giông|Hai bên ngang sức: thắng hai trong ba hiệp
+Tiăng|NT|Nghe đủ một đoạn Ot Ndrong bên bếp|Không có|Nhắc lại câu vừa nghe, đừng đoán
+Dăm Duông|GC|Cứu chàng ba lần trong một đêm|Ma Rừng, ba đợt|Chàng ngã thì đứng cạnh đỡ dậy, đừng đuổi quái
+Hơbia Drang|NP|Gỡ ba nút rối của tấm vải tổ|Nhện Chỉ Đen|Chém nút sai màu thì nhện ra thêm
+Po Klong Garai|GC|Giữ đập tới khi nước về ruộng|Thủy Quái Cạn|Dụ nó ra khỏi dòng nước, lên bờ nó yếu
+Thỏ Thần|NT|Qua sông bằng mẹo trên lưng cá sấu|Cá Sấu xếp hàng|Con nào chớp mắt là sắp lặn, nhảy tiếp
+Bà Om|GC|Đào ao, giữ đèn trên ngọn cây|Phe Đào Ao Bên Kia tới dập đèn|Đèn sáng thì họ tưởng sao Mai mọc mà nghỉ
+Bàn Cổ|GC|Chống trời suốt một đêm hỗn mang|Hỗn Mang dồn từ bốn phía|Đứng dưới chỗ trời thấp nhất
+Nữ Oa|GV|Gom đá năm màu về lò|Quái năm hệ, mỗi con giữ một màu|Dùng đúng hệ khắc để lấy đá
+Phục Hy|NP|Đan lưới rồi bắt cá lớn|Cá Ma|Cá mắc lưới mới đánh được
+Thần Nông|NT|Phân biệt lá thuốc với lá độc|Không có|Nhìn sâu ăn lá nào, tránh lá nào
+Toại Nhân|GC|Nhóm lửa trong mưa và giữ lửa|Bóng Lạnh|Che lửa bằng thân mình khi mưa nặng
+Hoàng Đế|SB|Ra khỏi sương mù rồi đánh Si Vưu|Si Vưu|Xe chỉ nam chỉ đúng hướng boss đứng
+Luy Tổ|GC|Nuôi một lứa tằm tới khi kéo kén|Kiến Đỏ, Chim Sẻ|Rải tro quanh nong tằm chặn kiến
+Thương Hiệt|NT|Đọc dấu chân chim thú thành chữ|Quỷ Khóc Đêm quấy|Ghép đúng chữ thì quỷ bỏ chạy
+Cộng Công|SB|Dừng ông lại giữa đống đổ|BOSS Cộng Công Cuồng|Sân nghiêng: đứng phía cao, khơi nước đi
+Tinh Vệ|GV|Nhặt đá và cành cho chim lấp biển|Sóng Dữ|Ném lúc sóng rút, mười viên là đủ một lời hứa
+Khoa Phụ|GV|Đem nước đuổi kịp ông|Nắng Con|Nước bốc hơi dần, chạy trong bóng ông
+Hình Thiên|DS|Đấu búa theo nhịp của ông|Hình Thiên|Ông nhìn bằng ngực: ngồi thấp là lọt tầm mắt
+Hậu Nghệ|SB|Hạ chín mặt trời, chừa lại một|Chín Quạ Lửa|Con cuối cùng xin tha thì dừng tay
+Hằng Nga|NT|Đem lời nhắn lên trăng|Không có|Chỉ nói lời người ta nhờ, đừng thêm
+Ngô Cương|DS|Chặt quế cùng ông tới khi ông chịu nghỉ|Cây Quế liền lại|Không chặt nữa thì cây mới thôi liền
+Cổn|GV|Tìm đất biết lớn đem về|Lũ Cuốn, Lính Trời đuổi|Thả một nắm đất làm chỗ đứng khi nước dâng
+Đại Vũ|NP|Mở ba nhánh sông|Thủy Quái Vô Chi Kỳ|Mở nhánh nào quái yếu nhánh ấy
+Tây Vương Mẫu|GC|Giữ vườn đào qua hội|Khỉ Trộm Đào|Khỉ thật cầm đào, khỉ giả tay không
+Ngưu Lang|HT|Hộ tống bầy quạ bắc cầu|Gió Thiên Hà|Quạ bay theo tiếng gọi, đứng đúng đầu cầu
+Mạnh Khương Nữ|HT|Đi cùng nàng tới chân thành|Lính Cai Thành|Đánh roi, đừng đánh lính: rơi roi là lính bỏ đi
+Bạch Tố Trinh|SB|Hái cỏ tiên rồi phá tháp|BOSS Tháp Lôi Phong|Đánh gạch từng tầng, không đánh người
+Chúc Anh Đài|DN|Đưa thư trước ngày cưới|Gia Nhân họ Mã|Trốn sau kiệu, chạy khi trống dứt
+Đổng Vĩnh|GC|Giữ khung cửi đủ trăm tấm lụa|Chủ Nợ sai người quấy|Thoi chạy nhanh khi không ai đứng gần khung
+Hàn Bằng|GC|Trồng hai cây và giữ tới khi cành quấn nhau|Lính Tống Vương mang rìu|Hai cây cách xa: gọi bạn giữ một bên
+Liễu Nghị|DN|Đem thư qua ba cửa nước|Lính Thủy Tộc|Gõ cây quýt ba tiếng thì cửa mở
+Bá Nha|NT|Tìm người nghe ra tiếng đàn|Không có|Nói núi khi đàn cao, nói nước khi đàn chảy
+Mộc Lan|DS|Tập trận cùng nàng ba hiệp|Mộc Lan|Nàng đổi vũ khí mỗi hiệp: thương, kiếm, cung
+Ngu Công|GV|Khiêng đá cùng ba đời|Đá Núi lăn xuống|Không cần nhanh, cần không bỏ chuyến nào
+Đỗ Vũ|HT|Đưa tiếng chim về đất cũ|Bẫy Chim|Phá bẫy trước khi chim sà xuống
+Ngư phủ Vũ Lăng|NT|Đi lạc vào làng đào|Không có|Đánh dấu đường là lối biến mất
+Lý Ký|SB|Đặt bánh dụ rắn, thả chó, vung kiếm|Rắn Lớn Dung Lĩnh|Nó ăn bánh thì hở cổ
+Mạc Tà|GC|Giữ lò tới khi sắt chảy|Gió Lạnh, Lính Vua đòi kiếm|Bơm bễ đều tay giữa hai đợt
+Tây Môn Báo|NT|Lật mặt bọn thu tiền cưới Hà Bá|Tay Chân Đồng Cốt|Mời bà đồng xuống báo tin trước
+Lý Băng|SB|Đắp mỏ cá rồi đấu thủy quái|Thủy Quái Sông Mân|Dụ nó vào nhánh nông
+Chung Quỳ|SB|Bắt quỷ gian lận trong trường thi|Quỷ Tráo Bài|Quỷ núp trong thí sinh không có bóng
+Nhiếp Tiểu Thiến|HT|Dời mộ cốt nàng về nơi lành trong đêm|Mỗ Mỗ Cây|Rễ sợ ánh sáng: đi theo đèn lồng
+Vương Sinh|SB|Cứu anh khỏi quỷ vẽ da|BOSS Họa Bì|Đừng đánh người có mặt quen, đánh tấm da
+Vương Thất|GV|Gánh củi đủ mười chuyến|Không có|Bỏ dở một chuyến là đếm lại
+Thành Danh|DN|Đuổi bắt con dế mà không làm nó đau|Gà Chọi rình dế|Chặn góc, đừng vồ thẳng
+Người Đuổi Niên|SB|Dán giấy đỏ rồi đuổi thú Niên|Thú Niên|Dụ vào chỗ có giấy đỏ rồi đốt pháo
+Na Tra|DS|Đấu với bóng giận của cậu, gom sen dựng thân|Na Tra Ba Đầu|Mỗi đầu một hệ: lửa, thương, vòng
+Dương Tiễn|NP|Phá ba khóa núi Đào|Hao Thiên Khuyển canh cửa|Cho chó ăn, đừng đánh chó
+Trầm Hương|SB|Học rìu rồi chẻ Hoa Sơn|Tướng Trời Giữ Núi|Đỡ ba đòn thì hắn hở lưng, chẻ núi chứ không giết
+Khương Tử Nha|NT|Ngồi câu cùng ông|Cá không cắn|Bấm phím nào cũng thua, ngồi yên là được
+Tôn Ngộ Không|DS|Thắng cuộc đố trên lòng bàn tay|Tôn Ngộ Không và ba phân thân|Phân thân không để lại bụi khi nhảy
+Ma Tổ|HT|Dẫn ba thuyền lạc trong bão|Sóng Quỷ|Đi trước cầm đèn, thuyền theo ánh đèn
+Tế Công|NT|Mời ông một bữa, nghe ông nói nhảm|Không có|Câu nhảm nhất là câu chỉ chỗ người bệnh
+Lã Động Tân|DN|Sống một đời trong giấc mơ|Danh, Lợi, Oan đuổi theo|Buông từng món đồ thì chạy nhẹ hơn
+Lý Thiết Quải|NT|Tìm xác tạm trước khi hồn tan|Không có|Chọn người ăn mày, đừng chọn ông quan
+Hà Tiên Cô|GV|Hái vân mẫu trên núi sớm|Sương Trơn, Dê Núi|Đi trên đá khô, dê húc thì nhảy
+Trương Quả Lão|DN|Đuổi con lừa giấy đi ngược|Lừa Giấy|Muốn bắt thì chạy về phía nó quay lưng
+Hàn Tương Tử|GC|Giữ chậu hoa nở giữa tuyết|Bóng Tuyết|Thổi sáo làm tan tuyết quanh chậu
+Lam Thái Hòa|NT|Nhặt tiền rơi phát cho người nghèo|Trẻ Chợ giành tiền|Phát hết sạch thì ông mới hát
