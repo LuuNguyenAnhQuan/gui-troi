@@ -33,7 +33,7 @@ func trang_thai(ten: String) -> String:
 	if id != "" and game.st["party"].has(id):
 		return "Đang đi theo"
 	if id != "" and game.st["call"].has(id):
-		return "Trong danh sách gọi"
+		return "Gọi được trong trận"
 	return "Đã quen" if quen(ten) else "Chưa gặp"
 
 func mo() -> void:
@@ -44,7 +44,7 @@ func mo() -> void:
 	p.custom_minimum_size = Vector2(460, 250)
 	var v := VBoxContainer.new()
 	p.add_child(v)
-	game.gdn.dau(v, "Trợ Thủ: %d/%d người đã quen" % [game.st["met"].size(), game.roster.size()], "Tab")
+	game.gdn.dau(v, "Trợ Thủ: đã quen %d/%d người" % [game.roster.filter(func(r: Dictionary) -> bool: return quen(r["nhanvat"])).size(), game.roster.size()], "Tab")
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	v.add_child(h)

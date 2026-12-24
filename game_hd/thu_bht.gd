@@ -327,6 +327,23 @@ func _bang() -> void:
 	dat(g.kho.cap_dap("riu4.hoa") >= 6, "co bua giu thi khong tut (+%d sau %d lan)" % [g.kho.cap_dap("riu4.hoa"), i])
 	var may0: int = b.co("vl", "may")
 	dat(p.giu == (b.co("vl", "giu") > 0) and may0 == 2, "  het bua thi tu tat, khong dung bua may khi khong bat")
+	# loi nhac bua o +7 tro len: dung chu, mot dong, khong tran, chi hien khi chua bat bua
+	for n in [4, 6, 7, 8, 9]:
+		for la in [0, 2]:
+			for bat in [false, true]:
+				if bat and la == 0:
+					continue
+				g.st["dap"]["riu4.hoa"] = n
+				g.st["vl"]["giu"] = la
+				p.chon = {"loai": "do", "id": "riu4.hoa"}
+				p.giu = bat
+				p.dung()
+				await _nhip(2)
+				var l: String = p.loi_dap(n)
+				var hien: bool = g.overlay.find_children("*", "Label", true, false).any(func(x: Label) -> bool: return x.text == l and x.is_visible_in_tree() and x.get_line_count() == 1)
+				dat(hien and p.loi_bo_cuc() == "" and l.contains("Giữ Cấp") == (n >= 7 and not bat) and l.contains("Mua") == (n >= 7 and la == 0), "  +%d, %d bua, %s: %s %s" % [n, la, "bat" if bat else "tat", l, p.loi_bo_cuc()])
+	p.giu = false
+	g.st["vl"]["giu"] = 3
 	# chuyen cap: gay3 +3 sang gay2
 	g.st["dap"] = {"gay3": 5}
 	await _mo("loren", "chuyen")
@@ -474,6 +491,12 @@ func _chup() -> void:
 	p._dap("riu4.hoa")
 	await cho(0.15)
 	await g._shot("dap_xong")
+	g.st["dap"]["gay2"] = 7
+	p.chon = {"loai": "do", "id": "gay2"}
+	p.dung()
+	await cho(1.6)
+	await g._shot("dap_nhac")
+	g.st["dap"].erase("gay2")
 	await _mo("loren", "chuyen")
 	p.tu = "riu4.hoa"
 	p.sang = "gay2"
@@ -504,6 +527,10 @@ func _chup() -> void:
 	p.dung()
 	await cho(0.1)
 	await g._shot("thu_rong")
+	g._close_overlay()
+	g.tro_thu.mo()
+	await cho(0.4)
+	await g._shot("tro_thu")
 	g._close_overlay()
 	g._open_map()
 	await cho(0.2)
