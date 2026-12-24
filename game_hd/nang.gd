@@ -20,7 +20,7 @@ const TRAN := {"do": DO_MAX, "chi": 75.0, "toc": 60.0, "hoi": 50.0, "goi": 60.0,
 
 # ---------- vat lieu va cong thuc ----------
 const VL := {"go": "Gỗ Tre", "dong": "Đồng Thô", "da": "Da Lông", "nep": "Thóc Nếp", "hon": "Hồn Chuyện",
-	"dava": "Đá Vá", "keo": "Keo Ngũ Sắc", "mai": "Đá Mài Thiêng", "loi": "Lõi Thần", "giu": "Bùa Giữ Cấp", "may": "Bùa May Mắn", "ho": "Bùa Hộ Mệnh", "luc": "Bùa Sức Voi",
+	"dava": "Đá Vá", "keo": "Keo Ngũ Sắc", "mai": "Đá Mài Thiêng", "loi": "Lõi Thần", "giu": "Bùa Giữ Cấp", "may": "Bùa May Mắn", "ho": "Bùa Hộ Mệnh", "luc": "Bùa Sức Voi", "manh": "Mảnh Thần Thoại",
 	"thit": "Thịt Rừng", "ca": "Cá Tươi", "rau": "Rau Rừng", "nam": "Nấm Hương", "tieu": "Tiêu Rừng", "mat": "Mật Ong", "sen": "Hạt Sen"}
 const VL_CHE := ["go", "dong", "da", "nep", "hon"]      # nam thu dung o the Che tao
 const TU := {"go": ["khi", "san", "gian", "blua", "matroi", "ly", "bua", "loan", "bongr", "chudong", "rechu", "gianhan", "remo", "hoabi", "hoabi2", "khilong", "laodo"], "dong": ["dalan", "dacon", "linhan", "ambinh", "quyhang", "bdao", "ke", "han", "thu5", "hontron", "congcong", "caithanh", "giatran", "loiphong", "quytrao", "thienbinh", "chotda"],
@@ -303,6 +303,8 @@ func trang(k: int) -> void:
 
 # nhac mot lan cho moi thu moi co
 func nhac() -> void:
+	if game.cr.nhac():
+		return
 	for x in [["n_da", not game.st["da"].is_empty(), "Có đá khảm! Mở gùi (Tab), chọn Khảm đá."], ["n_bac", len_duoc(game.st["mon"]), "Đủ bí kíp rồi! Bấm V để nâng bậc võ."],
 		["n_che", game.DO.goc.keys().any(func(i: String) -> bool: return game.DO.all[i]["cap"] == 2 and game.DO.all[i]["o"] != "an" and du(i)), "Đủ vật liệu chế đồ! Mở gùi (Tab), chọn Chế tạo."]]:
 		if x[1] and not game.st["biet"].has(x[0]):
@@ -358,6 +360,8 @@ func dich(gi := "chinh") -> Array:      # [vung, vat] hoac []
 		return [gi.substr(5), "vung"]
 	if gi.begins_with("ban:"):
 		return [] if co(gi.substr(4)) else [o_dau(gi.substr(4)), gi.substr(4)]
+	if gi.begins_with("cr:"):
+		return game.cr.dich(gi.substr(3))
 	if gi.begins_with("ai:"):
 		return [AI[gi.substr(3)]["room"], "ai_" + gi.substr(3)]
 	if gi.begins_with("san:"):
@@ -426,6 +430,8 @@ func _gan(r: String, ids: Array) -> String:
 	return ids[0]
 
 func cho(r: String, id: String) -> Vector2:
+	if id.begins_with("cr_") or id.begins_with("crv_"):
+		return game.cr.cho_vat(id)
 	if id.begins_with("ai_"):
 		return AI[id.substr(3)]["pos"]
 	if id == "bay":                      # bay quai gan nhat trong vung
@@ -443,6 +449,8 @@ func cho(r: String, id: String) -> Vector2:
 	return Vector2(p[0], p[1])
 
 func ten_dich(d: Array) -> String:
+	if d[1].begins_with("cr_") or d[1].begins_with("crv_"):
+		return game.cr.ten_vat(d[1])
 	if d[1] == "bay":
 		return "bãi săn"
 	if d[1] == "vung":
@@ -749,6 +757,7 @@ func bang_viec() -> void:
 	sc.add_child(l)
 	l.add_child(game._label("Việc chính" if game.pl.bat() else "Cốt truyện", 10, Color("#ffd86a")))
 	_viec(l, "chinh", game.goal.trim_prefix("Mục tiêu: "), "")
+	game.cr.bang(l)
 	if game.pl.bat():
 		game.pl.bang(l)
 	var ban: Array = game.left_side().filter(func(k: String) -> bool: return game._show(k, game.st["stage"]) and game.st["seen"].has(o_dau(k)))

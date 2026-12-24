@@ -416,7 +416,7 @@ func _next_wave() -> void:
 		var f: Dictionary = foes[-1]
 		f["to"] = 1.7
 		f["name"] = job["ten_tuong"]
-		f["max"] = clampf(roundf(f["max"] * 5.0), 420.0, 1100.0)
+		f["max"] = clampf(roundf(f["max"] * 5.0), 420.0, 1100.0) if not job.has("nhan") else roundf(clampf(f["max"], 120.0, 700.0) * float(job["nhan"]))
 		f["hp"] = f["max"]
 		f["dmg"] = roundf(f["dmg"] * 1.25)
 		f["r"] *= 1.4
@@ -495,6 +495,9 @@ func _spawn(k: String, p: Vector2) -> void:
 			lv[0] *= minf(ap, 1.35)
 		var kho: Array = game.pl.kho_them()
 		lv = [lv[0] * kho[0], lv[1] * kho[1]]
+		var cr: Array = game.cr.he_tran()
+		if not cr.is_empty():
+			lv = [lv[0] * cr[0], lv[1] * cr[1]]
 		if not v9.lv(k).is_empty():             # vung san: he so theo bac vung, khong theo cot truyen
 			lv = v9.lv(k)
 		f["cap"] = game.capdo.cap_gd(int(game.st["stage"])) + 1 if f["ai"] in BOSS and f["ai"] != "sanb" else game.capdo.cap_vung(game.room)

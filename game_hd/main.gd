@@ -20,6 +20,7 @@ var gear := {}                  # tong chi so do dang deo
 var rieng: Array = []           # phep rieng cua do Vang dang deo
 var toasts: Array = []
 var nang = preload("res://nang.gd").new()      # kham da, che tao, bac vo, chi duong, ai su tich
+var cr = preload("res://chuyen.gd").new()      # chuyen rieng cua ban dong hanh
 var nv = preload("res://nhan_vat.gd").new()    # nguoi choi chon: hinh, ten, net rieng
 var cb = preload("res://can_bang.gd").new()    # moc suc manh, cap bac
 var tu = preload("res://tu.gd").new()          # tu chay, tu san quai
@@ -99,6 +100,7 @@ func _ready() -> void:
 	cb.game = self
 	nv.game = self
 	pl.game = self
+	cr.game = self
 	t9.g = self
 	tien.game = self
 	gon.game = self
@@ -130,6 +132,7 @@ func _ready() -> void:
 	art = preload("res://art.gd").new()
 	art.load_all()
 	bht.lay()
+	cr.lay()
 	DO.read()
 	for id in DO.goc:              # mon chua co hinh rieng thi muon hinh mon cung loai
 		if not art.spr.has("vp_" + id):
@@ -767,6 +770,7 @@ func enter(r: String, pos: Vector2) -> void:
 		pl.bay()
 		arena.v9.bay()
 		bht.bay()
+		cr.bay()
 	_update_goal()
 var _ground: Texture2D
 var grounds := {}
@@ -916,7 +920,7 @@ func _packs() -> void:
 			if not won:
 				arena.hero["pos"] = Vector2(s[0], s[1])
 				packs.append(p)
-			elif pl.bat() or tu.san or arena.v9.o():
+			elif pl.bat() or tu.san or arena.v9.o() or cr.san_day() != "":
 				cho_ve.append([p, clock + 14.0])
 			busy = false
 			_tha()
@@ -1067,6 +1071,8 @@ func draw_thing(c: CanvasItem, t: Dictionary) -> void:
 	if t["id"] == "bimat":
 		pl.ve_bimat(c, p)
 		return
+	if cr.ve(c, t):
+		return
 	if n.begins_with("ruong"):
 		shadow(c, p + Vector2(0, 9), 1.1)
 		art.draw(c, n, p + Vector2(0, 12))
@@ -1100,6 +1106,8 @@ func draw_thing(c: CanvasItem, t: Dictionary) -> void:
 
 # nguoi dang giu buoc tiep theo cua cot truyen
 func _wanted(id: String) -> bool:
+	if id.begins_with("cr"):
+		return cr.can_goi(id)
 	match int(st["stage"]):
 		0, 3: return id == "ba"
 		1: return id == "suoi"
@@ -1214,6 +1222,9 @@ func _talk(id: String) -> void:
 		return
 	if id.begins_with("bht_"):
 		bht.noi_vat(id)
+		return
+	if id.begins_with("cr_") or id.begins_with("crv_"):
+		await cr.noi_vat(id)
 		return
 	if id.begins_with("ai_"):
 		await nang.vao_ai(id.substr(3))
@@ -2982,6 +2993,7 @@ func fight(waves: Array, job := {}) -> bool:
 			for w in waves:
 				ha += w.size()
 			pl.cong("diet", ha)
+			cr.diet(ha)
 			tien.thang(waves)
 		nang.nhac()
 		_save()
@@ -3498,7 +3510,7 @@ func _roi_tran(kieu: String) -> void:
 func _new_state() -> Dictionary:
 	nang.dan = ""
 	nang.drops.clear()
-	return nang.fresh().merged(kho.fresh()).merged(capdo.fresh()).merged({"nv": nv.cho_moi, "che": che_moi, "san": [], "san_xong": 0, "hung": {}, "du": 0, "bimat": [], "stage": 0, "party": [], "call": [], "met": [], "seen": [], "vo": [], "mon": "", "items": {"riu1": 1, "ao1": 1, "com1": 12}, "wear": DO.DAU.duplicate(), "xui": 0, "ruong": [], "com": [], "nghe": [], "ket": [], "cau": 0, "dake": [], "gio": 7.0, "ngay": 1, "tiet": "quang", "tiet_t": 60.0, "biet": [], "room": "nui", "x": 300.0, "y": 250.0})
+	return nang.fresh().merged(kho.fresh()).merged(capdo.fresh()).merged({"cr": {}, "nv": nv.cho_moi, "che": che_moi, "san": [], "san_xong": 0, "hung": {}, "du": 0, "bimat": [], "stage": 0, "party": [], "call": [], "met": [], "seen": [], "vo": [], "mon": "", "items": {"riu1": 1, "ao1": 1, "com1": 12}, "wear": DO.DAU.duplicate(), "xui": 0, "ruong": [], "com": [], "nghe": [], "ket": [], "cau": 0, "dake": [], "gio": 7.0, "ngay": 1, "tiet": "quang", "tiet_t": 60.0, "biet": [], "room": "nui", "x": 300.0, "y": 250.0})
 
 func _chot(x := Vector2.INF) -> void:
 	st["room"] = room
@@ -3564,7 +3576,7 @@ func _save() -> void:
 
 # tat ngang luc nao cung duoc: dang choi thi cu vai giay ghi mot lan
 const LUU_MOI := 4.0
-const KIEM_DUOC := ["items", "wear", "exp", "diem", "xu", "vl", "da", "trang", "xui", "gio", "ngay"]
+const KIEM_DUOC := ["items", "wear", "exp", "diem", "xu", "vl", "da", "trang", "xui", "gio", "ngay", "cr"]
 func _tu_luu(dt: float) -> void:
 	if auto or training or room == "":
 		return
@@ -3585,7 +3597,7 @@ func _nho_lai() -> void:              # goi sau enter() khi mo lai van
 		return
 	arena.v9.nap_hoi(d.get("hoi", {}))
 	var dan := str(d.get("dan", ""))
-	if dan == "chinh" or (dan.begins_with("vung:") and maps.has(dan.substr(5))) or (dan.begins_with("san:") and int(dan.substr(4)) < st["san"].size()):
+	if dan == "chinh" or (dan.begins_with("vung:") and maps.has(dan.substr(5))) or (dan.begins_with("cr:") and not cr.dich(dan.substr(3)).is_empty()) or (dan.begins_with("san:") and int(dan.substr(4)) < st["san"].size()):
 		nang.dan = dan
 	if typeof(d.get("con")) != TYPE_ARRAY or typeof(d.get("cho")) != TYPE_ARRAY:
 		return
@@ -3655,6 +3667,7 @@ func _load() -> bool:
 	st.merge(d, true)
 	kho.don(moi)
 	capdo.don()
+	cr.don()
 	# file luu cu chua co vo: bu lai nhung mon da toi luot hoc
 	if st["vo"].is_empty() and st["stage"] >= 1:
 		st["vo"] = ["hoa"]
@@ -6266,6 +6279,14 @@ func _autotest() -> void:
 		return
 	if part == "du" or part == "duanh" or part.begins_with("dudo"):
 		await load("res://thu_du.gd").new().chay(self, part)
+		_finish()
+		return
+	if part.begins_with("kt"):
+		await load("res://thu_kt.gd").new().chay(self, part)
+		_finish()
+		return
+	if part.begins_with("cr"):
+		await load("res://thu_cr.gd").new().chay(self, part)
 		_finish()
 		return
 	if part == "luu":

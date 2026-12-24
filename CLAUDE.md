@@ -16,13 +16,13 @@
   4. thế lực chiến: chưa làm
 
 ## Mã
-- `game_hd/main.gd`: cốt truyện, màn hình đầu, lưu. `arena.gd`: trận đánh. `kho.gd`, `nang.gd`: đồ, đập, khảm. `san_*.gd`: săn thần, độ dữ. `bht*.gd`: phố chợ. `mang*.gd`: online. `thu_*.gd`: bài kiểm.
-- Dữ liệu: `vatpham.txt` (đồ), `nhanvat.txt`, `san_so.gd` (boss săn). Tên biến và chú thích là tiếng Việt không dấu; chữ hiện cho người chơi phải có dấu.
+- `game_hd/main.gd`: cốt truyện, màn hình đầu, lưu. `arena.gd`: trận đánh. `kho.gd`, `nang.gd`: đồ, đập, khảm. `san_*.gd`: săn thần, độ dữ. `bht*.gd`: phố chợ. `chuyen.gd`: chuyện riêng của bạn đồng hành (`35_chuyen_rieng.md`), chỉ có khi chơi một mình. `mang*.gd`: online. `thu_*.gd`: bài kiểm.
+- Dữ liệu: `vatpham.txt` (đồ), `nhanvat.txt`, `chuyen_rieng.txt` (62 chuyện riêng), `san_so.gd` (boss săn). Tên biến và chú thích là tiếng Việt không dấu; chữ hiện cho người chơi phải có dấu.
 - Hình trong `game_hd/hinh` do `ve_hinh/ve.py` sinh ra: sửa mã vẽ, đừng sửa png.
 
 ## Kiểm tra (Linux, macOS hoặc WSL; cần `godot` trong PATH hoặc biến `GODOT`)
 - Lần đầu: `godot --headless --path game_hd --import`
-- Vài bài: `cong_cu/kiem.sh -j 3 luu gdxem kho3`. Cả bộ 152 bài: `cong_cu/kiem.sh -j 3`, khoảng 20 phút, kết quả in ở cuối.
+- Vài bài: `cong_cu/kiem.sh -j 3 luu gdxem kho3`. Cả bộ 155 bài: `cong_cu/kiem.sh -j 3`, khoảng 20 phút, kết quả in ở cuối.
 - `aibd*` là máy đánh boss nên có may rủi, `cbleo3` chạy hơn 300 giây (đặt `HET=500`). Hỏng thì chạy lại vài lần trước khi kết luận.
 - Chụp ảnh: `cong_cu/chup.sh <bài>` (cần xvfb). Online: `cong_cu/kiem_mang.sh` khi máy chủ thử đang mở.
 
