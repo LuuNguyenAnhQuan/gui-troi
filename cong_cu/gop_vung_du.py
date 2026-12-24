@@ -24,6 +24,29 @@ for i, p in enumerate(pho["ds"]):
     m = maps[p["map"]]
     vung["pho%d" % i] = {"w": m["w"], "h": m["h"], "dau": m["start"], "dac": m["solid"], "quai": p["quai"], "map": p["map"]}
     for b in p["boss"]: b["r"] = round(max(13, min(25, hinh[b["hinh"]]["w"] * b["to"] * 0.24)))
+def thoang(m):  # cho dat boss: di bo toi duoc, xa cong, it vat can va it canh che nhat, cach nhau
+    W, H, g = m["w"] // 8, len(m["solid"]), m["solid"]; x0, y0 = m["start"]; o = (int(x0) // 8, int(y0 + 7) // 8); co = {o}; q = [o]
+    for x, y in q:
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            k = (x + a, y + b)
+            if 0 <= k[0] < W and 0 <= k[1] < H and k not in co and g[k[1]][k[0]] == "0": co.add(k); q.append(k)
+    che = [[0] * W for _ in range(H)]
+    for p in m["props"]:
+        w, h = hinh[p[0]]["w"], hinh[p[0]]["h"]
+        for y in range(max(0, int(p[2] - h) // 8), min(H, int(p[2]) // 8 + 1)):
+            for x in range(max(0, int(p[1] - w / 2) // 8), min(W, int(p[1] + w / 2) // 8 + 1)): che[y][x] = 1
+    ung = []
+    for x, y in co:
+        if x % 2 or y % 2 or x * 8 < 60 or x * 8 > m["w"] - 60 or y * 8 < 80 or y * 8 > m["h"] - 60 or (x * 8 - x0) ** 2 + (y * 8 - y0) ** 2 < 240 ** 2: continue
+        d = sum((2 if (x + i, y + j) not in co else 0) + (0 <= x + i < W and 0 <= y + j < H and che[y + j][x + i]) for i in range(-11, 12, 2) for j in range(-9, 10, 2))
+        ung.append((d, x * 8 + 4, y * 8 - 3))
+    ung.sort(); ra = []
+    for d, x, y in ung:
+        if all((x - a) ** 2 + (y - b) ** 2 > 170 ** 2 for a, b in ra): ra.append((x, y))
+        if len(ra) == 5: break
+    return ra
+hinh = json.load(open(H + "/hinh/hinh.json", encoding="utf8"))["spr"]
+for r in vung: vung[r]["cho"] = thoang(maps[vung[r].get("map", r)]); assert len(vung[r]["cho"]) >= 3, r
 do = {}
 for l in open(H + "/vatpham.txt", encoding="utf8"):
     p = l.rstrip("\n").split("|")

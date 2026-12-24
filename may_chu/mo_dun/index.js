@@ -805,8 +805,8 @@ function rpcHt(ctx, logger, nk, payload) {
 		try { ghiHt(nk, ctx.userId, v, x.ban); } catch (e) { loi("Vừa có thay đổi khác, thử lại nhé.", 10); }
 	}
 	var cs = chiSo(bang, v);
-	return JSON.stringify({ kq: kq, xu: v.xu, exp: v.exp, cap: cs.cap, cs: cs, mac: v.mac, kho: v.kho, khoa: v.khoa, luc: lucChien(cs), ha: v.ha, chet: v.chet, boss: v.boss, trong: dangTran(nk, v),
-		vung: VD.map(function (z) { return { id: z.id, ten: z.ten, tu: z.tu, loai: z.loai, pk: z.pk, mat: z.mat, roi: z.roi, tui: z.tui, hang: z.hang || [], tg: z.tg ? Math.ceil((VD_GIO - Date.now() % VD_GIO) / 1000) : 0 }; }) });
+	return JSON.stringify({ kq: kq, xu: v.xu, exp: v.exp, cap: cs.cap, cs: cs, mac: v.mac, kho: v.kho, khoa: v.khoa, luc: lucChien(cs), ha: v.ha, chet: v.chet, boss: v.boss, trong: dangTran(nk, v), pbk: v.pbk || null, pb: v.pb && v.pb.ngay === Math.floor((Date.now() + 25200000) / 86400000) ? v.pb.da : {},
+		vung: VD.map(function (z) { return { id: z.id, ten: z.ten, tu: z.tu, loai: z.loai, pk: z.pk, mat: z.mat, roi: z.roi, tui: z.tui, hang: z.hang || [], map: z.p >= 0 ? PHO[z.p].map : z.id, boss: z.p >= 0 ? PHO[z.p].boss.map(function (b) { return [b.ten, LUAT_LOI[b.luat]]; }) : undefined, tg: z.tg ? Math.ceil((VD_GIO - Date.now() % VD_GIO) / 1000) : 0 }; }) });
 }
 function vdGieo(bang, cap) {
 	var ds = Object.keys(bang).filter(function (k) { return bang[k].cap === cap; });
@@ -912,7 +912,7 @@ function vdQuai(s, bac, k, cho, h, bo) {      // bac 0 quai thuong, 1..3 boss
 	if (bac > 1) {
 		var g = NGOAI[k];
 		bo = bo || { ten: f.ten, he: g[0], chieu: g[1], luat: "" };
-		s.q[i].ten = bo.ten; s.q[i].chieu = bo.chieu; s.q[i].luat = bo.luat; s.q[i].phu = bo.phu || "";
+		s.q[i].ten = bo.ten; s.q[i].he = bo.he; s.q[i].chieu = bo.chieu; s.q[i].luat = bo.luat; s.q[i].phu = bo.phu || "";
 		if (bo.hinh) { s.q[i].r = bo.r; s.q[i].spd = bo.luat === "cam" ? 0 : 62; s.q[i].bo = { ten: bo.ten, h: bo.hinh, to: bo.to, bong: bo.bong ? 1 : 0, he: bo.he, tich: bo.tich }; }
 		if (bo.luat === "khien") CHIEU.khien(s, s.q[i]);
 	}
@@ -920,8 +920,7 @@ function vdQuai(s, bac, k, cho, h, bo) {      // bac 0 quai thuong, 1..3 boss
 	return s.q[i];
 }
 function vdHang(s) {           // chon cho dat hang: cho trong, xa cong va xa nhau nhat
-	var V = s.V, n = V.p >= 0 ? 3 : V.hang ? V.hang.length : 2, ds = [], ung = [], i;
-	for (i = 0; i < 60; i++) ung.push(vdTrong(s, 230));
+	var V = s.V, n = V.p >= 0 ? 3 : V.hang ? V.hang.length : 2, ds = [], ung = s.b.cho.map(function (p) { return { x: p[0], y: p[1] }; });      // cho thoang do gop_vung_du.py chon san
 	for (var j = 0; j < n; j++) {
 		var tot = null, xa = -1;
 		ung.forEach(function (p) {
@@ -1269,7 +1268,7 @@ function vdHaBoss(s, q, a) {
 	if (q.h >= 0) { s.hang[q.h].q = 0; s.hang[q.h].ra = s.t + VD_BOSS[q.b] * VDN; s.ev.push(["g", vdTheH(s)]); }
 	if (q.b === 3) s.tgq = 0;
 }
-function vdTheQ(q) { return { i: q.i, k: q.k, c: q.c, x: Math.round(q.x), y: Math.round(q.y), hp: q.hienhp || q.hp, max: q.max, b: q.gia ? 2 : q.b, bo: q.bo }; }
+function vdTheQ(q) { return { i: q.i, k: q.k, c: q.c, x: Math.round(q.x), y: Math.round(q.y), hp: q.hienhp || q.hp, max: q.max, b: q.gia ? 2 : q.b, bo: q.bo, he: q.he, h2: q.h2 || 0, kh: q.khien > 0 ? 1 : 0 }; }
 function vdThe(a) { return { so: a.so, id: a.id, ten: a.ten, nv: a.nv, cap: a.cs.cap, x: Math.round(a.x), y: Math.round(a.y), h: a.h, di: a.di, hp: Math.ceil(a.hp), max: a.cs.max, chuoi: a.chuoi, gui: a.gui ? 1 : 0, tl: a.tl ? a.tl.ten : "" }; }
 function vdXin(ctx, logger, nk, dp, tick, st, p, meta) {
 	var s = VDG.lay(ctx);

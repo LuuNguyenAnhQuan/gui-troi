@@ -7,6 +7,7 @@ const NHAT := Color("#c8bca4")
 const DO_ := Color("#ff9a7a")
 const XANH := Color("#9ff0a8")
 const O := ["vu", "ao", "bua", "nhan", "nhan2"]
+const SAN_SO := preload("res://san_so.gd")
 const GIA := [0, 6, 20, 80, 350, 2000]
 var game
 var m                              # mang.gd
@@ -20,6 +21,10 @@ var q := {}
 var dat := {}
 var minh := {}
 var lanh := 96.0
+var pho = null                     # dang o pho ban: {p, chang, con, het, cho}
+var ma_phong := ""
+var _ma_vao := ""
+var hang: Array = []               # hang boss tren map: {k, x, y, con}
 var san: Control                   # man choi (la game.overlay khi dang choi)
 var _bao: Label
 var _kho: Control
@@ -57,7 +62,7 @@ func _sach() -> VBoxContainer:
 		v.remove_child(c)
 		c.queue_free()
 	var ds: Array = []
-	for x in [["vung", "Vào vùng"], ["do", "Hành trang"], ["tl", "Thế lực"], ["xh", "Xếp hạng"], ["luat", "Luật"]]:
+	for x in [["vung", "Vùng"], ["pho", "Phó bản"], ["do", "Hành trang"], ["tl", "Thế lực"], ["xh", "Xếp hạng"], ["luat", "Luật"]]:
 		var b: Button = game._button(x[1], func() -> void:
 			_tab = x[0]
 			_ve_bang())
@@ -73,6 +78,7 @@ func _ve_bang(loi := "") -> void:
 	v.add_child(m.bang._tho("Cấp %d  ·  Lực chiến %d  ·  %s xu  ·  Máu %d, đòn %d, giảm %d%%, chí mạng %d%%  ·  Hạ %d, ngã %d" % [int(ht["cap"]), int(ht["luc"]), game.bht.cham(int(ht["xu"])), int(cs["max"]), int(cs["don"]), int(cs["giam"] * 100), int(cs["chi"] * 100), int(ht["ha"]), int(ht["chet"])], 8, NHAT))
 	match _tab:
 		"vung": _ve_vung(v)
+		"pho": _ve_pho(v)
 		"do": _ve_do(v)
 		"luat": _ve_luat(v)
 		"tl": _ve_tl(v)
@@ -95,6 +101,8 @@ func _ve_vung(v: VBoxContainer) -> void:
 	var truoc := ""
 	for i in ht["vung"].size():
 		var x: Dictionary = ht["vung"][i]
+		if x["loai"] == "pho":
+			continue
 		if (truoc == "") or (x["pk"] and truoc == "thuong"):
 			trong_cu.add_child(m.bang._tho("MAP PK: người chơi đánh được nhau" if x["pk"] else "MAP THƯỜNG: không ai đánh được ai, chết không mất gì", 9, DO_ if x["pk"] else XANH))
 		truoc = x["loai"]
@@ -107,12 +115,68 @@ func _ve_vung(v: VBoxContainer) -> void:
 		h.add_child(c)
 		c.add_child(m.bang._tho("%s%s   từ cấp %d" % [x["ten"], {"farm": "  ·  farm đặc biệt", "boss": "  ·  có boss"}.get(x["loai"], ""), int(x["tu"])], 11, VANG if x["pk"] else Color.WHITE))
 		if x["pk"]:
-			c.add_child(m.bang._tho("%s Chết mất %d%% cấp, rơi túi nhặt được và %d món đang mặc." % ["Quái đông, rơi đồ gấp đôi." if x["loai"] == "farm" else "Boss rơi đồ Thần, có khi Thần Thoại.", roundi(x["mat"] * 100), int(x["roi"])], 8, NHAT))
+			var mo_ta: Label = m.bang._tho("%s Chết mất %d%% cấp, rơi túi nhặt được và %d món đang mặc." % ["Quái đông, rơi đồ gấp đôi." if x["loai"] == "farm" else ("Ba hang: %s." % ", ".join(x["hang"].map(ten_quai))) + (" Phạm Nhan ra sau %d phút." % ceili(float(x["tg"]) / 60.0) if int(x["tg"]) > 0 else ""), roundi(x["mat"] * 100), int(x["roi"])], 8, NHAT)
+			mo_ta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			mo_ta.custom_minimum_size.x = 350
+			c.add_child(mo_ta)
 		var b: Button = game._button("Vào", vao.bind(i))
 		b.name = "vao%d" % i
 		b.custom_minimum_size = Vector2(64, 22)
 		b.disabled = int(ht["cap"]) < int(x["tu"])
 		h.add_child(b)
+
+func ten_quai(k: String) -> String:
+	return game.arena.FOES[k]["name"] if game.arena.FOES.has(k) else SAN_SO.BOSS[k]["name"]
+
+func _ve_pho(v: VBoxContainer) -> void:
+	var h0 := HBoxContainer.new()
+	h0.add_theme_constant_override("separation", 6)
+	v.add_child(h0)
+	var kl = ht.get("pbk")
+	var l: Label = m.bang._tho("Đi 1 tới 4 người. Không ai đánh ai, ngã không mất đồ." + ("  Kỷ lục: %s, %d giây." % [_pho_ds()[int(kl[0]) - 1]["ten"], int(kl[1])] if kl != null else ""), 8, NHAT)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h0.add_child(l)
+	var ma_o: LineEdit = m.bang._o_chu("mã phòng", "", false, 4)
+	ma_o.custom_minimum_size.x = 64
+	ma_o.size_flags_horizontal = Control.SIZE_SHRINK_END
+	h0.add_child(ma_o)
+	var c := _cuon(v, 158)
+	c.add_theme_constant_override("separation", 5)
+	for i in ht["vung"].size():
+		var x: Dictionary = ht["vung"][i]
+		if x["loai"] != "pho":
+			continue
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 5)
+		c.add_child(h)
+		var t := VBoxContainer.new()
+		t.add_theme_constant_override("separation", 0)
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(t)
+		var mo_: bool = int(ht["cap"]) >= int(x["tu"])
+		var da := 0
+		for b in 3:
+			da += int(ht["pb"].has("%d:%d" % [_so_pho(i), b]))
+		t.add_child(m.bang._tho("%s   cấp %d%s" % [x["ten"], int(x["tu"]), "   rương hôm nay %d/3" % da if mo_ else ""], 10, VANG if mo_ else NHAT))
+		t.add_child(m.bang._tho(", ".join(x["boss"].map(func(b: Array) -> String: return b[0])), 8, Color.WHITE if mo_ else NHAT))
+		for y in [["Vào phòng", "phong%d" % i, func() -> void:
+			if ma_o.text.strip_edges().length() != 4:
+				_bao.text = "Gõ mã phòng bốn chữ vào ô ở trên đã."
+				return
+			_ma_vao = ma_o.text.strip_edges()
+			vao(i)], ["Lập phòng", "lap%d" % i, func() -> void:
+			_ma_vao = ""
+			vao(i)]]:
+			var b: Button = game._button(y[0], y[2])
+			b.name = y[1]
+			b.disabled = not mo_
+			h.add_child(b)
+
+func _pho_ds() -> Array:
+	return ht["vung"].filter(func(x: Dictionary) -> bool: return x["loai"] == "pho")
+
+func _so_pho(i: int) -> int:
+	return i - (ht["vung"].size() - _pho_ds().size())
 
 # ---------- the luc, xep hang ----------
 var _xh := "luc"
@@ -155,7 +219,7 @@ func _dong(o: Control, cot: Array, col: Color) -> HBoxContainer:      # cot: [[c
 func _ve_xh(v: VBoxContainer) -> void:
 	var h := HBoxContainer.new()
 	v.add_child(h)
-	for x in [["luc", "Lực chiến"], ["cap", "Cấp độ"], ["the_luc", "Thế lực"]]:
+	for x in [["luc", "Lực chiến"], ["cap", "Cấp độ"], ["the_luc", "Thế lực"], ["pho_ban", "Phó bản"]]:
 		var b: Button = game._button(x[1], func() -> void:
 			_xh = x[0]
 			_ve_bang())
@@ -166,6 +230,8 @@ func _ve_xh(v: VBoxContainer) -> void:
 	var bang := _xh
 	_cho_du_lieu(v, "xh", {"bang": bang}, func(o: VBoxContainer, d: Dictionary) -> void:
 		var so := func(x: Dictionary) -> Array:
+			if bang == "pho_ban":
+				return [["%d." % int(x["h"]), 30], [str(x["ten"]), 0], [_pho_ds()[int(x["d"]) - 1]["ten"], 130], ["%d giây" % int(x["p"]), 60]]
 			return [["%d." % int(x["h"]), 30], [str(x["ten"]), 0], ["" if bang == "cap" else ("%d người" if bang == "the_luc" else "cấp %d") % int(x["p"]), 80], [("cấp %d" % int(x["d"])) if bang == "cap" else game.bht.cham(int(x["d"])), 70]]
 		var c := _cuon(o, 118)
 		for x in d["ds"]:
@@ -175,7 +241,7 @@ func _ve_xh(v: VBoxContainer) -> void:
 		if d["toi"] != null:
 			_dong(o, so.call(d["toi"]), XANH)
 		else:
-			o.add_child(m.bang._tho("Vào một thế lực để có tên trên bảng này." if bang == "the_luc" else "Vào Vùng Dữ một lần là có tên trên bảng.", 9, NHAT)))
+			o.add_child(m.bang._tho("Vào một thế lực để có tên trên bảng này." if bang == "the_luc" else "Phá xong một phó bản là có tên trên bảng." if bang == "pho_ban" else "Vào Vùng Dữ một lần là có tên trên bảng.", 9, NHAT)))
 
 func _ve_tl(v: VBoxContainer) -> void:
 	_cho_du_lieu(v, "tl", {}, _ve_tl2)
@@ -235,18 +301,21 @@ func _hoi(s: String, d: Dictionary) -> void:      # viec kho lui lai: hoi mot ca
 	h.add_child(game._button("Thôi", _ve_bang))
 	h.add_child(game._button("Đồng ý", _tl_lam.bind(d)))
 
-func _ve_luat(v: VBoxContainer) -> void:
+func _ve_luat(v0: VBoxContainer) -> void:
+	var v := _cuon(v0, 176)
 	for s in ["Hành trang ở đây riêng, không dính tới đồ trong cốt truyện. Máy chủ giữ hết nên không ai tự cho mình đồ được.",
 		"PK chỉ có ở map farm đặc biệt và map boss. Map thường thì cứ yên tâm cày.",
 		"Vòng sáng quanh cổng là chỗ yên, máu hồi dần. Đứng trong đó, bấm Về phố rồi đợi 3 giây.",
 		"Vừa đánh nhau xong thì phải đợi 5 giây mới về được. Tắt máy giữa chừng thì người còn đứng lại 15 giây.",
+		"Boss: hạ đầu đàn thì ai góp công cũng có phần. Chúa hang trên map PK thì nửa chia theo công, nửa rơi xuống đất.",
+		"Gùi Báu rơi từ chúa hang: gánh nó thì cả vùng thấy bạn và chạy chậm lại, về tới cổng mới mở được.",
 		"Khế hồn một món: món đó chết cũng không rơi.",
 		"Hạ người hơn mình thua mười cấp trở lên không được gì. Người bị kẻ mạnh hơn mười cấp hạ chỉ chịu phạt nhẹ.",
 		"Hạ ba người liền thì bị treo thưởng: cả vùng nghe tên, ai hạ được có xu.",
 		"Không bán sức mạnh bằng tiền thật."]:
 		var l: Label = m.bang._tho("•  " + s, 9, Color.WHITE)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = 440
+		l.custom_minimum_size.x = 424
 		v.add_child(l)
 
 func _ten_mon(x: Dictionary) -> String:
@@ -272,7 +341,7 @@ func _ve_do(v: VBoxContainer) -> void:
 	for x in kho:
 		tat.append([x, ""])
 	var cu := ScrollContainer.new()
-	cu.custom_minimum_size = Vector2(440, 122)
+	cu.custom_minimum_size = Vector2(440, 122 if _chon == "" else 88)
 	cu.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(cu)
 	var g := GridContainer.new()
@@ -313,11 +382,11 @@ func _ve_do(v: VBoxContainer) -> void:
 		var h := HBoxContainer.new()
 		v.add_child(h)
 		h.add_child(game._button("Tháo" if cho != "" else "Mặc", _lam.bind({"lam": "thao" if cho != "" else "mac", "u": chon["u"]})))
-		if int(chon["d"]) < 10:
-			h.add_child(game._button("Đập +%d (%s xu)" % [int(chon["d"]) + 1, game.bht.cham(30 * cap * cap * (int(chon["d"]) + 1))], _lam.bind({"lam": "dap", "u": chon["u"]})))
 		h.add_child(game._button("Bỏ khế hồn" if ht["khoa"] == chon["u"] else "Khế hồn", _lam.bind({"lam": "khoa", "u": chon["u"]})))
 		if cho == "":
 			h.add_child(game._button("Bán (%s xu)" % game.bht.cham(GIA[cap] * (1 + int(chon["d"]))), _lam.bind({"lam": "ban", "u": chon["u"]})))
+		if int(chon["d"]) < 10:
+			_ve_lo(v, chon, cap)
 	var hl := HBoxContainer.new()
 	v.add_child(hl)
 	hl.add_child(m.bang._tho("Luyện 5 món cùng cấp thành 1 món cấp trên:", 8, NHAT))
@@ -326,6 +395,37 @@ func _ve_do(v: VBoxContainer) -> void:
 		var b: Button = game._button("%s %d/5" % [["", "Thường", "Tốt", "Hiếm"][c], mini(5, us.size())], _lam.bind({"lam": "luyen", "us": us.slice(-5)}))
 		b.disabled = us.size() < 5
 		hl.add_child(b)
+
+# lo ren: cung luat voi kho.gd ban offline, chi khac la tra bang xu
+const DAP := [100, 100, 90, 75, 60, 45, 34, 25, 18, 12]
+const TAY := [["Vừa tay", 1.0, 1.0], ["Nhẹ tay", 0.6, 1.0], ["Mạnh tay", 1.4, 1.3]]
+var _tay := 0
+var _giu := false
+func _ve_lo(v: VBoxContainer, x: Dictionary, cap: int) -> void:
+	var d := int(x["d"])
+	var goc := 30 * cap * cap * (d + 1)
+	var moc := int(x.get("a", 0)) if x.get("a") != null else 0
+	var nut := x.get("n") != null and int(x["n"]) > 0
+	var h := HBoxContainer.new()
+	v.add_child(h)
+	if nut:
+		h.add_child(game._button("Vá nứt (%s xu)" % game.bht.cham(goc * 2), _lam.bind({"lam": "va", "u": x["u"]})))
+		h.add_child(m.bang._tho("Món nứt: phần đập còn một nửa, chưa đập tiếp được.", 8, DO_))
+		return
+	var giu := _giu and d >= 4 and _tay == 0 and d > moc
+	var hut := int(x["h"]) if x.get("h") != null else 0
+	var ti := 100 if DAP[d] >= 100 else mini(100, int((DAP[d] + mini(24, 3 * hut)) * TAY[_tay][1]))
+	h.add_child(game._button("Đập +%d  %d%%  (%s xu)" % [d + 1, ti, game.bht.cham(roundi(goc * TAY[_tay][2] * (3 if giu else 1)))], _lam.bind({"lam": "dap", "u": x["u"], "tay": _tay, "giu": giu})))
+	h.add_child(game._button(TAY[_tay][0], func() -> void:
+		_tay = (_tay + 1) % 3
+		_ve_bang()))
+	if d >= 4 and _tay == 0 and d > moc:
+		h.add_child(game._button("☑ Giữ cấp ×3 xu" if _giu else "☐ Giữ cấp ×3 xu", func() -> void:
+			_giu = not _giu
+			_ve_bang()))
+	if d in [4, 7] and moc < d:
+		h.add_child(game._button("Khắc ấn (%s xu)" % game.bht.cham(goc * (12 if d == 7 else 6)), _lam.bind({"lam": "khac", "u": x["u"]})))
+	h.add_child(m.bang._tho("Hụt không tụt" if d < 4 or _tay == 1 or giu else "Đã khắc +%d" % moc if moc >= d else "Hụt là tụt" + (", dễ nứt" if d >= 7 or _tay == 2 else ""), 8, XANH if d < 4 or _tay == 1 or giu or moc >= d else DO_))
 
 func _lam(d: Dictionary) -> void:
 	if _gui_dang:
@@ -339,9 +439,9 @@ func _lam(d: Dictionary) -> void:
 	if game.overlay != hop or trong():
 		return
 	var kq := str(ht.get("kq", "")) if r["ma"] == 200 else ""
-	if kq == "hut":
+	if kq in ["truot", "giu", "tut", "nut"]:
 		game.sfx("trung")
-	_ve_bang(r["loi"] if r["ma"] != 200 else "Đập hụt rồi." if kq == "hut" else "Đập lên rồi!" if kq == "len" else "Luyện được: " + game.DO.all[kq]["ten"] if game.DO.all.has(kq) else "")
+	_ve_bang(r["loi"] if r["ma"] != 200 else {"truot": "Hụt rồi, không mất cấp.", "giu": "Hụt, nhưng đã giữ cấp.", "tut": "Hụt, tụt cấp rồi.", "nut": "Nứt rồi! Vá lại mới đập tiếp được.", "khac": "Đã khắc ấn: không tụt dưới mốc này nữa.", "va": "Vá lành rồi."}[kq] if kq in ["truot", "giu", "tut", "nut", "khac", "va"] else "Đập lên rồi!" if kq == "len" else "Luyện được: " + game.DO.all[kq]["ten"] if game.DO.all.has(kq) else "")
 
 # ---------- vao, ra ----------
 func vao(vung: int) -> void:
@@ -366,9 +466,11 @@ func _xin() -> String:
 	if m.pho.ma != "":
 		m.gui({"match_leave": {"match_id": m.pho.ma}})
 		m.pho.dut()
-	var r: Dictionary = await m.rpc_goi("vd", {"z": z})
+	var r: Dictionary = await m.rpc_goi("vd", {"z": z, "ma": _ma_vao})
 	if r["ma"] != 200:
 		return r["loi"] if r["loi"] != "" else "Chưa vào được."
+	if r["d"].has("ma"):
+		_ma_vao = str(r["d"]["ma"])
 	var kq := {"loi": "", "xong": false}
 	m.gui({"match_join": {"match_id": r["d"]["id"]}}, func(t: Dictionary) -> void:
 		if t.has("match"):
@@ -421,16 +523,30 @@ func nhip(dt: float) -> void:      # mang._process goi
 func _nguoi(d: Dictionary) -> Dictionary:
 	var nv: String = d["nv"] if game.nv.DS.has(d["nv"]) else "khoi"
 	var p := Vector2(float(d["x"]), float(d["y"]))
-	return {"so": int(d["so"]), "ten": str(d["ten"]), "nv": nv, "cap": int(d["cap"]), "p": p, "toi": p, "h": int(d["h"]), "di": bool(d["di"]), "hp": float(d["hp"]), "max": float(d["max"]), "chuoi": int(d["chuoi"]), "tl": str(d.get("tl", "")), "ch": 0.0, "ne": 0.0}
+	return {"so": int(d["so"]), "ten": str(d["ten"]), "nv": nv, "cap": int(d["cap"]), "p": p, "toi": p, "h": int(d["h"]), "di": bool(d["di"]), "hp": float(d["hp"]), "max": float(d["max"]), "chuoi": int(d["chuoi"]), "tl": str(d.get("tl", "")), "ch": 0.0, "ne": 0.0, "gui": bool(d.get("gui", 0))}
 
 func _quai(d: Dictionary) -> Dictionary:
 	var p := Vector2(float(d["x"]), float(d["y"]))
-	return {"k": str(d["k"]), "cap": int(d["c"]), "p": p, "toi": p, "hp": float(d["hp"]), "max": float(d["max"]), "b": int(d["b"]) == 1, "ch": 0.0, "trai": false}
+	var k := str(d["k"])
+	var b := int(d["b"])
+	var bo = d.get("bo")
+	if k == "phamnhan" and not bool(d.get("h2", 0)):
+		k = "phamnhan0"
+	var to := 1.7 if b == 1 else 1.0
+	if bo != null:
+		k = str(bo["h"])
+		to = float(bo["to"])
+	return {"k": k, "ten": str(bo["ten"]) if bo != null else ("Đầu đàn " if b == 1 else "") + ten_quai(str(d["k"])), "to": to, "bo": bo != null, "bong": bo != null and bool(bo["bong"]), "he": str(d["he"]) if d.get("he") != null else "", "tt": {"khien": san.hieu.t + 6.0} if trong() and bool(d.get("kh", 0)) else {}, "cap": int(d["c"]), "p": p, "toi": p, "hp": float(d["hp"]), "max": float(d["max"]), "b": b, "ch": 0.0, "trai": false}
 
 func nhan(op: int, d) -> void:
 	if op == 20:
 		z = int(d["z"])
 		lanh = float(d["lanh"])
+		pho = d["pho"]
+		if pho != null:
+			pho["xong"] = false
+		ma_phong = str(d["ma"])
+		hang = d["hang"]
 		toi = _nguoi(d["toi"])
 		ng = {}
 		q = {}
@@ -501,9 +617,11 @@ func _mo_san() -> void:
 func _ket(d: Dictionary) -> void:
 	thoat()
 	var ten := func(ds: Array) -> String: return ", ".join(ds.map(_ten_mon))
-	var v: VBoxContainer = m.bang._moi("Về phố" if d["ly"] == "ve" else "Bạn đã ngã xuống")
+	var v: VBoxContainer = m.bang._moi("Phá xong phó bản!" if d["ly"] == "xong" else "Hết giờ" if d["ly"] == "het_gio" else "Về phố" if d["ly"] == "ve" else "Bạn đã ngã xuống")
 	var ds: Array = []
-	if d["ly"] == "ve":
+	if d["ly"] != "chet":
+		if d.has("gui"):
+			ds.append(["Mở Gùi Báu: %d món!" % int(d["gui"]), VANG])
 		ds.append(["Mang về %d món: %s." % [d["duoc"].size(), ten.call(d["duoc"])] if not d["duoc"].is_empty() else "Lần này về tay không.", XANH])
 		if int(d["thua"]) > 0:
 			ds.append(["Kho đầy, %d món đã tự bán lấy xu." % int(d["thua"]), VANG])

@@ -162,6 +162,9 @@ func chay() -> void:
 	if p == "V":
 		await vip()
 		return
+	if p == "J":
+		await vung_du()
+		return
 	if p in ["H", "I"]:          # hai cua so tren mot may (bo thu cho nguoi dung): --nguoi=2 cho cua so sau
 		if p == "H":
 			await van_pha_dao()
@@ -408,3 +411,121 @@ func chuot(p: Vector2) -> InputEventMouseButton:
 	e.pressed = true
 	e.position = p
 	return e
+
+# ---------- Vung Du va pho ban (mangJ): can may chu THU=1 va THU_KHOA = http_key ----------
+func qt(d: Dictionary) -> void:
+	var h := HTTPRequest.new()
+	g.add_child(h)
+	h.request("http://127.0.0.1:7350/v2/rpc/quan_tri?unwrap&http_key=" + OS.get_environment("THU_KHOA"), ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(d))
+	await h.request_completed
+	h.queue_free()
+
+func danh_may(giay: float, xong: Callable) -> bool:      # may danh: ne vong bao, toi gan quai, danh
+	var v = g.mang.vd
+	var han := Time.get_ticks_msec() + int(giay * 1000)
+	var cu := Vector2.ZERO
+	var ket := 0
+	while Time.get_ticks_msec() < han and v.trong():
+		if xong.call():
+			v.san.bot = Vector2.ZERO
+			return true
+		var s = v.san
+		var me: Vector2 = v.toi["p"]
+		var di := Vector2.ZERO
+		for x in s.hieu.vung:
+			if x["kd"] in ["v", "k"] and me.distance_to(x["p"]) < x["r"] + 6.0: di = (me - x["p"]).normalized()
+			elif x["kd"] == "t" and absf((me - x["p"]).dot(Vector2.from_angle(x["g"]).orthogonal())) < x["rong"] + 6.0: di = Vector2.from_angle(x["g"]).orthogonal()
+			elif x["kd"] == "z": di = (x["an"][0][0] - me).normalized()
+		if di == Vector2.ZERO:
+			var dich := Vector2.INF
+			for k in v.q:
+				if v.q[k]["p"].distance_to(me) < dich.distance_to(me): dich = v.q[k]["p"]
+			if dich == Vector2.INF and v.pho != null: dich = Vector2(v.pho["cho"][int(v.pho["chang"])][0], v.pho["cho"][int(v.pho["chang"])][1])
+			if dich != Vector2.INF:
+				if dich.distance_to(me) > 34.0: di = (dich - me).normalized()
+				else:
+					s.danh(Vector2.ZERO)
+					s.bam("chieu")
+		ket = ket + 1 if cu.distance_to(me) < 1.0 and di != Vector2.ZERO else 0
+		if ket > 3: di = di.rotated(1.6 if int(Time.get_ticks_msec() / 1500) % 2 else -1.6)
+		cu = me
+		if v.toi["hp"] < v.toi["max"] * 0.5: s.bam("an")
+		s.bot = di
+		await cho(0.1)
+	return xong.call()
+
+func vung_du() -> void:
+	var m = g.mang
+	var v = m.vd
+	await tao("j" + ma, "Giàng" + ma)
+	dat(m.on, "vao online")
+	var do: Array = []
+	for o in ["vu", "ao", "bua", "nhan", "nhan"]:
+		do.append(g.DO.goc.keys().filter(func(k: String) -> bool: return g.DO.goc[k]["cap"] == 5 and g.DO.goc[k]["o"] == o)[0])
+	await v.mo()
+	await qt({"lam": "ht_thu", "ten": "Giàng" + ma, "cap": 50, "xu": 9000000, "do": do})
+	for x in (await m.rpc_goi("ht"))["d"]["kho"]:
+		await m.rpc_goi("ht", {"lam": "mac", "u": x["u"]})
+		await cho(0.15)
+	for t in ["vung", "pho", "do", "tl", "xh", "luat"]:
+		await v.mo(t)
+		if t == "do":
+			for x in v.ht["mac"].values():
+				if x != null and g.DO.all[x["id"]]["cap"] == 5: v._chon = x["u"]
+			for i in 14:
+				await v._lam({"lam": "dap", "u": v._chon, "tay": 0, "giu": false})
+				await cho(0.13)
+			dat(v.ht["mac"].values().any(func(x) -> bool: return x != null and int(x["d"]) >= 3), "dap do online: len duoc +3 tro len")
+		await cho(0.9)
+		await g._shot("vd_" + t)
+	await v.mo("pho")
+	await cho(0.2)
+	await bam("Lập phòng")
+	dat(await doi(func() -> bool: return v.trong() and v.pho != null, 15.0), "lap phong, vao pho ban, ma " + v.ma_phong)
+	await cho(1.0)
+	await g._shot("vd_pb_vao")
+	dat(await danh_may(60.0, func() -> bool: return v.q.values().any(func(a: Dictionary) -> bool: return a["bo"])), "don het chang mot, boss hien ra")
+	await g._shot("vd_pb_boss")
+	dat(await danh_may(60.0, func() -> bool: return v.pho != null and int(v.pho["chang"]) >= 1), "ha boss dau, sang chang hai")
+	await g._shot("vd_pb_chang2")
+	v.san.bot = Vector2.ZERO
+	# xem tung boss: nhoi su kien gia, khong qua may chu
+	v.ma = ""
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../may_chu/mo_dun/pho_ban.json"))
+	var hinh := [["v", 0, 0, 44, 1.0], ["o", 0, 0, 40, 92, 1.0], ["t", 0, 0, 0.5, 170, 17, 1.0], ["k", 0, 0, 80, 2.6, 1.15, 1.0], ["z", 0, 0, 200, [[90, 20, 34], [-80, 40, 34]], 1.0], ["p", 0, 0, 30, 5.0]]
+	var n := 0
+	var s = v.san
+	var bang: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../may_chu/mo_dun/vung_du.json"))["vung"]
+	var so := -1
+	for pb in f["ds"]:
+		so += 1
+		s.ban = g.maps[pb["map"]]
+		if not g.grounds.has(pb["map"]):
+			g.grounds[pb["map"]] = ImageTexture.create_from_image(g.art.image("map_" + pb["map"]))
+		s.nen = g.grounds[pb["map"]]
+		v.toi["p"] = Vector2(bang["pho%d" % so]["cho"][0][0] - 60, bang["pho%d" % so]["cho"][0][1] + 10)
+		for b in pb["boss"]:
+			v.q.clear()
+			s.hieu.vung.clear()
+			s.hieu.chay.clear()
+			var c: Vector2 = v.toi["p"] + Vector2(70, -10)
+			v.q[1] = v._quai({"i": 1, "k": b["hinh"], "c": pb["cap"], "x": c.x, "y": c.y, "hp": 700, "max": 1000, "b": 2, "he": b["he"], "bo": {"ten": b["ten"], "h": b["hinh"], "to": b["to"], "bong": b.get("bong", false)}})
+			s.hieu.them(["f", 1.0, b["chieu"][0][1]])
+			s.hieu.them(["y", 1.0, ["khien", "ho", "hoi", "doi", "hut"][n % 5], 4.0])
+			for k in 2:
+				var e: Array = hinh[(n + k * 2) % 6].duplicate(true)
+				e[1] = c.x + k * 30
+				e[2] = c.y + k * 20
+				if str(e[0]) == "z":
+					for q in e[4]:
+						q[0] += c.x
+						q[1] += c.y
+				s.hieu.them(e)
+			await cho(0.75)
+			await g._shot("boss_%02d" % (n + 1))
+			await cho(0.4)
+			if n % 6 == 0: await g._shot("no_%02d" % (n + 1))
+			n += 1
+	dat(n == 30, "xem du 30 boss")
+	v.thoat()
+	await cho(0.5)
