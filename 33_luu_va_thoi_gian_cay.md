@@ -43,3 +43,11 @@ Robot thử lại sau khi sửa:
 | Năm món +10 | 4:22 | 5:28 |
 
 Robot thua 3 và 12 trận tính tới lúc đủ 120 dấu. Hai ván dừng khi chưa đủ 36 sao, vì robot cứ chọn mãi hai boss đầu; đã sửa cách chọn, chưa chạy lại hết ván.
+
+**Chạy lại trọn ván với các con số cuối cùng (đã làm):** ba robot chơi từ đầu, không robot nào gặp lỗi mã hay bị kẹt.
+
+| Ván | Kết quả |
+|---|---|
+| Phiêu lưu, Khôi | Phá đảo sau 1:18, thua 0 trận |
+| Cốt truyện, Sen | Phá đảo sau 0:58 (chưa tính giờ người thật đọc thoại), thua 1 trận |
+| Phiêu lưu, cày tới hết | Phá đảo 1:18, đủ 36 sao 4:40, nhân vật tối đa 5:11, đủ mọi món, cá, thú 5:38; thua 4 trận |
