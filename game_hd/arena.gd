@@ -2401,12 +2401,17 @@ func _foes(dt: float) -> void:
 			f["spd"] = full
 		if f["stuck"] > -1.0:
 			var go: Vector2 = Vector2(f["pos"]) - was
+			if f.get("vong", 0.0) > 0.0:   # vua bi vat can chan: di vong theo loi trong thay vi huc thang
+				f["vong"] -= dt
+				if f["state"] == "duoi" and go.dot(Vector2(hero["pos"]) - was) > 0.0:
+					go = _way(f, hero["pos"]) * go.length()
 			var to := slide(was, go)
 			f["stuck"] = f["stuck"] + dt if f["state"] == "duoi" and to.distance_to(was) < go.length() * 0.5 else maxf(0.0, f["stuck"] - dt * 0.5)
 			f["pos"] = to
 			if f["stuck"] > 1.2:          # van vuong: dich sang o trong ke ben
 				f["stuck"] = 0.0
 				f["pos"] = grid.get_point_position(_cell(f["pos"]))
+				f["vong"] = 2.5
 		else:
 			f["stuck"] = minf(0.0, f["stuck"] + dt)
 		for g in foes:

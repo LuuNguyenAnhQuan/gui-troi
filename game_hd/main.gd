@@ -4337,7 +4337,11 @@ func _do_test() -> void:
 # chay that tung chieu, tung mon do; dem hieu ung va chup thanh chuoi hinh
 func _film(tag: String, frames := 12) -> void:
 	if DisplayServer.get_name() == "headless":
-		frames = 3
+		var het := clock + 0.15          # tinh theo giay, de bai kiem dung o moi toc do khung hinh
+		while clock < het:
+			await get_tree().process_frame
+		arena.pops.clear()
+		return
 	for i in frames:
 		for _j in 3:
 			await get_tree().process_frame

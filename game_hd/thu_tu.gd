@@ -166,6 +166,23 @@ func _luat() -> void:
 		dat(g.am_dem.get("d_" + k, 0) >= 1, "  boss lay da co tieng (%d)" % g.am_dem.get("d_" + k, 0))
 		a.allies.assign(ban)
 		a._end(false)
+	for k in ["han", "chan", "ke"]:          # vat can nam giua: boss phai di vong toi noi, khong dung huc mai
+		a.begin([[k]])
+		var ban2: Array = a.allies.duplicate()
+		a.allies.clear()
+		a.foes[0].merge({"pos": Vector2(612, 292), "state": "rest", "t": 0.2}, true)
+		a.hero["pos"] = Vector2(489.8, 281.8)
+		var xa0: float = Vector2(a.foes[0]["pos"]).distance_to(a.hero["pos"])
+		var gan := xa0
+		t0 = g.clock
+		while a.fighting and g.clock - t0 < 9.0:
+			await g.get_tree().process_frame
+			a.hero["hp"] = a.hero["max"]
+			a.hero["pos"] = Vector2(489.8, 281.8)
+			gan = minf(gan, Vector2(a.foes[0]["pos"]).distance_to(a.hero["pos"]))
+		dat(gan < 106.0, "  %s bi chan van toi duoc cho Khoi (con cach %d, luc dau %d)" % [a.FOES[k]["name"], gan, xa0])
+		a.allies.assign(ban2)
+		a._end(false)
 	a.begin([["bdao"]], {"kind": "giu", "pos": Vector2(380, 270), "hp": 50.0, "max": 50.0, "t": 9.0})
 	dat(not g.tu.duoc(), "viec co luat rieng: khong danh ho")
 	a._end(false)

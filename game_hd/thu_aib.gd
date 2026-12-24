@@ -292,6 +292,7 @@ func _tung_don(b: int) -> void:
 					a.hero["hp"] = 9999.0
 					a.hero["inv"] = 0.0
 					a.hero["stun"] = 0.0
+					a.hero["state"] = ""              # cu ne cua luot truoc khong duoc keo sang luot nay
 					v.keo = 0.0
 					v.dem["trung"] = 0
 					await g.get_tree().process_frame
