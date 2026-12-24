@@ -32,6 +32,7 @@ function loi(chu, ma) {
 
 function InitModule(ctx, logger, nk, initializer) {
 	initializer.registerRpc("nv", rpcNv);
+	initializer.registerRpc("tk", rpcTk);
 	initializer.registerRpc("luu", rpcLuu);
 	initializer.registerRpc("pho", rpcPho);
 	initializer.registerRpc("xem", rpcXem);
@@ -194,6 +195,33 @@ function tenCua(nk, uid) {
 		nk.localcachePut("ten:" + uid, t, 600);
 	}
 	return t;
+}
+
+// Doi mat khau, xoa tai khoan: nguoi choi tu lam, phai go dung mat khau dang dung. Sai 5 lan thi cho 10 phut.
+function rpcTk(ctx, logger, nk, payload) {
+	canNguoi(ctx);
+	var d = doc(payload), u = ctx.userId, email = nk.accountGetId(u).email, nho = "sai_mk:" + u, sai = nk.localcacheGet(nho, 0);
+	if (d.lam !== "doi_mk" && d.lam !== "xoa") loi("Không biết việc này.");
+	if (sai >= 5) loi("Sai mật khẩu nhiều lần quá, 10 phút nữa thử lại.", 8);
+	gioi(nk, "tk:" + u, 1, "Chậm lại một chút.");
+	try { nk.authenticateEmail(email, String(d.mk || ""), "", false); } catch (e) {
+		nk.localcachePut(nho, sai + 1, 600);
+		loi("Mật khẩu đang dùng không đúng.", 7);
+	}
+	nk.localcacheDelete(nho);
+	if (d.lam === "doi_mk") {
+		if (String(d.moi || "").length < 8) loi("Mật khẩu mới ít nhất 8 ký tự.");
+		if (d.moi === d.mk) loi("Mật khẩu mới phải khác mật khẩu cũ.");
+		nk.linkEmail(u, email, String(d.moi));
+		nk.sessionLogout(u);                 // moi may khac phai dang nhap lai
+		return "{}";
+	}
+	if (dangTran(nk, docHt(nk, u).v)) loi("Đang ở Vùng Dữ, về phố rồi hẵng xóa.", 9);
+	var g = tlCua(nk, u);
+	if (g) tlRoi(nk, g, u);
+	nk.accountDeleteId(u, false);            // keo theo ban luu, hanh trang, ban be, diem xep hang
+	nk.localcacheDelete("ten:" + u);
+	return "{}";
 }
 
 // ---------- nhan vat ----------
@@ -625,6 +653,17 @@ function tlTinh(nk, g) {       // diem the luc = tong luc chien cua moi nguoi
 	nk.leaderboardRecordWrite("the_luc", g.id, g.ten, t, ids.length);
 	return t;
 }
+function tlRoi(nk, g, u) {
+	var con = tlNguoi(nk, g.id).filter(function (x) { return x.user.userId !== u; });
+	if (!con.length) {
+		nk.leaderboardRecordDelete("the_luc", g.id);
+		nk.groupDelete(g.id);
+		return;
+	}
+	if (g.chu) tlTrao(nk, g.id, con[0].user.userId, con[0].state);      // chu di thi nguoi ke tiep len thay
+	nk.groupUserLeave(g.id, u, tenCua(nk, u));
+	tlTinh(nk, g);
+}
 function rpcTl(ctx, logger, nk, payload) {
 	canNguoi(ctx);
 	var d = doc(payload), u = ctx.userId, g = tlCua(nk, u);
@@ -663,15 +702,7 @@ function rpcTl(ctx, logger, nk, payload) {
 			break;
 		case "roi":
 			if (!g) loi("Chưa ở thế lực nào.");
-			var con = tlNguoi(nk, g.id).filter(function (x) { return x.user.userId !== u; });
-			if (!con.length) {
-				nk.leaderboardRecordDelete("the_luc", g.id);
-				nk.groupDelete(g.id);
-				break;
-			}
-			if (g.chu) tlTrao(nk, g.id, con[0].user.userId, con[0].state);      // chu di thi nguoi ke tiep len thay
-			nk.groupUserLeave(g.id, u, tenCua(nk, u));
-			tlTinh(nk, g);
+			tlRoi(nk, g, u);
 			break;
 		case "duoi": case "trao":
 			if (!g || !g.chu) loi("Chỉ chủ thế lực làm được việc này.", 7);

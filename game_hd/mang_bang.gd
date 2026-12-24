@@ -121,10 +121,53 @@ func _cua_quen() -> void:
 		await m.quen()
 		if game.overlay != null:
 			_cua_la(false))
-	ds = [vao, khac]
+	var tk: Button = game._button("Đổi mật khẩu, xóa tài khoản", _cua_tk)
+	ds = [vao, khac, tk]
 	v.add_child(vao)
 	v.add_child(khac)
+	v.add_child(tk)
 	game._sang_nut.call_deferred(vao)
+
+func _cua_tk() -> void:                # nguoi choi tu doi mat khau hay xoa tai khoan, khong phai nho ai
+	var v := _sach("Tài khoản")
+	v.add_child(_tho("Nhân vật: %s" % m.toi["ten"], 12, VANG))
+	var cu := _o_chu("mật khẩu đang dùng", "", true, 64)
+	var moi := _o_chu("mật khẩu mới, ít nhất 8 ký tự", "", true, 64)
+	v.add_child(cu)
+	v.add_child(moi)
+	var l := _loi_dong(v)
+	var nut: Array = []
+	var chac := [false]
+	var chay := func(viec: Callable, xong_: Callable) -> void:
+		for b in nut:
+			b.disabled = true
+		l.text = "Đang làm..."
+		var loi: String = await viec.call()
+		if not is_instance_valid(l) or game.overlay == null:
+			return
+		if loi == "":
+			xong_.call()
+			return
+		l.text = loi
+		for b in nut:
+			b.disabled = false
+	nut.append(game._button("Đổi mật khẩu", func() -> void:
+		if moi.text.length() < 8:
+			l.text = "Mật khẩu mới ít nhất 8 ký tự."
+			return
+		chay.call(func() -> String: return await m.doi_mk(cu.text, moi.text), func() -> void:
+			_cua_quen()
+			game.notice = ["Đã đổi mật khẩu. Máy khác phải đăng nhập lại.", 4.0])))
+	nut.append(game._button("Xóa tài khoản", func() -> void:
+		if not chac[0]:                    # bam hai lan moi xoa
+			chac[0] = true
+			nut[1].text = "Xóa thật, mất hết"
+			l.text = "Mất nhân vật online, đồ và bạn bè, không lấy lại được. Ván chơi một mình vẫn còn. Gõ mật khẩu đang dùng rồi bấm lần nữa."
+			return
+		chay.call(func() -> String: return await m.xoa_tk(cu.text), func() -> void: _cua_la(false))))
+	nut.append(game._button("Quay lại", _cua_quen))
+	for b in nut:
+		v.add_child(b)
 
 func _cua_la(tao: bool) -> void:
 	var v := _sach("Tạo tài khoản" if tao else "Đăng nhập")

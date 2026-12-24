@@ -52,6 +52,23 @@ dat((await a.vao(false)).ma === 200, "dang nhap lai");
 r = await goi("POST", "/v2/account/session/refresh", { token: a.lai }, { Authorization: "Basic " + b64(KHOA + ":") }); dat(r.ma === 200 && r.j.token, "lam moi phien khong can mat khau");
 r = await goi("POST", "/v2/account/authenticate/device?create=true", { id: "0123456789abcdef" }, { Authorization: "Basic " + b64(KHOA + ":") }); dat(r.ma !== 200, "cua dang nhap khac da khoa");
 
+// ---------- doi mat khau, xoa tai khoan ----------
+{ const c = new Nguoi("doi_" + dau, "Đổi" + dau); await c.vao(); const cu = c.tk, laiCu = c.lai;
+	r = await c.rpc("tk", { lam: "doi_mk", mk: "saimatkhau", moi: "matkhaumoi1" }); dat(r.ma === 403, "doi mat khau ma go sai mat khau cu: " + r.loi);
+	await cho(1100); r = await c.rpc("tk", { lam: "doi_mk", mk: "matkhau123", moi: "ngan" }); dat(r.ma === 400, "mat khau moi ngan qua: " + r.loi);
+	await cho(1100); r = await c.rpc("tk", { lam: "doi_mk", mk: "matkhau123", moi: "matkhaumoi1" }); dat(r.ma === 200, "doi mat khau " + r.loi);
+	dat((await c.rpc("nv")).ma === 401, "the phien cu het hieu luc ngay");
+	r = await goi("POST", "/v2/account/session/refresh", { token: laiCu }, { Authorization: "Basic " + b64(KHOA + ":") }); dat(r.ma !== 200, "the lam moi cu cung het: " + r.ma);
+	dat((await c.vao(false)).ma === 401 && (await c.vao(false, "matkhaumoi1")).ma === 200, "chi vao duoc bang mat khau moi");
+	await c.rpc("luu", { ban: "", ma: ma(), luu: luu(), suc: 60 });
+	for (let i = 0; i < 5; i++) { await cho(1050); await c.rpc("tk", { lam: "xoa", mk: "saimatkhau" }); }
+	await cho(1050); r = await c.rpc("tk", { lam: "xoa", mk: "matkhaumoi1" }); dat(r.ma === 429, "sai 5 lan thi phai cho: " + r.loi);
+	const e = new Nguoi("xoa_" + dau, "Xóa" + dau); await e.vao(); await e.rpc("luu", { ban: "", ma: ma(), luu: luu(), suc: 60 });
+	r = await e.rpc("tk", { lam: "xoa", mk: "matkhau123" }); dat(r.ma === 200, "xoa tai khoan " + r.loi);
+	dat((await e.vao(false)).ma === 404, "xoa roi thi khong con dang nhap duoc"); const id = e.id; r = await a.rpc("xem", { id }); dat(r.ma !== 200 || !r.j.wear, "nguoi khac khong con xem duoc: " + r.ma);
+	dat((await e.vao()).ma === 200 && !(await e.rpc("nv")).j.luu, "tao lai dung ten cu duoc, nhan vat trang tinh");
+	const t = Date.now(); await e.api("POST", "/v2/session/logout", { token: e.tk, refresh_token: e.lai }); dat((await e.rpc("nv")).ma === 401, "dang xuat thi the phien het hieu luc ngay"); }
+
 // ---------- luu nhan vat ----------
 r = await a.rpc("nv"); dat(r.j.ten === a.ten && r.j.ban === "" && !r.j.luu, "nhan vat moi tinh");
 const m1 = ma(); r = await a.rpc("luu", { ban: "", ma: m1, luu: luu(), suc: 60 }); const ban1 = r.j.ban; dat(r.ma === 200 && ban1, "luu lan dau");

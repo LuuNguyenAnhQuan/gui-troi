@@ -394,6 +394,42 @@ func chay() -> void:
 		dat(not m._da_bao and String(g.notice[0]).contains("Đã gửi"), "gui lai duoc thi bao yen tam")
 		m.may = "http://choi.vidu.vn"
 		dat(not m.kin(), "may chu ngoai ma khong co khoa thi khong gui mat khau")
+	elif p == "K":                        # chay sau cung: xoa luon tai khoan cua A
+		await vao("an" + ma)
+		await _tai_khoan("user://online_%s.json" % str(m.toi["id"]).left(8))
+
+func _tai_khoan(f: String) -> void:      # tu doi mat khau, tu xoa tai khoan
+	var m = g.mang
+	m.on = false
+	if m.ws != null:
+		m.ws.close()
+	g._title()
+	await cho(0.3)
+	await bam("Chơi online")
+	await bam("Đổi mật khẩu, xóa tài khoản")
+	var o := func() -> Array: return g.overlay.find_children("*", "LineEdit", true, false).filter(func(x: LineEdit) -> bool: return not x.is_queued_for_deletion())
+	var co := func(s: String) -> bool: return g.overlay != null and g.overlay.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return s in l.text)
+	dat(o.call().size() == 2 and o.call().all(func(x: LineEdit) -> bool: return x.secret), "bang tai khoan: hai o mat khau che chu")
+	await g._shot("tai_khoan")
+	o.call()[0].text = "sai mat khau"
+	o.call()[1].text = "matkhaumoi9"
+	await bam("Đổi mật khẩu")
+	dat(await doi(func() -> bool: return co.call("không đúng")), "sai mat khau cu thi bao ro")
+	await cho(1.1)
+	o.call()[0].text = MK
+	await bam("Đổi mật khẩu")
+	dat(await doi(func() -> bool: return nut("Vào chơi") != null and nut("Tài khoản khác") != null), "doi xong ve man vao choi")
+	var r: Dictionary = await m.rpc_goi("nv", {"chi_ban": true})
+	dat(r["ma"] == 200, "doi mat khau xong may nay van vao duoc, khoi go lai")
+	await cho(1.1)
+	await bam("Đổi mật khẩu, xóa tài khoản")
+	o.call()[0].text = "matkhaumoi9"
+	await bam("Xóa tài khoản")
+	dat(co.call("không lấy lại được") and nut("Xóa thật, mất hết") != null, "bam xoa lan dau chi hoi lai")
+	await g._shot("xoa_tai_khoan")
+	await bam("Xóa thật, mất hết")
+	dat(await doi(func() -> bool: return nut("Tạo tài khoản") != null), "xoa xong ve bang dang nhap")
+	dat(not FileAccess.file_exists(f) and m._lai == "" and m.toi.is_empty(), "ban luu online tren may cung xoa")
 
 func phim(k: Key, chu := 0) -> void:
 	for d in [true, false]:

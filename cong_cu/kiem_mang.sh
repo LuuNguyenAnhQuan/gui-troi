@@ -10,6 +10,6 @@ c() { # phan, thu muc may
 A=$1; [ -n "$A" ] && mkdir -p "$A"
 [ -n "$RIENG_HAI" ] && { c mangH mayh & sleep 1; c mangI mayh --nguoi=2 & wait; }
 [ -z "$RIENG_HAI" ] && { c mangA may1 & c mangB may2 & wait
-grep -aq "SCRIPT ERROR\|^HONG" "$O/mangA.txt" || { c mangC may1; c mangD may3; c mangE may1; c mangF may1 & c mangG may3 & wait; }; }; X=0; DS="A B C D E F G"; [ -n "$RIENG_HAI" ] && DS="H I"
+grep -aq "SCRIPT ERROR\|^HONG" "$O/mangA.txt" || { c mangC may1; c mangD may3; c mangE may1; c mangF may1 & c mangG may3 & wait; c mangK may4; }; }; X=0; DS="A B C D E F G K"; [ -n "$RIENG_HAI" ] && DS="H I"
 for p in $DS; do f="$O/mang$p.txt"; [ -f $f ] || { echo "== mang$p BO QUA (bai truoc hong)"; X=1; continue; }; k=$(grep -a "KET Q" $f | tail -1); grep -aq "SCRIPT ERROR" $f && k="$k HONG vi loi script"; case "$k" in ""|*HONG*) X=1;; esac; echo "== ${k:-mang$p CHUA XONG}"; grep -a -A3 "^HONG\|SCRIPT ERROR" $f | cut -c1-200 | head -14; done
 echo "log: $O"; exit $X

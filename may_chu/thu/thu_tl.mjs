@@ -63,4 +63,8 @@ dat(b.vaoRoi.ds.some((x) => x.tl === T), "thay ten the luc tren dau"); r = await
 await Promise.all([a, b, c].map((n) => di(n, "trangvuong", ra))); a.tin = [];
 for (let i = 0; i < 9; i++) { [a, b, c].forEach((n) => n.buoc(ra[0], ra[1])); a.op(2, { a: "chieu", g: 0 }); a.op(2, { a: "danh", g: Math.atan2(c.y - a.y, c.x - a.x) }); await cho(420); }
 const tr = (n) => a.tin.some((t) => t[0] === 24 && t[1].some((e) => e[0] === "d" && e[1] === "p" && e[2] === n.so && e[5] === a.so)); dat(tr(c) && !tr(b), `map PK: danh trung nguoi ngoai (${tr(c)}), khong trung nguoi nha (${tr(b)})`);
+// chu the luc tu xoa tai khoan: the luc con nguyen, nguoi con lai len lam chu
+r = await a.rpc("tk", { lam: "xoa", mk: "matkhau123" }); dat(r.ma === 400 || r.ma === 409, "dang o vung thi chua cho xoa: " + r.ma + " " + r.loi);
+a.ws.close(); await cho(17000); r = await a.rpc("tk", { lam: "xoa", mk: "matkhau123" }); dat(r.ma === 200, "roi vung roi thi xoa duoc " + r.loi);
+r = await tl(b); dat(r.j.tl && r.j.tl.ds.length === 1 && r.j.tl.chu, "chu xoa tai khoan thi nguoi con lai len lam chu");
 console.log(`KET QUA the luc: ${hong ? "HONG " + hong : "DAT"} (${dem} muc)`); process.exit(hong ? 1 : 0);

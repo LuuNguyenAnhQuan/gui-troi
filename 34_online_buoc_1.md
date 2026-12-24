@@ -55,7 +55,7 @@ bash may_chu/quan_tri.sh tinh_hinh
 ## Chưa có, cần nhớ
 
 1. **Đồ, xu, đập đồ, vòng quay vẫn tính trên máy người chơi.** Ai sửa game thì tự cho mình đồ được. Tạm chấp nhận vì chưa ai đổi đồ được với ai. Phải chuyển lên máy chủ **trước khi mở giao dịch**.
-2. **Quên mật khẩu thì chưa tự lấy lại được**, phải nhờ người quản trị. Người chơi cũng chưa tự đổi mật khẩu hay tự xóa tài khoản.
+2. **Quên mật khẩu thì chưa tự lấy lại được**, phải nhờ người quản trị. Tự đổi mật khẩu và tự xóa tài khoản thì đã có, ở màn Chơi online.
 3. Người có tài khoản mới tạo được cũng nói được ngay: khi mở rộng nên thêm chặn tạo tài khoản hàng loạt.
 4. Chỉ chạy được trên một máy chủ; chưa biết sức chứa thật.
 5. Đổi hình nhân vật trong lúc chơi chưa phát lại ngay cho người trong phố.

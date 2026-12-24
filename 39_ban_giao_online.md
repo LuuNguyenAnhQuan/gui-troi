@@ -47,13 +47,14 @@ Em chỉ đọc được phần trích từ kết quả tìm kiếm, wiki và b�
 
 | Mức | Việc | Ở đâu |
 |---|---|---|
-| Cao | Tường lửa chỉ mở 443. Nakama tự mở thêm cổng gRPC (mặc định 7349), chặn cả cổng này, 7350 và 7351 | máy chủ, `may_chu/chay.sh` |
+| Cao | Tường lửa chỉ mở 443. Nakama tự mở thêm cổng gRPC (mặc định 7349), chặn cả cổng này, 7350 và 7351. Lần chạy **đầu tiên** đặt thêm `DIA_CHI=127.0.0.1` thì ba cổng chỉ nghe trong máy, đứng sau Caddy hay nginx (đã thử); máy đã chạy rồi thì sửa `address` trong `rieng/may_chu.yml` | máy chủ, `may_chu/chay.sh` |
 | Cao | Không đặt `THU=1` trên máy thật | `may_chu/chay.sh` |
-| Cao | Sao lưu Postgres mỗi ngày và **thử khôi phục** một lần | chưa có |
-| Vừa | Tự đổi mật khẩu, tự xóa tài khoản, lấy lại mật khẩu | chưa có |
+| Cao | Đặt cron chạy `may_chu/sao_luu.sh sao_luu` mỗi đêm, chép file sang máy khác. Đã thử sao lưu, mở lại vào kho mới và bật máy chủ từ kho đó: đủ 310 người, 220 bản ghi | `may_chu/sao_luu.sh` |
+| Xong | Tự đổi mật khẩu, tự xóa tài khoản: Chơi online → Đổi mật khẩu, xóa tài khoản. Sai mật khẩu 5 lần thì chờ 10 phút. File sao lưu cũ vẫn còn người đã xóa tới khi file bị dọn (mặc định giữ 14 bản) | `rpcTk` trong `index.js` |
+| Vừa | Lấy lại mật khẩu khi quên: cần email hay số điện thoại thật | chưa có |
 | Vừa | Chặn tạo tài khoản hàng loạt | chưa có |
 | Thấp | Bộ lọc từ tục còn lách được bằng chữ viết tách hay ký tự lạ | `index.js` |
-| Thấp | Đăng xuất có thể chưa hủy ngay thẻ phiên cũ | chưa xác minh |
+| Xong | Đăng xuất hủy ngay thẻ phiên cũ | đã thử, `thu.mjs` |
 
 ## 6. Số đo
 
@@ -62,7 +63,7 @@ Em chỉ đọc được phần trích từ kết quả tìm kiếm, wiki và b�
 | 20 người một kênh | 8,8 KB mỗi giây mỗi người, 9,8 nhịp mỗi giây (đặt 10) |
 | 30 boss phó bản, robot một mình né 80% / 95% | qua 26/30 và 29/30 |
 | Chiêu boss | 103/103 đều đã ra |
-| `thu.mjs`, `thu_tl.mjs`, `thu_vd.mjs` | 56, 21, 27 mục đạt |
+| `thu.mjs`, `thu_tl.mjs`, `thu_vd.mjs` | 68, 24, 27 mục đạt |
 
 Đo trong cùng một máy, không có trễ mạng thật.
 

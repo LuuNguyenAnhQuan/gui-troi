@@ -191,6 +191,24 @@ func dang_nhap(ten_dn: String, mk: String, ten_nv := "") -> String:
 	_ghi_file()
 	return ""
 
+func doi_mk(cu: String, moi: String) -> String:      # "" neu xong; doi xong thi moi may phai dang nhap lai, may nay vao lai luon
+	var r := await rpc_goi("tk", {"lam": "doi_mk", "mk": cu, "moi": moi})
+	return r["loi"] if r["ma"] != 200 else await dang_nhap(dn, moi)
+
+func xoa_tk(mk: String) -> String:
+	var r := await rpc_goi("tk", {"lam": "xoa", "mk": mk})
+	if r["ma"] != 200:
+		return r["loi"]
+	for duoi in ["", ".nho", ".truoc"]:            # ban luu online cua nhan vat nay tren may; van choi mot minh khong dung toi
+		if FileAccess.file_exists(duong_luu() + duoi):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(duong_luu() + duoi))
+	_tk = ""
+	_lai = ""
+	toi = {}
+	dn = ""
+	_ghi_file()
+	return ""
+
 func quen() -> void:               # thoat tai khoan tren may nay
 	if _tk != "":
 		await _http(HTTPClient.METHOD_POST, "/v2/session/logout", JSON.stringify({"token": _tk, "refresh_token": _lai}), "Bearer " + _tk, 4.0)
