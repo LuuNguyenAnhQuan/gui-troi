@@ -842,7 +842,7 @@ def props9():                                                       # chuong 8: 
 props9()
 import ve_tt; ve_tt.hinh(globals())                              # nguoi chi co trong bang Tro Thu
 import ve_ch9; ve_ch9.hinh(globals())                            # chuong 9: Tien va Than
-import ve_bht, ve_bht_mon; ve_bht.hinh(globals()); ve_bht_mon.khoi(globals())      # Bao Hoang Thien
+import ve_bht, ve_bht_mon, ve_bht_thu, ve_bht_choi; ve_bht.hinh(globals()); ve_bht_mon.khoi(globals()); ve_bht_thu.ve(globals()); ve_bht_choi.ve(globals())      # Bao Hoang Thien
 def icons():
     def ic(n, fn): im, g = new(22, 22); fn(g); save("i_" + n, outline(im))
     Y, B, W, G = C("#ffd24a"), C("#5ab8ff"), C("#eef4fa"), C("#9aa8b8")
@@ -926,7 +926,7 @@ def items():
         return f
     for l in open("../game_hd/vatpham.txt", encoding="utf-8"):
         if l.strip() and l[0] != "#":
-            p = l.split("|"); im, g = new(22, 22); ve_bht_mon.dang(p[4], g, C(p[5]), p[0]) or shape(p[4], C(p[5]))(g); assert im.getbbox(), p[4]; save("vp_" + p[0], outline(im))
+            p = l.split("|"); im, g = new(22, 22); ve_bht_mon.dang(p[4], g, C(p[5]), p[0]) or shape(p[4], C(p[5]))(g); ve_bht_mon.net(p[0], g, C(p[5])); assert im.getbbox(), p[4]; save("vp_" + p[0], outline(im))
     for n, up in (("ruong", 0), ("ruong_mo", 1)):
         im, g = new(26, 24); g.rectangle([3, 11, 22, 21], fill=C("#a8702c")); g.rectangle([3, 17, 22, 21], fill=C("#7a4a24"))
         if up: g.polygon([(3, 10), (5, 2), (20, 2), (22, 10)], fill=C("#7a4a24")); g.rectangle([5, 10, 20, 13], fill=INK)

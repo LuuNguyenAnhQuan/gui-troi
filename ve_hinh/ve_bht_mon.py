@@ -25,7 +25,7 @@ def dang(k, g, c, id=""):                                                   # tr
         if id == "chuy4": g.line([(2, 19), (6, 15)], fill=T, width=3); g.line([(6, 15), (18, 3)], fill=c, width=5); g.line([(6, 14), (17, 3)], fill=l, width=2); [g.line([(x - 2, 19 - x), (x + 2, 23 - x)], fill=d) for x in (9, 12, 15)]; g.line([(4, 13), (8, 17)], fill=V, width=2)
         else: g.line([(2, 19), (11, 10)], fill=T, width=3); [g.polygon([(13 + 9 * math.cos(a), 8 + 8 * math.sin(a)), (13 + 5 * math.cos(a + .4), 8 + 5 * math.sin(a + .4)), (13 + 5 * math.cos(a - .4), 8 + 5 * math.sin(a - .4))], fill=l) for a in [i * math.pi / 4 for i in range(8)]]; el(g, 8, 3, 18, 13, c); g.arc([8, 3, 18, 13], 0, 120, fill=d, width=2); el(g, 10, 5, 13, 8, l)
     elif k == "quat":                                                       # quat xoe, can duoi trai
-        g.pieslice([-10, 1, 28, 39], 270, 360, fill=c) if id == "quat3" else [el(g, x, y, x + 9, y + 9, c) for x, y in ((5, 1), (10, 2), (12, 7), (6, 7), (4, 5))]
+        g.polygon([(5, 17), (3, 4), (8, 1), (14, 2), (18, 6), (20, 12), (18, 17)], fill=c) if id == "quat3" else [el(g, x, y, x + 9, y + 9, c) for x, y in ((5, 1), (10, 2), (12, 7), (6, 7), (4, 5))]
         [g.line([(6, 16), q], fill=d) for q in ((9, 3), (14, 4), (18, 7), (19, 12))] ; g.line([(6, 15), (11, 3)], fill=l); g.line([(2, 20), (7, 15)], fill=T, width=3)
         if id == "quat4": g.line([(6, 15), (18, 5)], fill=l, width=2); g.line([(2, 20), (0, 17)], fill=C("#e0402e"))
     elif k == "cung":                                                       # cung: luong cong ve tren phai, ten dat san
@@ -45,6 +45,31 @@ def dang(k, g, c, id=""):                                                   # tr
         g.pieslice([1, 1, 20, 20], 0, 180, fill=C("#e8f0f8")); g.rectangle([7, 18, 14, 20], fill=C("#b8c8dc")); g.line([(3, 14), (17, 14)], fill=C("#3a6aa8")); el(g, 1, 6, 20, 13, C("#ffffff")); el(g, 2, 7, 19, 12, c); mon_to(g, id); [g.line([(x, 1), (x + 1, 3), (x, 5)], fill=C("#dfe8f4")) for x in (7, 13)]
     else: return False
     return True
+
+
+def net(id, g, c):                                                         # net rieng cho mon quy, ve chong len dang chung
+    W, V, T, d, l = C("#ffffff"), C("#ffe07a"), C("#7a5636"), dark(c), lite(c, .4)
+    sao = lambda x, y, q=V: (g.line([(x - 2, y), (x + 2, y)], fill=q), g.line([(x, y - 2), (x, y + 2)], fill=q), g.point((x, y), fill=W))
+    if id == "lo4": g.rectangle([0, 0, 21, 21], fill=(0, 0, 0, 0)); el(g, 3, 9, 18, 21, c); el(g, 6, 2, 15, 11, c); el(g, 6, 11, 10, 16, l); el(g, 8, 4, 10, 6, l); g.line([(6, 10), (15, 10)], fill=C("#e0402e"), width=2); g.line([(15, 11), (18, 15)], fill=C("#e0402e")); g.rectangle([9, 0, 12, 2], fill=C("#5aa04a"))
+    elif id == "riu5": g.rectangle([0, 0, 21, 21], fill=(0, 0, 0, 0)); g.line([(2, 20), (14, 6)], fill=T, width=3); g.polygon([(9, 6), (7, 1), (13, 0), (20, 2), (21, 9), (20, 14), (14, 12)], fill=c); g.line([(8, 1), (14, 0), (20, 2), (21, 9), (20, 14)], fill=V, width=2); g.line([(11, 5), (16, 10)], fill=d, width=2); el(g, 12, 4, 17, 9, V); g.point((14, 6), fill=W); g.line([(4, 16), (6, 18)], fill=V, width=2)
+    elif id == "gay4n": g.line([(3, 18), (6, 15)], fill=C("#c8322e"), width=5); g.line([(15, 6), (18, 3)], fill=C("#c8322e"), width=5); g.line([(6, 15), (7, 14)], fill=W, width=3); g.line([(14, 7), (15, 6)], fill=W, width=3); sao(19, 9)
+    elif id == "da5": [el(g, x, y, x + 6, y + 6, C(k)) for x, y, k in ((4, 9, "#ffd23f"), (11, 10, "#5ab8ff"), (8, 13, "#7ade6a"), (11, 4, "#c58bff"))]; el(g, 5, 5, 9, 9, W); g.line([(9, 8), (12, 11), (9, 14)], fill=V); sao(18, 3)
+    elif id == "rong5": g.line([(4, 3), (7, 5), (14, 5), (17, 3)], fill=V, width=2); el(g, 8, 7, 13, 12, V); el(g, 9, 8, 11, 10, W); g.line([(7, 19), (14, 19)], fill=V); g.polygon([(3, 3), (0, 6), (4, 8)], fill=V); g.polygon([(18, 3), (21, 6), (17, 8)], fill=V)
+    elif id == "auco5": [g.line([(x, y), (x + a, y + 3)], fill=W, width=2) for x, y, a in ((9, 7, -2), (12, 7, 2), (7, 12, -2), (13, 12, 2), (10, 15, 0))]; g.line([(8, 2), (13, 2)], fill=V, width=2); el(g, 9, 3, 12, 6, V)
+    elif id == "long4": g.line([(7, 15), (9, 11), (12, 12), (14, 8)], fill=V, width=2); g.point((14, 7), fill=C("#e0302a")); g.line([(6, 19), (15, 19)], fill=V); g.line([(7, 3), (14, 3)], fill=V)
+    elif id == "casa4": [g.rectangle([x, y, x + 3, y + 3], fill=C(k)) for x, y, k in ((6, 6, "#ffc85a"), (12, 9, "#c8642a"), (7, 13, "#c8642a"), (12, 15, "#ffc85a"))]; g.line([(6, 4), (15, 13)], fill=C("#ffe8b0"))
+    elif id == "sat4": [g.point(q, fill=W) for q in ((6, 8), (14, 8), (6, 13), (14, 13), (10, 17))]; g.line([(10, 5), (10, 19)], fill=C("#4a5470")); g.line([(4, 3), (7, 5)], fill=l, width=2)
+    elif id == "lac3a": g.ellipse([6, 7, 14, 15], outline=V); g.polygon([(10, 8), (11, 10), (13, 11), (11, 12), (10, 14), (9, 12), (7, 11), (9, 10)], fill=V)
+    elif id == "cong3": [(el(g, x, y, x + 3, y + 3, V), g.point((x + 1, y + 1), fill=C("#2a3a9a"))) for x, y in ((8, 7), (5, 11), (12, 11), (8, 14), (3, 15), (14, 15))]
+    elif id == "co3": [g.line([(x, y), (x + 2, y + 3)], fill=l) for x, y in ((5, 9), (9, 7), (13, 10), (4, 13), (8, 13), (12, 14))]
+    elif id == "than3": g.polygon([(9, 3), (12, 3), (12, 11), (9, 11)], fill=C("#ffe8b0")); g.line([(6, 12), (15, 12)], fill=C("#5ab86a"), width=2); g.line([(10, 13), (8, 19)], fill=C("#5ab86a"), width=2)
+    elif id == "hinh4": sao(15, 6, W); sao(5, 13, W); g.line([(8, 11), (12, 13)], fill=W)
+    elif id == "dia3": el(g, 7, 4, 14, 11, C("#f8d0a0")); g.point([(9, 7), (12, 7)], fill=INK); g.line([(9, 9), (12, 9)], fill=C("#c8322e")); el(g, 6, 11, 15, 18, C("#e0503a")); g.line([(8, 14), (13, 14)], fill=V)
+    elif id == "voi3": g.line([(4, 13), (17, 13)], fill=C("#a8302a"), width=2); [el(g, x, 6, x + 2, 8, W) for x in (9, 12)]; g.arc([8, 0, 13, 4], 0, 360, fill=V)
+    elif id == "coi3": g.rectangle([0, 0, 21, 21], fill=(0, 0, 0, 0)); g.polygon([(1, 17), (4, 20), (18, 9), (20, 2), (12, 5)], fill=c); el(g, 12, 1, 20, 9, d); el(g, 14, 2, 19, 7, C("#4a2f20")); g.line([(4, 17), (13, 7)], fill=l, width=2); g.line([(5, 14), (8, 17)], fill=C("#e0402e"), width=2); g.point((1, 17), fill=W)
+    elif id == "cakho3": g.rectangle([0, 0, 21, 21], fill=(0, 0, 0, 0)); el(g, 1, 7, 20, 20, c); el(g, 2, 5, 19, 12, C("#4a2418")); g.polygon([(5, 9), (12, 6), (15, 8), (18, 6), (18, 11), (15, 9), (11, 11)], fill=C("#e0a050")); g.point((7, 8), fill=INK); g.line([(5, 14), (8, 17)], fill=l, width=2); [g.line([(x, 0), (x + 1, 2), (x, 4)], fill=C("#dfe8f4")) for x in (8, 13)]
+    elif id == "nuong2": g.rectangle([0, 0, 21, 21], fill=(0, 0, 0, 0)); g.line([(2, 20), (19, 3)], fill=C("#d8c070"), width=2); [(el(g, x - 3, y - 3, x + 3, y + 3, C("#a8482a")), el(g, x - 2, y - 2, x, y, C("#e8905a"))) for x, y in ((6, 16), (10, 11), (15, 7))]
+    elif id == "giay4": el(g, 5, 5, 16, 11, W); el(g, 9, 6, 12, 9, C("#ff6a6a")); g.line([(1, 13), (20, 13)], fill=C("#8ac85a"))
 
 
 def mon_to(g, id):
@@ -97,7 +122,6 @@ def nguyen_lieu(save):
     ic("vl_sen", lambda g: (g.line([(10, 13), (12, 20)], fill=C("#5a8a3a"), width=2), g.polygon([(2, 6), (19, 6), (15, 15), (6, 15)], fill=C("#7ab05a")), el(g, 1, 2, 20, 10, C("#a8d07a")), [el(g, x, y, x + 3, y + 2, C("#fff4d8")) for x, y in ((4, 4), (9, 3), (14, 4), (6, 7), (12, 7))]))
     def xu(g): el(g, 1, 2, 20, 20, C("#c8801e")); el(g, 1, 1, 19, 18, C("#ffd23f")); el(g, 3, 3, 17, 16, C("#f0a828")); g.arc([2, 2, 18, 17], 160, 280, fill=C("#fff8d0"), width=2); g.rectangle([8, 7, 12, 12], fill=C("#6a3a14")); [g.line([a, b], fill=C("#ffe89a"), width=2) for a, b in (((10, 4), (10, 5)), ((10, 14), (10, 15)), ((5, 9), (5, 10)), ((15, 9), (15, 10)))]
     ic("xu", xu); ic("vl_xu", xu)
-    def ngoc(g): g.polygon([(3, 8), (7, 3), (15, 3), (19, 8), (11, 20)], fill=C("#5ad8ff")); g.polygon([(3, 8), (7, 8), (11, 20)], fill=C("#3aa0e0")); g.polygon([(15, 8), (19, 8), (11, 20)], fill=C("#2a80c8")); g.line([(4, 8), (18, 8)], fill=W); g.line([(8, 4), (7, 8)], fill=W)
     ic("vl_qua", lambda g: (g.rectangle([3, 9, 18, 19], fill=C("#d8402e")), g.rectangle([2, 6, 19, 10], fill=C("#f0604a")), g.rectangle([9, 6, 12, 19], fill=V), g.line([(10, 6), (5, 2)], fill=V, width=2), g.line([(11, 6), (16, 2)], fill=V, width=2)))
 
 

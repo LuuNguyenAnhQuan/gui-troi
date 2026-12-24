@@ -48,7 +48,7 @@ const HE := {"kim": "Kim", "moc": "Mộc", "thuy": "Thủy", "hoa": "Hỏa", "th
 const HE_MAU := {"kim": Color("#e6ebf7"), "moc": Color("#7ade6a"), "thuy": Color("#5ab8ff"), "hoa": Color("#ff7a3a"), "tho": Color("#f0b83a")}
 const RA_HE := {3: [12.0, 0.0], 4: [5.0, 0.8], 5: [14.0, 4.0]}      # phan tram ra mot he, hai he; do Vang co y de thap
 # ti le roi (phan tram) theo cap 1..4
-const ROI := {"bay": [60, 30, 9, 1], "truyen": [35, 45, 18, 2], "boss": [0, 0, 80, 20]}
+const ROI := {"bay": [60, 30, 9, 1], "truyen": [35, 45, 18, 2], "boss": [0, 0, 86, 14]}
 const XUI := 8          # qua chung nay lan khong ra Tim hoac Vang thi lan sau chac chan ra
 const DAU := {"vu": "riu1", "ao": "ao1", "bua": "", "nhan": "", "nhan2": "", "an": "com1"}
 

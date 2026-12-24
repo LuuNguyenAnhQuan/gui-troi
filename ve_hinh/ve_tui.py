@@ -132,7 +132,7 @@ def nen():
     for yy, s in ((y1 - 6, 1),): rang(g, x0 + 16, x1 - 14, yy, C("#a8763a"), 1)
     return im
 
-O_MAU = [("#4a3a36", "#2e2224", "#1a1216"), ("#a89c90", "#5a5058", "#322c36"), ("#6fd16a", "#2f7a3a", "#173020"), ("#c58bff", "#7a44b8", "#2e1a44"), ("#ffd23f", "#b87a18", "#4a300c")]
+O_MAU = [("#4a3a36", "#2e2224", "#1a1216"), ("#a89c90", "#5a5058", "#322c36"), ("#6fd16a", "#2f7a3a", "#173020"), ("#c58bff", "#7a44b8", "#2e1a44"), ("#ffd23f", "#b87a18", "#4a300c"), ("#ff6a4a", "#b8261c", "#4a0e12")]
 def o(i, n=32):                                         # o vuong: long lom, vien theo cap, cap cao co mo dong o goc
     v, d, l = [C(c) for c in O_MAU[i]]; im = Image.new("RGBA", (n, n)); g = ImageDraw.Draw(im)
     g.rounded_rectangle([0, 0, n - 1, n - 1], 3, fill=C("#120a0e")); g.rounded_rectangle([1, 1, n - 2, n - 2], 2, fill=v if i else C("#5a463c")); g.rounded_rectangle([2, 2, n - 2, n - 2], 2, fill=d)
@@ -144,7 +144,12 @@ def o(i, n=32):                                         # o vuong: long lom, vie
         for sx, sy in ((0, 0), (1, 0), (0, 1), (1, 1)):
             for x, y, c in ((0, 0, v), (1, 0, v), (2, 0, v), (3, 0, v), (4, 0, v), (0, 1, v), (0, 2, v), (0, 3, v), (0, 4, v), (1, 1, C("#fff4cc")), (2, 1, v), (1, 2, v), (2, 2, v), (3, 1, d), (1, 3, d)):
                 im.putpixel((n - 1 - x if sx else x, n - 1 - y if sy else y), c)
-    if i == 4:
+    if i == 5:                                          # Than Thoai: vien vang kep, bon mong lua, ngoc giua canh
+        g.rounded_rectangle([1, 1, n - 2, n - 2], 2, outline=C("#ffb03a")); g.point([(4 + k, 4 + (k * 5) % 3) for k in range(0, n - 8, 4)], fill=C("#ff9a4a")); g.point([(4 + k, n - 5 - (k * 5) % 3) for k in range(0, n - 8, 4)], fill=C("#ff9a4a"))
+        for sx in (0, 1):
+            for sy in (0, 1):
+                for x, y, c in ((0, 0, "#fff4cc"), (1, 0, "#ffe07a"), (2, 0, "#ffe07a"), (3, 0, "#ffe07a"), (4, 0, "#ffb03a"), (5, 0, "#ffb03a"), (0, 1, "#ffe07a"), (0, 2, "#ffe07a"), (0, 3, "#ffe07a"), (0, 4, "#ffb03a"), (0, 5, "#ffb03a"), (1, 1, "#ffffff"), (2, 2, "#ff6a4a"), (2, 1, "#ffe07a"), (1, 2, "#ffe07a"), (3, 3, "#ffd23f")): im.putpixel((n - 1 - x if sx else x, n - 1 - y if sy else y), C(c))
+    if i >= 4:
         for x, y in ((n // 2, 0), (n // 2 - 1, 0), (n // 2, n - 1), (n // 2 - 1, n - 1), (0, n // 2), (n - 1, n // 2), (0, n // 2 - 1), (n - 1, n // 2 - 1)): im.putpixel((x, y), C("#fff4cc"))
     return im
 
@@ -161,7 +166,7 @@ def nut(kieu, n=28, h=22):                              # nut go / nut son do, 9
 
 def ve(save):
     save("tui_nen", nen())
-    s = Image.new("RGBA", (32 * 5, 32)); [s.paste(o(i), (32 * i, 0)) for i in range(5)]; save("tui_o", s, 5)
+    s = Image.new("RGBA", (32 * 6, 32)); [s.paste(o(i), (32 * i, 0)) for i in range(6)]; save("tui_o", s, 6)
     for k in ("go", "goan", "mo", "do", "doan", "tab", "tabon"): save("tui_n_" + k, nut(k))
     m = Image.new("RGBA", (15, 9))                      # dau chim Lac nho tren tieu de
     chim(m, 0, 0, C("#a8763a")); save("tui_chim", m)
