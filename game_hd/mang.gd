@@ -107,7 +107,7 @@ func _http(cach: int, duong: String, than: String, dau: String, cho := 10.0) -> 
 	var r: Array = await h.request_completed
 	h.queue_free()
 	if r[0] != HTTPRequest.RESULT_SUCCESS:
-		return {"ma": 0, "d": {}, "loi": "Không tới được máy chủ."}
+		return {"ma": 0, "d": {}, "loi": "Máy chủ chơi chung chưa mở. Bấm Đóng rồi chọn Chơi mới hoặc Chơi tiếp để chơi một mình." if may == MAY_CHU else "Không tới được máy chủ."}
 	var j := JSON.new()
 	var d = j.data if j.parse(r[3].get_string_from_utf8()) == OK else {}
 	var loi := ""
