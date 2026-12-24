@@ -112,7 +112,8 @@ if (RIENG) {
 	const K = /http_key: "([^"]+)"/.exec(readFileSync(RIENG + "/may_chu.yml", "utf8"))[1], qt = (d) => goi("POST", "/v2/rpc/quan_tri?unwrap&http_key=" + K, d);
 	await qt({ lam: "thong_bao", chu: "Tối nay bảo trì" }); await cho(200); dat(b.tin.some((m) => m.notifications?.notifications.some((n) => n.code === 101 && n.subject === "Tối nay bảo trì")), "thong bao toi moi nguoi");
 	await a2.rpc("nv"); const bx = (await a2.rpc("nv")).j.ban; await cho(900); await a2.rpc("luu", { ban: bx, ma: ma(), luu: luu({ exp: 90000, items: { "riu5.hoa.kim": 1 } }) }); await cho(300);
-	dat(b.tin.some((m) => m.notifications?.notifications.some((n) => n.subject.includes("Búa Khai Thiên"))), "bao tin do Than Thoai");
+	const bao5 = b.tin.some((m) => m.notifications?.notifications.some((n) => n.subject.includes("Búa Khai Thiên")));
+	dat(bao5 === (process.env.THU === "1"), "do Than Thoai kem cap nhay vot: chi may chu thu moi bao tin");
 	await qt({ lam: "cam_noi", ten: b.ten, phut: 5 }); r = await noi(b, kb.id, "alo"); dat(r.error?.message.includes("cấm nói"), "cam noi: " + r.error?.message);
 	r = await qt({ lam: "bao_xau" }); dat(r.j.some((x) => x.bi === a.id), "doc bao xau");
 	await qt({ lam: "khoa", ten: b.ten }); dat((await b.vao(false)).ma === 403, "khoa tai khoan"); r = await b.rpc("nv"); dat(r.ma !== 200, "phien cu cua nguoi bi khoa cung het: " + r.ma);

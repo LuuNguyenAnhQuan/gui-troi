@@ -19,6 +19,7 @@ const TOI_DA := 60                 # moi kenh nho bay nhieu cau
 var game
 var pho                            # mang_pho.gd
 var bang                           # mang_bang.gd
+var vd                             # mang_vd.gd: Vung Du
 var FILE := "user://tai_khoan.json"      # --nguoi=2: cua so thu hai tren cung mot may, tai khoan rieng
 var thu := false                   # may chu thu: cho nhan vat manh san
 var on := false                    # dang choi nhan vat online
@@ -69,6 +70,9 @@ func _ready() -> void:
 	bang = load("res://mang_bang.gd").new()
 	bang.game = game
 	bang.m = self
+	vd = load("res://mang_vd.gd").new()
+	vd.game = game
+	vd.m = self
 	_doc_file()
 
 # ---------- file nho ----------
@@ -97,7 +101,8 @@ func goc() -> String:              # "10.0.0.5" -> "http://10.0.0.5:7350"; "http
 
 func kin() -> bool:                # duong truyen co ma hoa khong; may trong nha thi khong can
 	var s := goc()
-	return s.begins_with("https://") or s.begins_with("http://127.") or s.begins_with("http://localhost") or s.begins_with("http://192.168.") or s.begins_with("http://10.") or RegEx.create_from_string("^http://172\\.(1[6-9]|2\\d|3[01])\\.").search(s) != null
+	# phai la dia chi so du bon phan: "http://10.ten-mien-la.com" khong phai may trong nha
+	return s.begins_with("https://") or RegEx.create_from_string("^http://(localhost|127(\\.\\d{1,3}){3}|10(\\.\\d{1,3}){3}|192\\.168(\\.\\d{1,3}){2}|172\\.(1[6-9]|2\\d|3[01])(\\.\\d{1,3}){2})(:\\d+)?(/|$)").search(s) != null
 
 # ---------- goi may chu ----------
 func _http(cach: int, duong: String, than: String, dau: String, cho := 10.0) -> Dictionary:      # {ma, d, loi}; ma 0 la khong toi duoc
@@ -362,6 +367,7 @@ func _process(_dt: float) -> void:
 		if _noi_lai <= 0.0:
 			_noi()
 	pho.nhip(dt)
+	vd.nhip(dt)
 
 func _mat_giu(d: Dictionary) -> bool:      # may khac da vao nhan vat nay: lui ra
 	if str(d.get("giu", _giu)) == _giu:
@@ -392,6 +398,7 @@ func _dut() -> void:
 	_doi.clear()
 	kenh.clear()
 	pho.dut()
+	vd.dut()
 	_lan_hut += 1
 	_noi_lai = minf(30.0, 2.0 * _lan_hut) + randf()
 
@@ -422,7 +429,8 @@ func _tin(d: Dictionary) -> void:
 	elif d.has("channel_message"):
 		_cau(d["channel_message"])
 	elif d.has("match_data"):
-		pho.nhan(int(d["match_data"].get("op_code", 0)), JSON.parse_string(Marshalls.base64_to_utf8(str(d["match_data"].get("data", "")))))
+		var op := int(d["match_data"].get("op_code", 0))
+		(vd if op >= 20 else pho).nhan(op, JSON.parse_string(Marshalls.base64_to_utf8(str(d["match_data"].get("data", "")))))
 	elif d.has("notifications"):
 		for n in d["notifications"].get("notifications", []):
 			_thong_bao(n)

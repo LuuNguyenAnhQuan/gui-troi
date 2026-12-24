@@ -26,7 +26,7 @@ func dut() -> void:
 	_cu = []
 
 func nhip(dt: float) -> void:
-	var o: bool = m.song and game.room != "" and game.bht.o() and not game.arena.fighting
+	var o: bool = m.song and not m.vd.dang and game.room != "" and game.bht.o() and not game.arena.fighting
 	if not o:
 		if ma != "":
 			m.gui({"match_leave": {"match_id": ma}})

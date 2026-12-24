@@ -26,6 +26,7 @@ func muc() -> Array:               # [{id, ten, icon, mo: chua mo thi ghi vi sao
 		{"id": "cai", "ten": "Cài đặt", "icon": "i_cai", "mo": "", "lam": game._open_settings}]
 	if game.mang.on:
 		ds.insert(ds.size() - 1, {"id": "chat", "ten": "Trò chuyện", "icon": "i_noi", "mo": "", "cham": game.mang.so_chua_doc() > 0, "lam": game.mang.bang.mo_chat})
+		ds.push_front({"id": "vungdu", "ten": "Vùng Dữ", "icon": "i_danh", "mo": "", "lam": game.mang.vd.mo})
 	return ds
 
 func duoc() -> bool:
