@@ -3620,19 +3620,32 @@ func _ghi_luu(d: Dictionary) -> void:
 		return
 	var f := FileAccess.open(save_path + ".tam", FileAccess.WRITE)
 	if f == null:
+		_luu_hong()
 		return
 	f.store_string(chu)
 	var ok := f.get_error() == OK
 	f.close()
 	if not ok:
+		_luu_hong()
 		return
 	if truoc_luc < 0.0 or clock - truoc_luc > 60.0:
 		truoc_luc = clock
-		if FileAccess.file_exists(save_path):
+		if not _doc_luu(save_path).is_empty():      # ban chinh hong thi khong de no de len ban .truoc con tot
 			DirAccess.copy_absolute(save_path, save_path + ".truoc")
 	if DirAccess.rename_absolute(save_path + ".tam", save_path) == OK:
 		luu_cuoi = chu
 		mang.co_luu(chu)
+	else:
+		_luu_hong()
+
+var bao_hong := -999.0
+func _luu_hong() -> void:          # khong ghi duoc (het cho, thu muc bi khoa): noi cho nguoi choi biet, moi phut mot lan
+	if clock - bao_hong > 60.0:
+		bao_hong = clock
+		tu.bao("Không lưu được ván chơi! Máy hết chỗ trống hoặc bị khóa. Dọn bớt máy rồi hẵng thoát.", 8.0)
+
+func _doc_duoc() -> bool:          # con ban luu nao mo duoc khong
+	return ["", ".cu", ".truoc"].any(func(d: String) -> bool: return not _doc_luu(save_path + d).is_empty())
 
 func ten_hien() -> String:        # ten tren dau minh: choi online thi la ten da dat
 	return mang.toi["ten"] if mang.on else nv.ten()
@@ -3769,12 +3782,16 @@ func _title() -> void:
 			var k := await choose(["Phiêu lưu: thoại ngắn, săn đồ, đánh boss", "Cốt truyện: đọc đủ lời thoại", "Quay lại"])
 			if k == 2:
 				continue
-			if not _doc_luu(save_path).is_empty() and await choose(["Quay lại", "Bỏ ván cũ, chơi lại từ đầu"]) == 0:
+			if (FileAccess.file_exists(save_path) or _doc_duoc()) and await choose(["Quay lại", "Bỏ ván cũ, chơi lại từ đầu"]) == 0:
 				continue
 			che_moi = ["pl", "truyen"][k]
 			if not await nv.chon():
 				continue
 			break
+		if pick == "Chơi tiếp" and FileAccess.file_exists(save_path) and not _doc_duoc() and _doc_luu(LUU_THU).is_empty():
+			DirAccess.copy_absolute(save_path, save_path + ".hong")
+			await mang.bang.bao_to("Ván cũ bị hỏng, không mở được. File hỏng được giữ lại với đuôi .hong. Muốn chơi thì chọn Chơi mới.", "Chơi tiếp")
+			continue
 		if pick == "Chơi online":
 			var cua: String = await mang.bang.vao_cua()
 			if cua == "":

@@ -56,8 +56,8 @@ func bao_loi(s: String) -> void:
 	else:
 		game.tu.bao(s, 4.0)
 
-func bao_to(s: String) -> void:                          # mot loi can doc, bam moi di tiep
-	var v := _moi("Chơi online")
+func bao_to(s: String, ten := "Chơi online") -> void:                          # mot loi can doc, bam moi di tiep
+	var v := _moi(ten)
 	var l: Label = game._label(s, 11)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(440, 60)

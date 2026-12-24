@@ -85,6 +85,25 @@ func chay(game, _p: String) -> void:
 	dat(int(_file()["stage"]) == 8 and int(_file()["exp"]) == int(g.st["exp"]), "giua chuyen: chuyen lui ve dau doan, kinh nghiem van giu")
 	g.st["stage"] = 8
 	g._tha()
+	# ban chinh hong: luu tiep khong duoc de ban hong len ban .truoc con tot
+	var luu0: String = g.save_path
+	g._save()
+	DirAccess.copy_absolute(luu0, luu0 + ".truoc")
+	var hu := FileAccess.open(luu0, FileAccess.WRITE)
+	hu.store_string("{hong")
+	hu.close()
+	g.truoc_luc = -1.0
+	g.luu_cuoi = ""
+	g._save()
+	dat(not g._doc_luu(luu0 + ".truoc").is_empty() and not g._doc_luu(luu0).is_empty(), "ban chinh hong: ban .truoc con nguyen, luu lai duoc")
+	g.save_path = "user://khong_co_thu_muc/x.json"
+	g.bao_hong = -999.0
+	g.luu_cuoi = ""
+	g._save()
+	dat(g.bao_hong > -999.0 and not g._doc_duoc(), "khong ghi duoc file: co bao cho nguoi choi")
+	g.save_path = luu0
+	g.luu_cuoi = ""
+	g._save()
 	# file hong
 	g.truoc_luc = -1.0
 	g.st["xu"] = 4321

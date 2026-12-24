@@ -15,7 +15,7 @@ const LOI_BO := {"kim": "Chí mạng +8%, thỉnh thoảng kiếm sáng chém qu
 # ---------- nguyen lieu moi ----------
 const NL := {"dava": "Đá Vá", "keo": "Keo Ngũ Sắc", "mai": "Đá Mài Thiêng", "loi": "Lõi Thần", "giu": "Bùa Giữ Cấp", "may": "Bùa May Mắn", "ho": "Bùa Hộ Mệnh", "luc": "Bùa Sức Voi", "manh": "Mảnh Thần Thoại",
 	"thit": "Thịt Rừng", "ca": "Cá Tươi", "rau": "Rau Rừng", "nam": "Nấm Hương", "tieu": "Tiêu Rừng", "mat": "Mật Ong", "sen": "Hạt Sen"}
-const LOI_NL := {"manh": "Kể trọn một chuyện riêng của bạn đồng hành thì được một mảnh. Đủ mười lăm mảnh, bấm N chọn Ghép: đổi lấy một món Thần Thoại chưa có.", "dava": "Mảnh đá vụn từ những chỗ trời đã vá. Vá mười món cùng cấp thành một món cấp trên thì cần nó.", "keo": "Nữ Oa nấu đá năm màu, phần đặc lại dưới đáy lò là thứ này. Dùng vá đồ Quý và đồ Thần.",
+const LOI_NL := {"manh": "Kể trọn một chuyện riêng của bạn đồng hành thì được một mảnh. Đủ mười lăm mảnh, bấm N chọn Ghép: đổi lấy một món Thần Thoại chưa có. Boss săn hai bậc cao nhất thỉnh thoảng cũng rơi.", "dava": "Mảnh đá vụn từ những chỗ trời đã vá. Vá mười món cùng cấp thành một món cấp trên thì cần nó.", "keo": "Nữ Oa nấu đá năm màu, phần đặc lại dưới đáy lò là thứ này. Dùng vá đồ Quý và đồ Thần.",
 	"mai": "Mài một lần, đồ bén thêm một chút. Dùng đập đồ ở chỗ Lò Rèn Trời.", "giu": "Đập hỏng thì cấp vẫn còn nguyên. Mỗi lần đập dùng một lá.", "may": "Thêm 15% cơ hội đập thành công. Mỗi lần đập dùng một lá.",
 	"loi": "Cái lõi còn nóng trong ngực boss dữ. Năm viên đá Trời cùng màu nung với sáu lõi thì thành đá Thánh. Chỉ boss có độ dữ ở Cổng Săn Thần mới rơi.",
 	"ho": "Trận tới vào là có khiên đỡ 60 sát thương. Tự dùng khi gặp boss.", "luc": "Trận tới sát thương +12%. Tự dùng khi gặp boss.",

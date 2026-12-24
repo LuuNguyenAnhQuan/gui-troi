@@ -1464,7 +1464,8 @@ func leo(t: int) -> bool:                    # danh mot tang, ngay truoc cua tha
 	if boss:
 		job.merge({"kind": "sanb", "id": dot[0][0], "ra": cho + Vector2(0, -60)})
 	dang_leo = t
-	game.get_tree().process_frame.connect(_nhip_thap)
+	if not game.get_tree().process_frame.is_connected(_nhip_thap):
+		game.get_tree().process_frame.connect(_nhip_thap)
 	var cu: String = game.loot_kind
 	game.loot_kind = "bay"
 	game.chot_song = true
