@@ -37,10 +37,14 @@ func buttons() -> Array:
 			var id: String = game.st["call"][i]
 			var cd: float = a.cds.get(id, 0.0)
 			out.append({"id": "goi%d" % i, "pos": at[i], "r": 16.0, "icon": id, "key": str(i + 1), "cd": cd / a.CALL_CD, "n": str(ceili(cd)) if cd > 0.0 else ""})
-	if not game.training and (not a.fighting or game.tu.duoc()):
+	if game.bht.o() and not a.fighting:
+		out.append({"id": "bht_ds", "pos": Vector2(24, 124), "r": 17.0, "icon": "i_viec", "key": "B", "ten": "Quán xá", "hot": game.tu.chay})
+	elif not game.training and (not a.fighting or game.tu.duoc()):
 		out.append({"id": "tu", "pos": Vector2(24, 124), "r": 17.0, "icon": "i_tu", "key": "F", "hot": game.tu.danh, "ten": ("Đang săn" if game.tu.san else "Tự đánh") if game.tu.danh else "Tự săn"})
 	out.append_array(game.tien.nut())
-	if not a.fighting and a.v9.o():
+	if not a.fighting and game.bht.o():
+		out.append({"id": "bht_ve", "pos": Vector2(68, 124), "r": 17.0, "icon": "i_ve", "key": "", "ten": "Trở về"})
+	elif not a.fighting and a.v9.o():
 		out.append({"id": "sanve", "pos": Vector2(68, 124), "r": 17.0, "icon": "i_ve", "key": "", "ten": "Trở về"})
 	elif not a.fighting and a.v9.duoc_mo():
 		out.append({"id": "san", "pos": Vector2(68, 124), "r": 17.0, "icon": "i_san", "key": "B", "ten": "Săn thần"})
@@ -381,6 +385,8 @@ func _draw() -> void:
 			o += "  (bấm để tự chạy tới)" if game.touch_only else "  (bấm hoặc C: tự chạy tới)"
 		if a.v9.o():
 			o = "%s  ·  bấm TRỞ VỀ để về chỗ cũ" % game.maps[game.room]["name"]
+		if game.bht.o() and d.is_empty():
+			o = "%s  ·  bấm để chọn quán, tự chạy tới" % game.maps[game.room]["name"]
 		if dang:
 			o = "Đang chạy" + ".".repeat(1 + int(game.clock * 3.0) % 3) + o.trim_prefix(game.maps[game.room]["name"])
 		_text(Vector2(30, 62), o, 8, Color("#ffd23f") if not d.is_empty() else Color("#d8e8ff"))

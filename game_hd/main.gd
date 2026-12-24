@@ -31,6 +31,8 @@ var dau                          # man_dau.gd: man hinh dau
 var rot = preload("res://rot.gd").new()        # do roi ra dat
 var kho = preload("res://kho.gd").new()        # xu, dap do, he, do an tieu hao, bo do
 var cuoi = preload("res://thu_cuoi.gd").new()  # thu cuoi
+var bht = preload("res://bht.gd").new()        # pho cho Bao Hoang Thien
+var bht_choi                     # bht_choi.gd: cac tro giai tri trong pho, null neu chua co
 var phep = preload("res://phep.gd").new()      # loai vu khi, phep moi cua do, hao quang bo he
 var tui = preload("res://tui.gd").new()        # giao dien tui do
 var loot_kind := "truyen"
@@ -91,6 +93,10 @@ func _ready() -> void:
 	rot.game = self
 	kho.game = self
 	cuoi.game = self
+	bht.game = self
+	if ResourceLoader.exists("res://bht_choi.gd"):
+		bht_choi = load("res://bht_choi.gd").new()
+		bht_choi.game = self
 	phep.game = self
 	tui.game = self
 	font = ThemeDB.fallback_font
@@ -106,6 +112,7 @@ func _ready() -> void:
 	_load_roster()
 	art = preload("res://art.gd").new()
 	art.load_all()
+	bht.lay()
 	DO.read()
 	for id in DO.goc:              # mon chua co hinh rieng thi muon hinh mon cung loai
 		if not art.spr.has("vp_" + id):
@@ -503,7 +510,10 @@ func _unhandled_input(e: InputEvent) -> void:
 			press("toc", false)
 			return
 		if key == KEY_B:
-			arena.v9.mo_bang()
+			if bht.o():
+				bht.mo_ds()
+			else:
+				arena.v9.mo_bang()
 			return
 		if key in [KEY_C, KEY_F] and hud.active():
 			press("chay" if key == KEY_C else "tu", false)
@@ -570,13 +580,19 @@ func press(id: String, down: bool) -> void:
 		"cai": _open_settings()
 		"vo": _open_vo()
 		"viec": nang.mo_viec()
-		"chay": tu.bam_chay()
+		"chay":
+			if bht.o() and not tu.chay:
+				bht.mo_ds()
+			else:
+				tu.bam_chay()
 		"tu": tu.bam_danh()
 		"toc": tien.doi("toc")
 		"deo_ngay": tien.deo_ngay()
 		"boqua_do": tien.the.pop_front()
 		"san": arena.v9.mo_bang()
 		"sanve": arena.v9.ve()
+		"bht_ds": bht.mo_ds()
+		"bht_ve": bht.ve()
 
 # ---------- ban do ----------
 var t9 = preload("res://truyen9.gd").new()      # loi thoai chuong 9
@@ -596,7 +612,9 @@ const LOOK := {"ba": ["Bà Lả", "ba"], "chim": ["Mỏ Vàng", "chim"], "suoi":
 	"chucanh": ["Chúc Anh Đài", "chucanh"], "thap": ["Tháp Lôi Phong", ""],
 	"thien": ["Nhiếp Tiểu Thiến", "thien"], "chungquy": ["Chung Quỳ", "chungquy"], "vuongthat": ["Vương Thất", "vuongthat"], "vuongsinh": ["Vương Sinh", "vuongsinh"], "thanhdanh": ["Thành Danh", "thanhdanh"], "duoinien": ["Người Đuổi Niên", "duoinien"], "hoabi": ["Người Đẹp", "hoabi"],
 	"mato": ["Ma Tổ", "mato"], "natra": ["Na Tra", "natra"], "ngokhong": ["Tôn Ngộ Không", "ngokhong"], "vuongmau": ["Tây Vương Mẫu", "vuongmau"], "dongtan": ["Lã Động Tân", "dongtan"],
-	"khuongtn": ["Khương Tử Nha", "khuongtn"], "tramhuong": ["Trầm Hương", "tramhuong"], "thietquai": ["Lý Thiết Quải", "thietquai"], "xac": ["Xác người ăn mày", "xacmay"], "laodo": ["Lão Dở", "laodo"]}
+	"khuongtn": ["Khương Tử Nha", "khuongtn"], "tramhuong": ["Trầm Hương", "tramhuong"], "thietquai": ["Lý Thiết Quải", "thietquai"], "xac": ["Xác người ăn mày", "xacmay"], "laodo": ["Lão Dở", "laodo"],
+	"bht_loren": ["Lò Rèn Trời", "loren"], "bht_tiemda": ["Tiệm Đá Ngũ Sắc", "tiemda"], "bht_tiembua": ["Tiệm Bùa Ông Đồ", "tiembua"], "bht_nhabuon": ["Sạp Phú Ông", "nhabuon"], "bht_thaythuoc": ["Nhà Thuốc Nam", "thaythuoc"], "bht_daubep": ["Bếp Ông Táo", "daubep"], "bht_chuongthu": ["Chuồng Thú Trời", "chuongthu"],
+	"bht_vongquay": ["Vòng Quay Trăng Sao", ""], "bht_aocau": ["Ao Vạn Giới", ""], "bht_choide": ["Sới Chọi Dế", ""], "bht_dapnieu": ["Sân Đập Niêu", ""], "bht_oanquan": ["Chiếu Ô Ăn Quan", ""], "bht_thap": ["Tháp Chín Tầng Mây", ""], "bht_ve": ["Cổng Về", ""]}
 const TOI := {"dam": 12, "dao": 13, "loa": 14, "doi": 16, "xom": 17, "goc": 19, "hang": 21, "duong": 23, "songto": 24, "dongco": 25, "coso": 27, "muong": 27, "sapden": 28, "aobaom": 29, "chudong": 30, "congmay": 32, "dongnang": 33, "bienbac": 34, "batchu": 35, "benngan": 37, "chanthanh": 38, "bentrang": 39, "tayho": 40, "chuadem": 42, "truongthi": 43, "nuilao": 44, "trangvuong": 45, "benden": 47, "damsen": 48, "nuida": 49, "vuondao": 50, "dinhvo": 52}      # buoc cot truyen mo tung dat
 const COT := [Vector2(395, 335), Vector2(605, 335), Vector2(415, 432), Vector2(585, 432)]
 var broken: Array = []          # cot da do trong tran Bach Ke Tinh
@@ -633,6 +651,7 @@ func _cols() -> void:
 
 func enter(r: String, pos: Vector2) -> void:
 	arena.v9.nap(r)
+	bht.nap(r)
 	var fresh := r != room
 	var moi: bool = not st["seen"].has(r)
 	room = r
@@ -641,14 +660,14 @@ func enter(r: String, pos: Vector2) -> void:
 		lop.bien.clear()
 		lop.cho = pos
 		if not training:
-			lop.bang(maps[r]["name"], arena.v9.ten_bac() if arena.v9.nap_o(r) else ("Vùng đất mới" if moi and int(st["stage"]) > 0 else ""), Color("#ffe9a8"), 2.4 if moi else 1.6)
+			lop.bang(maps[r]["name"], arena.v9.ten_bac() if arena.v9.nap_o(r) else "Phố chợ trên mây, ai cũng ghé được" if bht.o() else ("Vùng đất mới" if moi and int(st["stage"]) > 0 else ""), Color("#ffe9a8"), 2.4 if moi else 1.6)
 	var m: Dictionary = maps[r]
 	arena.visible = true
 	arena.hero["pos"] = pos
 	arena.ROOM = Rect2(6, 12, m["w"] - 12, m["h"] - 20)
 	arena.set_party(st["party"])
 	_sum()
-	if not st["seen"].has(r) and not arena.v9.o():      # vung san khong tinh la vung cot truyen
+	if not st["seen"].has(r) and not arena.v9.o() and not bht.o():      # vung san khong tinh la vung cot truyen
 		st["seen"].append(r)
 	if fresh:
 		if not grounds.has(r):
@@ -662,7 +681,7 @@ func enter(r: String, pos: Vector2) -> void:
 	troi.enter(fresh)
 	things.clear()
 	for k in m["spots"]:
-		if training or not LOOK.has(k) or st["party"].has(k) or st["call"].has(k):
+		if training or bht.o() or not LOOK.has(k) or st["party"].has(k) or st["call"].has(k):
 			continue
 		if not _show(k, st["stage"]):
 			continue
@@ -684,6 +703,7 @@ func enter(r: String, pos: Vector2) -> void:
 		nang.bay_bia()
 		pl.bay()
 		arena.v9.bay()
+		bht.bay()
 	_update_goal()
 var _ground: Texture2D
 var grounds := {}
@@ -938,6 +958,7 @@ func _process(dt: float) -> void:
 	nut_dung.visible = room != "" and overlay == null and not play and not auto and fade.modulate.a < 0.05
 	hud_goal.text = ""
 	hud_hint.text = ""
+	bht.nhip()
 	if play and (arena.fighting or not busy):
 		if bot:
 			_bot()
@@ -1117,6 +1138,9 @@ func _talk(id: String) -> void:
 		return
 	if id == "congsan" or id.begins_with("sanboss"):
 		await arena.v9.noi_vat(id)
+		return
+	if id.begins_with("bht_"):
+		bht.noi_vat(id)
 		return
 	if id.begins_with("ai_"):
 		await nang.vao_ai(id.substr(3))
@@ -2901,6 +2925,7 @@ func _sum() -> void:
 	nv.cong_vao(gear)
 	nang.cong_vao(gear)
 	kho.cong_vao(gear)
+	bht.cong_vao(gear)
 	if arena != null:
 		arena.v9.cong_vao(gear)
 		arena.refresh()
@@ -3335,6 +3360,13 @@ func _open_map() -> void:
 		giua.append(_button("Cổng Săn Thần", func() -> void:
 			_close_overlay()
 			arena.v9.mo_bang()))
+	if bht.duoc_mo():
+		giua.append(_button("Về chỗ cũ" if bht.o() else "Phố Chợ Mây", func() -> void:
+			_close_overlay()
+			if bht.o():
+				bht.ve()
+			else:
+				bht.vao()))
 	if troi.on:
 		giua.append(_button("Nghỉ tới sáng" if troi.is_night() or troi.gio() > 16.5 else "Nghỉ tới tối", func() -> void:
 			_close_overlay()
@@ -3569,6 +3601,7 @@ func _load() -> bool:
 				st["items"][DO.DAU[o]] = maxi(1, int(st["items"].get(DO.DAU[o], 0)))
 	# file luu cu co the dat Khoi vao cho nay da co nha hoac cay
 	arena.v9.nap(st["room"])      # luu luc dang o vung san
+	bht.nap(st["room"])
 	if not maps.has(st["room"]):
 		st["room"] = "nui"
 	room = st["room"]
@@ -6037,6 +6070,10 @@ func _autotest() -> void:
 		return
 	if part.begins_with("cb"):
 		await load("res://thu_cb.gd").new().chay(self, part)
+		_finish()
+		return
+	if part.begins_with("bht") and part != "bhtc":
+		await load("res://thu_bht.gd").new().chay(self, part)
 		_finish()
 		return
 	if part.begins_with("rot") or part.begins_with("tui"):
