@@ -71,6 +71,8 @@ func at(p: Vector2) -> String:
 			return b["id"]
 	if game.tien.bam(p) != "":
 		return game.tien.bam(p)
+	if not game.arena.fighting and not game.training and Rect2(3, 3, 36, 36).has_point(p):      # cham vao mat minh: bang cap do
+		return "cap"
 	if not game.arena.fighting and viec_box().has_point(p):
 		return "viec"
 	if not game.arena.fighting and goal_box().has_point(p):
@@ -178,8 +180,18 @@ func _boss(f: Dictionary, c: Color) -> void:
 	if v < 0.35:
 		draw_rect(Rect2(g + Vector2(17, 11), Vector2(220.0 * v, 6)), Color(1, 0.8, 0.4, 0.25 + 0.25 * sin(game.clock * 9.0)))
 	draw_texture(s["tex"], g)
-	_text(Vector2(240, 46), f["name"], 12, Color("#ffe2a0"), true)
+	_text(Vector2(240, 46), f["name"] + (" · Cấp %d" % f["cap"] if f.has("cap") else ""), 12, Color("#ffe2a0"), true)
 	_text(Vector2(240, 80), "Hệ %s · sợ hệ %s · %d%%" % [f["he"], game.BEATS.find_key(f["he"]), ceili(v * 100.0)], 8, Color("#ffd0a8"), true)
+
+# so cap tren mep khung mat, vach kinh nghiem chay het canh duoi man hinh
+func _cap() -> void:
+	var c: int = game.capdo.cap()
+	var o := Rect2(8, 27, 26, 10)
+	draw_rect(o.grow(1), Color("#1d1a26"))
+	draw_rect(o, Color("#6a3ac8"))
+	_text(Vector2(21, 35), "C%d" % c, 8, Color("#ffe14d"), true)
+	draw_rect(Rect2(0, 267, 480, 3), Color("#0d0a14"))
+	draw_rect(Rect2(0, 268, 480.0 * game.capdo.phan(), 2), Color("#a87af4"))
 
 func _text(p: Vector2, s: String, size := 9, c := Color.WHITE, center := false) -> void:
 	s = game.nv.ten_vao(game.tien.theo_may(s))
@@ -261,6 +273,8 @@ func _draw() -> void:
 	var bac: Dictionary = game.cb.moc(game.pl.suc())
 	var tt: String = game.nv.ten()
 	_text(Vector2(42, 12), tt, 8, Color("#fff4d8"))
+	if not game.training:
+		_cap()
 	var xb: float = 45.0 + game.font.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 	draw_colored_polygon(PackedVector2Array([Vector2(xb + 3, 6), Vector2(xb + 6, 9), Vector2(xb + 3, 12), Vector2(xb, 9)]), Color("#1d1a26"))
 	draw_colored_polygon(PackedVector2Array([Vector2(xb + 3, 7), Vector2(xb + 5, 9), Vector2(xb + 3, 11), Vector2(xb + 1, 9)]), bac["col"])

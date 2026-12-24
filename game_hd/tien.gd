@@ -390,44 +390,6 @@ func ve_cham(h: Control, p: Vector2) -> void:
 	h.draw_circle(p - Vector2(1, 1), 1.3, Color(1, 1, 1, 0.8))
 
 # ---------- ban do the gioi: chon di nhanh hay tu chay toi ----------
-func bang_vung(pic: Control, r: String) -> void:
-	var cu := pic.get_node_or_null("vung")
-	if cu != null:
-		cu.name = "vung_cu"
-		cu.queue_free()
-	var p := PanelContainer.new()
-	p.name = "vung"
-	p.add_theme_stylebox_override("panel", game.gdn.khung("gd_toi", 0.0, 13.0))
-	p.mouse_filter = Control.MOUSE_FILTER_STOP
-	var v := VBoxContainer.new()
-	p.add_child(v)
-	var w: Array = game.nang.qua(r)
-	v.add_child(game._label(game.maps[r]["name"], 12, Color("#ffd86a")))
-	if w.size() > 1:
-		v.add_child(game._label("Cách đây %d vùng%s" % [w.size() - 1, "" if w.size() < 3 else ", qua " + game.maps[w[1]]["name"] + ("…" if w.size() > 3 else "")], 8, Color("#d8e8ff")))
-	var them: Array = []
-	if game.pl.bat() and game.pl.BIMAT.has(r) and game.pl.mo_chua(r) and not game.st["bimat"].has(r):
-		them.append("còn một bí mật ở %s" % game.pl.huong(r))
-	if game.maps[r]["packs"].any(func(x: Dictionary) -> bool: return int(game.st["stage"]) >= int(x.get("min", 0))):
-		them.append("có bãi quái")
-	if not them.is_empty():
-		v.add_child(game._label(them[0].left(1).to_upper() + "; ".join(them).substr(1), 8, Color("#9fe8c8")))
-	var h := HBoxContainer.new()
-	v.add_child(h)
-	if w.size() > 1:
-		h.add_child(game._button("Tự chạy tới", func() -> void: chay_toi(r)))
-	h.add_child(game._button("Đi nhanh", func() -> void:
-		game._close_overlay()
-		game._jump(r)))
-	h.add_child(game._button("✕", func() -> void: p.queue_free()))
-	pic.add_child(p)
-	var sz := p.get_combined_minimum_size()
-	var at: Vector2 = game.NODES[r]
-	var to := Vector2(at.x - sz.x / 2.0, at.y + 14.0)
-	if to.y + sz.y > 184.0:
-		to.y = at.y - 14.0 - sz.y
-	p.position = to.clamp(Vector2(2, 2), Vector2(maxf(2.0, 438.0 - sz.x), maxf(2.0, 184.0 - sz.y)))
-
 func chay_toi(r: String) -> void:
 	game._close_overlay()
 	game.nang.dan = "vung:" + r

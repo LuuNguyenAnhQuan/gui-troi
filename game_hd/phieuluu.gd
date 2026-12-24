@@ -11,7 +11,10 @@ func bat() -> bool:
 	return game.st.get("che", "") == "pl" and not game.training
 
 func suc() -> int:
-	var g: Dictionary = game.gear
+	var g: Dictionary = game.gear.duplicate()      # suc manh la cua do, vo va ban; phan nho cap do tinh rieng
+	var c: Dictionary = game.capdo.cong()
+	for k in c:
+		g[k] = g.get(k, 0.0) - c[k]
 	var s: float = 20.0 + g.get("cong", 0.0) * 0.6 + g.get("mau", 0.0) * 0.35 + g.get("do", 0.0) * 0.6
 	for k in ["toc", "hoi", "khi", "chi", "goi"]:
 		s += g.get(k, 0.0) * 0.3
@@ -118,6 +121,7 @@ func cong(loai: String, k: int, vl := "") -> void:
 func _tra(v: Dictionary) -> void:
 	game.st["san"].erase(v)
 	game.st["san_xong"] = int(game.st["san_xong"]) + 1
+	game.capdo.viec(0.35)
 	var id := _mon(int(v["cap"]), v["o"])
 	game.give(id)
 	game.nang.add("vl", "hon", 1)
@@ -244,6 +248,7 @@ func dao() -> void:                  # bam E len cho la
 	if game.st["bimat"].has(r):
 		return
 	game.st["bimat"].append(r)
+	game.capdo.viec(0.4)
 	game.lop.hien("lo_bimat", cho_bimat(r), 2.0)
 	game._hide("bimat")
 	game.sfx("goi")

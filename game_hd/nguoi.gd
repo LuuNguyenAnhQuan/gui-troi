@@ -277,6 +277,7 @@ func _process(dt: float) -> void:
 	else: idle = 0.0
 	if game.st["stage"] != last_stage and game.room != "":
 		last_stage = game.st["stage"]
+		say("  GD %d: cap %d (muc %d), %d tran, thua %d" % [last_stage, game.capdo.cap(), game.capdo.cap_gd(last_stage), fights, losses])
 		goal_t = clock
 		say("GIAI DOAN %d o %s | theo %s | goi %s | do %d | suc %d | san %d | bi mat %d" % [last_stage, game.room, game.st["party"], game.st["call"], game.st["items"].size(), game.pl.suc(), game.st["san_xong"], game.st["bimat"].size()])
 		if last_stage >= till:

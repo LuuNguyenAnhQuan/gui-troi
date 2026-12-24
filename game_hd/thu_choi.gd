@@ -285,19 +285,19 @@ func _tu_dong() -> void:
 	await cho(0.1)
 	# ban do: chon vung roi tu chay toi
 	var n: Array = g.overlay.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text.ends_with(g.maps["lang"]["name"]))
+	g.bd.to.toi("lang", true)
 	await g._bam(n[0])
 	await cho(0.1)
 	await g._shot("chon_vung")
 	dat(g.overlay != null and g._nut("Đi nhanh") != null, "bam vung: hien hai cach di")
 	for r in g.NODES:                 # khung chon luon nam gon trong ban do, khong de len chinh no
 		if r != g.room:
-			g.tien.bang_vung(n[0].get_parent(), r)
-			var p: Control = n[0].get_parent().get_node("vung")
-			var k := Rect2(p.position, p.get_combined_minimum_size())
-			if not Rect2(0, 0, 440, 186).encloses(k):
-				dat(false, "khung chon tran: %s %s" % [r, k])
+			g.bd.chon(r)
 			await g.get_tree().process_frame
-	g.tien.bang_vung(n[0].get_parent(), "lang")
+			await g.get_tree().process_frame
+			if g.overlay.size.y > 251.0:
+				dat(false, "bang ben tran: %s cao %d" % [r, int(g.overlay.size.y)])
+	g.bd.chon("lang")
 	await cho(0.1)
 	await bam("Tự chạy tới")
 	dat(g.tu.chay and g.nang.dan == "vung:lang" and g.overlay == null, "bat dau tu chay")
@@ -482,8 +482,7 @@ func _giao() -> void:
 	g.tu.danh = false
 	g._open_map()
 	await cho(0.1)
-	var pic: Control = g.overlay.find_children("*", "TextureRect", true, false)[-1]
-	g.tien.bang_vung(pic, "rung")
+	g.bd.chon("rung")
 	dat(g._nut("Tự chạy tới") == null and g._nut("Đi nhanh") != null, "vung san: chi co di nhanh")
 	await bam("Đi nhanh")
 	await cho(0.8)

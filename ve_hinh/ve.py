@@ -1548,26 +1548,10 @@ def trangvuong():
     ok = thoang(m, ok, (P,), 76); m.scatter(["cdao", "lieuho", "bingan1", "bingan2", "da2", "nhu2", "cdao"], 50, 48, ok); m.done([70, 420])
 for f in (nui, rung, dong, troi, lang, dam, dao, loa, doi, xom, goc, hang, duong, songto, dongco, coso, muong, sapden, aobaom, chudong, congmay, dongnang, bienbac, batchu, benngan, chanthanh, bentrang, tayho, chuadem, truongthi, nuilao, trangvuong): f()
 ve_ch9.ban_do(globals()); ve_bht.ban_do(globals())
-NODES = {"nui": (60, 93), "rung": (140, 93), "dong": (205, 120), "troi": (240, 93), "lang": (300, 120), "dam": (395, 147), "dao": (320, 174), "loa": (395, 120), "doi": (215, 147), "xom": (225, 174), "goc": (145, 174), "hang": (56, 174), "duong": (155, 66), "songto": (222, 39), "dongco": (118, 39), "coso": (212, 12), "muong": (132, 12), "sapden": (47, 12), "aobaom": (40, 39), "chudong": (48, 66), "congmay": (290, 12), "dongnang": (384, 12), "bienbac": (384, 39), "batchu": (292, 39), "benngan": (264, 66), "chanthanh": (377, 66), "bentrang": (390, 93), "tayho": (315, 93), "chuadem": (140, 120), "truongthi": (56, 120), "nuilao": (56, 147), "trangvuong": (140, 147)}      # trung voi NODES trong main.gd
-NOI = [z.split("-") for z in "nui-rung rung-dong dong-troi dong-lang lang-dam dam-dao dam-loa dong-doi doi-xom xom-goc goc-hang rung-duong duong-songto duong-dongco duong-coso coso-muong muong-sapden sapden-aobaom aobaom-chudong congmay-dongnang dongnang-bienbac bienbac-batchu batchu-benngan benngan-chanthanh chanthanh-bentrang bentrang-tayho chuadem-truongthi truongthi-nuilao nuilao-trangvuong".split()]
-def world():
-    w, h = 440, 190; X = np.mgrid[0:h, 0:w][1]; n = noise(w, h, 20, 3) * .6 + noise(w, h, 5, 4) * .4; a = tones(n, ("#d9bf86", "#e2ca94", "#ead5a4"), (.4, .62)); im = Image.fromarray(a).convert("RGBA"); g = ImageDraw.Draw(im); ink = C("#8a6438")
-    r = random.Random(4)
-    for x, y in [(30, 60), (52, 44), (78, 56), (104, 40), (60, 78)]: g.polygon([(x - 18, y + 16), (x, y - 16), (x + 18, y + 16)], fill=C("#b99a68"), outline=ink); g.polygon([(x - 6, y - 5), (x, y - 16), (x + 6, y - 5)], fill=C("#f4ead0"))
-    for _ in range(22): x, y = r.randint(110, 190), r.randint(80, 135); g.line([(x, y), (x + 2, y - 11)], fill=C("#7a9a52")); g.line([(x + 2, y - 11), (x + 7, y - 8)], fill=C("#7a9a52"))
-    g.line([(0, 176), (120, 170), (260, 182), (440, 166)], fill=C("#6fa8c0"), width=7)
-    for x, y in ((300, 30), (322, 24), (344, 32), (280, 36)): el(g, x - 16, y - 8, x + 16, y + 8, C("#f6f0dc"))
-    for x, y in ((214, 86), (268, 84), (240, 78), (262, 106)): el(g, x - 15, y - 7, x + 15, y + 7, C("#f6f0dc"))
-    for p, q in [((315, 95), (315, 107)), ((315, 107), (140, 107)), ((140, 107), (140, 120))]:      # duong dem tu Tay Ho lac vao Nui Yeu Ma
-        n = max(2, int(math.hypot(q[0] - p[0], q[1] - p[1]) / 5)); [g.line([(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n), (p[0] + (q[0] - p[0]) * (i + 1) / n, p[1] + (q[1] - p[1]) * (i + 1) / n)], fill=C("#7a4aa0"), width=2) for i in range(0, n, 2)]
-    for a, b in NOI:
-        p, q = [(NODES[k][0], NODES[k][1] + 2) for k in (a, b)]
-        for i in range(0, 20, 2): t = i / 20; u = (i + 1) / 20; g.line([(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t), (p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u)], fill=C("#c8413c"), width=2)
-    g.rectangle([0, 0, w - 1, h - 1], outline=ink, width=3); save("thegioi", im)
-world(); ve_ch9.the_gioi(globals())
 import ve_ai; san = ve_ai.tat_ca(globals())                        # vung san boss: ban do de rieng o khoa "san"
 ve_gd.ve(save, sheet)
 import ve_nv; ve_nv.ve(save)      # nhan vat nguoi choi: hinh di lai va chan dung
 for i in range(3): os.remove(f"{OUT}/_hoa{i}.png")
 import ve_tui; ve_tui.ve(save)                                      # giao dien tui do
-json.dump({"spr": index, "maps": maps, "san": san}, open(f"{OUT}/hinh.json", "w"), ensure_ascii=False, separators=(",", ":"))
+import ve_bando; bando = ve_bando.ve(globals())                     # to ban do the gioi
+json.dump({"spr": index, "maps": maps, "san": san, "bando": bando}, open(f"{OUT}/hinh.json", "w"), ensure_ascii=False, separators=(",", ":"))

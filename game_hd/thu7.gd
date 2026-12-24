@@ -283,7 +283,7 @@ func _thanh() -> void:
 	f = them("caithanh", Vector2(a.job["pos"]) + Vector2(30, 10))
 	f["stun"] = 0.0
 	f["side"] = 1.0
-	for i in 60 * 8:
+	for i in 60 * 14:
 		if a.job["hp"] < 100.0:
 			break
 		dung(Vector2(a.job["pos"]) + Vector2(-90, 80))

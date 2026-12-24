@@ -12,6 +12,7 @@ func muc() -> Array:               # [{id, ten, icon, mo: chua mo thi ghi vi sao
 	var v9 = game.arena.v9
 	return [
 		{"id": "manh", "ten": "Mạnh lên", "icon": "vl_mai", "mo": "", "cham": co_viec(), "lam": bang_manh},
+		{"id": "cap", "ten": "Cấp độ", "icon": "i_cap", "mo": "", "cham": game.capdo.con_diem() > 0, "lam": game.capdo.mo_bang},
 		{"id": "gui", "ten": "Túi đồ", "icon": "i_gui", "mo": "", "cham": game.tien.cham("gui"), "lam": game._open_bag},
 		{"id": "vo", "ten": "Võ học", "icon": "i_vo", "mo": "Chưa học môn nào" if st["vo"].is_empty() else "", "cham": game.tien.cham("vo"), "lam": game._open_vo},
 		{"id": "viec", "ten": "Nhiệm vụ", "icon": "i_viec", "mo": "", "lam": game.nang.mo_viec},
@@ -37,7 +38,7 @@ func mo_menu() -> void:
 	var v: VBoxContainer = game._window()
 	game.gdn.dau(v, "Menu", "Q")
 	var g := GridContainer.new()
-	g.columns = 4
+	g.columns = 5
 	g.add_theme_constant_override("h_separation", 6)
 	g.add_theme_constant_override("v_separation", 6)
 	v.add_child(g)
@@ -47,7 +48,7 @@ func mo_menu() -> void:
 			game._close_overlay()
 			lam.call())
 		b.name = "m_" + m["id"]
-		b.custom_minimum_size = Vector2(106, 64)
+		b.custom_minimum_size = Vector2(84, 64)
 		b.disabled = m["mo"] != ""
 		g.add_child(b)
 		var h := TextureRect.new()
@@ -57,7 +58,7 @@ func mo_menu() -> void:
 		h.texture = hinh
 		h.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		h.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		h.position = Vector2(39, 6)
+		h.position = Vector2(28, 6)
 		h.size = Vector2(28, 28)
 		h.modulate.a = 0.45 if b.disabled else 1.0
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -68,7 +69,7 @@ func mo_menu() -> void:
 		if m.get("cham", false):
 			var c := Cham.new()
 			c.t = game.tien
-			c.position = Vector2(94, 11)
+			c.position = Vector2(74, 11)
 			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			b.add_child(c)
 	v.add_child(game._label("Chấm đỏ: có việc làm được ngay.", 8, Color("#b8aa90")))
@@ -85,7 +86,7 @@ func _chu(b: Control, s: String, y: float, co: int, col: Color) -> void:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(l)
 	l.position = Vector2(1, y)
-	l.size = Vector2(104, 14)
+	l.size = Vector2(82, 14)
 
 # ---------- tu kham: do du mau truoc, roi toi bac cao; vien nao khong con cho thi ghep len va thay vien thap ----------
 const UU := ["kim", "hoa", "tho", "moc", "thuy"]

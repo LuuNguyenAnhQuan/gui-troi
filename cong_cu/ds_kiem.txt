@@ -24,3 +24,5 @@ ch9 ch9a ch9b ch9c ch9d ch9e ch9k
 # do so va chup hinh (khong co luat de dat hay hong, chi xem co loi script)
 aibd1 aibd2 aibd3 aibd4 aibd5 aibd6 cbleo1 cbleo2 cbleo3
 giaitrihinh giaitricanh bht3 kho3 kho4 aibb aibx1 aibx2 aibx3 aibx4 aibx5 aibx6 choi_anh gdxem xem xem2 xem3
+cap
+bando

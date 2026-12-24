@@ -3,6 +3,8 @@ extends RefCounted
 
 var spr := {}
 var maps := {}
+var bando := {}    # to ban do the gioi: {"cho": {vung: [x, y]}, "noi": [[a, b, do cong]]}
+var cho := {}      # vung -> Vector2 tren to do
 var san := {}      # ban do vung san boss, san_boss.gd muon vao maps khi can
 
 func _tex(img: Image) -> ImageTexture:
@@ -29,6 +31,9 @@ func load_all() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://hinh/hinh.json"))
 	maps = d["maps"]
 	san = d["san"]
+	bando = d["bando"]
+	for k in bando["cho"]:
+		cho[k] = Vector2(bando["cho"][k][0], bando["cho"][k][1])
 	for n in d["spr"]:
 		var s: Dictionary = d["spr"][n]
 		var img := image(n)

@@ -187,7 +187,7 @@ func _ban_do() -> void:
 	var tv := loang("trangvuong")
 	var sang: Array = g.maps["trangvuong"]["exits"].filter(func(x: Dictionary) -> bool: return x["to"] == "benden")
 	dat(sang.size() == 1 and gan(tv, sang[0]["back"][0], sang[0]["back"][1], 0), "Trang Ho Vuong co loi sang Ben Den")
-	dat(VUNG.all(func(r: String) -> bool: return r in g.TIEN), "nam vung moi nam o to ban do thu hai")
+	dat(VUNG.all(func(r: String) -> bool: return r in g.NODES), "nam vung moi co tren to ban do")
 
 func _ban_va_quai() -> void:
 	for id in BAN:
@@ -626,18 +626,9 @@ func _ba_ket() -> void:
 	dat(g.st["ket"].size() == 3, "ke lai duoc doan ket")
 	g.busy = false
 	g.st["seen"] = g.maps.keys()
-	for k in 2:
-		g.to_bd = k
-		g._open_map()
-		await g.get_tree().create_timer(0.1).timeout
-		var rs: Array = []
-		for b in g.overlay.find_children("*", "Button", true, false):
-			if g.maps.values().any(func(m: Dictionary) -> bool: return b.text.ends_with(m["name"])):
-				rs.append(b.get_global_rect())
-		var de := false
-		for i in rs.size():
-			for j in i: de = de or rs[i].intersects(rs[j])
-		dat(rs.size() == [32, 6][k] and not de and g.overlay.size.y <= 270.0, "to ban do %d: %d vung, ten khong de nhau" % [k + 1, rs.size()])
-		await g._shot("ban_do_%d" % (k + 1))
-		g._close_overlay()
-	g.to_bd = -1
+	g._open_map()
+	await g.get_tree().create_timer(0.1).timeout
+	dat(g.bd.to.pins.size() == 37 and g.overlay.size.y <= 270.0, "to ban do du 37 vung")
+	g.bd.to.toi("damsen", true)
+	await g._shot("ban_do_tien")
+	g._close_overlay()

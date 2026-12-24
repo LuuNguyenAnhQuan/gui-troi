@@ -157,6 +157,7 @@ func ha(f: Dictionary) -> void:
 	cuoi = f["pos"]
 	if game.training or not game.arena.fighting:
 		return
+	game.capdo.ha(f)
 	chuoi += 1
 	chuoi_t = CHUOI_LAU
 	if chuoi >= 5 and chuoi % 5 == 0:
@@ -200,6 +201,7 @@ func tha(pos: Vector2, mon: Array) -> void:
 # mua do cua boss; bac 0..5 = bac vung san. Tra ve danh sach da roi
 func boss(pos: Vector2, bac: int) -> Array:
 	bac = clampi(bac, 0, 5)
+	game.capdo.ha_boss(game.capdo.VUNG_SAN[bac], 0.3)
 	var mon: Array = []
 	var co_than := false
 	for i in BOSS_MON[bac]:

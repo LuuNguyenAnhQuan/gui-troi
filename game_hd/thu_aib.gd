@@ -209,7 +209,7 @@ func _luat() -> void:
 	a.hero["pos"] = v.giua_san("babi") + Vector2(0, 20)
 	g._interact()
 	await cho(0.5)
-	dat(a.fighting and a.foes.size() == 1 and a.foes[0]["kind"] == "babi" and a.foes[0]["max"] == float(v.SO.BOSS["babi"]["hp"]), "thach dau: mau dung bang so lieu")
+	dat(a.fighting and a.foes.size() == 1 and a.foes[0]["kind"] == "babi" and a.foes[0]["max"] == roundf(v.SO.BOSS["babi"]["hp"] * g.capdo.he_quai(g.capdo.VUNG_SAN[0])), "thach dau: mau dung bang so lieu, nhan phan cap")
 	a.foes[0]["hp"] = a.foes[0]["max"] * 0.52
 	a._hurt(a.foes[0], a.foes[0]["max"] * 0.05, "Kim", Vector2.ZERO)
 	dat(a.foes[0]["phase"] == 2, "duoi nua mau thi noi gian")

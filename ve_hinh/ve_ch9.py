@@ -184,20 +184,3 @@ def ban_do(g0):
         m.exit("vuondao", [560, 584, 80, 16], [1170, 420], [600, 500], "Vườn Đào"); m.prop("nhasan", 200, 214); m.prop("bep9", 330, 262); m.prop("gieng", 560, 170); [m.prop("rao", x, 128) for x in (400, 434, 468)]
         ok = _xa(m, inside & (r < .93) & (m.line(P) > 34) & (san > 112), [(200, 190, 96), (140, 330, 40), (700, 230, 40), (650, 330, 66), (560, 160, 46), (440, 120, 60)]); m.scatter(["kho1d", "kho2d", "da2", "cay2d", "da1"], 22, 46, ok); m.done([600, 490])
     for f in (benden, damsen, nuida, vuondao, dinhvo): f()
-
-
-NODES2 = {"trangvuong": (70, 40), "benden": (70, 140), "damsen": (160, 100), "nuida": (250, 140), "vuondao": (340, 100), "dinhvo": (340, 36)}
-
-
-def the_gioi(g0):                                                   # trang ban do thu hai: Mien Tien
-    _nhap(g0); w, h = 440, 190; n = noise(w, h, 20, 33) * .6 + noise(w, h, 5, 34) * .4; a = tones(n, ("#a8a4d8", "#b8b4e2", "#ccc6ec"), (.4, .62)); im = Image.fromarray(a).convert("RGBA"); g = ImageDraw.Draw(im); ink = C("#5a4a8a"); r = random.Random(8)
-    [el(g, x, y, x + a, y + a * .34, C("#f0ecfa")) for x, y, a in ((r.randint(-20, 420), r.randint(0, 180), r.randint(30, 74)) for _ in range(24))]
-    g.rectangle([0, 164, 120, 190], fill=C("#5a86b8")); [g.line([(x, 170 + (x // 9 % 2) * 6), (x + 7, 170 + (x // 9 % 2) * 6)], fill=C("#c8e4f8")) for x in range(4, 112, 9)]
-    [el(g, x, 118 + (x % 3) * 3, x + 9, 123 + (x % 3) * 3, C("#6ab88a" if x % 2 else "#f0a0c0")) for x in range(130, 196, 11)]
-    [g.rounded_rectangle([x, 178 - k, x + 11, 190], 5, fill=C("#a88a78"), outline=ink) for x, k in ((222, 12), (235, 22), (248, 26), (261, 21), (274, 14))]
-    for x in (296, 312, 368, 384): el(g, x, 78, x + 15, 90, C("#f0a0c0")); g.line([(x + 7, 89), (x + 7, 97)], fill=C("#7a5040"), width=2)
-    g.polygon([(280, 62), (340, 4), (400, 62)], fill=C("#7a78b0"), outline=ink); g.polygon([(324, 20), (340, 4), (357, 20), (346, 17), (338, 23)], fill=C("#f4f0ff")); g.line([(400, 2), (386, 14), (394, 24), (378, 38)], fill=C("#9ffce8"), width=2)
-    q = list(NODES2.values())
-    for (x0, y0), (x1, y1) in zip(q, q[1:]):
-        for i in range(0, 20, 2): t = i / 20; u = (i + 1) / 20; g.line([(x0 + (x1 - x0) * t, y0 + 2 + (y1 - y0) * t), (x0 + (x1 - x0) * u, y0 + 2 + (y1 - y0) * u)], fill=C("#c8413c"), width=2)
-    g.rectangle([0, 0, w - 1, h - 1], outline=ink, width=3); save("thegioi2", im)

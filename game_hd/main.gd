@@ -25,6 +25,8 @@ var cb = preload("res://can_bang.gd").new()    # moc suc manh, cap bac
 var tu = preload("res://tu.gd").new()          # tu chay, tu san quai
 var gon = preload("res://gon.gd").new()        # bang Menu, bang Manh len, tu kham da
 var tien = preload("res://tien.gd").new()      # tien ich: tu an, tua thoai, bao do, tong ket...
+var bd = preload("res://bando.gd").new()        # bang ban do
+var capdo = preload("res://cap.gd").new()        # cap do nhan vat, kinh nghiem, tiem nang
 var gdn = preload("res://giaodien.gd").new()   # bo da giao dien, khung thoai, chuyen canh
 var nhac = preload("res://nhac.gd").new()      # nhac nen
 var canh = preload("res://canh.gd").new()      # nuoc chay, co lay, khoi bep, chim, bong may
@@ -93,6 +95,8 @@ func _ready() -> void:
 	t9.g = self
 	tien.game = self
 	gon.game = self
+	bd.game = self
+	capdo.game = self
 	Engine.time_scale = 1.0
 	rot.game = self
 	kho.game = self
@@ -507,6 +511,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		if key == KEY_Q:
 			gon.mo_menu()
 			return
+		if key == KEY_P:
+			capdo.mo_bang()
+			return
 		if key == KEY_V:
 			_open_vo()
 			return
@@ -598,6 +605,7 @@ func press(id: String, down: bool) -> void:
 				_interact()
 		"doi": _open_team()
 		"menu": gon.mo_menu()
+		"cap": capdo.mo_bang()
 		"manh": gon.bang_manh()
 		"gui": _open_bag()
 		"bando": _open_map()
@@ -1009,6 +1017,8 @@ func _process(dt: float) -> void:
 	else:
 		position = Vector2.ZERO
 	arena.v9.nhip()
+	if room != "" and not busy and not arena.fighting and overlay == null:
+		capdo.xet_truyen()
 	hud.queue_redraw()
 	arena.queue_redraw()
 	queue_redraw()
@@ -2880,6 +2890,7 @@ func fight(waves: Array, job := {}) -> bool:
 	rot.vao(waves, "boss" if la_boss else loot_kind, not la_boss)
 	if job.get("kind", "") == "sanb":      # boss vung san: phan thuong do rot.boss lo, khong chia o day
 		rot.chia = []
+	capdo.vao_tran()
 	arena.begin(waves, job)
 	var won: bool = await arena.finished
 	if not won or training:
@@ -2922,6 +2933,8 @@ func fight(waves: Array, job := {}) -> bool:
 			rot.ket(true, [{"loai": "do", "id": "nieu4", "n": 1}])
 		else:
 			rot.ket(true)
+		if la_boss and job.get("kind", "") != "sanb":
+			capdo.ha_boss(capdo.cap_gd(int(st["stage"])) + 1)
 		if loot_kind == "bay":
 			var ha := 0
 			for w in waves:
@@ -2956,6 +2969,7 @@ func _sum() -> void:
 	nang.cong_vao(gear)
 	kho.cong_vao(gear)
 	bht.cong_vao(gear)
+	capdo.cong_vao(gear)
 	if arena != null:
 		arena.v9.cong_vao(gear)
 	nang.chan_tran(gear)
@@ -3325,10 +3339,8 @@ func _open_book() -> void:
 	tro_thu.mo()
 
 # ---------- ban do the gioi, cai dat ----------
-const NODES := {"nui": Vector2(60, 93), "rung": Vector2(140, 93), "dong": Vector2(205, 120), "troi": Vector2(240, 93), "lang": Vector2(300, 120), "dam": Vector2(395, 147), "dao": Vector2(320, 174), "loa": Vector2(395, 120), "doi": Vector2(215, 147), "xom": Vector2(225, 174), "goc": Vector2(145, 174), "hang": Vector2(56, 174), "duong": Vector2(155, 66), "songto": Vector2(215, 39), "dongco": Vector2(118, 39), "coso": Vector2(200, 12), "muong": Vector2(120, 12), "sapden": Vector2(47, 12), "aobaom": Vector2(40, 39), "chudong": Vector2(48, 66), "congmay": Vector2(290, 12), "dongnang": Vector2(384, 12), "bienbac": Vector2(384, 39), "batchu": Vector2(292, 39), "benngan": Vector2(264, 66), "chanthanh": Vector2(377, 66), "bentrang": Vector2(390, 93), "tayho": Vector2(315, 93), "chuadem": Vector2(140, 120), "truongthi": Vector2(56, 120), "nuilao": Vector2(56, 147), "trangvuong": Vector2(140, 147),
-	"benden": Vector2(70, 140), "damsen": Vector2(160, 100), "nuida": Vector2(250, 140), "vuondao": Vector2(340, 100), "dinhvo": Vector2(340, 36)}
-const TIEN := ["benden", "damsen", "nuida", "vuondao", "dinhvo"]      # nam tren to ban do thu hai
-var to_bd := -1                  # to ban do dang xem; -1 = tu chon theo cho dung va cho can toi
+var NODES: Dictionary:            # cho cua tung vung tren to ban do the gioi (ve_hinh/ve_bando.py)
+	get: return art.cho
 
 func _window() -> VBoxContainer:
 	var p := PanelContainer.new()
@@ -3348,56 +3360,7 @@ func _open_map() -> void:
 		return
 	if busy or dlg.visible or room == "" or arena.fighting:
 		return
-	var v := _window()
-	var giua: Array = []
-	var dich: Array = nang.dich(nang.dan if nang.dan != "" else "chinh")
-	var to_hai: bool = to_bd == 1 or to_bd < 0 and (room in TIEN or not dich.is_empty() and dich[0] in TIEN)
-	if st["stage"] >= 47:
-		giua.append(_button("◀ Miền Đất" if to_hai else "Miền Tiên ▶", func() -> void:
-			_close_overlay()
-			to_bd = 0 if to_hai else 1
-			_open_map()
-			to_bd = -1))
-	if arena.v9.duoc_mo():
-		giua.append(_button("Cổng Săn Thần", func() -> void:
-			_close_overlay()
-			arena.v9.mo_bang()))
-	if bht.duoc_mo():
-		giua.append(_button("Về chỗ cũ" if bht.o() else "Phố Chợ Mây", func() -> void:
-			_close_overlay()
-			if bht.o():
-				bht.ve()
-			else:
-				bht.vao()))
-	if troi.on:
-		giua.append(_button("Nghỉ tới sáng" if troi.is_night() or troi.gio() > 16.5 else "Nghỉ tới tối", func() -> void:
-			_close_overlay()
-			_rest()))
-	v.add_theme_constant_override("separation", 1)
-	gdn.dau(v, "Bản đồ", "M", giua)
-	if troi.on:
-		v.add_child(_label("Ngày %d · %s · %s. %s" % [int(st["ngay"]), troi.phase(), troi.TIET[troi.id()]["ten"], troi.TIET[troi.id()]["luat"]], 8, Color("#9fe8c8")))
-	v.add_child(_label("Bấm vào nơi đã tới để đi nhanh hoặc tự chạy tới. Ô đỏ có ▶ là nơi nhiệm vụ đang cần tới.", 9))
-	var pic := TextureRect.new()
-	pic.texture = art.spr["thegioi2" if to_hai else "thegioi"]["tex"]
-	pic.stretch_mode = TextureRect.STRETCH_KEEP
-	v.add_child(pic)
-	for k in NODES:
-		if (k in TIEN) != to_hai and not (to_hai and k == "trangvuong"):
-			continue
-		var to: String = k
-		var known: bool = st["seen"].has(k)
-		var can: bool = not dich.is_empty() and dich[0] == k
-		var b := _button(("● " if k == room else ("▶ " if can else "")) + (maps[k]["name"] if known else "?"), func() -> void:
-			tien.bang_vung(pic, to))
-		b.disabled = not known or k == room
-		b.add_theme_stylebox_override("disabled", gdn.khung("gd_nut_go" if k == room else "gd_nut_tat"))
-		b.add_theme_color_override("font_disabled_color", Color.WHITE)
-		pic.add_child(b)
-		if can:
-			for o in ["normal", "hover", "disabled"]:
-				b.add_theme_stylebox_override(o, gdn.khung("gd_nut_do"))
-		b.position = (Vector2(70, 40) if to_hai and k == "trangvuong" else NODES[k]) - Vector2(b.get_combined_minimum_size().x / 2.0, 10)
+	bd.mo()
 
 func _rest() -> void:
 	busy = true
@@ -3492,7 +3455,7 @@ func _roi_tran(kieu: String) -> void:
 func _new_state() -> Dictionary:
 	nang.dan = ""
 	nang.drops.clear()
-	return nang.fresh().merged(kho.fresh()).merged({"nv": nv.cho_moi, "che": che_moi, "san": [], "san_xong": 0, "bimat": [], "stage": 0, "party": [], "call": [], "met": [], "seen": [], "vo": [], "mon": "", "items": {"riu1": 1, "ao1": 1, "com1": 12}, "wear": DO.DAU.duplicate(), "xui": 0, "ruong": [], "com": [], "nghe": [], "ket": [], "cau": 0, "dake": [], "gio": 7.0, "ngay": 1, "tiet": "quang", "tiet_t": 60.0, "biet": [], "room": "nui", "x": 300.0, "y": 250.0})
+	return nang.fresh().merged(kho.fresh()).merged(capdo.fresh()).merged({"nv": nv.cho_moi, "che": che_moi, "san": [], "san_xong": 0, "bimat": [], "stage": 0, "party": [], "call": [], "met": [], "seen": [], "vo": [], "mon": "", "items": {"riu1": 1, "ao1": 1, "com1": 12}, "wear": DO.DAU.duplicate(), "xui": 0, "ruong": [], "com": [], "nghe": [], "ket": [], "cau": 0, "dake": [], "gio": 7.0, "ngay": 1, "tiet": "quang", "tiet_t": 60.0, "biet": [], "room": "nui", "x": 300.0, "y": 250.0})
 
 func _chot(x := Vector2.INF) -> void:
 	st["room"] = room
@@ -3578,6 +3541,7 @@ func _load() -> bool:
 	st["nv"] = "khoi"
 	st.merge(d, true)
 	kho.don(moi)
+	capdo.don()
 	# file luu cu chua co vo: bu lai nhung mon da toi luot hoc
 	if st["vo"].is_empty() and st["stage"] >= 1:
 		st["vo"] = ["hoa"]
@@ -4691,7 +4655,7 @@ func _ch3_test() -> void:
 	for i in rs.size():
 		for j in i:
 			clash = clash or rs[i].intersects(rs[j])
-	_check(rs.size() == 32 and not clash, "32 vung tren to ban do dau, ten khong de nhau")
+	_check(rs.size() == 37 and not clash, "37 vung tren to ban do, ten khong de nhau")
 	await _shot("bando12")
 	_close_overlay()
 
@@ -4907,7 +4871,7 @@ func _ch4_test() -> void:
 	for i in rs.size():
 		for j in i:
 			clash = clash or rs[i].intersects(rs[j])
-	_check(rs.size() == 32 and not clash, "32 vung tren to ban do dau, ten khong de nhau")
+	_check(rs.size() == 37 and not clash, "37 vung tren to ban do, ten khong de nhau")
 	await _shot("bando16")
 	_close_overlay()
 
@@ -6072,6 +6036,10 @@ func _autotest() -> void:
 			await _shot("%s_%s" % [k[2], k[4]])
 		arena._end(false)
 		lock = Rect2()
+		_finish()
+		return
+	if part.begins_with("cap") or part.begins_with("bando"):
+		await load("res://thu_cap.gd").new().chay(self, part)
 		_finish()
 		return
 	if part.begins_with("gon"):
