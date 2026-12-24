@@ -489,6 +489,8 @@ func _spawn(k: String, p: Vector2) -> void:
 			lv = [maxf(lv[0], 1.7), minf(lv[1], 1.25)]
 		if f["ai"] in BOSS:
 			lv[0] *= minf(ap, 1.35)
+		var kho: Array = game.pl.kho_them()
+		lv = [lv[0] * kho[0], lv[1] * kho[1]]
 		if not v9.lv(k).is_empty():             # vung san: he so theo bac vung, khong theo cot truyen
 			lv = v9.lv(k)
 		f["max"] = roundf(f["hp"] * lv[0])

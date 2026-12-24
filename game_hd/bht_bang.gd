@@ -213,13 +213,17 @@ func _q_ds() -> void:
 		if not b.ban["spots"].has("bht_" + k):
 			continue
 		var id: String = k
-		muc.append({"hinh": id if game.art.spr.has(id) else {"ve": "i_ve", "thap": "i_san"}.get(id, "gd_sao"), "ten": b.NOI[k][0], "phu": b.NOI[k][2], "lam": func() -> void:
+		muc.append({"hinh": _hinh_noi(id), "ten": b.NOI[k][0], "phu": b.NOI[k][2], "lam": func() -> void:
 			game._close_overlay()
 			if id == "ve":
 				b.ve()
 			else:
 				b.chay_toi(id)})
 	_dat(muc, 3, 38.0)
+
+func _hinh_noi(id: String) -> String:
+	var h: String = id if b.NOI[id][1] != "" else {"ve": "i_ve", "thap": "bh_thap", "vongquay": "bh_quay", "aocau": "vl_ca", "choide": "bh_de", "dapnieu": "bh_nieu", "oanquan": "bh_oan"}[id]
+	return h if game.art.spr.has(h) else "gd_sao"
 
 # ---------- lo ren ----------
 func _q_loren() -> void:
@@ -604,7 +608,6 @@ func _buon_doi() -> void:
 			dung()})
 	d2.y = clampf(cuon.get("doi2", 0.0), 0.0, d2.het())
 	man.add_child(d2)
-	chu("Đưa cái này…", Vector2(236, 57), 0, 8, Color("#d8bc90"))
 	man.hinh = false
 	man.hai = ["vl_" + tu, "vl_" + sang]
 	var t: Array = b.ti_le(tu, sang)

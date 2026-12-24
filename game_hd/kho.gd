@@ -102,7 +102,7 @@ func dap_duoc(id: String) -> bool:
 
 func gia_dap(id: String) -> Array:           # [xu, so Da Mai]
 	var n := cap_dap(id)
-	return [int(25 * game.DO.all[id]["cap"] * (n + 1) * (1.0 + n * 0.12)), 1 + n / 2]
+	return [int(25 * game.DO.all[id]["cap"] * (n + 1) * (1.0 + n * 0.12) * (1.5 if n >= 7 else 1.0)), 1 + n / 2]
 
 func co_dap(id: String, may: bool) -> int:
 	var n := cap_dap(id)
@@ -362,7 +362,7 @@ func roi(f: Dictionary, kieu: String) -> Array:      # mot con vua nga: tra ve v
 	if game.training:
 		return []
 	var ta: bool = f.has("ta")
-	var x := 2 + r.randi() % 4 + int(game.st["stage"]) / 10
+	var x := 4 + r.randi() % 5 + int(game.st["stage"]) / 8
 	if f["ai"] in game.arena.BOSS:
 		x = 120 + 4 * int(game.st["stage"])
 	elif ta:

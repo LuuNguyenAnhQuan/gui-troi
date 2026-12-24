@@ -1,5 +1,5 @@
 extends RefCounted
-# Bai thu pho Bao Hoang Thien. bht: vao ra, luu mo lai, tien nong. bht2: bang va nut bam. bht3: chup tung bang.
+# Bai thu pho Bao Hoang Thien. bht: vao ra, luu mo lai, tien nong. bht2: bang va nut bam. bht3: chup tung bang. bht4: do xu kiem duoc so voi gia trong pho.
 var g
 var b
 
@@ -28,6 +28,7 @@ func chay(game, part: String) -> void:
 			_thuoc()
 		"bht2": await _bang()
 		"bht3": await _chup()
+		"bht4": _can_xu()
 
 func _moi() -> void:
 	g.st = g._new_state()
@@ -425,6 +426,27 @@ func _bang() -> void:
 	await g._bam(g._nut("Phố Chợ Mây"))
 	await cho(1.0)
 	dat(b.o(), "ban do co nut vao pho")
+	# dang trong pho ma bam di lam nhiem vu: tu ve roi chay tiep
+	g.nang.dan = "chinh"
+	g.tu.bat_chay()
+	await cho(1.2)
+	dat(not b.o() and g.nang.dan == "chinh" and g.tu.chay, "bam di nhiem vu trong pho: ve cho cu roi chay tiep")
+	g.tu.dung()
+	# dau bang ban do luc cuoi truyen, nhieu nut nhat, khong tran
+	g.st["stage"] = 50
+	g.troi.on = true
+	for t in g.troi.TIET:
+		g.st["tiet"] = t
+		g._close_overlay()
+		g._open_map()
+		await _nhip(3)
+		if g.overlay.size.x > 462.0 or g.overlay.size.y > 256.0:
+			dat(false, "bang ban do tran: %s %s" % [t, g.overlay.size])
+	dat(g.overlay != null and g._nut("Phố Chợ Mây") != null, "bang ban do khi du nut")
+	await g._shot("ban_do_du")
+	g._close_overlay()
+	g.troi.on = false
+	await b.vao()
 	for k in b.TRO:
 		if g.bht_choi == null:
 			b.mo(k)
@@ -471,6 +493,12 @@ func _chup() -> void:
 	await g._bam(g._nut("Canh lửa"))
 	await cho(0.6)
 	await g._shot("canh_lua")
+	for k in [["pho_ren", "loren", 80], ["pho_bep", "daubep", -60], ["pho_chuong", "chuongthu", 60], ["pho_thap", "thap", 0]]:
+		g._close_overlay()
+		g.arena.hero["pos"] = g.spot("bht_" + k[1]) + Vector2(k[2], 30)
+		g.cam = g._cam_goal()
+		await cho(0.3)
+		await g._shot(k[0])
 	await _mo("chuongthu")
 	p.chon = {"loai": "thu", "id": "rong"}
 	p.dung()
@@ -481,3 +509,182 @@ func _chup() -> void:
 	await cho(0.2)
 	await g._shot("ban_do")
 	dat(true, "chup")
+
+# ---------- can bang xu ----------
+# moi moc: giai doan truyen, bac vung san vua suc luc do, cap mon hay dap
+const MOC := [[6, 0, 2], [14, 1, 3], [22, 2, 3], [32, 3, 4], [40, 4, 4], [50, 5, 4], [52, 5, 5]]
+const DICH := [4, 7, 10]
+const BAY_DO := 1500
+const BOSS_DO := 250
+const LAN_DAP := 1500
+
+func _rong() -> void:                # giu lai mon da co (de con roi mon moi), chi don xu va nguyen lieu
+	g.st["xu"] = 0
+	g.st["vl"] = {}
+	g.st["da"] = {}
+	g.toasts.clear()
+	g.nang.drops.clear()
+	g.rot.ds.clear()
+
+func _ban_do() -> float:             # gia ban lai het do, mon an chi tinh nhu mot phan
+	var t := 0.0
+	for id in g.st["items"]:
+		if not id in b.KHONG_BAN:
+			t += float(int(g.st["items"][id]) * b.gia_ban("do", id))
+	return t
+
+# mot bay quai: di dung duong that rot.vao, rot.ha, rot.ket (kho.roi nam trong rot.ha)
+func _bay(waves: Array) -> void:
+	g.arena.fighting = true
+	g.rot.vao(waves, "bay", true)
+	for w in waves:
+		for q in w:
+			var f: Dictionary = g.arena.FOES[q].duplicate()
+			f.merge({"kind": q, "pos": g.arena.hero["pos"], "ta": 1.3} if not g.rot.con_ta and randf() < g.rot.CO_TA else {"kind": q, "pos": g.arena.hero["pos"]}, true)
+			g.rot.con_ta = g.rot.con_ta or f.has("ta")
+			g.rot.ha(f)
+	g.rot.chuoi = 0
+	g.arena.fighting = false
+	g.rot.ket(true)
+
+func _thu_boss(bac: int) -> void:
+	var id: String = g.arena.v9.SO.VUNG[bac]["boss"].pick_random()
+	var f: Dictionary = g.arena.FOES[id].duplicate()
+	f.merge({"kind": id, "pos": g.arena.hero["pos"]}, true)
+	g.arena.fighting = true
+	g.rot.vao([[id]], "truyen", true)
+	g.rot.chia = []
+	g.rot.ha(f)
+	g.arena.fighting = false
+	g.rot.ket(true)
+	g.rot.boss(g.arena.hero["pos"], bac)
+
+# thu nhap trung binh moi lan: [xu, da mai, ban lai do roi]
+func _thu_nhap(lam: Callable, n: int) -> Array:
+	g.st["items"] = {"riu1": 1, "ao1": 1, "com1": 1}
+	_rong()
+	var xu := 0.0
+	var mai := 0.0
+	for i in n:
+		lam.call()
+		xu += g.kho.xu()
+		mai += b.co("vl", "mai")
+		_rong()
+	return [xu / n, mai / n, _ban_do() / n]
+
+# dap mot mon tu +0: gia tri trung binh [xu, mai, giu, may, so lan dap] khi lan dau cham +4, +7, +10
+# cach: 0 khong bua; 1 bua giu tu +4; 2 giu va may tu +4. Gia va ti le lay thang tu kho, chi khong goi _sum va _save
+func _dap_thu(id: String, cach: int) -> Array:
+	var tong := [[0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0]]
+	var kho = g.kho
+	for lan in LAN_DAP:
+		g.st["dap"].erase(id)
+		g.st["hut"].erase(id)
+		var t := [0.0, 0.0, 0.0, 0.0, 0.0]
+		var moc := 0
+		while moc < 3:
+			var n: int = kho.cap_dap(id)
+			var bua: bool = kho.CO_DAP[n] < 100
+			var gia: Array = kho.gia_dap(id)
+			t[0] += gia[0]
+			t[1] += gia[1]
+			t[4] += 1.0
+			t[3] += float(cach == 2 and bua)
+			if kho.r.randf() * 100.0 < kho.co_dap(id, cach == 2 and bua):
+				g.st["dap"][id] = n + 1
+				g.st["hut"].erase(id)
+			else:
+				g.st["hut"][id] = int(g.st["hut"].get(id, 0)) + 1
+				if cach > 0:
+					t[2] += 1.0
+				else:
+					g.st["dap"][id] = n - 1
+			if kho.cap_dap(id) >= DICH[moc]:
+				for i in 5:
+					tong[moc][i] += t[i] / LAN_DAP
+				moc += 1
+	g.st["dap"].erase(id)
+	g.st["hut"].erase(id)
+	return tong
+
+# can bao nhieu lan: dung Da Mai nhat duoc truoc, thieu thi mua o Tiem Da
+func _lan(c: Array, thu: Array, ban: bool) -> int:
+	var xu: float = thu[0] + (thu[2] if ban else 0.0)
+	var bua: float = c[2] * b.GIA_VL["giu"] + c[3] * b.GIA_VL["may"]
+	return ceili(maxf((c[0] + bua) / xu, (c[0] + bua + c[1] * b.GIA_VL["mai"]) / (xu + thu[1] * b.GIA_VL["mai"])))
+
+func _can_xu() -> void:
+	seed(20)
+	g.kho.r.seed = 20
+	g.st["vo"] = ["hoa", "moc", "thuy", "tho", "kim"]
+	var thu := []
+	print("\nTHU NHAP moi lan (xu | Da Mai | ban lai het do roi)")
+	for m in MOC:
+		g.st["stage"] = m[0]
+		var bays: Array = []
+		for k in g.maps:
+			for p in g.maps[k]["packs"]:
+				if int(p.get("min", 0)) <= m[0] and (int(p.get("min", 0)) >= m[0] - 8 or m[0] <= 14):
+					bays.append(p["waves"])
+		var x := [_thu_nhap(func() -> void: _bay(bays.pick_random()), BAY_DO), _thu_nhap(func() -> void: _thu_boss(m[1]), BOSS_DO)]
+		thu.append(x)
+		print("  stage %d  bay quai (%d loai): %.0f | %.2f | %.0f    boss bac %d: %.0f | %.2f | %.0f" % [m[0], bays.size(), x[0][0], x[0][1], x[0][2], m[1] + 1, x[1][0], x[1][1], x[1][2]])
+	_rong()
+	print("\nGIA DAP tu +0 (xu, Da Mai, bua Giu, bua May, so lan dap)")
+	var gia := {}
+	for cap in [2, 3, 4, 5]:
+		var id: String = g.DO.goc.keys().filter(func(k: String) -> bool: return g.DO.goc[k]["cap"] == cap and g.DO.goc[k]["o"] == "vu")[0]
+		g.st["items"][id] = 1
+		for cach in 3:
+			gia["%d%d" % [cap, cach]] = _dap_thu(id, cach)
+			for i in 3:
+				var c: Array = gia["%d%d" % [cap, cach]][i]
+				var bua: float = c[2] * b.GIA_VL["giu"] + c[3] * b.GIA_VL["may"]
+				print("  cap %d %s +%d: %.0f xu, %.0f mai, %.1f giu, %.1f may, %.0f lan; mua het = %.0f xu" % [cap, ["khong bua", "bua giu", "giu + may"][cach], DICH[i], c[0], c[1], c[2], c[3], c[4], c[0] + c[1] * b.GIA_VL["mai"] + bua])
+	# doi chieu voi kho.dap that: +0 len +7, khong bua
+	g.st["items"]["gay3"] = 1
+	var that := 0.0
+	for lan in 150:
+		g.st["dap"].erase("gay3")
+		g.st["hut"].erase("gay3")
+		g.st["xu"] = 9000000
+		g.st["vl"]["mai"] = 90000
+		while g.kho.cap_dap("gay3") < 7:
+			g.kho.dap("gay3", false, false)
+		that += (9000000.0 - g.kho.xu()) / 150.0
+	var uoc: float = gia["30"][1][0]
+	dat(absf(that - uoc) < uoc * 0.15, "uoc tinh khop kho.dap that: %.0f so voi %.0f xu" % [uoc, that])
+	print("\nSO LAN CAN DANH de dap mot mon tu +0 (chi xu nhat duoc | ca ban lai do roi), cach re nhat")
+	for i in MOC.size():
+		var m: Array = MOC[i]
+		for j in 3:
+			var o := []
+			for x in thu[i]:
+				for ban in [false, true]:
+					var tot := 1 << 30
+					var c0 := 0
+					for cach in 3:
+						var n := _lan(gia["%d%d" % [m[2], cach]][j], x, ban)
+						if n < tot:
+							tot = n
+							c0 = cach
+					o.append("%d (%s)" % [tot, ["khong bua", "giu", "giu+may"][c0]])
+			print("  stage %d mon cap %d +%d: bay %s | %s    boss bac %d %s | %s" % [m[0], m[2], DICH[j], o[0], o[1], m[1] + 1, o[2], o[3]])
+	print("\nTHU CUOI, so lan danh (bay / boss, chi xu nhat duoc)")
+	for k in g.cuoi.DS:
+		var tien: int = g.cuoi.DS[k]["gia"]
+		if tien > 0:
+			print("  %s %d xu: %s" % [g.cuoi.DS[k]["ten"], tien, ", ".join(range(MOC.size()).map(func(i: int) -> String: return "stage %d: %d / %d" % [MOC[i][0], ceili(tien / thu[i][0][0]), ceili(tien / thu[i][1][0])]))])
+	print("\nHANG HIEM, tong gia mot ngay (8 phut) va so lan danh de mua het")
+	for i in MOC.size():
+		g.st["stage"] = MOC[i][0]
+		var t := 0.0
+		for n in 100:
+			g.st["ngay"] = n + 1
+			for x in b.hang():
+				t += x["gia"] / 100.0
+		print("  stage %d: %.0f xu = %d bay / %d boss" % [MOC[i][0], t, ceili(t / thu[i][0][0]), ceili(t / thu[i][1][0])])
+	print("\nBUA, so lan danh cho mot la o stage 6 / 22 / 50 (bay quai)")
+	for k in b.BUA:
+		print("  %s %d xu: %s" % [g.kho.NL[k], b.GIA_VL[k], " / ".join([0, 2, 5].map(func(i: int) -> String: return "%.1f" % (b.GIA_VL[k] / thu[i][0][0])))])
+	dat(thu.all(func(x: Array) -> bool: return x[0][0] > 0.0 and x[1][0] > x[0][0]), "boss luon duoc nhieu xu hon bay quai")

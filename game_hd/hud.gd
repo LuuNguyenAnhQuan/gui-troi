@@ -39,17 +39,17 @@ func buttons() -> Array:
 			var cd: float = a.cds.get(id, 0.0)
 			out.append({"id": "goi%d" % i, "pos": at[i], "r": 16.0, "icon": id, "key": str(i + 1), "cd": cd / a.CALL_CD, "n": str(ceili(cd)) if cd > 0.0 else ""})
 	if game.bht.o() and not a.fighting:
-		out.append({"id": "bht_ds", "pos": Vector2(24, 124), "r": 17.0, "icon": "i_viec", "key": "B", "ten": "Quán xá", "hot": game.tu.chay})
+		out.append({"id": "bht_ds", "pos": Vector2(24, 113), "r": 17.0, "icon": "i_viec", "key": "B", "ten": "Quán xá", "hot": game.tu.chay})
 	elif not game.training and (not a.fighting or game.tu.duoc()):
 		out.append({"id": "tu", "pos": Vector2(24, 124), "r": 17.0, "icon": "i_tu", "key": "F", "hot": game.tu.danh, "ten": ("Đang săn" if game.tu.san else "Tự đánh") if game.tu.danh else "Tự săn"})
 	out.append_array(game.tien.nut())
 	if not a.fighting and not game.training:
 		if not game.st["thu"].is_empty():
-			out.append({"id": "cuoithu", "pos": Vector2(24, 164), "r": 15.0, "icon": "c_" + (game.st["cuoi"] if game.st["cuoi"] != "" else game.st.get("cuoi_cu", game.st["thu"][-1])), "key": "Y", "hot": game.st["cuoi"] != "", "ten": "Thú cưỡi"})
+			out.append({"id": "cuoithu", "pos": Vector2(24, 172), "r": 15.0, "icon": "c_" + (game.st["cuoi"] if game.st["cuoi"] != "" else game.st.get("cuoi_cu", game.st["thu"][-1])), "key": "Y", "hot": game.st["cuoi"] != "", "ten": "Thú cưỡi"})
 		if game.st["bo"].size() > 1:
-			out.append({"id": "doibo", "pos": Vector2(64, 164), "r": 15.0, "icon": "i_gui", "key": "P", "ten": "Đổi bộ"})
+			out.append({"id": "doibo", "pos": Vector2(68, 172), "r": 15.0, "icon": "i_gui", "key": "P", "ten": "Đổi bộ"})
 	if not a.fighting and game.bht.o():
-		out.append({"id": "bht_ve", "pos": Vector2(68, 124), "r": 17.0, "icon": "i_ve", "key": "", "ten": "Trở về"})
+		out.append({"id": "bht_ve", "pos": Vector2(68, 113), "r": 17.0, "icon": "i_ve", "key": "", "ten": "Trở về"})
 	elif not a.fighting and a.v9.o():
 		out.append({"id": "sanve", "pos": Vector2(68, 124), "r": 17.0, "icon": "i_ve", "key": "", "ten": "Trở về"})
 	elif not a.fighting and a.v9.duoc_mo():

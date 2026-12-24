@@ -42,7 +42,7 @@ func chay(game, part: String) -> void:
 # ---------- do cho dung muc suc manh ----------
 # tim bo do + kham + bac vo gan so suc can nhat, uu tien do cap thap truoc (dung kieu nguoi choi gom dan)
 func trang_bi(suc: int) -> int:
-	var all: Dictionary = g.DO.all
+	var all: Dictionary = g.DO.goc
 	var b := 0
 	for i in GIUA.size():
 		if suc >= GIUA[i] - 14:
@@ -65,12 +65,14 @@ func trang_bi(suc: int) -> int:
 		var w := {}
 		var kh := {}
 		for o in g.DO.O:
-			var ds: Array = all.keys().filter(func(k: String) -> bool: return all[k]["o"] == o and all[k]["cap"] <= [2, 3, 3, 4, 4, 4][b] and all[k]["cap"] >= [1, 1, 2, 2, 3, 4][b]) if lan < 1 or not _kho.has(o + str(b)) else _kho[o + str(b)]
+			var ds: Array = all.keys().filter(func(k: String) -> bool: return all[k]["o"] == g.DO.loai(o) and all[k]["cap"] <= [2, 3, 3, 4, 4, 4][b] and all[k]["cap"] >= [1, 1, 2, 2, 3, 4][b]) if lan < 1 or not _kho.has(o + str(b)) else _kho[o + str(b)]
 			_kho[o + str(b)] = ds
 			w[o] = ds[rd.randi() % ds.size()]
+			if o == "nhan2" and w[o] == w["nhan"]:
+				w[o] = ds[(ds.find(w[o]) + 1) % ds.size()]
 			var ks: Array = []
 			for i in g.nang.LO[all[w[o]]["cap"]]:
-				if b > 0:                 # dung luat: mot mon khong hai vien cung mau
+				if b > 0 and o != "an":                 # dung luat: mot mon khong hai vien cung mau
 					_them(ks, (g.nang.DA.keys()[rd.randi() % 5] if b < 5 or rd.randf() < 0.3 else ["moc", "kim"][rd.randi() % 2]) + str(3 if b == 5 else rd.randi_range(1, [1, 1, 2, 2, 3, 3][b])))
 			kh[w[o]] = ks
 		g.st["wear"] = w
@@ -85,7 +87,7 @@ func trang_bi(suc: int) -> int:
 	g.st["wear"] = giu["w"]
 	g.st["kham"] = giu["kh"]
 	for o in giu["w"]:
-		g.st["items"][giu["w"][o]] = 1
+		g.st["items"][giu["w"][o]] = 30 if o == "an" else 1
 	g._sum()
 	return g.pl.suc()
 var _kho := {}

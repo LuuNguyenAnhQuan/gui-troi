@@ -4,7 +4,7 @@ extends RefCounted
 var game
 
 # ---------- suc manh ----------
-const BOSS := {7: ["Hạn Thần", 55], 14: ["Bạch Kê Tinh", 105], 20: ["Chằn Tinh", 140], 21: ["Đại Bàng Tinh", 145], 24: ["Cọc Yểm", 155], 30: ["Cây Chu Đồng", 170], 36: ["Cộng Công Cuồng", 176], 41: ["Tháp Lôi Phong", 180], 46: ["Họa Bì", 184], 52: ["Lão Dở", 190]}
+const BOSS := {7: ["Hạn Thần", 60], 14: ["Bạch Kê Tinh", 125], 20: ["Chằn Tinh", 180], 21: ["Đại Bàng Tinh", 186], 24: ["Cọc Yểm", 200], 30: ["Cây Chu Đồng", 215], 36: ["Cộng Công Cuồng", 228], 41: ["Tháp Lôi Phong", 240], 46: ["Họa Bì", 250], 52: ["Lão Dở", 265]}
 const BOSS_QUAI := {"han": 7, "ke": 14, "chan": 20, "dbang": 21, "cocyem": 24, "chudong": 30, "congcong": 36, "loiphong": 41, "hoabi": 46, "laodo": 52}
 
 func bat() -> bool:
@@ -29,6 +29,14 @@ func ap(waves: Array) -> float:      # boss manh len bao nhieu lan khi minh thie
 				if BOSS_QUAI.has(k):
 					return clampf(float(BOSS[BOSS_QUAI[k]][1]) / maxf(suc(), 1.0), 1.0, 2.2)
 	return 1.0
+
+# Phieu Luu: do dac day nguoi som hon Cot Truyen, nen cang ve sau quai cang dai va dau hon. [mau, don]
+# Theo giai doan chu khong theo suc cua nguoi choi: manh len van thay suong tay.
+func kho_them() -> Array:
+	if not bat():
+		return [1.0, 1.0]
+	var t := clampf((float(game.st["stage"]) - 8.0) / 36.0, 0.0, 1.0)
+	return [1.0 + 0.45 * t, 1.0 + 1.0 * t]
 
 func boss_toi() -> Array:            # [ten, suc can] cua boss sap gap
 	for k in BOSS:

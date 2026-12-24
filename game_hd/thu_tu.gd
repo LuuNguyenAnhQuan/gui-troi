@@ -56,7 +56,7 @@ func _luat() -> void:
 		for i in 4:
 			if not g.sounds.has("k_%s%d" % [m, i]):
 				thieu.append(m + str(i))
-	for id in g.DO.all:
+	for id in g.DO.goc:                   # mon co he dung tieng mon goc
 		if g.DO.all[id]["cap"] >= 3 and g.DO.all[id]["o"] == "vu" and not g.sounds.has("v_" + id):
 			thieu.append("v_" + id)
 	for id in a.FRIENDS:

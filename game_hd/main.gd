@@ -3358,11 +3358,10 @@ func _open_map() -> void:
 		giua.append(_button("Nghỉ tới sáng" if troi.is_night() or troi.gio() > 16.5 else "Nghỉ tới tối", func() -> void:
 			_close_overlay()
 			_rest()))
-		giua.append(_label("Ngày %d · %s · %s" % [int(st["ngay"]), troi.phase(), troi.TIET[troi.id()]["ten"]], 9, Color("#9fe8c8")))
-	v.add_theme_constant_override("separation", 2)
+	v.add_theme_constant_override("separation", 1)
 	gdn.dau(v, "Bản đồ", "M", giua)
 	if troi.on:
-		v.add_child(_label(troi.TIET[troi.id()]["luat"], 8, Color("#d8e8ff")))
+		v.add_child(_label("Ngày %d · %s · %s. %s" % [int(st["ngay"]), troi.phase(), troi.TIET[troi.id()]["ten"], troi.TIET[troi.id()]["luat"]], 8, Color("#9fe8c8")))
 	v.add_child(_label("Bấm vào nơi đã tới để đi nhanh hoặc tự chạy tới. Ô đỏ có ▶ là nơi nhiệm vụ đang cần tới.", 9))
 	var pic := TextureRect.new()
 	pic.texture = art.spr["thegioi2" if to_hai else "thegioi"]["tex"]
@@ -5954,7 +5953,8 @@ func _moi_ai() -> void:
 	st["mon"] = "kim"
 	st["bac"] = {"kim": 2}
 	var ds: Array = nang.AI.keys()
-	ds = {"moi5a": ds.slice(0, 2), "moi5b": ds.slice(2, 5), "moi6a": ds.slice(5, 7), "moi6b": ds.slice(7)}[part]
+	ds = {"moi5a": ds.slice(0, 2), "moi5b": ds.slice(2, 5), "moi6a": ds.slice(5, 7), "moi6b": ds.slice(7)}.get(part, [])
+	_check(not ds.is_empty(), "co phan kiem ten " + part)      # go sai ten thi phai bao hong
 	for k in ds:
 		room = ""
 		st["items"].erase(k)
