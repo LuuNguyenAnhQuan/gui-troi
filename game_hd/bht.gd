@@ -402,6 +402,7 @@ func cong_vao(gear: Dictionary) -> void:             # main._sum goi
 
 func _het_tran() -> void:
 	var t := thuoc()
+	du()["tran"] = int(du().get("tran", 0)) + 1
 	if t.is_empty():
 		return
 	t["con"] = int(t["con"]) - 1
@@ -410,13 +411,19 @@ func _het_tran() -> void:
 		game.tu.bao("Thang thuốc đã hết tác dụng.", 3.0)
 		game._sum()
 
+const PHAT_TRAN := 3             # giua hai lan phat phai danh chung nay tran, khoi ngu lien tuc de lay bua
+
 func phat_duoc() -> bool:
-	return int(du().get("phat", -1)) != ngay()
+	return not du().has("phat") or int(du()["phat"]) != ngay() and int(du().get("tran", PHAT_TRAN)) >= PHAT_TRAN
+
+func cho_phat() -> String:       # chu tren nut khi chua nhan duoc
+	return "Mai quay lại nhận tiếp" if int(du()["phat"]) == ngay() else "Đánh thêm %d trận nữa" % (PHAT_TRAN - int(du().get("tran", 0)))
 
 func phat() -> bool:             # moi ngay mot la bua ho menh, doi bung thi them ba phan com
 	if not phat_duoc():
 		return false
 	du()["phat"] = ngay()
+	du()["tran"] = 0
 	them("vl", "ho", 1)
 	if game.kho.tong_an() < 6:
 		them("do", "com1", 3)

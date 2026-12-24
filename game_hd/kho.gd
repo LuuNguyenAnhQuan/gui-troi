@@ -27,10 +27,103 @@ static func fresh() -> Dictionary:
 func _init() -> void:
 	r.randomize()
 
+# file luu tu ngoai vao co the thieu, thua, sai kieu: dua ve dung khuon truoc khi dung. Da tren mon khong con thi tra ve gui.
+# moi = trang thai moi tinh (de biet kieu va gia tri mac dinh)
+func don(moi: Dictionary) -> void:
+	var st: Dictionary = game.st
+	var DO = game.DO
+	for k in moi:
+		var a := typeof(moi[k])
+		var b := typeof(st[k])
+		if a in [TYPE_INT, TYPE_FLOAT]:
+			if b == TYPE_STRING and String(st[k]).is_valid_float():
+				st[k] = String(st[k]).to_float()
+			elif not b in [TYPE_INT, TYPE_FLOAT]:
+				st[k] = moi[k]
+		elif a != b:
+			st[k] = moi[k]
+	st["stage"] = maxi(0, int(st["stage"]))
+	var da_giu := {}                         # mon la: thu ve mon goc (he da bo), khong co nua thi thoi
+	for id in st["items"].keys():
+		var n := _so(st["items"][id])
+		st["items"].erase(id)
+		var to: String = id if DO.all.has(id) else DO.gid(id)
+		if n > 0 and DO.all.has(to):
+			da_giu[to] = int(da_giu.get(to, 0)) + n
+	st["items"].merge(da_giu, true)
+	for x in [["da", func(i: String) -> bool: return _la_da(i)], ["vl", func(i: String) -> bool: return game.nang.VL.has(i)], ["trang", func(i: String) -> bool: return game.VO.MON.has(i)],
+		["bac", func(i: String) -> bool: return game.VO.MON.has(i)], ["dap", func(i: String) -> bool: return st["items"].has(i)], ["hut", func(i: String) -> bool: return st["items"].has(i)], ["ca", func(_i: String) -> bool: return true]]:
+		for i in st[x[0]].keys():
+			var n := _so(st[x[0]][i])
+			if n <= 0 or not x[1].call(i):
+				st[x[0]].erase(i)
+			else:
+				st[x[0]][i] = mini(n, DAP_MAX) if x[0] == "dap" else n
+	for id in st["kham"].keys():
+		var ds: Array = st["kham"][id] if typeof(st["kham"][id]) == TYPE_ARRAY else []
+		var lo: Array = []
+		var to: String = id if st["items"].has(id) else DO.gid(id)
+		st["kham"].erase(id)
+		var cho: int = game.nang.LO[DO.all[to]["cap"]] if st["items"].has(to) and DO.all[to]["o"] != "an" and not st["kham"].has(to) else 0
+		for s in ds:
+			if typeof(s) != TYPE_STRING or not _la_da(s):
+				continue
+			if lo.size() < cho and not lo.any(func(y: String) -> bool: return y.left(-1) == s.left(-1)):
+				lo.append(s)
+			else:
+				st["da"][s] = int(st["da"].get(s, 0)) + 1
+		if not lo.is_empty():
+			st["kham"][to] = lo
+	_loc_ds("vo", game.VO.MON)
+	_loc_ds("thu", game.cuoi.DS)
+	_loc_ds("ai", game.nang.AI)
+	_loc_ds("party", game.arena.FRIENDS)
+	_loc_ds("call", game.arena.FRIENDS)
+	st["call"] = st["call"].filter(func(k: String) -> bool: return not st["party"].has(k))
+	if not st["vo"].has(st["mon"]):
+		st["mon"] = st["vo"][0] if not st["vo"].is_empty() else ""
+	st["wear"] = _bo_sach(st["wear"], true)
+	var bs: Array = []
+	for b in st["bo"]:
+		if typeof(b) == TYPE_DICTIONARY and bs.size() < SO_BO:
+			bs.append({"ten": str(b.get("ten", "Bộ %d" % (bs.size() + 1))), "wear": _bo_sach(b.get("wear"), false)})
+	st["bo"] = bs
+	var h = st["bht"].get("hang")            # sap hang hiem ghi hong thi bay lai
+	if h != null and (typeof(h) != TYPE_DICTIONARY or typeof(h.get("ds")) != TYPE_ARRAY or not h.has("ngay") or not h["ds"].all(func(x: Variant) -> bool: return typeof(x) == TYPE_DICTIONARY and x.has_all(["loai", "id", "n", "gia", "het"]) and (x["loai"] != "do" or DO.all.has(x["id"])))):
+		st["bht"].erase("hang")
+
+func _so(x: Variant) -> int:
+	return int(x) if typeof(x) in [TYPE_INT, TYPE_FLOAT] else (int(String(x).to_float()) if typeof(x) == TYPE_STRING else 0)
+
+func _la_da(s: String) -> bool:
+	return s.length() > 1 and game.nang.DA.has(s.left(-1)) and s.right(1) in ["1", "2", "3"]
+
+func _loc_ds(k: String, co: Dictionary) -> void:
+	var out: Array = []
+	for x in game.st[k]:
+		if typeof(x) == TYPE_STRING and co.has(x) and not out.has(x):
+			out.append(x)
+	game.st[k] = out
+
+func _bo_sach(w: Variant, an: bool) -> Dictionary:      # bo deo: chi giu cho deo that, mon that, dung loai
+	var out := {}
+	if typeof(w) != TYPE_DICTIONARY:
+		return out
+	for o in game.DO.O:
+		if not w.has(o) or o == "an" and not an:
+			continue
+		var id: String = w[o] if typeof(w[o]) == TYPE_STRING else ""
+		if id != "" and not game.DO.all.has(id):
+			id = game.DO.gid(id)
+		if id != "" and (not game.DO.all.has(id) or game.DO.all[id]["o"] != game.DO.loai(o)):
+			id = ""
+		out[o] = id
+	return out
+
 func nap(d: Dictionary) -> void:             # sau khi doc file luu; d = du lieu goc trong file
 	var st: Dictionary = game.st
 	for k in ["xu", "thap", "xui_do", "duoi"]:
-		st[k] = int(st[k])
+		st[k] = maxi(0, int(st[k]))
 	for k in ["dap", "hut", "ca"]:
 		for i in st[k]:
 			st[k][i] = int(st[k][i])
@@ -102,7 +195,7 @@ func dap_duoc(id: String) -> bool:
 
 func gia_dap(id: String) -> Array:           # [xu, so Da Mai]
 	var n := cap_dap(id)
-	return [int(25 * game.DO.all[id]["cap"] * (n + 1) * (1.0 + n * 0.12) * (1.5 if n >= 7 else 1.0)), 1 + n / 2]
+	return [int(gia_mot(game.DO.all[id]["cap"], n)), 1 + n / 2]
 
 func co_dap(id: String, may: bool) -> int:
 	var n := cap_dap(id)
@@ -142,22 +235,35 @@ func dap(id: String, giu: bool, may: bool, ep := -1.0) -> String:
 # chuyen cap dap tu mon cu sang mon moi cung loai, hao mot cap
 func chuyen(tu: String, sang: String) -> bool:
 	var n := cap_dap(tu) - 1
-	if tu == sang or n < 1 or not dap_duoc(sang) or game.DO.all[tu]["o"] != game.DO.all[sang]["o"] or n <= cap_dap(sang) or not tra(gia_chuyen(tu)):
+	if tu == sang or n < 1 or game.arena.fighting or not dap_duoc(sang) or game.DO.all[tu]["o"] != game.DO.all[sang]["o"] or n <= cap_dap(sang) or not tra(gia_chuyen(tu, sang)):
 		return false
 	game.st["dap"].erase(tu)
+	game.st["hut"].erase(tu)
+	game.st["hut"].erase(sang)
 	game.st["dap"][sang] = n
 	game._sum()
 	game._save()
 	return true
 
-func gia_chuyen(tu: String) -> int:
-	return 60 * cap_dap(tu)
+# mon moi cap cao hon thi bu phan chenh gia dap; khong thi dap mon Thuong len +10 cho re roi chuyen sang mon Than
+func gia_chuyen(tu: String, sang := "") -> int:
+	var g := 60 * cap_dap(tu)
+	if sang != "":
+		var hon: int = game.DO.all[sang]["cap"] - game.DO.all[tu]["cap"]
+		for i in range(cap_dap(sang), cap_dap(tu) - 1):
+			g += maxi(0, int(gia_mot(hon, i) * 100.0 / CO_DAP[i]))
+	return g
+
+func gia_mot(cap: int, n: int) -> float:      # xu cho mot nhat dap tu +n, mon cap nay
+	return 25.0 * cap * (n + 1) * (1.0 + n * 0.12) * (1.5 if n >= 7 else 1.0)
 
 # doi he: mon da co he, doi mot he sang he khac
 func gia_he(id: String) -> Array:            # [xu, da bac Troi cua he moi]
 	return [400 * int(game.DO.all[id]["cap"]), 3]
 
 func doi_he(id: String, cu: String, moi: String) -> String:
+	if game.arena.fighting or int(game.st["items"].get(id, 0)) < 1:      # bam hai lan lien: mon cu da doi roi
+		return ""
 	var d: Dictionary = game.DO.all[id]
 	var hs: Array = d["he"].duplicate()
 	var g := gia_he(id)
@@ -184,6 +290,7 @@ func _doi_id(tu: String, to: String) -> void:      # mot mon tu id nay sang id k
 			if st["dap"].has(tu):
 				st["dap"][to] = st["dap"][tu]
 		st["dap"].erase(tu)
+		st["hut"].erase(tu)
 		if st["kham"].has(tu):
 			if st["kham"].has(to):
 				for s in st["kham"][tu]:

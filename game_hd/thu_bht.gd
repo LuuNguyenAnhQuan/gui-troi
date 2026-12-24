@@ -252,7 +252,11 @@ func _thuoc() -> void:
 	var ho: int = b.co("vl", "ho")
 	dat(b.phat() and not b.phat() and b.co("vl", "ho") == ho + 1, "bua phat moi ngay mot la")
 	st["ngay"] = int(st["ngay"]) + 1
-	dat(b.phat(), "  mai lai co")
+	dat(not b.phat(), "  ngu mot giac ma chua danh tran nao thi chua co")
+	for i in b.PHAT_TRAN:
+		b._danh = true
+		b.nhip()
+	dat(b.phat(), "  hom sau, danh du %d tran thi lai co" % b.PHAT_TRAN)
 	dat(not b.bat_mach().is_empty(), "bat mach co loi khuyen")
 
 # ---------- bang ----------
