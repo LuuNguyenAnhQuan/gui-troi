@@ -840,6 +840,7 @@ def props9():                                                       # chuong 8: 
     for n in ("kho1", "kho2", "cay2"):                              # cay ban dem
         q = Image.open(f"{OUT}/{n}.png"); a = np.array(q).astype(float); a[..., :3] = a[..., :3] * .55 + np.array([38, 44, 100]) * .45; save(n + "d", Image.fromarray(a.astype("uint8")), foot=[10, 6])
 props9()
+import ve_tt; ve_tt.hinh(globals())                              # nguoi chi co trong bang Tro Thu
 import ve_ch9; ve_ch9.hinh(globals())                            # chuong 9: Tien va Than
 import ve_bht, ve_bht_mon; ve_bht.hinh(globals()); ve_bht_mon.khoi(globals())      # Bao Hoang Thien
 def icons():

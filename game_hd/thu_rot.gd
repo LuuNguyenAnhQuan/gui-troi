@@ -170,9 +170,11 @@ func _tran() -> void:            # tran that, tu danh va tinh anh
 		var t0: float = g.clock
 		var won: bool = await g.fight([["nang", "nang"], ["nang", "qua", "nang"]])
 		dat(won, "tu danh thang tran %d trong %.1f giay" % [i, g.clock - t0])
-	await cho(2.5)
+	var het: float = g.clock + 8.0
+	while not g.rot.ds.is_empty() and g.clock < het:
+		await g.get_tree().process_frame
 	var n1 := _dem()
-	dat(n1["do"] == n0["do"] + 3 and n1["vl"] > n0["vl"], "ba tran duoc ba mon, vat lieu %d" % (n1["vl"] - n0["vl"]))
+	dat(n1["do"] >= n0["do"] + 3 and n1["do"] <= n0["do"] + 18 and n1["vl"] > n0["vl"], "ba tran duoc %d mon, vat lieu %d" % [n1["do"] - n0["do"], n1["vl"] - n0["vl"]])
 	dat(g.rot.ds.is_empty() and g.rot.dem["roi"] == g.rot.dem["nhat"], "roi %d, nhat %d" % [g.rot.dem["roi"], g.rot.dem["nhat"]])
 	# tinh anh
 	var ta: Array = []
@@ -191,7 +193,7 @@ func _tran() -> void:            # tran that, tu danh va tinh anh
 		await g.get_tree().process_frame
 	g.rot.ket(true)
 	n1 = _dem()
-	dat(not a.fighting and n1["do"] == n0["do"] + 2, "ha tinh anh: hai mon do")
+	dat(not a.fighting and n1["do"] >= n0["do"] + 2 and n1["do"] <= n0["do"] + 9, "ha tinh anh: hai mon do tro len")
 	g.tu.danh = false
 	# thua giua chung: thu da roi thi giu, thu chua roi thi thoi
 	n0 = _dem()

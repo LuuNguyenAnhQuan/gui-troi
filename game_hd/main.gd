@@ -6028,7 +6028,9 @@ func _autotest() -> void:
 		return
 	if part.begins_with("rot") or part.begins_with("tui"):
 		await load("res://thu_rot.gd").new().chay(self, part)
-	elif part in ["kho", "kho2"]:
+		_finish()
+		return
+	if part in ["kho", "kho2"]:
 		var t = load("res://thu_kho.gd").new()
 		t.g = self
 		await t.chay(part)
