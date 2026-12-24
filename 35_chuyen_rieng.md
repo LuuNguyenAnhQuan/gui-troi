@@ -7,7 +7,7 @@ Chỉ có khi chơi một mình, cả Cốt truyện lẫn Phiêu lưu. Đang n�
 | Mốc | Muốn đạt | Đo được |
 |---|---|---|
 | Một người chơi bình thường làm hết mọi nhiệm vụ | 40–50 giờ | ước 36–48 giờ, giữa khoảng 41 (chưa có người thật chơi) |
-| Đủ bộ đồ hoàn chỉnh | khoảng 70 giờ | giữa 71,7 giờ; 8 trên 10 người nằm trong 64,6–76,1 (máy tính thử 24 người) |
+| Đủ bộ đồ hoàn chỉnh | khoảng 70 giờ | giữa 71,8 giờ; 8 trên 10 người nằm trong 62–80 (máy tính thử 48 người) |
 
 Bộ đồ hoàn chỉnh: năm ô Thần Thoại +10, 15 đá bậc Trời, năm môn võ Thông Thần. Robot làm một chuyện hết 16–17,4 phút, tức khoảng 17 giờ cho 62 chuyện; người thật lấy gấp 1,6–2,2 lần, hệ số này là phỏng đoán. Đo lại: `cong_cu/do_chuyen.sh` và `cong_cu/kiem.sh ktdo`. Trước khi thêm phần này, robot chơi hết mọi thứ trong khoảng 4:30–5:54 (`33_luu_va_thoi_gian_cay.md`).
 
