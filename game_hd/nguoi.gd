@@ -416,8 +416,8 @@ func walk(dt: float) -> void:
 		return
 	if stuck > 3.0: fail("Khoi di khong nhuc nhich o %s %s" % [game.room, me.round()])
 	var t := target()
+	if not monkey: mac()
 	if game.pl.bat():
-		mac()
 		if game.things.any(func(x): return x["id"] == "bimat"): t = [game.room, "bimat"]
 		elif not lieu and clock - goal_t < 240.0 and game.pl.BOSS.has(int(game.st["stage"])) and game.pl.suc() < game.pl.BOSS[int(game.st["stage"])][1]:
 			var v: Dictionary = game.st["san"][0]
