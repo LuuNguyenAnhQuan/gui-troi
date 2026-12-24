@@ -3498,6 +3498,7 @@ func _draw() -> void:
 	game.rot.xep(order)
 	if game.bht.o():
 		game.bht_canh.xep(order)
+		game.mang.pho.xep(order)
 	order.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
 	for o in order:
 		match o[1]:
@@ -3521,6 +3522,7 @@ func _draw() -> void:
 	_ten_khoi()
 	if game.bht.o():
 		game.bht_canh.ve_loi(self)
+		game.mang.pho.ve_ten(self)
 	for e in fx:
 		if e["kind"] == "rieng":
 			if e["theo"]:
@@ -3865,7 +3867,7 @@ func _draw_ally(a: Dictionary) -> void:
 
 # ten nho tren dau, ve de len moi thu de luc dong nguoi van nhan ra Khoi
 func _ten_khoi() -> void:
-	var ten: String = game.nv.ten()
+	var ten: String = game.ten_hien()
 	var p: Vector2 = Vector2(hero["pos"]).round() + Vector2(0, -21.0 - game.nv.cao() - (12.0 if carrying or cuoi() else 0.0) - (float(game.cuoi.DS[game.cuoi.dang()]["cao"]) + 2.0 if game.cuoi.bat() else 0.0))
 	var col := Color("#8ff0ff")
 	var w: float = game.font.get_string_size(ten, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x

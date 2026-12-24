@@ -2,6 +2,8 @@
 
 **Tóm tắt.** Không cần làm lại game, nhưng cũng không thể "bật" online. Nên đi bốn bước: (1) tài khoản và lưu trên mây, (2) phố chợ chung, (3) tổ đội đánh boss, (4) bản đồ chung. Máy chủ nên dùng Nakama cho tài khoản, trò chuyện và kho đồ. Tới bước 3 thêm Godot chạy không màn hình để tính trận đánh. Bản offline vẫn giữ.
 
+**Cập nhật:** đã làm xong tài khoản, lưu trên máy chủ, phố chung, chat, kết bạn, thông báo. Xem [34_online_buoc_1.md](34_online_buoc_1.md). Bốn bước anh đã duyệt gộp bước 1 và 2 dưới đây thành một, trừ bảng xếp hạng và việc chuyển mua bán, đập đồ, vòng quay lên máy chủ: hai việc đó chưa làm.
+
 ## 1. Mã hiện nay: giữ gì, sửa gì
 
 **Dùng lại được**

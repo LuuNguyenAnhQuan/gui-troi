@@ -63,6 +63,9 @@ func buttons() -> Array:
 		out.append({"id": "menu", "pos": Vector2(460, 18), "r": 16.0, "icon": "i_viec", "key": "Q", "nhan": "Menu"})
 		out.append({"id": "gui", "pos": Vector2(418, 18), "r": 16.0, "icon": "i_gui", "key": "Tab", "nhan": "Túi đồ"})
 		out.append({"id": "bando", "pos": Vector2(376, 18), "r": 16.0, "icon": "i_bando", "key": "M", "nhan": "Bản đồ"})
+		if game.mang.on:
+			var cd: int = game.mang.so_chua_doc()
+			out.append({"id": "chat", "pos": Vector2(334, 18), "r": 16.0, "icon": "i_noi", "key": "/", "nhan": "Chat", "n": str(mini(cd, 99)) if cd > 0 else ""})
 	return out
 
 func at(p: Vector2) -> String:
@@ -271,7 +274,7 @@ func _draw() -> void:
 	if hp < 0.35:
 		draw_rect(Rect2(8, 8, 26, 26), Color(0.9, 0.15, 0.1, 0.2 + 0.16 * sin(game.clock * 7.0)))
 	var bac: Dictionary = game.cb.moc(game.pl.suc())
-	var tt: String = game.nv.ten()
+	var tt: String = game.ten_hien()
 	_text(Vector2(42, 12), tt, 8, Color("#fff4d8"))
 	if not game.training:
 		_cap()

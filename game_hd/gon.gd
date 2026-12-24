@@ -10,7 +10,7 @@ func muc() -> Array:               # [{id, ten, icon, mo: chua mo thi ghi vi sao
 	var thu: String = st["cuoi"] if st["cuoi"] != "" else ("" if st["thu"].is_empty() else st["thu"][-1])
 	var bht = game.bht
 	var v9 = game.arena.v9
-	return [
+	var ds := [
 		{"id": "manh", "ten": "Mạnh lên", "icon": "vl_mai", "mo": "", "cham": co_viec(), "lam": bang_manh},
 		{"id": "cap", "ten": "Cấp độ", "icon": "i_cap", "mo": "", "cham": game.capdo.con_diem() > 0, "lam": game.capdo.mo_bang},
 		{"id": "gui", "ten": "Túi đồ", "icon": "i_gui", "mo": "", "cham": game.tien.cham("gui"), "lam": game._open_bag},
@@ -24,6 +24,9 @@ func muc() -> Array:               # [{id, ten, icon, mo: chua mo thi ghi vi sao
 		{"id": "pho", "ten": "Rời phố chợ" if bht.o() else "Phố chợ", "icon": "i_ve" if bht.o() else "vl_xu", "mo": "" if bht.duoc_mo() else "Đi tiếp sẽ mở", "lam": bht.ve if bht.o() else bht.vao},
 		{"id": "so", "ten": "Trợ thủ", "icon": "i_lenh", "mo": "", "lam": game._open_book},
 		{"id": "cai", "ten": "Cài đặt", "icon": "i_cai", "mo": "", "lam": game._open_settings}]
+	if game.mang.on:
+		ds.insert(ds.size() - 1, {"id": "chat", "ten": "Trò chuyện", "icon": "i_noi", "mo": "", "cham": game.mang.so_chua_doc() > 0, "lam": game.mang.bang.mo_chat})
+	return ds
 
 func duoc() -> bool:
 	return not (game.busy or game.dlg.visible or game.room == "" or game.arena.fighting or game.training)

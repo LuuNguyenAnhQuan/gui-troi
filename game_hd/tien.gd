@@ -101,7 +101,7 @@ func tick(dt: float) -> void:
 
 # ---------- toc do ----------
 func nhip() -> float:              # Engine.time_scale can co luc nay
-	if game.room == "" or game.training or game.overlay != null or game.dlg.visible or game.arena.hoi or not game.tu.danh:
+	if game.room == "" or game.training or game.overlay != null or game.dlg.visible or game.arena.hoi or not game.tu.danh or game.mang.pho.trong():
 		return 1.0
 	if game.arena.fighting:
 		return cd["toc"] if game.tu.duoc() else 1.0

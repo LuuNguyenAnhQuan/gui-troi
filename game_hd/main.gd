@@ -30,6 +30,7 @@ var capdo = preload("res://cap.gd").new()        # cap do nhan vat, kinh nghiem,
 var gdn = preload("res://giaodien.gd").new()   # bo da giao dien, khung thoai, chuyen canh
 var nhac = preload("res://nhac.gd").new()      # nhac nen
 var canh = preload("res://canh.gd").new()      # nuoc chay, co lay, khoi bep, chim, bong may
+var mang                         # mang.gd: choi online
 var dau                          # man_dau.gd: man hinh dau
 var rot = preload("res://rot.gd").new()        # do roi ra dat
 var tro_thu = preload("res://tro_thu.gd").new()      # bang Tro Thu
@@ -145,6 +146,10 @@ func _ready() -> void:
 	st = _new_state()
 	_sum()
 	maps = art.maps
+	mang = preload("res://mang.gd").new()
+	mang.game = self
+	mang.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(mang)
 	arena = preload("res://arena.gd").new()
 	arena.hu.setup(arena, art)
 	arena.game = self
@@ -378,6 +383,7 @@ func _build_ui() -> void:
 	ui.add_child(dau)
 	ui.move_child(dau, 0)
 	tien.mo()
+	mang.bang.dung()
 	_doc_cai_dat()
 
 const TEN_KHAC := {"MẸ GIÓNG": "me", "GIÓNG": "me", "ĐỨA BÉ": "me", "THÁNH GIÓNG": "ren", "CỤ TỪ": "gia4", "ÔNG KHÁCH": "k1", "CHỊ KHÁCH": "k2", "ANH KHÁCH": "k3", "ÔNG BỤT": "butu"}
@@ -481,6 +487,8 @@ func _notification(what: int) -> void:
 		hud.release_all()
 		if room != "" and not auto:      # an nut Home: may co the tat game luc nao khong hay, luu ngay
 			_save()
+			if mang.on:
+				mang.day()
 	elif what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT] and hud != null and room != "" and not auto:
 		_save()
 
@@ -522,6 +530,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		if key == KEY_P:
 			capdo.mo_bang()
 			return
+		if key == KEY_SLASH and overlay == null:
+			mang.bang.mo_chat()
+			get_viewport().set_input_as_handled()
+			return
 		if key == KEY_V:
 			_open_vo()
 			return
@@ -552,6 +564,11 @@ func _unhandled_input(e: InputEvent) -> void:
 		ok = key in [KEY_E, KEY_SPACE, KEY_ENTER, KEY_J]
 	var click: bool = e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT
 	var rclick: bool = e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT
+	if click and overlay == null and not dlg.visible and not busy and mang.pho.trong() and hud.at(e.position) == "" and not (hud.pad_on and e.position.x < 230.0):
+		var ai: String = mang.pho.cham(e.position + cam)      # cham vao nguoi choi khac: xem the
+		if ai != "":
+			mang.bang.mo_the(ai, mang.pho.ten_cua(ai))
+			return
 	if hud.pad_on or hud.at(e.position if e is InputEventMouse else Vector2(-99, -99)) != "":
 		if not dlg.visible:
 			click = false      # cu bam nay la cua nut hoac can ao
@@ -632,6 +649,7 @@ func press(id: String, down: bool) -> void:
 		"san": arena.v9.mo_bang()
 		"sanve": arena.v9.ve()
 		"bht_ds": bht.mo_ds()
+		"chat": mang.bang.mo_chat()
 		"bht_ve": bht.ve()
 
 # ---------- ban do ----------
@@ -3459,6 +3477,7 @@ func _fill_settings(from_title: bool) -> void:
 		if not touch_only:
 			v.add_child(_button("Lưu và thoát game", func() -> void:
 				_save()
+				await mang.day_het()
 				get_tree().quit()))
 	if not chot.is_empty():
 		v.add_child(_label("Thoát bây giờ thì lần sau đứng ngay trước trận này, đồ đã rơi vẫn giữ." if chot_song else "Đang giữa câu chuyện: thoát bây giờ thì lần sau chơi lại từ đầu đoạn này.", 9, Color("#ffd8a8")))
@@ -3493,6 +3512,9 @@ func ve_man_dau() -> void:
 	_save()
 	ve_lan += 1
 	fade.modulate.a = 1.0
+	busy = true
+	if mang.on:
+		await mang.day_het()
 	get_tree().reload_current_scene.call_deferred()
 
 func _ghi_cai_dat() -> void:
@@ -3593,6 +3615,10 @@ func _ghi_luu(d: Dictionary) -> void:
 			DirAccess.copy_absolute(save_path, save_path + ".truoc")
 	if DirAccess.rename_absolute(save_path + ".tam", save_path) == OK:
 		luu_cuoi = chu
+		mang.co_luu(chu)
+
+func ten_hien() -> String:        # ten tren dau minh: choi online thi la ten da dat
+	return mang.toi["ten"] if mang.on else nv.ten()
 
 func _doc_luu(p: String) -> Dictionary:
 	if not FileAccess.file_exists(p):
@@ -3692,10 +3718,15 @@ func _title() -> void:
 	nv.cho_moi = nv.doc_luu()
 	st = _new_state()
 	var pick := ""
+	var on_moi := false
 	var chinh := save_path
+	if mang.loi_cho != "":
+		var lc: String = mang.loi_cho
+		mang.loi_cho = ""
+		await mang.bang.bao_to(lc)
 	while true:
 		save_path = chinh
-		var opts := ["Chơi mới", "Phòng tập", "Cách chơi", "Cài đặt", "Thoát"]
+		var opts := ["Chơi mới", "Chơi online", "Phòng tập", "Cách chơi", "Cài đặt", "Thoát"]
 		if FileAccess.file_exists(save_path) or FileAccess.file_exists(save_path + ".truoc") or not _doc_luu(LUU_THU).is_empty():
 			opts.push_front("Chơi tiếp")
 		if touch_only:               # dien thoai thoat bang nut Home; bot mot dong cho vua man hinh
@@ -3713,6 +3744,20 @@ func _title() -> void:
 			che_moi = ["pl", "truyen"][k]
 			if not await nv.chon():
 				continue
+			break
+		if pick == "Chơi online":
+			var cua: String = await mang.bang.vao_cua()
+			if cua == "":
+				continue
+			on_moi = cua == "moi"
+			if on_moi:
+				var ko := await choose(["Phiêu lưu: thoại ngắn, săn đồ, đánh boss", "Cốt truyện: đọc đủ lời thoại", "Quay lại"])
+				if ko == 2:
+					continue
+				che_moi = ["pl", "truyen"][ko]
+				if not await nv.chon():
+					continue
+			save_path = mang.duong_luu()
 			break
 		if pick == "Cách chơi":
 			gdn.mo_cach_choi()
@@ -3743,6 +3788,24 @@ func _title() -> void:
 	elif pick == "Ván mạnh sẵn để thử" and _mo_thu():
 		enter(st["room"], Vector2(st["x"], st["y"]))
 		busy = false
+	elif pick == "Chơi online" and not on_moi and not _load():
+		await mang.bang.bao_to("Bản lưu trên máy chủ không đọc được. Chưa có gì bị ghi đè, báo người quản trị giúp nhé.")
+		save_path = chinh
+		_title()
+	elif pick == "Chơi online":
+		if on_moi:
+			st = _new_state()
+			enter("nui", Vector2(300, 250))
+		else:
+			enter(st["room"], Vector2(st["x"], st["y"]))
+			_nho_lai()
+		mang.bat_dau(mang.bang.chao)
+		busy = false
+		if on_moi:
+			_save()
+		if mang.loi_cho != "":
+			tu.bao(mang.loi_cho, 8.0)
+			mang.loi_cho = ""
 	elif pick == "Chơi tiếp" and _load():
 		enter(st["room"], Vector2(st["x"], st["y"]))
 		_nho_lai()
@@ -6084,6 +6147,14 @@ func _moi_ai() -> void:
 func _autotest() -> void:
 	seed(7)
 	save_path = "user://test_%s.json" % part
+	if part.begins_with("mang"):      # choi online: can may chu dang mo, xem cong_cu/kiem_mang.sh
+		var tm = load("res://thu_mang.gd").new()
+		tm.g = self
+		await tm.chay()
+		mang.on = false
+		save_path = "user://test_%s.json" % part      # _finish xoa file nay; ban luu online de lai cho bai sau
+		_finish()
+		return
 	if part == "xem":        # chi chup hinh: man dau va tung ban do
 		st = _new_state()
 		st["stage"] = 8

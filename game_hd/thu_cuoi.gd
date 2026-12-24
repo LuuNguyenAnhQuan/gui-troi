@@ -66,14 +66,17 @@ func ke() -> void:                           # nut ngoai man hinh: len lung hoac
 
 # ve thu duoi chan Khoi; goi tu arena._draw_hero, tra ve do cao cho ngoi
 func ve(c: CanvasItem, p: Vector2, trai: bool, di: bool, t: float) -> float:
-	var d: Dictionary = DS[dang()]
+	return ve_con(c, dang(), p, trai, di, t)
+
+func ve_con(c: CanvasItem, id: String, p: Vector2, trai: bool, di: bool, t: float) -> float:
+	var d: Dictionary = DS[id]
 	var nay := 0.0
 	if d.has("bay"):
 		nay = 5.0 + sin(t * 4.0) * 2.0
 	elif di:
 		nay = absf(sin(t * 11.0)) * 1.5
 	game.shadow(c, p + Vector2(0, 12), 1.8 if nay < 4.0 else 1.4)
-	game.art.draw(c, "c_" + dang(), p + Vector2(0, 17.0 - nay), int(t * (9.0 if di else 2.5)), 0, trai)
+	game.art.draw(c, "c_" + id, p + Vector2(0, 17.0 - nay), int(t * (9.0 if di else 2.5)), 0, trai)
 	return d["cao"] + nay
 
 func ve_truoc(_c: CanvasItem, _p: Vector2, _trai: bool, _di: bool, _t: float) -> void:      # cho con nao can phan che truoc chan
