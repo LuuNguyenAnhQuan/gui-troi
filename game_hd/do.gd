@@ -10,7 +10,7 @@ const LOAI := ["vu", "ao", "bua", "nhan", "an"]            # nam loai do
 const O_HE := ["vu", "ao", "bua", "nhan", "nhan2"]         # nam cho tinh bo he
 const TEN_O := {"vu": "Vũ khí", "ao": "Áo", "bua": "Bùa", "nhan": "Nhẫn", "nhan2": "Nhẫn 2", "an": "Đồ ăn"}
 const CHI_SO := {"cong": "Sát thương +%d%%", "mau": "Máu tối đa +%d", "do": "Giảm đòn %d%%", "toc": "Chạy nhanh +%d%%", "hoi": "Chờ chiêu -%d%%",
-	"khi": "Khí đầy nhanh +%d%%", "chi": "%d%% đánh đau gấp rưỡi", "goi": "Chờ gọi bạn -%d%%", "an": "Ăn hồi %d máu", "lan": "Ăn tối đa %d phần mỗi trận"}
+	"khi": "Khí đầy nhanh +%d%%", "chi": "%d%% đánh đau gấp rưỡi", "goi": "Chờ gọi bạn -%d%%", "an": "Mỗi phần hồi %d máu", "lan": "Tối đa %d phần mỗi trận"}
 const RIENG := {
 	"set": "Cứ 5 nhát trúng, sét giáng 3 con gần nhất",
 	"tre": "Nhát thứ ba quét tròn, tầm xa hơn",

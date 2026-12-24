@@ -549,7 +549,7 @@ func _buon_ban() -> void:
 	_ban_nut(l, id)
 
 func _loi_do(v: Control, id: String) -> void:
-	_doan(v, ", ".join(game.DO.lines(id)) + ".", DAM, 9)
+	_doan(v, " · ".join(game.DO.lines(id)), DAM, 9)
 	if game.DO.all[id]["rieng"] != "":
 		_doan(v, "★ " + game.DO.loi_phep(id) + ".", Color("#96590a"))
 	_doan(v, "“" + game.DO.all[id]["goc"] + ".”", NHAT)
@@ -650,7 +650,7 @@ func _q_daubep() -> void:
 	var d: Dictionary = game.DO.all[id]
 	_dau(d["ten"], "%s · đang có %d phần" % [game.DO.CAP[d["cap"]], b.co("do", id)], TUI.MUC[d["cap"]])
 	var v := _doan_cuon(100, 131)
-	_doan(v, ", ".join(game.DO.lines(id)) + ".", DAM)
+	_doan(v, " · ".join(game.DO.lines(id)), DAM)
 	if d["rieng"] != "":
 		_doan(v, "★ " + game.DO.loi_phep(id) + ".", Color("#96590a"))
 	_doan(v, "“" + d["goc"] + ".”", NHAT)

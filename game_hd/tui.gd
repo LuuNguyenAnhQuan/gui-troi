@@ -675,7 +675,7 @@ func _the_che() -> void:
 	if d["cap"] == 4:
 		var p: String = game.nang.phoi(id)
 		_doan(v, "Phôi: " + (game.DO.all[p]["ten"] if p != "" else "cần một món Quý cùng loại, không đang đeo") + ".", TREN if p != "" else DUOI)
-	_doan(v, ", ".join(game.DO.lines(id)) + ".", DAM)
+	_doan(v, " · ".join(game.DO.lines(id)), DAM)
 	_loi_rieng(v, id)
 	if game.nang.tich(id) != "":
 		_doan(v, "◆ " + game.nang.tich(id) + ".", Color("#a03c18"))
