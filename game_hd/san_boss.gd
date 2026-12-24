@@ -52,6 +52,7 @@ func bac_cua(id: String) -> int:
 	return -1
 
 func nap(r: String) -> void:            # goi truoc khi vao mot vung bat ky
+	pb.nap(r)
 	if vung_cu != "" and vung_cu != r:
 		g.maps.erase(vung_cu)
 		g.grounds.erase(vung_cu)
@@ -82,7 +83,7 @@ func vao(b: int) -> void:
 	g.busy = true
 	g.tu.dung()
 	if not o():
-		g.st["san_ve"] = [g.room, a.hero["pos"].x, a.hero["pos"].y]
+		g.st["san_ve"] = pb.cho_goc()
 	var r: String = SO.VUNG[b]["id"]
 	var s: Array = g.art.san[r]["start"]
 	await g.travel(r, Vector2(s[0], s[1]))

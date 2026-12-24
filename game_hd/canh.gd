@@ -72,13 +72,14 @@ func _process(dt: float) -> void:
 	var hien: bool = game.room != ""
 	visible = hien
 	tren.visible = hien
-	may.visible = hien
+	may.visible = hien and not game.hinh_nhe
 	if not hien:
 		return
 	if game.overlay == null:
 		tg += dt
 	if game.room != vung:
 		_doi(game.room)
+	nuoc.visible = not game.hinh_nhe and game.maps[game.room].has("nuoc")      # tat nuoc chay thi van con nuoc ve san tren nen
 	gio_ = lerpf(gio_, 2.6 if game.troi.on and game.troi.id() in ["gio", "dong"] else 1.0, minf(1.0, dt))
 	if nuoc.visible:
 		nuoc.material.set_shader_parameter("t", fmod(tg, 6283.0))
@@ -113,7 +114,7 @@ func _draw() -> void:
 	ms = lerpf(ms, (Time.get_ticks_usec() - t0) / 1000.0, 0.05)
 
 func _ve_tren() -> void:
-	if game.room == "":
+	if game.room == "" or game.hinh_nhe:
 		return
 	var t0 := Time.get_ticks_usec()
 	var v := Rect2(game.cam - Vector2(60, 40), Vector2(600, 400))

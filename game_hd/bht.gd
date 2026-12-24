@@ -120,9 +120,8 @@ func vao() -> void:
 	game.busy = true
 	game.tu.dung()
 	game.tu.san = false
-	var h: Vector2 = game.arena.hero["pos"]
 	var v = game.st.get("san_ve", [])
-	du()["ve"] = v.duplicate() if game.arena.v9.o() and typeof(v) == TYPE_ARRAY and v.size() == 3 else [game.room, h.x, h.y]
+	du()["ve"] = v.duplicate() if game.arena.v9.o() and typeof(v) == TYPE_ARRAY and v.size() == 3 else game.arena.v9.pb.cho_goc()
 	await game.travel(PHONG, Vector2(ban["start"][0], ban["start"][1]))
 	game.busy = false
 

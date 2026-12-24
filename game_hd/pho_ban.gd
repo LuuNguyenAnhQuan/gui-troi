@@ -141,6 +141,7 @@ func ve() -> void:
 
 func _ve() -> void:
 	var r := str(goc[0]) if goc.size() == 3 else "nui"
+	g.bht.nap(r)                      # vao tu pho cho thi ve lai pho cho
 	if not g.maps.has(r) or r == PHONG:
 		r = "nui"
 	var q := Vector2(float(goc[1]), float(goc[2])) if goc.size() == 3 else Vector2.ZERO
@@ -149,6 +150,19 @@ func _ve() -> void:
 	p = -1
 	await g.travel(r, q)
 	don()
+
+func cho_goc() -> Array:              # cho dang dung tinh theo cot truyen, de san than va pho cho nho duong ve
+	if not o():
+		return [g.room, a.hero["pos"].x, a.hero["pos"].y]
+	if goc.size() == 3 and goc[0] == g.bht.PHONG and typeof(g.bht.du().get("ve")) == TYPE_ARRAY:
+		return g.bht.du()["ve"].duplicate()
+	return goc.duplicate()
+
+func nap(r: String) -> void:          # sap vao vung r: khong phai pho ban thi bo ban do muon
+	if r != PHONG and g.maps.has(PHONG):
+		p = -1
+		g.maps.erase(PHONG)
+		g.grounds.erase(PHONG)
 
 func don() -> void:                   # ra khoi roi thi tra lai ban do muon
 	p = -1

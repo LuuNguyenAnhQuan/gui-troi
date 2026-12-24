@@ -32,6 +32,8 @@ func chay(game, part: String) -> void:
 		await _luat()
 	elif part.begins_with("pbd"):
 		await _do(int(part.substr(3, 1)), int(part.substr(4, 1)) if part.length() > 4 else -1)
+	elif part.begins_with("pbnhe"):
+		await _nhe(part.substr(5))
 	elif part == "pbvs":
 		await _vi_sao()
 	elif part == "pbc":
@@ -89,6 +91,34 @@ func _luat() -> void:
 	b.ve()
 	await cho(1.2)
 	b.so()["mo"] = 0
+	# dang o pho ban ma mo moi bang, roi di san than, vao pho cho: khong ket, van ve dung cho cu
+	await _vao(0)
+	for m in [g._open_map, g._open_bag, g._open_book, g._open_team, g._open_vo, g.nang.mo_viec, func() -> void: g._open_settings(false), func() -> void: g.press("menu", false), b.mo_bang, a.v9.mo_bang]:
+		m.call()
+		await cho(0.1)
+		g._close_overlay()
+	dat(b.o() and not g.busy, "mo het cac bang trong pho ban van choi tiep duoc")
+	a.v9.vao(0)
+	await cho(1.2)
+	dat(a.v9.o() and not b.o() and g.st["san_ve"][0] == tu[0], "tu pho ban sang san than: nho cho cu %s" % str(g.st["san_ve"][0]))
+	a.v9.ve()
+	await cho(1.2)
+	dat(g.room == tu[0], "san xong ve dung cho cu")
+	await _vao(0)
+	g.bht.vao()
+	await cho(1.2)
+	dat(g.bht.o() and not b.o() and not g.maps.has("phoban"), "tu pho ban sang pho cho")
+	await _vao(0)
+	dat(b.o(), "tu pho cho vao pho ban")
+	b.ve()
+	await cho(1.2)
+	dat(g.bht.o(), "ve lai pho cho")
+	await _vao(0)
+	a.v9.vao(0)
+	await cho(1.2)
+	a.v9.ve()
+	await cho(1.2)
+	dat(g.room == tu[0], "pho cho, pho ban, san than, ve: van ve cho cu (%s)" % g.room)
 	# het mang
 	await _vao(0)
 	b.mang = 1
@@ -165,6 +195,37 @@ func _do(i: int, chi := -1) -> void:
 			print("DO %s %-20s %-8s %s thang %d %s" % [b.ma(i, j), b.B[b.ma(i, j)]["name"], b.B[b.ma(i, j)]["luat"], "ne" if khon > 0.0 else "khong_ne", th, tg])
 			if khon > 0.0:
 				dat(th >= 2, "%s: biet ne thi thang" % b.B[b.ma(i, j)]["name"])
+
+func _nhe(chi: String) -> void:                   # khung hinh ton bao lau tren CPU, muc hinh day du va muc nhe
+	for k in [[0, 0], [1, 2], [6, 2], [7, 2], [8, 2], [9, 2]]:
+		if chi != "" and int(chi) != k[0]:
+			continue
+		for nhe in [false, true]:
+			g.hinh_nhe = nhe
+			t.trang_bi(b.SUC[k[0]])
+			await _vao(k[0])
+			b.chang = k[1]
+			g.busy = true
+			seed(5)
+			a.hero["pos"] = b._dat(b.cho_chang() + Vector2(0, 74))
+			_tran(b.ma(k[0], k[1]), b.cho_chang(), [false])
+			await cho(0.1)
+			g.bot = true
+			a.v9.khon = 1.0
+			var ds: Array = []
+			var t0: float = g.clock
+			while a.fighting and g.clock - t0 < (25.0 if chi == "" else 8.0):
+				var u := Time.get_ticks_usec()
+				await g.get_tree().process_frame
+				ds.append((Time.get_ticks_usec() - u) / 1000.0)
+			if a.fighting:
+				a._end(false)
+			await cho(0.4)
+			g.busy = false
+			ds.sort()
+			print("NHE pb%d_%d %s: giua %.2f ms, 95%% %.2f, 99%% %.2f, to nhat %.1f (%d khung)" % [k[0], k[1], "nhe" if nhe else "du ", ds[ds.size() / 2], ds[ds.size() * 95 / 100], ds[ds.size() * 99 / 100], ds[-1], ds.size()])
+	g.hinh_nhe = false
+	dat(true, "do xong")
 
 func _vi_sao() -> void:               # thua thi noi dung ten don, va meo dung loai don
 	var la := {}

@@ -218,6 +218,12 @@ func _player() -> void:
 
 # am thanh: am_thanh/am.py tao san thanh mot file am.bin, am.json ghi tung tieng nam o dau
 var tieng_to: Array = []         # loa rieng cho boss va tuyet chieu, de tieng danh lat vat khong chen mat
+var hinh_nhe := false:          # muc hinh nhe cho may yeu: tat nuoc chay, may, chim, bot hat bay
+	set(x):
+		hinh_nhe = x
+		preload("res://mang_vd_hieu.gd").nhe = x
+var cham_dem := 0.0              # may ve cham bao lau roi: qua 8 giay thi nhac mot lan co nut Hinh nhe
+var cham_nhac := false
 var am_luc := {}                 # moi tieng keu lan cuoi luc nao
 var am_dem := {}                 # dem cho bai thu
 
@@ -1015,8 +1021,17 @@ func _near() -> Dictionary:
 func _down(a: Key, b: Key) -> float:
 	return float(Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b))
 
+func _nhac_hinh() -> void:
+	if auto or hinh_nhe or cham_nhac or room == "":
+		return
+	cham_dem = cham_dem + 1.0 if Engine.get_frames_per_second() < 28.0 else 0.0
+	if cham_dem > 8.0 * maxf(12.0, Engine.get_frames_per_second()):
+		cham_nhac = true
+		notice = ["Máy vẽ hơi chậm. Vào Cài đặt, bật Hình nhẹ sẽ mượt hơn.", 6.0]
+
 func _process(dt: float) -> void:
 	clock += dt
+	_nhac_hinh()
 	Engine.time_scale = tien.nhip()
 	tien.xep()
 	for t in toasts.duplicate():
@@ -3491,6 +3506,7 @@ func _fill_settings(from_title: bool) -> void:
 	bat.call("Nhạc", nhac.bat, func() -> void: nhac.bat = not nhac.bat)
 	bat.call("Tiếng", sound_on, func() -> void: sound_on = not sound_on)
 	bat.call("Rung", shake_on, func() -> void: shake_on = not shake_on)
+	bat.call("Hình nhẹ", hinh_nhe, func() -> void: hinh_nhe = not hinh_nhe)
 	bat.call("Cần ảo", hud.pad_on, func() -> void: hud.pad_on = not hud.pad_on)
 	v.add_child(gdn.hang_am())
 	v.add_child(_button("Tiện ích: tự ăn, tự nói chuyện, tốc độ tự săn, tua thoại…", func() -> void: tien.bang(from_title)))
@@ -3547,7 +3563,7 @@ func _ghi_cai_dat() -> void:
 		return
 	var f := FileAccess.open("user://cai_dat.json", FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"tieng": sound_on, "rung": shake_on, "can": hud.pad_on, "nhac": nhac.bat, "to_nhac": nhac.to_nhac, "to_tieng": nhac.to_tieng, "tien": tien.cd}))
+		f.store_string(JSON.stringify({"tieng": sound_on, "rung": shake_on, "can": hud.pad_on, "nhe": hinh_nhe, "nhac": nhac.bat, "to_nhac": nhac.to_nhac, "to_tieng": nhac.to_tieng, "tien": tien.cd}))
 
 func _doc_cai_dat() -> void:
 	if auto or not FileAccess.file_exists("user://cai_dat.json"):
@@ -3556,6 +3572,7 @@ func _doc_cai_dat() -> void:
 	if typeof(d) == TYPE_DICTIONARY:
 		sound_on = bool(d.get("tieng", true))
 		shake_on = bool(d.get("rung", true))
+		hinh_nhe = bool(d.get("nhe", false))
 		hud.pad_on = bool(d.get("can", touch_only))
 		tien.doc(d)
 		nhac.bat = bool(d.get("nhac", true))

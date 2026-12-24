@@ -427,7 +427,7 @@ func _draw() -> void:
 			draw_circle(p, 1.2, Color(2.2, 2.4, 0.9, al))
 	match k:
 		"mua", "dong":
-			for i in (85 if k == "dong" else 65):
+			for i in (24 if game.hinh_nhe else 85 if k == "dong" else 65):
 				var p := c + Vector2(fposmod(rx(i) - clock * 86.0 - c.x, 490.0) - 5.0, fposmod(ry(i) + clock * (400.0 + 50.0 * (i % 3)) - c.y, 280.0) - 5.0)
 				draw_line(p, p + Vector2(-2, 10), Color(0.85, 0.95, 1.2, 0.5), 1.0)
 			for i in 14:
@@ -452,7 +452,7 @@ func _draw() -> void:
 				else:
 					draw_line(p, p - Vector2(26.0 * way, 0), Color(1, 1, 1, 0.28), 1.0)
 		"ret":
-			for i in 34:
+			for i in (12 if game.hinh_nhe else 34):
 				var p := c + Vector2(fposmod(rx(i) + sin(clock * 0.8 + i) * 16.0 - clock * 14.0 - c.x, 480.0), fposmod(ry(i) + clock * (20.0 + 6.0 * (i % 3)) - c.y, 270.0))
 				draw_circle(p, 1.0 + 0.5 * (i % 2), Color(1.1, 1.15, 1.3, 0.75))
 			draw_rect(view, Color(0.8, 0.92, 1.0, 0.06))

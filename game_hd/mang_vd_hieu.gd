@@ -5,6 +5,7 @@ extends RefCounted
 const DO_BAO := Color("#ff4a34")
 const MAU := {"kim": Color("#ffe27a"), "moc": Color("#8fd45a"), "thuy": Color("#62c8f0"), "hoa": Color("#ff8a3c"), "tho": Color("#d0a068")}
 const HAT_TOI_DA := 280
+static var nhe := false             # muc hinh nhe: con mot phan ba so hat, vong bao don van du
 var san                            # mang_vd_san.gd
 var vung: Array = []               # vung sap no
 var chay: Array = []               # vung con chay duoi dat
@@ -105,7 +106,7 @@ func nhip(dt: float) -> void:
 	hat = hat.filter(func(x: Dictionary) -> bool: return x["t"] > 0.0)
 
 func _hat(p: Vector2, he: String, s := 1.0) -> void:
-	if hat.size() >= HAT_TOI_DA:
+	if hat.size() >= (HAT_TOI_DA / 3 if nhe else HAT_TOI_DA):
 		return
 	var len := randf_range(0.35, 0.8)
 	var d := Vector2.from_angle(randf() * TAU) * randf_range(10.0, 60.0)
