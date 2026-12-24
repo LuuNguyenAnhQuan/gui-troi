@@ -337,8 +337,8 @@ func ve_mot_hao(c: CanvasItem, h: String, p: Vector2, t: float, tren: bool, to :
 		var chan := p + Vector2(0, 10) * to
 		var tho := 0.8 + 0.2 * sin(t * 3.0)
 		c.draw_set_transform(chan, 0.0, Vector2(to, 0.45 * to))
-		c.draw_circle(Vector2.ZERO, 25.0, Color(col, 0.16 * tho))
-		c.draw_circle(Vector2.ZERO, 17.0, Color(col, 0.2 * tho))
+		c.draw_circle(Vector2.ZERO, 25.0, Color(col, 0.26 * tho))
+		c.draw_circle(Vector2.ZERO, 17.0, Color(col, 0.32 * tho))
 		c.draw_arc(Vector2.ZERO, 25.0, 0, TAU, 40, Color(col, 0.85), 2.0)
 		c.draw_arc(Vector2.ZERO, 20.0, t * 1.2, t * 1.2 + 4.4, 30, Color(col.lightened(0.5), 0.8), 1.6)
 		var canh: int = {"kim": 4, "moc": 5, "thuy": 6, "hoa": 3, "tho": 8}[h]
@@ -349,9 +349,9 @@ func ve_mot_hao(c: CanvasItem, h: String, p: Vector2, t: float, tren: bool, to :
 		c.draw_set_transform(Vector2.ZERO)
 		for i in 9:                          # luoi sang boc len sau lung
 			var x := (i - 4.0) * 5.2 * to
-			var cao := (30.0 + 13.0 * sin(t * 5.0 + i * 1.9) - absf(i - 4.0) * 4.0) * to
+			var cao := (38.0 + 13.0 * sin(t * 5.0 + i * 1.9) - absf(i - 4.0) * 4.0) * to
 			var a := chan + Vector2(x, 0)
-			c.draw_polygon(PackedVector2Array([a + Vector2(-4.0 * to, 0), a + Vector2(4.0 * to, 0), a + Vector2(sin(t * 4.0 + i) * 3.0, -cao)]), PackedColorArray([Color(col, 0.5), Color(col, 0.5), Color(col.lightened(0.4), 0.0)]))
+			c.draw_polygon(PackedVector2Array([a + Vector2(-4.0 * to, 0), a + Vector2(4.0 * to, 0), a + Vector2(sin(t * 4.0 + i) * 3.0, -cao)]), PackedColorArray([Color(col, 0.75), Color(col, 0.75), Color(col.lightened(0.4), 0.05)]))
 	match h:
 		"hoa":
 			if tren:

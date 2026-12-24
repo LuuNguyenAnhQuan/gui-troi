@@ -394,13 +394,11 @@ func sam() -> void:
 var lieu := false            # --lieu: danh boss luon, khong san do
 func mac() -> void:          # deo mon cao cap nhat dang co
 	if lieu: return
-	for o in game.DO.O:
-		var best: String = game.st["wear"][o]
-		for id in game.st["items"]:
-			if game.DO.all[id]["o"] == o and (best == "" or game.DO.all[id]["cap"] > game.DO.all[best]["cap"]): best = id
-		if best != game.st["wear"][o]:
-			game.wear(best)
-			say("  deo %s, suc manh %d" % [game.DO.all[best]["ten"], game.pl.suc()])
+	var m: Dictionary = game.tui.manh_nhat()
+	for o in m:
+		if game.st["wear"][o] == m[o]: continue
+		game.wear(m[o])
+		say("  deo %s, suc manh %d" % [game.DO.all[m[o]]["ten"], game.pl.suc()])
 
 func walk(dt: float) -> void:
 	key(KEY_J, false)

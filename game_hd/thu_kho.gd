@@ -31,6 +31,7 @@ func chay(part: String) -> void:
 			await _cuoi()
 			await _bang()
 		"kho2": _vukhi()
+		"kho3": await _hinh()
 
 func _so() -> void:
 	moi()
@@ -345,3 +346,30 @@ func _vukhi() -> void:              # sat thuong moi giay tung loai vu khi vao m
 			ra.append(mat / 20.0)
 			a._end(false)
 		print("  %-6s mot con %5.1f/giay, nam con %6.1f/giay" % [k, ra[0], ra[1]])
+
+func _hinh() -> void:               # hao quang tung he va cam tung loai vu khi, de nhin
+	for h in ["kim", "moc", "thuy", "hoa", "tho", "hoa.tho"]:
+		moi()
+		var hai: bool = h.contains(".")
+		mac(["riu4." + h, "ao4." + h, "ngoc4." + h, "ly4n." + h] if hai else ["riu3." + h, "ao3." + h, "da3." + h, "ngoc3n." + h])
+		var n: String = ("mua4n." if hai else "dong3n.") + h
+		g.st["items"][n] = 1
+		g.wear(n)
+		g.toasts.clear()
+		g.arena.pops.clear()
+		g.lop.don()
+		await g.get_tree().create_timer(1.6).timeout
+		dat(g.kho.hao.size() == (2 if hai else 1), "hao quang " + h)
+		await g._shot("hao_" + h.replace(".", "_"))
+	for k in ["no4", "kiem4", "chuy4", "dao4s", "giao4", "quat4", "cung4", "lieu3"]:
+		moi()
+		mac([k])
+		g._dummies()
+		await g.get_tree().create_timer(1.2).timeout
+		g.lop.don()
+		g.toasts.clear()
+		g.arena.hero["combo"] = 2
+		g.press("danh", true)
+		await g.get_tree().create_timer(0.12).timeout
+		dat(true, "cam " + k)
+		await g._shot("cam_" + k)
