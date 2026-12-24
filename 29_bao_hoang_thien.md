@@ -78,3 +78,5 @@ Bấm Y để lên xuống. Vào trận thì tự xuống ngựa, nhưng chỉ s
 - **Trần chỉ số:** chờ chiêu 50%, chí mạng 75%, chạy nhanh 60%, chờ gọi bạn 60%, nạp Khí 200%, giảm đòn 60%. Một nhát của Khôi ăn nhiều nhất 25% máu boss (chưa tính khắc hệ và lúc boss ngã).
 - **Chuyển cấp đập** phải bù phần chênh giá giữa món cũ và món mới. **Bùa phát** ở Nhà Thuốc Nam: đánh đủ 3 trận mới nhận được lần nữa.
 - **Bản lưu:** đá trên món không còn thì trả về gùi; bản lưu hỏng được giữ lại trong file `.hong`, không bị ván mới ghi đè.
+- **Tháp (robot đánh, mỗi tầng đo 2 lượt):** đủ sức và có bạn thắng 30/30; đi một mình 35/36; sức khoảng 80% mức "Nên có" 34/36. Chưa có người thật thử.
+- **Phố:** bảy khách đi dạo, mỗi người ba câu nói; đèn lồng đung đưa, mây trôi dưới mép phố.
