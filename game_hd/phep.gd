@@ -26,7 +26,8 @@ const HIEU := {
 	"uoc4": ["len", "sao", "chữ vàng bay khỏi trang"], "dan4": ["vong", "sao", "từng vòng tiếng đàn"], "lo4": ["len", "bui", "khói thuốc từ hồ lô"], "yeu4": ["tia", "sao", "gương hắt sáng tám phía"],
 	"ly4n": ["xoay", "sao", "rồng nhỏ mười hai khúc"], "mua4n": ["len", "giot", "mưa rơi ngược"], "caong4n": ["vong", "giot", "sóng đỡ mạn thuyền"], "trong4n": ["vong", "lac", "mặt trống ngân"],
 	"riu5": ["no", "lua", "trời nứt làm đôi"], "kiem5": ["trang", "sao", "rùa vàng nâng gươm"], "no5": ["tia", "lua", "vạn tên Cổ Loa"], "giao5": ["tia", "da", "cột chống trời dựng lên"], "rong5": ["xoay", "lua", "rồng đỏ quấn quanh"], "auco5": ["len", "long", "lông tiên và năm mươi đốm sáng"],
-	"da5": ["no", "sao", "năm màu bùng ra"], "trong5": ["vong", "lac", "đàn Lạc bay khỏi mặt trống"], "nhat5": ["tia", "lua", "mặt trời thứ mười"], "nguyet5": ["trang", "sao", "trăng rằm"]}
+	"da5": ["no", "sao", "năm màu bùng ra"], "trong5": ["vong", "lac", "đàn Lạc bay khỏi mặt trống"], "nhat5": ["tia", "lua", "mặt trời thứ mười"], "nguyet5": ["trang", "sao", "trăng rằm"],
+	"nam3": ["len", "la", "khói nấm thơm"], "pho3": ["len", "bui", "khói phở nghi ngút"], "cakho3": ["no", "lua", "than hồng dưới niêu"], "che3": ["vong", "canh", "cánh sen quanh bát chè"], "giay4": ["xoay", "hat", "gạo trắng xoay tròn"], "yen4": ["no", "canh", "hoa đào rơi đầy tiệc"]}
 
 var dem := {}
 var giap := 0.0             # giap sat: con bao lau moi do lai duoc
@@ -51,6 +52,7 @@ func sang_do(id: String, t: float, stay: bool) -> void:
 	var a = game.arena
 	var g: String = game.DO.gid(id)
 	if HIEU.has(g):
+		a.stats["hu"]["i_" + g] = a.stats["hu"].get("i_" + g, 0) + 1
 		a._fx("do_moi", a.hero["pos"], 0.0, t, {"g": g, "col": game.DO.all[id]["col"], "he": game.DO.all[id]["he"], "cap": game.DO.all[id]["cap"]})
 	else:
 		a._sig("i_" + g, a.hero["pos"], 0.0, t, {"theo": stay or g in ["ao3", "to3", "to4", "kho4"]})
@@ -89,6 +91,24 @@ func ve_do(e: Dictionary, k: float) -> void:           # arena._draw_fx goi
 				if q > 0.0:
 					hu.ring(p + Vector2(0, 8), 44.0 * to * q, hu.fade(col, q), 2.4, 0.5)
 			hu.burst(x[1], p, 6, 34.0 * to, k, hat, 1.1)
+
+func ve_ten(e: Dictionary, k: float) -> void:          # mui ten, luong kiem khi
+	var hu = game.arena.hu
+	var c: CanvasItem = hu.c
+	var d: Vector2 = Vector2(e["dir"]).normalized()
+	var p: Vector2 = Vector2(e["pos"]) + d * (10.0 + (float(e["r"]) - 10.0) * minf(1.0, k * 1.35))
+	var col: Color = e["hat"]
+	var al := clampf((1.0 - k) * 2.5, 0.0, 1.0)
+	if e["kind"] == "kiemkhi":
+		for i in 3:
+			hu.moon(p - d * i * 9.0, d.angle(), 1.1, 19.0 - i * 4.0, 5.0, Color(col, al * (0.9 - 0.28 * i)))
+		return
+	var to := 1.5 if e.get("to", false) else 1.0
+	c.draw_line(p - d * 30.0 * to, p, Color(col, 0.35 * al), 3.5 * to)
+	c.draw_line(p - d * 13.0, p, Color("#8a5a34", al), 2.0)
+	c.draw_colored_polygon(PackedVector2Array([p + d * 6.0 * to, p + d.orthogonal() * 3.2 * to, p - d.orthogonal() * 3.2 * to]), Color(col.lightened(0.3), al))
+	for s in [-1.0, 1.0]:
+		c.draw_line(p - d * 13.0, p - d * 17.0 + d.orthogonal() * 3.0 * s, Color(1, 1, 1, al), 1.4)
 
 func anh_do(id: String, p: Vector2, t: float) -> void:      # anh sang luon co quanh do Than, Than Thoai
 	if id == "":

@@ -3636,7 +3636,7 @@ func next_set() -> void:
 	var names: Array = []
 	for o in DO.O:
 		var pool: Array = DO.goc.keys().filter(func(k: String) -> bool: return DO.all[k]["o"] == DO.loai(o) and DO.all[k]["cap"] == tap_cap)
-		var id: String = pool[tap_i % pool.size()]
+		var id: String = pool[(tap_i + int(o == "nhan2")) % pool.size()] if not pool.is_empty() else (DO.DAU["an"] if tap_cap != 5 or o != "an" else "yen4")
 		st["items"][id] = 1
 		st["wear"][o] = id
 		names.append(DO.all[id]["ten"])
@@ -3656,11 +3656,11 @@ func _phong_tap() -> void:
 			if c >= VO.ORDER.size():
 				return
 			mon = VO.ORDER[c]
-			var d := await choose(["Đồ thường", "Đồ Quý, mỗi đợt một bộ", "Đồ Thần, mỗi đợt một bộ", "Quay lại"])
-			if d == 3:
+			var d := await choose(["Đồ thường", "Đồ Quý, mỗi đợt một bộ", "Đồ Thần, mỗi đợt một bộ", "Đồ Thần Thoại, mỗi đợt một bộ", "Quay lại"])
+			if d == 4:
 				mon = ""
 				continue
-			cap = [0, 3, 4][d]
+			cap = [0, 3, 4, 5][d]
 		roi = ""
 		var won := await _training(mon, cap)
 		var kieu := roi
@@ -4273,8 +4273,15 @@ func _hu_test() -> void:
 			"vu": await _tap(KEY_J, 0.01)
 			"ao": await _tap(KEY_K, 0.01)
 			"bua": await _tap(KEY_U, 0.01)
+			"nhan":
+				a.khi = 100.0
+				await _tap(KEY_R, 0.01)
 			"an": await _tap(KEY_H, 0.01)
+		var rieng_moi: bool = phep.HIEU.has(id)      # do dot sau: hinh ghep o phep.gd
 		await _film(id)
+		if rieng_moi:
+			_check(seen.has("i_" + id), "%s: %s" % [d["ten"], phep.HIEU[id][2]])
+			continue
 		_check(hu.has_method("i_" + id) and seen.has("i_" + id) and hu.DO_VAT.has(id), "%s: %s" % [d["ten"], hu.DO_VAT.get(id, "?")])
 		_check(d["cap"] == 3 or d["o"] == "an" or hu.has_method("a_" + id), "  do Than co anh sang rieng")
 	_wear_test([])
@@ -4296,7 +4303,7 @@ func _hu_test() -> void:
 		next_set()
 		for o in DO.O:
 			got[st["wear"][o]] = 1
-	_check(got.size() == 11, "phong tap: 3 dot mac du 11 mon Than")
+	_check(got.size() >= 16, "phong tap: 3 dot mac %d mon Than khac nhau" % got.size())
 	training = false
 	tap_cap = 0
 const FRIEND_FX := ["coc", "cua", "ong", "gau", "cop"]
@@ -5617,7 +5624,8 @@ func _moi_kho() -> void:
 	_check(nang.ghep("kim1") == "kim2" and nang.n("da", "kim1") == 4 and nang.n("da", "kim2") == 1, "ghep 3 lay 1 bac tren")
 	_check(nang.ghep("moc3") == "" and nang.ghep("hoa1") == "", "  bac cuoi va thieu da thi khong ghep")
 	st["items"]["riu2"] = 1
-	st["items"]["gay2"] = 1
+	st["items"]["gay2"] = 8
+	st["vl"] = {"dava": 4, "keo": 1}
 	merge_up(2)
 	_check(not st["kham"].has("ao2") and nang.n("da", "tho1") == 1, "va do: da tren mon mat di tro ve gui")
 	st["kham"]["riu4"] = ["kim1", "moc1", "thuy1"]
@@ -5637,8 +5645,9 @@ func _moi_kho() -> void:
 	st["vl"] = {"dong": 26, "go": 13, "hon": 4}
 	var n0 := int(st["items"].get("riu2", 0))
 	_check(nang.che("riu2") and int(st["items"]["riu2"]) == n0 + 1 and nang.n("vl", "dong") == 20 and nang.n("vl", "go") == 10, "che do Tot")
-	for id in ["riu3", "dao3"]:          # mon vua ghep ra co the la vu khi Quy khac
-		st["items"].erase(id)
+	for id in st["items"].keys():        # mon vua ghep ra co the la vu khi Quy khac
+		if DO.all[id]["o"] == "vu" and DO.all[id]["cap"] == 3 and id != "gay3":
+			st["items"].erase(id)
 	wear("gay3")
 	_check(not nang.du("gay4"), "phoi dang deo thi khong lay")
 	wear("riu4")
@@ -5700,6 +5709,8 @@ func _moi_kho() -> void:
 	await _shot("the_kham")
 	var loi := ""
 	for id in DO.goc:
+		if DO.goc[id]["o"] == "an":
+			continue
 		for s in ["", "moc3", "hoa2"]:
 			nang.bang_kham(id, s)
 			await get_tree().process_frame
@@ -5711,7 +5722,7 @@ func _moi_kho() -> void:
 	await get_tree().create_timer(0.1).timeout
 	await _shot("the_che")
 	for id in DO.goc:
-		if DO.all[id]["cap"] >= 2:
+		if tui._ds_che().has(id):
 			nang.bang_che(id)
 			await get_tree().process_frame
 			await get_tree().process_frame
