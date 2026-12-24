@@ -19,6 +19,7 @@ var losses := 0
 var fight_t := 0.0
 var was_fight := false
 var low := 999.0
+var con := -1.0                 # mau boss con lai, phan
 var seen_say := ""
 var wrong := {}
 var reads := {}
@@ -291,12 +292,14 @@ func _process(dt: float) -> void:
 	if a.fighting != was_fight:
 		was_fight = a.fighting
 		if a.fighting:
-			fights += 1; fight_t = clock; low = 999.0
+			fights += 1; fight_t = clock; low = 999.0; con = -1.0
 		else:
-			say("  tran %d (%s): %d giay, mau thap nhat %d, ke %d" % [fights, game.room, int(clock - fight_t), int(low), a.told])
+			say("  tran %d (%s): %d giay, mau thap nhat %d, ke %d%s" % [fights, game.room, int(clock - fight_t), int(low), a.told, ", boss con %d%%" % int(con * 100.0) if con >= 0.0 else ""])
 			if clock - fight_t > 100.0: fail("tran dai qua: %d giay" % int(clock - fight_t))
 	if a.fighting:
 		if a.hero["hp"] < low: low = a.hero["hp"]
+		for f in a.foes:
+			if f["ai"] in a.BOSS: con = f["hp"] / f["max"]
 		if clock - fight_t > 45.0 and clock > lau_t:
 			lau_t = clock + 10.0
 			say("  lau %d: Khoi %s, san %s, viec %s, quai %s, duong %s" % [int(clock - fight_t), a.hero["pos"], a.ROOM, a.job.get("kind", ""), a.foes.map(func(f): return [f["kind"], Vector2(f["pos"]).round(), f["state"], int(f["hp"])]), path.slice(0, 3)])
