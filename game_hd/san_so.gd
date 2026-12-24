@@ -50,7 +50,7 @@ const BOSS := {
 	"nhaptrang": {"name": "Quỷ Nhập Tràng", "ai": "sanb", "he": "Thổ", "hp": 14000, "dmg": 100, "r": 18.0, "spd": 40.0, "col": Color("#9ab09a"), "gan": 56.0, "nghi": [1.4, 1.0],
 		"don": ["nhay", "vuot", "meo"], "gian": ["nhay", "khoi", "vuot", "meo"],
 		"tich": "Mèo đen nhảy qua quan tài thì xác bật dậy, cứ thế nhảy mà đuổi người.", "chao": "…Meo.   (Nắp hòm bật ra.)"},
-	"phamnhan": {"name": "Phạm Nhan", "ai": "sanb", "he": "Hỏa", "hp": 14500, "dmg": 76, "r": 19.0, "spd": 50.0, "col": Color("#b88ae0"), "gan": 84.0, "nghi": [1.4, 1.0],
+	"phamnhan": {"name": "Phạm Nhan", "ai": "sanb", "he": "Hỏa", "hp": 13500, "dmg": 76, "r": 19.0, "spd": 50.0, "col": Color("#b88ae0"), "gan": 84.0, "nghi": [1.4, 1.0],
 		"don": ["kiem", "dau", "an"], "gian": ["dau", "kiem", "an", "bamat"],
 		"tich": "Nguyễn Bá Linh, phù thủy theo giặc Nguyên, bị Đức Thánh Trần bắt chém.", "chao": "Chém đi. Đầu này rụng, đầu khác mọc. Ngươi chém được mấy lần?"},
 	"thienloi": {"name": "Thiên Lôi", "ai": "sanb", "he": "Kim", "hp": 22500, "dmg": 134, "r": 22.0, "spd": 56.0, "col": Color("#ffe14d"), "gan": 80.0, "nghi": [1.3, 0.9],
