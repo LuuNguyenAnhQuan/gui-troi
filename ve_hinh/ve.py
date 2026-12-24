@@ -402,7 +402,7 @@ def props():
     for x in (16, 116): g.arc([x + 3, 60, x + 18, 84], 60, 320, fill=C("#d9a441"), width=2)
     g.rectangle([10, 36, 145, 47], fill=C("#b5443c")); g.rectangle([10, 44, 145, 47], fill=C("#d9a441")); g.rectangle([54, 34, 101, 52], fill=C("#2b3a67")); g.rectangle([56, 36, 99, 50], outline=C("#ffe08a")); [g.rectangle([x, 40, x + 5, 46], fill=C("#ffe08a")) for x in (64, 75, 86)]
     thatch(g, [(2, 36), (24, 14), (131, 14), (153, 36)], r, 12, 37); g.polygon([(2, 36), (0, 27), (10, 34)], fill=r); g.polygon([(153, 36), (155, 27), (145, 34)], fill=r); g.rectangle([22, 10, 133, 14], fill=C("#d9a441")); el(g, 70, 1, 85, 14, C("#ffe08a")); save("cong", outline(im))
-    im, g = new(54, 50); g.rectangle([3, 26, 34, 46], fill=C("#7c7f8c")); g.rectangle([10, 32, 27, 46], fill=INK); el(g, 12, 34, 25, 47, C("#f5862e")); el(g, 15, 38, 22, 47, C("#ffd65a")); g.rectangle([12, 4, 22, 27], fill=C("#8f919e")); g.rectangle([19, 4, 22, 27], fill=C("#5e6070")); g.rectangle([38, 36, 51, 39], fill=C("#4a4c5a")); g.rectangle([42, 39, 47, 46], fill=C("#7a5636")); save("loren", outline(im), foot=[46, 14])
+    im, g = new(54, 50); g.rectangle([3, 26, 34, 46], fill=C("#7c7f8c")); g.rectangle([10, 32, 27, 46], fill=INK); el(g, 12, 34, 25, 47, C("#f5862e")); el(g, 15, 38, 22, 47, C("#ffd65a")); g.rectangle([12, 4, 22, 27], fill=C("#8f919e")); g.rectangle([19, 4, 22, 27], fill=C("#5e6070")); g.rectangle([38, 36, 51, 39], fill=C("#4a4c5a")); g.rectangle([42, 39, 47, 46], fill=C("#7a5636")); save("nharen", outline(im), foot=[46, 14])
     im, g = new(14, 18); g.polygon([(7, 1), (12, 7), (7, 16), (2, 7)], fill=C("#4fc79a")); g.polygon([(7, 1), (7, 16), (2, 7)], fill=C("#a8f0d0")); save("manh", outline(im))
     for i, k in enumerate(("#f0d050", "#e87a8a", "#e8e8f8")):
         im, g = new(12, 12)
@@ -842,6 +842,7 @@ def props9():                                                       # chuong 8: 
 props9()
 import ve_tt; ve_tt.hinh(globals())                              # nguoi chi co trong bang Tro Thu
 import ve_ch9; ve_ch9.hinh(globals())                            # chuong 9: Tien va Than
+import ve_bht, ve_bht_mon; ve_bht.hinh(globals()); ve_bht_mon.khoi(globals())      # Bao Hoang Thien
 def icons():
     def ic(n, fn): im, g = new(22, 22); fn(g); save("i_" + n, outline(im))
     Y, B, W, G = C("#ffd24a"), C("#5ab8ff"), C("#eef4fa"), C("#9aa8b8")
@@ -925,7 +926,7 @@ def items():
         return f
     for l in open("../game_hd/vatpham.txt", encoding="utf-8"):
         if l.strip() and l[0] != "#":
-            p = l.split("|"); im, g = new(22, 22); shape(p[4], C(p[5]))(g); assert im.getbbox(), p[4]; save("vp_" + p[0], outline(im))
+            p = l.split("|"); im, g = new(22, 22); ve_bht_mon.dang(p[4], g, C(p[5]), p[0]) or shape(p[4], C(p[5]))(g); assert im.getbbox(), p[4]; save("vp_" + p[0], outline(im))
     for n, up in (("ruong", 0), ("ruong_mo", 1)):
         im, g = new(26, 24); g.rectangle([3, 11, 22, 21], fill=C("#a8702c")); g.rectangle([3, 17, 22, 21], fill=C("#7a4a24"))
         if up: g.polygon([(3, 10), (5, 2), (20, 2), (22, 10)], fill=C("#7a4a24")); g.rectangle([5, 10, 20, 13], fill=INK)
@@ -933,7 +934,7 @@ def items():
         [g.line([(x, 5 if not up else 12), (x, 21)], fill=C("#e0b04a"), width=2) for x in (6, 18)]
         if not up: g.rectangle([11, 10, 14, 14], fill=C("#ffe08a"))
         save(n, outline(im))
-items()
+items(); ve_bht_mon.nguyen_lieu(save)
 def effects():                                                      # manh nho cho hieu ung; mau trang de game nhuom mau
     W = C("#ffffff"); G = C("#c8c8d0"); K = INK
     def s(n, w, h, f, line=False):
@@ -1188,7 +1189,7 @@ def lang():
     for y in range(556, 640, 5): m.a[y:y + 4, 646:676] = C("#a87a4c")[:3]; m.a[y + 4, 646:676] = C("#6b4a32")[:3]
     m.solid[556:636, 646:676] = False; m.solid[-90:] |= (m.X[-90:] < 646) | (m.X[-90:] > 676)
     m.spots = {"me": [250, 330], "ren": [850, 420], "gia": [470, 312], "chai": [660, 600], "ruong1": [1060, 480], "com1": [380, 240], "com2": [640, 230], "com3": [150, 540], "com4": [330, 520], "com5": [520, 150], "lieu": [252, 566], "banh": [300, 578], "xe": [470, 356], "lo": [838, 420]}; m.packs = [{"pos": [200, 440], "min": 9, "waves": [["matroi", "matroi"]]}, {"pos": [580, 220], "min": 9, "waves": [["matroi", "matroi", "matroi"]]}]; m.exit("dam", [1106, 380, 14, 80], [60, 330], [1070, 420], "Bến Đầm"); m.exit("dong", [0, 336, 14, 90], [1090, 384], [44, 380], "Đồng Hạn")
-    for n, x, y in (("nha1", 230, 300), ("nha2", 380, 220), ("nha1", 640, 210), ("nha2", 150, 520), ("nha1", 330, 500), ("nha2", 520, 130), ("cayda", 440, 296), ("gieng", 600, 300), ("quan", 560, 400), ("quan", 470, 420), ("loren", 880, 400), ("rom", 300, 306), ("rom", 220, 530), ("rom", 700, 200)): m.prop(n, x, y)
+    for n, x, y in (("nha1", 230, 300), ("nha2", 380, 220), ("nha1", 640, 210), ("nha2", 150, 520), ("nha1", 330, 500), ("nha2", 520, 130), ("cayda", 440, 296), ("gieng", 600, 300), ("quan", 560, 400), ("quan", 470, 420), ("nharen", 880, 400), ("rom", 300, 306), ("rom", 220, 530), ("rom", 700, 200)): m.prop(n, x, y)
     big = np.full((m.h, m.w), 1e9, "float32")
     for n, x, y in m.props: big = np.minimum(big, np.hypot(m.X - x, m.Y - y + 20))
     ok = (np.minimum(np.minimum(m.line(P1), m.line(P2)), m.line(P3)) > 30) & ~inp & (riv > 62) & (pl > 84) & (big > 60); m.tufts(1700, "#3c7440", "#8fcf62", ok); m.flowers(70, ok); m.solid[:10] = True; m.solid[:376, -8:] = m.solid[464:, -8:] = True
@@ -1546,7 +1547,7 @@ def trangvuong():
     ok = _xa(m, (m.line(P) > 40) & (san > 144) & (ho > 84) & ~((np.abs(m.X - 820) < 270) & (m.Y > 230) & (m.Y < 560)), [(1110, 120, 40), (560, 640, 40), (330, 200, 66), (1000, 630, 66), (150, 310, 86), (330, 390, 60), (820, 250, 90)])
     ok = thoang(m, ok, (P,), 76); m.scatter(["cdao", "lieuho", "bingan1", "bingan2", "da2", "nhu2", "cdao"], 50, 48, ok); m.done([70, 420])
 for f in (nui, rung, dong, troi, lang, dam, dao, loa, doi, xom, goc, hang, duong, songto, dongco, coso, muong, sapden, aobaom, chudong, congmay, dongnang, bienbac, batchu, benngan, chanthanh, bentrang, tayho, chuadem, truongthi, nuilao, trangvuong): f()
-ve_ch9.ban_do(globals())
+ve_ch9.ban_do(globals()); ve_bht.ban_do(globals())
 NODES = {"nui": (60, 93), "rung": (140, 93), "dong": (205, 120), "troi": (240, 93), "lang": (300, 120), "dam": (395, 147), "dao": (320, 174), "loa": (395, 120), "doi": (215, 147), "xom": (225, 174), "goc": (145, 174), "hang": (56, 174), "duong": (155, 66), "songto": (222, 39), "dongco": (118, 39), "coso": (212, 12), "muong": (132, 12), "sapden": (47, 12), "aobaom": (40, 39), "chudong": (48, 66), "congmay": (290, 12), "dongnang": (384, 12), "bienbac": (384, 39), "batchu": (292, 39), "benngan": (264, 66), "chanthanh": (377, 66), "bentrang": (390, 93), "tayho": (315, 93), "chuadem": (140, 120), "truongthi": (56, 120), "nuilao": (56, 147), "trangvuong": (140, 147)}      # trung voi NODES trong main.gd
 NOI = [z.split("-") for z in "nui-rung rung-dong dong-troi dong-lang lang-dam dam-dao dam-loa dong-doi doi-xom xom-goc goc-hang rung-duong duong-songto duong-dongco duong-coso coso-muong muong-sapden sapden-aobaom aobaom-chudong congmay-dongnang dongnang-bienbac bienbac-batchu batchu-benngan benngan-chanthanh chanthanh-bentrang bentrang-tayho chuadem-truongthi truongthi-nuilao nuilao-trangvuong".split()]
 def world():
