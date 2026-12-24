@@ -628,7 +628,7 @@ func _buon_doi() -> void:
 	chu("Lấy", Vector2(394, 58), 66, 8, NHAT, true)
 	chu("%d %s" % [t[0] * sl, game.nang.VL[tu]], Vector2(309, 107), 73, 9, DAM if het > 0 else DO_, true)
 	chu("%d %s" % [t[1] * sl, game.nang.VL[sang]], Vector2(390, 107), 73, 9, DAM, true)
-	chu("Phú Ông lấy lời một phần ba, gọi là công gánh." if het > 0 else "Chưa đủ để đổi một lần.", Vector2(312, 174), 148, 8, NHAT, true)
+	chu("Phú Ông ăn lời một ít, gọi là công gánh." if het > 0 else "Chưa đủ để đổi một lần.", Vector2(312, 174), 148, 8, NHAT, true)
 	nut("Đổi", Rect2(312, 229, 148, 24), "do", func() -> void:
 		var n: int = t[1] * sl
 		if b.doi(tu, sang, sl):
@@ -748,8 +748,8 @@ func _q_chuongthu() -> void:
 	man.hinh = false
 	man.thu = id
 	chu(d["ten"], Vector2(207, 58), 252, 13, TUI.MUC[4], true)
-	chu("Chạy nhanh +%d%%" % d["toc"], Vector2(207, 160), 120, 9, LUC)
-	chu("Khi cưỡi: " + _so_gon(d["so"]), Vector2(207, 172), 252, 9, LUC)
+	chu("Ngoài trận: Chạy nhanh +%d%%" % d["toc"], Vector2(207, 160), 180, 9, LUC)
+	chu("Cả trong trận: " + _so_gon(d["so"]), Vector2(207, 172), 252, 9, LUC)
 	chu("“" + d["loi"] + "”", Vector2(207, 187), 252, 8, NHAT)
 	if c.co(id):
 		if c.dang() == id:
