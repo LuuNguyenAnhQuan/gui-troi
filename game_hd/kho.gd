@@ -59,7 +59,7 @@ func xu() -> int:
 func them_xu(k: int, bao := true) -> void:
 	game.st["xu"] = maxi(0, xu() + k)
 	if k > 0 and bao:
-		_bao("Xu Trời", "xu", k)
+		_bao("Xu Trời", "vl_xu", k)
 
 func _bao(ten: String, icon: String, k: int) -> void:
 	for d in game.nang.drops:
@@ -277,7 +277,7 @@ func ba_goi() -> void:                       # ve nha ma het com thi ba La goi c
 	game.st["items"]["com1"] = int(game.st["items"].get("com1", 0)) + k
 	if game.st["wear"]["an"] == "":
 		game.st["wear"]["an"] = "com1"
-	game.tu.bao("Bà Lả gói thêm cho %d phần cơm lam." % k, 3.5)
+	game.tu.bao("Bà Lả gửi thêm cho %d phần cơm lam." % k, 3.5)
 
 # ---------- va do: muoi mon cung cap + nguyen lieu -> mot mon cap tren ----------
 const VA_CAN := 10

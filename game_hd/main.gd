@@ -113,7 +113,7 @@ func _ready() -> void:
 		if not art.spr.has("vp_" + id):
 			art.spr["vp_" + id] = art.spr["vp_" + {"vu": "riu1", "ao": "ao1", "bua": "ngoc4", "nhan": "ngoc4", "an": "com1"}[DO.goc[id]["o"]]]
 	for k in kho.NL.keys() + ["xu"]:      # vat lieu chua co hinh thi muon tam
-		var n: String = k if k == "xu" else "vl_" + String(k)
+		var n: String = "vl_" + String(k)
 		if not art.spr.has(n):
 			art.spr[n] = art.spr["vl_da"]
 	for k in cuoi.DS:
@@ -2870,6 +2870,7 @@ func fight(waves: Array, job := {}) -> bool:
 		lop.hien("nga", arena.hero["pos"], 1.4)
 		lop.tren_man("toi_lai", 1.6)
 	if not won:
+		kho.ba_goi()                 # thua ma het com thi co goi com ben canh, khong bao gio ket vi doi
 		thua += 1
 		tu.thua()
 		await noi("", "Khôi ngã. Nghỉ một lát rồi thử lại.")
