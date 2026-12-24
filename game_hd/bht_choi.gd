@@ -1400,7 +1400,7 @@ func leo(t: int) -> bool:                    # danh mot tang, ngay truoc cua tha
 	var cho: Vector2 = a.hero["pos"]
 	for k in ["bht_thap", "thap"]:
 		if game.maps[game.room]["spots"].has(k):
-			cho = game.spot(k) + Vector2(0, 74)
+			cho = game.spot(k) + Vector2(0, 50)
 	if not game.auto:
 		var tw: Tween = game.create_tween()
 		tw.tween_method(func(q: Vector2) -> void: a.hero["pos"] = q, a.hero["pos"], cho, 0.35)
@@ -1409,9 +1409,9 @@ func leo(t: int) -> bool:                    # danh mot tang, ngay truoc cua tha
 	var dot := thap_dot(t)
 	var boss: bool = t % 5 == 0
 	game.lop.bang("Tầng %d" % t, a.FOES[dot[0][0]]["name"] + " giữ cửa" if boss else "%d đợt quái" % dot.size(), VANG, 1.8)
-	var job := {"mid": cho + Vector2(0, -10)}
+	var job := {"mid": cho + Vector2(0, -34)}      # khung nhin nam gon trong san thap, it dinh cau
 	if boss:
-		job.merge({"kind": "sanb", "id": dot[0][0], "ra": cho + Vector2(0, -78)})
+		job.merge({"kind": "sanb", "id": dot[0][0], "ra": cho + Vector2(0, -60)})
 	dang_leo = t
 	game.get_tree().process_frame.connect(_nhip_thap)
 	var cu: String = game.loot_kind
