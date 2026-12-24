@@ -403,6 +403,7 @@ func walk(dt: float) -> void:
 			go(Vector2.ZERO)
 			sam()
 			return
+	if san and _san_than(): return
 	if luoi:
 		_luoi(dt)
 		return
@@ -440,6 +441,64 @@ func walk(dt: float) -> void:
 			return
 	fail("khong thay %s o %s giai doan %d" % [t[1], t[0], last_stage])
 
+# --san: cu sang giai doan chia het cho 5 thi bam B vao cong san than, ha moi boss vua suc 2 lan roi ve choi tiep
+var san := false
+var san_gd := {}             # giai doan -> so tran con phai danh
+var san_kq := []
+var san_lan := -1
+func _san_than() -> bool:
+	var v = game.arena.v9
+	var gd := int(game.st["stage"])
+	if not v.o():
+		if gd < 5 or gd % 5 != 0 or san_gd.get(gd, 4) <= 0 or not v.duoc_mo(): return false
+		go(Vector2.ZERO)
+		if wait > 0.0: return true
+		wait = 1.5
+		mac()
+		_vao_san()
+		return true
+	goal_t = maxf(goal_t, clock - 200.0)
+	var tong := 0
+	for k in v.so(): tong += v.lan(k)
+	if san_lan >= 0:                          # vua danh xong mot tran
+		say("  SAN %s: %s, suc %d, %d sao" % [v.SO.BOSS[san_id]["name"], "HA" if tong > san_lan else "THUA", game.pl.suc(), v.tong_sao()])
+		san_kq.append(tong > san_lan)
+		san_gd[gd] = san_gd.get(gd, 4) - 1
+		san_lan = -1
+		mac()
+	if san_gd.get(gd, 4) <= 0:
+		go(Vector2.ZERO)
+		if wait < 0.0: wait = 2.5; _roi_san()
+		return true
+	var ds: Array = v.SO.VUNG[v.bac()]["boss"].filter(func(k: String) -> bool: return v.con_hoi(k) <= 0.0)
+	if ds.is_empty(): go(Vector2.ZERO); return true
+	san_id = ds[0]
+	var me: Vector2 = game.arena.hero["pos"]
+	var n: Dictionary = game._near()
+	if not n.is_empty() and n["id"] == "sanboss%d" % v.SO.VUNG[v.bac()]["boss"].find(san_id):
+		go(Vector2.ZERO)
+		if talk_cd < 0.0: tap(KEY_E); talk_cd = 1.5
+	else: go(route(v.giua_san(san_id)))
+	return true
+
+var san_id := ""
+func _roi_san() -> void:
+	tap(KEY_B)
+	await get_tree().create_timer(0.4).timeout
+	await bam("Về chỗ cũ")
+	await get_tree().create_timer(1.5).timeout
+	say("  ROI SAN, ve %s" % game.room)
+
+func _vao_san() -> void:
+	tap(KEY_B)
+	await get_tree().create_timer(0.4).timeout
+	if game.overlay == null: fail("bam B ma cong san than khong mo o " + game.room); san_gd[int(game.st["stage"])] = 0; return
+	var b: int = game.cb.bac(game.pl.suc())
+	var the: Array = game.overlay.find_children("*", "Button", true, false).filter(func(x: Button) -> bool: return x.custom_minimum_size == Vector2(145, 98))
+	await game._cham(the[b].get_global_rect().get_center())
+	await get_tree().create_timer(1.5).timeout
+	say("  VAO SAN bac %d (suc %d) o %s" % [b, game.pl.suc(), game.room])
+
 # --luoi: choi bang nut tu chay (C), tu san (F), deo do bang nut bao (X), tu noi chuyen; khong tu re toi nguoi phu
 var luoi := false
 var soi_t := 0.0
@@ -468,6 +527,14 @@ func fight(_dt: float) -> void:
 	var me: Vector2 = a.hero["pos"]
 	var kind: String = a.job.get("kind", "")
 	if a.hero["state"] == "noi": go(Vector2.ZERO); return
+	if a.v9.co():                            # boss san than: ne theo vet bao nhu may thu
+		if san_lan < 0:
+			san_lan = 0
+			for k in a.v9.so(): san_lan += a.v9.lan(k)
+		a.v9.khon = 1.0
+		a.v9.lai_bot()
+		go(a.move * 10.0)
+		return
 	var v := Vector2.ZERO
 	var danger := Vector2.ZERO
 	if kind == "ngua":

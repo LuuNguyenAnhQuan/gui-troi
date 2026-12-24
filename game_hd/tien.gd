@@ -526,7 +526,7 @@ func bang_tong() -> void:
 				deo_ngay()
 			game._close_overlay()))
 	if dong != null:
-		dong.grab_focus.call_deferred()
+		game._sang_nut.call_deferred(dong)
 
 # ---------- cau chu theo may: dien thoai khong co phim, may tinh khong co nut NE ----------
 const CHAM := [["bấm 1 trong trận để gọi giúp", "trong trận bấm hình bạn ấy ở mép phải để gọi giúp"], [" (bấm T)", " (nút đội ở góc phải)"], ["Bấm T để", "Bấm nút đội ở góc phải để"],

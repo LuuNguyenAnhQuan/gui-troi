@@ -46,8 +46,10 @@ Chân Đất (dưới 50), Tráng Sĩ (50), Dũng Tướng (100), Anh Hùng (150
 - Bot chơi ván mới tới hết chương 8 bốn lượt (hai chế độ, mỗi chế độ một nam một nữ): không thua trận nào, không trận nào quá 150 giây.
 - Bot leo từ Chân Đất tới Bất Tử ba lượt, chỉ mặc đồ tự nhặt: 28, 28 và 41 trận, khoảng 36 đến 58 phút đánh. Đo khi mốc sao thứ ba còn là 15 lần; sau đó hạ xuống 10 lần cho đỡ kẹt.
 
+- Hai ván nối liền cốt truyện và săn thần (hai chế độ): tới hết chương 8, không thua, không lỗi.
+- Đi săn ít bạn thì boss yếu bớt (`IT_BAN` trong `san_so.gd`), vì lúc cổng mở người chơi chưa có bạn nào.
+
 ## Còn lại
 - Chưa thử trên điện thoại thật, chưa có người nghe nhạc bằng tai.
-- Đi hết game và săn thần được bot thử riêng, chưa thử nối liền trong một ván.
 - Ở chế độ Cốt truyện, không nâng đồ vẫn qua hết game, chỉ suýt thua ở Họa Bì.
 - Từ khoảng giai đoạn 18-24 tới 42, chỉ đi cốt truyện thì sức mạnh gần như đứng yên; muốn mạnh thêm phải đi săn thần.

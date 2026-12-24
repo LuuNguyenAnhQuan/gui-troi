@@ -222,7 +222,7 @@ func bat() -> void:
 
 func lv(k: String) -> Array:            # he so mau, don cho quai sinh ra trong vung san; [] = tinh nhu thuong
 	if SO.BOSS.has(k):
-		return [1.0, 1.0]
+		return SO.IT_BAN[clampi(g.st["party"].size(), 0, 3)]
 	if not o():
 		return []
 	var v: Dictionary = SO.VUNG[bac()]

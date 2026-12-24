@@ -151,6 +151,8 @@ func _player() -> void:
 			p.nv = a.substr(5)
 		elif a == "--lieu":
 			p.lieu = true
+		elif a == "--san":
+			p.san = true
 		elif a == "--luoi":
 			p.luoi = true
 			tien.cd.merge({"noi": 2, "toc": 1.5, "an": 2}, true)
@@ -389,7 +391,7 @@ func choose(options: Array) -> int:
 				chosen.emit(idx))
 		choice_box.add_child(b)
 		if i == 0:
-			b.grab_focus.call_deferred()
+			_sang_nut.call_deferred(b)
 	pick_at = int(clock * 1000.0)
 	tien.bo = false
 	var hoi: bool = options.size() <= 3 and room != "" and st.get("che", "") != "pl" and clock - noi_cuoi[2] < 0.3
@@ -3190,6 +3192,10 @@ func _swap(id: String, from: String, to: String) -> void:
 	_save()
 	_fill_team()
 
+func _sang_nut(b) -> void:              # goi cham mot nhip: nut co the da bi dong mat trong luc cho
+	if is_instance_valid(b) and b.is_inside_tree():
+		b.grab_focus()
+
 func _close_overlay() -> void:
 	if overlay != null:
 		gdn.dong_bang(overlay)
@@ -3197,7 +3203,7 @@ func _close_overlay() -> void:
 		closed.emit()
 		for b in choice_box.get_children():      # dang chon cau do dang thi sang lai o dau, khong thi phim khong chon duoc nua
 			if not b.is_queued_for_deletion():
-				b.grab_focus.call_deferred()
+				_sang_nut.call_deferred(b)
 				break
 
 # ---------- gui (so nhan vat) ----------
@@ -3337,7 +3343,7 @@ func _fill_settings(from_title: bool) -> void:
 	v.add_child(_label("Cài đặt" if from_title else ("Phòng tập: tạm dừng" if training else "Tạm dừng"), 14, Color("#e0b04a")))
 	var tiep := _button("Đóng" if from_title else ("Tập tiếp" if training else ("Đánh tiếp" if danh else "Chơi tiếp")), func() -> void: _close_overlay())
 	v.add_child(tiep)
-	tiep.grab_focus.call_deferred()
+	_sang_nut.call_deferred(tiep)
 	if training:
 		v.add_child(_button("Đổi môn, đổi đồ", func() -> void: _roi_tran("doi")))
 		v.add_child(_button("Thôi tập, về màn hình chính", func() -> void: _roi_tran("nghi")))

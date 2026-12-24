@@ -8,6 +8,9 @@ const HOI := [60.0, 65.0, 70.0, 75.0, 82.0, 90.0]      # boss hoi lai sau bao nh
 const SAO := [1, 5, 10]
 const MOI_SAO := {"cong": 1.0, "mau": 2.0}
 
+# di 0, 1, 2, 3 ban: he so mau, don cua boss (so do ben duoi la khi du 3 ban)
+const IT_BAN := [[0.6, 0.85], [0.75, 0.9], [0.88, 0.95], [1.0, 1.0]]
+
 # mau, dmg: nhan vao quai nho (va quai theo hau) trong vung; roi: dong gioi thieu tren the
 const VUNG := [
 	{"id": "sanmay", "boss": ["babi", "bamuoi"], "mau": 0.8, "dmg": 0.8, "roi": "2 món · Tốt, Quý"},
