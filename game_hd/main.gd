@@ -6197,6 +6197,10 @@ func _moi_ai() -> void:
 func _autotest() -> void:
 	seed(7)
 	save_path = "user://test_%s.json" % part
+	if part.begins_with("phu"):       # thuoc, nuoi thu, hoi hom nay, dua thu
+		await load("res://thu_phu.gd").new().chay(self, part)
+		_finish()
+		return
 	if part.begins_with("mang"):      # choi online: can may chu dang mo, xem cong_cu/kiem_mang.sh
 		var tm = load("res://thu_mang.gd").new()
 		tm.g = self
