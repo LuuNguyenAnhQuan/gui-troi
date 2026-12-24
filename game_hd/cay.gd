@@ -10,6 +10,7 @@ var t0 := 0.0                    # gio choi truoc doan nay (--truoc=)
 var mocs := {}
 var thay := {}                   # moi mon goc tung co
 var thua_o := {}                 # ten -> [so lan thua lien, suc luc thua]
+var gd_thua := [-1, 0]          # [doan truyen, so lan thua luc vao doan]
 var tran := {}                   # loai -> [thang, thua, giay]
 var lo_t := 0.0
 var lo_on := false
@@ -69,6 +70,25 @@ func mac() -> void:
 		for c in ["nhan", "nhan2"]:
 			if not giu_.has(c) and not hai.is_empty(): _deo(hai.pop_front(), c)
 
+# thua hai lan lien o mot doan truyen: di san boss, nang do cho manh them roi moi quay lai, nhu nguoi choi that
+func _luyen() -> void:
+	var ve: String = game.room
+	var dich: int = game.pl.suc() + 25
+	say("  THUA HAI LAN: di luyen tu %d toi %d" % [game.pl.suc(), dich])
+	go(Vector2.ZERO); key(KEY_J, false)
+	_tui()
+	var het_h := clock + 1500.0
+	while game.pl.suc() < dich and clock < het_h:
+		goal_t = clock
+		if not await _san(): await nghi(1.0)
+		if clock > tui_t:
+			tui_t = clock + 120.0
+			_tui()
+	await _toi(ve)
+	gd_thua = [int(game.st["stage"]), losses]
+	goal_t = clock
+	say("  luyen xong: suc %d, gio %s" % [game.pl.suc(), gio_s()])
+
 func _deo(id: String, o: String) -> void:
 	game.st["wear"][o] = id
 	game._sum()
@@ -78,10 +98,18 @@ func _deo(id: String, o: String) -> void:
 func walk(dt: float) -> void:
 	if int(game.st["stage"]) < 53:
 		game.visible = false
+		if dang: return
+		if int(game.st["stage"]) != gd_thua[0]: gd_thua = [int(game.st["stage"]), losses]
+		if losses >= gd_thua[1] + 2 and not game.busy and game.room != "":
+			dang = true
+			await _luyen()
+			dang = false
+			return
 		super.walk(dt)
 		return
 	if not mocs.has("PHA DAO"):
 		mocs["PHA DAO"] = t0 + clock
+		mocs["PHA DAO"] += bu
 		say("MOC PHA DAO | %s | suc %d, cap %d, %d tran, thua %d" % [gio_s(), game.pl.suc(), game.capdo.cap(), fights, losses])
 	go(Vector2.ZERO); key(KEY_J, false)
 	goal_t = clock

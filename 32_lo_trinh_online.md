@@ -77,7 +77,7 @@ Nguyên tắc: máy người chơi chỉ **xin**, máy chủ mới **cho**. Tài
 Xếp theo lợi ích trên công sức, việc đáng nhất ở trên.
 
 1. **Ghi số phiên bản và mã nhân vật vào file lưu.** Đã làm (`cap.gd:fresh`: `ban`, `ma`).
-2. **Boss hồi sức theo giờ thật và lưu lại.** Nhỏ. Hiện thoát game vào lại là boss hồi ngay.
+2. **Boss hồi sức lưu lại: đã xong ở bản 0.11.** Thoát game vào lại, giờ hồi của boss vẫn còn.
 3. **Mỗi loại tài sản một cửa vào.** Nhỏ. Xu đã có `them_xu`. Kinh nghiệm có `nhan`; riêng `cap.gd:_bu` ghi thẳng để bù cấp cho file lưu cũ, lên mạng thì bỏ. Đồ còn vài lối: `main.nhap_do`, `bht.them`, `kho.ba_goi`.
 4. **Một nguồn may rủi cho phần thưởng.** Nhỏ tới vừa. `rot.gd` đang trộn `randf()` chung với `kho.r`.
 5. **Tách "tính" khỏi "hiện" cho đập đồ, mua bán, rơi đồ.** Vừa. Hàm tính nhận túi đồ, trả kết quả, không gọi hình tiếng. Theo mẫu nửa đầu `cap.gd`.
