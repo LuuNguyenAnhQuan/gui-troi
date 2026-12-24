@@ -114,6 +114,7 @@ function taoBang(nk) {      // bang xep hang: chi may chu ghi duoc
 	nk.leaderboardCreate("luc", true, "descending", "set");
 	nk.leaderboardCreate("cap", true, "descending", "set");
 	nk.leaderboardCreate("the_luc", true, "descending", "set");
+	nk.leaderboardCreate("pho_ban", true, "descending", "set");
 }
 function khoa(ctx, logger, nk, data) {
 	loi("Cửa này chưa mở.", 7);
@@ -545,7 +546,9 @@ var VD_TUI = 16;               // tui mang theo
 var VD_KHO = 80;               // kho o pho
 var VD_LANH = 96;              // vong yen quanh cong
 var VD_O = ["vu", "ao", "bua", "nhan", "nhan2"];
-var VD_DAP = [100, 100, 100, 90, 75, 60, 45, 35, 25, 18];
+// Dap do: giong lo ren ban offline (kho.gd). Duoi +4 hong khong tut; tu +7 co the tut hai cap va nut; Khac An o +4, +7 thi khong tut duoi moc.
+var VD_DAP = [100, 100, 90, 75, 60, 45, 34, 25, 18, 12];
+var VD_TAY = [[1, 1], [0.6, 1], [1.4, 1.3]];      // vua, nhe, manh: [nhan ti le, nhan xu]
 // Boss ba bac (hoc cach Hero's Land: moi goc mot hang rieng, boss lon theo gio, ruong chia theo cong; them Gui Bau cua minh):
 //   b 1 dau dan: map thuong va map farm, ai gop cong cung co phan rieng, khong tranh nhau
 //   b 2 chua hang: map boss, moi hang mot con mot tinh; nua do chia theo cong, nua roi xuong dat de tranh, kem mot Gui Bau
@@ -553,7 +556,22 @@ var VD_DAP = [100, 100, 100, 90, 75, 60, 45, 35, 25, 18];
 // Gui Bau: ai nhat thi ca map thay, chay cham lai; phai ganh ve toi cong moi mo duoc, nga xuong la roi lai.
 var VD_BOSS = [0, 75, 150, 0];      // giay tu luc ha toi luc ra lai
 var VD_BMAU = [1, 14, 60, 420], VD_BDON = [1, 1.3, 2.1, 2.6], VD_BEXP = [1, 10, 40, 150], VD_BXU = [1, 8, 30, 120];
-var VD_CHIEU = { mada: ["mua"], babi: ["goi"], hotinh: ["lao"], ngutinh: ["lao", "mua"], moctinh: ["mua", "goi"], quybien: ["lao", "goi"], phamnhan: ["lao", "mua", "goi"] };
+// PHO:DAU  (cong_cu/gop_vung_du.py ghi tu pho_ban.json, dung sua tay)
+var PHO = [
+	{"ten": "Rừng Mất Ngủ", "map": "rung", "cap": 6, "quai": ["khi", "ran"], "boss": [{"ten": "Gấu Mất Ngủ", "hinh": "gau", "to": 2.0, "he": "tho", "tich": "Có người lấy cắp giấc ngủ đông, gấu thức ba mùa liền.", "luat": "giap", "chieu": [["giam", "Giậm Đất", {}], ["quet", "Tát Trái", {}], ["lao", "Húc Mù", {}]], "r": 14}, {"ten": "Cọp Vằn Thứ Mười", "hinh": "cop", "to": 2.0, "he": "kim", "tich": "Cọp có chín vằn. Vằn thứ mười là vết dây trói năm xưa.", "luat": "cuong", "chieu": [["lao", "Vồ", {"n": 2}], ["bien", "Rình Sau Lưng", {}], ["quet", "Vuốt Vằn", {}]], "r": 16}, {"ten": "Ông Ba Mươi", "hinh": "bamuoi", "to": 1.0, "he": "kim", "tich": "Tên kiêng của chúa rừng. Ma trành đi trước dẫn đường cho ông.", "luat": "bay", "phu": "matranh", "chieu": [["goi", "Gọi Ma Trành", {"n": 3}], ["lao", "Chúa Rừng Vồ Mồi", {"n": 3}], ["vong", "Tiếng Gầm Ba Mươi", {}], ["quet", "Cào", {}]], "r": 21}]},
+	{"ten": "Làng Đêm Không Trống", "map": "lang", "cap": 11, "quai": ["matroi", "ambinh"], "boss": [{"ten": "Tướng Giặc Ân", "hinh": "linhan", "to": 2.3, "he": "kim", "tich": "Roi sắt gãy rồi, tướng giặc vẫn chưa tin mình đã thua một đứa trẻ.", "luat": "khien", "phu": "linhan", "chieu": [["nem", "Mưa Giáo", {"n": 3}], ["khien", "Dựng Khiên", {}], ["lao", "Thúc Ngựa Sắt", {}]], "r": 13}, {"ten": "Linh Miêu", "hinh": "linhmieu", "to": 1.8, "he": "thuy", "tich": "Mèo đen nhảy qua chín nóc nhà, nóc thứ mười có người chết.", "luat": "ne", "chieu": [["bien", "Nhảy Qua Nóc", {"n": 2}], ["vung", "Bóng Mèo Đen", {"n": 3}], ["quet", "Chín Vuốt", {}]], "r": 18}, {"ten": "Quỷ Nhập Tràng", "hinh": "nhaptrang", "to": 1.0, "he": "tho", "tich": "Mèo đen nhảy qua quan tài thì xác bật dậy, cứ thế nhảy mà đuổi người.", "luat": "songlai", "chieu": [["giam", "Nhảy Hòm", {"n": 3}], ["troi", "Tay Lạnh", {}], ["vung", "Khói Hòm", {"n": 3}], ["goi", "Gọi Linh Miêu", {"n": 2}]], "phu": "linhmieu", "r": 17}]},
+	{"ten": "Đầm Kéo Chân", "map": "dam", "cap": 15, "quai": ["tom", "vlac"], "boss": [{"ten": "Thuồng Luồng Mẹ", "hinh": "luong", "to": 2.2, "he": "thuy", "tich": "Đi tìm đàn con lạc, gặp ai cũng tưởng kẻ bắt con mình.", "luat": "bay", "phu": "luong", "chieu": [["hut", "Nước Xoáy", {}], ["goi", "Gọi Con", {"n": 2}], ["nem", "Phun Nước", {"n": 3}]], "r": 18}, {"ten": "Ma Da", "hinh": "mada", "to": 1.0, "he": "thuy", "tich": "Kéo chân kẻ xuống nước để có người thế chỗ mình.", "luat": "hutmau", "chieu": [["troi", "Kéo Chân", {}], ["mua", "Tóc Dưới Nước", {}], ["bien", "Lặn", {}]], "r": 17}, {"ten": "Sấu Năm Chèo", "hinh": "namcheo", "to": 1.0, "he": "moc", "tich": "Con sấu năm chân ở sông Vàm Nao, lưng còn cắm mũi lao.", "luat": "giap", "chieu": [["lao", "Táp", {}], ["xoay", "Quật Năm Chèo", {}], ["vong", "Sóng Đuôi", {}], ["hut", "Xoáy Vàm Nao", {}]], "r": 25}]},
+	{"ten": "Thành Ốc Bỏ Hoang", "map": "loa", "cap": 19, "quai": ["chuot", "linhan"], "boss": [{"ten": "Bóng Lý Ông Trọng", "hinh": "ly", "to": 1.4, "bong": true, "he": "kim", "tich": "Pho tượng đồng biết cử động, quên mất ai là giặc.", "luat": "giap", "chieu": [["giam", "Bước Khổng Lồ", {"n": 2}], ["set", "Gươm Đồng", {}], ["no", "Chuông Tư Mã", {}]], "r": 15}, {"ten": "Bóng An Dương Vương", "hinh": "vua", "to": 2.2, "bong": true, "he": "kim", "tich": "Còn đứng trên thành, hỏi mãi: nỏ của ta đâu?", "luat": "cuong", "chieu": [["nem", "Nỏ Liên Châu", {"n": 7}], ["luoi", "Vạn Tiễn", {}], ["bien", "Lui Về Loa Thành", {}]], "r": 13}, {"ten": "Bạch Kê Tinh", "hinh": "ke", "to": 1.0, "he": "hoa", "tich": "Gà trắng nghìn tuổi, đêm nào cũng phá cho thành đổ.", "luat": "hoi", "chieu": [["vong", "Tiếng Gáy Đổ Thành", {}], ["mua", "Lông Trắng", {}], ["lao", "Cựa Sắt", {"n": 2}], ["hoi", "Ấp Trứng Đá", {}]], "r": 19}]},
+	{"ten": "Hang Chằn", "map": "hang", "cap": 23, "quai": ["quyhang", "ran"], "boss": [{"ten": "Lý Thông", "hinh": "lythong", "to": 2.2, "he": "moc", "tich": "Miệng gọi em, tay lăn đá lấp cửa hang.", "luat": "ne", "chieu": [["phan", "Đổi Trắng Thay Đen", {"n": 2}], ["mua", "Lăn Đá Lấp Hang", {}], ["troi", "Lời Ngọt", {}]], "r": 13}, {"ten": "Đại Bàng Tinh", "hinh": "dbang", "to": 1.0, "he": "kim", "tich": "Quắp công chúa bay về hang, cánh còn vết tên của Thạch Sanh.", "luat": "bayluon", "chieu": [["lao", "Bổ Nhào", {"n": 3}], ["nem", "Lông Thép", {"n": 5}], ["day", "Vỗ Cánh", {}]], "r": 25}, {"ten": "Chằn Tinh", "hinh": "chan", "to": 1.0, "he": "moc", "tich": "Mỗi năm đòi một mạng người. Năm nay miếu có người gác khác.", "luat": "chia", "chieu": [["quet", "Quật Đuôi", {}], ["vung", "Phun Độc", {"n": 5}], ["bien", "Tàng Hình", {}], ["no", "Biến Hóa", {}]], "r": 20}]},
+	{"ten": "Rừng Cồng Câm", "map": "muong", "cap": 27, "quai": ["bongr", "marung"], "boss": [{"ten": "Bóng Đăm Săn", "hinh": "damsan", "to": 2.2, "bong": true, "he": "hoa", "tich": "Vẫn đi bắt Nữ Thần Mặt Trời, đất nhão tới đầu gối vẫn đi.", "luat": "cuong", "chieu": [["xoay", "Múa Khiên", {}], ["lao", "Phi Ngựa", {"n": 2}], ["set", "Lưỡi Đao Tù Trưởng", {}]], "r": 13}, {"ten": "Ông Ba Bị", "hinh": "babi", "to": 1.0, "he": "tho", "tich": "Ba bị, chín quai, mười hai con mắt, hay bắt trẻ con.", "luat": "tui", "phu": "marung", "chieu": [["hut", "Mở Miệng Bị", {}], ["quet", "Vung Bị", {}], ["goi", "Đổ Bị", {"n": 4}], ["mua", "Mười Hai Con Mắt", {}]], "r": 17}, {"ten": "Mộc Tinh", "hinh": "moctinh", "to": 1.0, "he": "moc", "tich": "Cây chiên đàn khô héo thành Xương Cuồng, đòi tế người đêm ba mươi.", "luat": "cam", "phu": "bongr", "chieu": [["set", "Rễ Trồi", {}], ["troi", "Dây Quấn", {}], ["vung", "Lá Độc", {"n": 5}], ["hoi", "Hút Nhựa Đất", {}]], "r": 22}]},
+	{"ten": "Núi Lửa Mười Mặt Trời", "map": "congmay", "cap": 31, "quai": ["tphuong", "nang"], "boss": [{"ten": "Quạ Vàng Thứ Mười", "hinh": "mtroi", "to": 2.4, "he": "hoa", "tich": "Chín anh đã rơi. Con út trốn trong mây, giận tới giờ.", "luat": "bayluon", "chieu": [["vung", "Rơi Lửa", {"n": 5}], ["nem", "Tia Nắng", {"n": 7}], ["no", "Mặt Trời Mọc", {}]], "r": 18}, {"ten": "Bóng Hình Thiên", "hinh": "hinhthien", "to": 2.3, "bong": true, "he": "kim", "tich": "Mất đầu, lấy ngực làm mặt, vẫn múa rìu với trời.", "luat": "songlai", "chieu": [["xoay", "Rìu Không Đầu", {}], ["giam", "Khiên Đập Đất", {"n": 2}], ["day", "Hét Bằng Rốn", {}]], "r": 13}, {"ten": "Hạn Thần", "hinh": "han", "to": 1.0, "he": "hoa", "tich": "Đi tới đâu ruộng nứt tới đó. Cóc kiện trời cũng vì nó.", "luat": "nong", "chieu": [["vong", "Đất Nứt", {}], ["vung", "Ruộng Cháy", {"n": 6}], ["luoi", "Gió Lào", {}], ["no", "Ba Năm Không Mưa", {}]], "r": 20}]},
+	{"ten": "Biển Không Bờ", "map": "bienbac", "cap": 35, "quai": ["songdu", "haiau"], "boss": [{"ten": "Ngư Tinh", "hinh": "ngutinh", "to": 1.0, "he": "thuy", "tich": "Cá thành tinh, mình dài, nhiều chân như rết, nuốt cả thuyền.", "luat": "chia", "chieu": [["lao", "Lao Thuyền", {"n": 2}], ["hut", "Há Miệng", {}], ["nem", "Phun Xương", {"n": 5}]], "r": 17}, {"ten": "Quỷ Biển Mũi Đỏ", "hinh": "quybien", "to": 1.0, "he": "kim", "tich": "Quỷ phá bến Sầm Sơn, bị thần Độc Cước xẻ mình ra mà chặn.", "luat": "hutmau", "chieu": [["nem", "Đinh Ba", {"n": 3}], ["giam", "Giẫm Bến", {"n": 3}], ["luoi", "Sóng Thần", {}]], "r": 25}, {"ten": "Cộng Công Cuồng", "hinh": "congcong", "to": 1.0, "he": "thuy", "tich": "Húc đổ núi Bất Chu, trời nghiêng về tây bắc.", "luat": "nong", "phu": "songdu", "chieu": [["lao", "Húc Núi", {"n": 3}], ["vong", "Nước Dâng", {}], ["day", "Trời Nghiêng", {}], ["goi", "Sóng Con", {"n": 4}]], "r": 22}]},
+	{"ten": "Chùa Người Giấy", "map": "chuadem", "cap": 39, "quai": ["damuc", "hondoi"], "boss": [{"ten": "Họa Bì", "hinh": "hoabi", "to": 2.2, "he": "moc", "tich": "Cởi da ra vẽ lại lông mày, sáng mai lại làm mỹ nhân.", "luat": "doihe", "phu": "tamda", "chieu": [["phan", "Khoác Tấm Da", {"n": 3}], ["bien", "Thay Mặt", {}], ["troi", "Nét Bút", {}]], "r": 13}, {"ten": "Pháp Hải", "hinh": "phaphai", "to": 2.2, "he": "kim", "tich": "Bát vàng úp xuống thì dễ, lật lên thì ông chưa học.", "luat": "khien", "phu": "giatran", "chieu": [["no", "Bát Vàng Úp", {}], ["set", "Thiền Trượng", {}], ["khien", "Kinh Kim Cang", {}], ["vong", "Chuông Kim Sơn", {}]], "r": 13}, {"ten": "Hồ Tinh", "hinh": "hotinh", "to": 1.0, "he": "hoa", "tich": "Cáo chín đuôi, mặc áo người trắng, hát lẫn giữa đám đông.", "luat": "doihe", "chieu": [["phan", "Chín Bóng", {"n": 3}], ["nem", "Chín Đuôi Lửa", {"n": 9}], ["vung", "Hồ Hỏa", {"n": 5}], ["bien", "Lẫn Vào Đám Đông", {}]], "r": 25}]},
+	{"ten": "Cổng Trời Nứt", "map": "nuida", "cap": 45, "quai": ["thienbinh", "khilong"], "boss": [{"ten": "Bóng Ngộ Không", "hinh": "ngokhong", "to": 2.2, "bong": true, "he": "kim", "tich": "Năm trăm năm dưới núi, cái bóng ra trước cái thân.", "luat": "ne", "chieu": [["phan", "Nhổ Lông", {"n": 3}], ["giam", "Cân Đẩu Vân", {"n": 3}], ["xoay", "Gậy Như Ý", {}]], "r": 13}, {"ten": "Thiên Lôi", "hinh": "thienloi", "to": 1.0, "he": "kim", "tich": "Có lần trượt mồng tơi nhà Cường Bạo mà rơi cả lưỡi tầm sét.", "luat": "cuong", "chieu": [["mua", "Sét Đánh", {}], ["set", "Lưỡi Tầm Sét", {}], ["luoi", "Trống Trời", {}], ["giam", "Bay Xuống", {"n": 2}]], "r": 25}, {"ten": "Quỷ Chúa", "hinh": "quychua", "to": 1.0, "he": "hoa", "tich": "Quỷ chiếm hết đất, chỉ chừa cho người bóng cái áo trên cây nêu.", "luat": "neu", "phu": "quynho", "chieu": [["no", "Chỉ Còn Bóng Nêu", {}], ["goi", "Quân Quỷ", {"n": 4}], ["luoi", "Đất Của Ta", {}], ["vung", "Lửa Địa Phủ", {"n": 6}]], "r": 25}]}
+];
+var NGOAI = {"babi": ["tho", [["hut", "Mở Miệng Bị", {}], ["quet", "Vung Bị", {}], ["goi", "Đổ Bị", {"n": 3}]]], "mada": ["thuy", [["troi", "Kéo Chân", {}], ["mua", "Tóc Dưới Nước", {}], ["bien", "Lặn", {}]]], "hotinh": ["hoa", [["nem", "Chín Đuôi Lửa", {"n": 9}], ["vung", "Hồ Hỏa", {"n": 4}], ["lao", "Cáo Vồ", {}]]], "ngutinh": ["thuy", [["lao", "Lao Thuyền", {"n": 2}], ["hut", "Há Miệng", {}], ["nem", "Phun Xương", {"n": 5}]]], "moctinh": ["moc", [["set", "Rễ Trồi", {}], ["troi", "Dây Quấn", {}], ["vung", "Lá Độc", {"n": 5}]]], "quybien": ["kim", [["nem", "Đinh Ba", {"n": 3}], ["giam", "Giẫm Bến", {"n": 3}], ["vong", "Sóng Thần", {}]]], "phamnhan": ["hoa", [["nem", "Kiếm Đen", {"n": 5}], ["bien", "Đầu Rụng", {"n": 2}], ["goi", "Đỉa Phạm Nhan", {"n": 4}], ["vong", "Lời Nguyền", {}], ["mua", "Máu Đỉa", {}]]]};
+// PHO:CUOI
+PHO.forEach(function (p, i) { VD.push({ id: "pho" + i, p: i, ten: p.ten, loai: "pho", cap: p.cap, tu: p.cap, pk: false, mat: 0, roi: 0, tui: false, n: 0, rd: 0.05, ti: p.cap < 12 ? [40, 50, 10, 0] : [10, 60, 30, 0], xu: 6 + Math.round(p.cap / 3) }); });
 var VD_GIO = 1800000;               // boss the gioi: nua tieng mot lan
 function vdGioBao(nk, gio) {        // goi moi giay tu bat ky tran nao dang chay; ca may chu chi bao mot lan
 	var k = Math.floor(gio / VD_GIO) + 1, con = k * VD_GIO - gio;
@@ -583,11 +601,12 @@ function ghiHt(nk, uid, v, ban) {
 // ---------- bang xep hang: luc chien, cap do, the luc; lay tu hanh trang may chu giu ----------
 function lucChien(c) { return Math.round(10 * Math.sqrt(c.don * (1 + c.chi * 0.5) * (1 + (1 - c.hoi) * 0.3) * c.max / (1 - c.giam))); }
 function xepHang(nk, uid, v) {
-	var c = chiSo(vdDo(nk), v), l = lucChien(c), dau = l + "/" + v.exp;
+	var c = chiSo(vdDo(nk), v), l = lucChien(c), k = v.pbk, dau = l + "/" + v.exp + "/" + k;
 	if (nk.localcacheGet("xh:" + uid, "") === dau) return;      // khong doi thi khoi ghi
 	var ten = tenCua(nk, uid);
 	nk.leaderboardRecordWrite("luc", uid, ten, l, c.cap);
 	nk.leaderboardRecordWrite("cap", uid, ten, c.cap, v.exp);
+	if (k) nk.leaderboardRecordWrite("pho_ban", uid, ten, k[0], 900 - k[1]);      // sau hon la hon; cung pho ban thi nhanh hon la hon
 	nk.localcachePut("xh:" + uid, dau, 3600);
 	var g = tlCua(nk, uid);
 	if (g) tlTinh(nk, g);
@@ -687,9 +706,9 @@ function tlTrao(nk, id, ai, bac) {
 function rpcXh(ctx, logger, nk, payload) {
 	canNguoi(ctx);
 	var b = String(doc(payload).bang), g = null, chu = ctx.userId;
-	if (["luc", "cap", "the_luc"].indexOf(b) < 0) loi("Không có bảng này.", 5);
+	if (["luc", "cap", "the_luc", "pho_ban"].indexOf(b) < 0) loi("Không có bảng này.", 5);
 	if (b === "the_luc") { g = tlCua(nk, chu); chu = g ? g.id : ""; }
-	var r = nk.leaderboardRecordsList(b, chu ? [chu] : [], 50), gon = function (x) { return { h: x.rank, id: x.ownerId, ten: x.username, d: x.score, p: b === "cap" ? 0 : x.subscore }; };
+	var r = nk.leaderboardRecordsList(b, chu ? [chu] : [], 50), gon = function (x) { return { h: x.rank, id: x.ownerId, ten: x.username, d: x.score, p: b === "cap" ? 0 : b === "pho_ban" ? 900 - x.subscore : x.subscore }; };
 	var m = chu ? (r.ownerRecords || [])[0] : null;
 	return JSON.stringify({ ds: (r.records || []).map(gon), toi: m ? gon(m) : null });
 }
@@ -702,12 +721,13 @@ function chiSo(bang, v) {      // chi so danh nhau tu cap va do dang mac
 	VD_O.forEach(function (o) {
 		var m = v.mac[o];
 		if (!m || !bang[m.id]) return;
-		for (var k in bang[m.id].so) if (k in s) s[k] += bang[m.id].so[k] * (1 + 0.04 * m.d);
+		for (var k in bang[m.id].so) if (k in s) s[k] += bang[m.id].so[k] * (1 + 0.04 * (m.n ? Math.floor(m.d / 2) : m.d));
 	});
 	return { cap: c, max: Math.round(120 + 7 * c + s.mau), don: (12 + 1.1 * c) * (1 + s.cong / 100), giam: Math.min(0.6, s.do / 100), toc: Math.min(1.35, 1 + s.toc / 100), chi: Math.min(0.6, s.chi / 100), hoi: Math.max(0.6, 1 - s.hoi / 100) };
 }
 // ---------- o pho: xem, mac, ban, dap, luyen, khoa ----------
 function giaBan(m, bang) { return [0, 6, 20, 80, 350, 2000][bang[m.id].cap] * (1 + m.d); }
+function tiDap(m, tay) { return VD_DAP[m.d] >= 100 ? 100 : Math.min(100, (VD_DAP[m.d] + Math.min(24, 3 * (m.h || 0))) * VD_TAY[tay][0]); }
 function giaDap(m, bang) { return 30 * bang[m.id].cap * bang[m.id].cap * (m.d + 1); }
 function rpcHt(ctx, logger, nk, payload) {
 	canNguoi(ctx);
@@ -746,11 +766,30 @@ function rpcHt(ctx, logger, nk, payload) {
 				break;
 			case "dap":
 				if (mon.d >= 10) loi("Đã tới +10.");
-				var g = giaDap(mon, bang);
+				if (mon.n) loi("Món đang nứt, vá đã.");
+				var tay = VD_TAY[Number(d.tay)] ? Number(d.tay) : 0, giu = !!d.giu && mon.d >= 4 && tay === 0 && mon.d > (mon.a || 0), g = Math.round(giaDap(mon, bang) * VD_TAY[tay][1] * (giu ? 3 : 1));
 				if (v.xu < g) loi("Cần " + g + " xu.");
 				v.xu -= g;
-				if (Math.random() * 100 < VD_DAP[mon.d]) { mon.d++; kq = "len"; }
-				else { if (mon.d >= 5) mon.d--; kq = "hut"; }
+				if (Math.random() * 100 < tiDap(mon, tay)) { mon.d++; mon.h = 0; kq = "len"; }
+				else {
+					mon.h = (mon.h || 0) + 1;
+					kq = "truot";
+					if (giu) kq = "giu";
+					else if (mon.d >= 4 && tay !== 1) {
+						var d0 = mon.d;
+						mon.d = Math.max(mon.a || 0, 3, d0 - 1 - (d0 >= 7 && Math.random() < 0.5 ? 1 : 0) - (tay === 2 ? 1 : 0));
+						if (mon.d < d0) kq = "tut";
+						if (tay === 2 || d0 >= 7 && Math.random() < 0.35) { mon.n = 1; kq = "nut"; }
+					}
+				}
+				break;
+			case "khac": case "va":
+				var va = d.lam === "va", gk = giaDap(mon, bang) * (va ? 2 : mon.d === 7 ? 12 : 6);
+				if (va ? !mon.n : mon.n || mon.d !== 4 && mon.d !== 7 || (mon.a || 0) >= mon.d) loi(va ? "Món này không nứt." : "Chỉ khắc được khi món lành, đúng +4 hoặc +7.");
+				if (v.xu < gk) loi("Cần " + gk + " xu.");
+				v.xu -= gk;
+				if (va) mon.n = 0; else mon.a = mon.d;
+				kq = d.lam;
 				break;
 			case "luyen":      // nam mon cung cap thanh mot mon cap tren
 				var us = Array.isArray(d.us) ? d.us.map(String) : [], lay = v.kho.filter(function (y) { return us.indexOf(y.u) >= 0; });
@@ -782,6 +821,21 @@ function rpcVd(ctx, logger, nk, payload) {
 	var x = docHt(nk, ctx.userId);
 	if (dangTran(nk, x.v)) return JSON.stringify({ id: x.v.tran });      // vua rot mang: quay lai dung tran cu
 	if (capTu(x.v.exp) < V.tu) loi("Cần cấp " + V.tu + " mới vào được " + V.ten + ".", 9);
+	if (V.loai === "pho") {
+		var ma = String(doc(payload).ma || "").toUpperCase(), idp = "";
+		if (ma) {
+			idp = nk.localcacheGet("pb:" + z + ":" + ma, "");
+			if (!idp) loi("Không có phòng " + ma + " ở phó bản này.", 5);
+			try { m = nk.matchGet(idp); } catch (e) { m = null; }
+			if (!m) loi("Phòng này đóng rồi.", 5);
+			if (m.size >= PB_NGUOI) loi("Phòng đủ người rồi.", 8);
+			return JSON.stringify({ id: idp, ma: ma });
+		}
+		for (var j = 0; j < 4; j++) ma += "ABCDEFGHKMNPQRSTUVXY".charAt(Math.floor(Math.random() * 20));
+		idp = nk.matchCreate("vung_du", { z: z, kenh: 1, ma: ma });
+		nk.localcachePut("pb:" + z + ":" + ma, idp, 1200);
+		return JSON.stringify({ id: idp, ma: ma });
+	}
 	for (var k = 1; k <= 100; k++) {
 		var kh = "vd:" + z + ":" + k, id = nk.localcacheGet(kh, ""), m = null;
 		if (id) try { m = nk.matchGet(id); } catch (e) { m = null; }
@@ -804,9 +858,9 @@ var VDG = (function () {
 })();
 function vdMo(ctx, logger, nk, params) {
 	var b = vdBang(nk), z = Number(params.z) || 0, V = VD[z], v = b.vung[V.id];
-	var s = { z: z, V: V, b: v, quaiB: b.quai, do: b.do, ng: {}, q: {}, dat: {}, tiep: 1, trong: 0, t: 0, ev: [], vg: [], tgq: 0, kenh: params.kenh || 1 };
-	for (var i = 0; i < V.n; i++) vdQuai(s, 0);
+	var s = { z: z, V: V, b: v, quaiB: b.quai, do: b.do, ng: {}, q: {}, dat: {}, tiep: 1, trong: 0, t: 0, ev: [], vg: [], sa: [], tgq: 0, kenh: params.kenh || 1, ma: params.ma || "" };
 	vdHang(s);
+	for (var i = 0; i < V.n; i++) vdQuai(s, 0);
 	VDG.dat(ctx, s);
 	return { state: { z: z }, tickRate: VDN, label: JSON.stringify({ vd: z, kenh: params.kenh || 1 }) };
 }
@@ -826,24 +880,47 @@ function vdDi(s, a, x, y) {    // di tung doan ngan, vuong tuong thi truot
 	}
 	return di;
 }
+function vdToi(s) {            // cac o di bo tu cong toi duoc (o 8 diem anh); quai va hang boss chi dat o day
+	var W = Math.floor(s.b.w / 8), H = s.b.dac.length, co = {}, hang = [], o = [Math.floor(s.b.dau[0] / 8), Math.floor((s.b.dau[1] + 7) / 8)], i = 0;
+	hang.push(o);
+	co[o[1] * W + o[0]] = 1;
+	while (i < hang.length) {
+		o = hang[i++];
+		[[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+			var x = o[0] + d[0], y = o[1] + d[1], k = y * W + x;
+			if (x < 0 || y < 0 || x >= W || y >= H || co[k] || s.b.dac[y].charAt(x) === "1") return;
+			co[k] = 1;
+			hang.push([x, y]);
+		});
+	}
+	return function (x, y) { return co[Math.floor((y + 7) / 8) * W + Math.floor(x / 8)] === 1; };
+}
 function vdTrong(s, xa) {      // cho trong, cach cong it nhat xa
+	if (!s.toi) s.toi = vdToi(s);
 	for (var i = 0; i < 300; i++) {
 		var p = { x: 40 + Math.random() * (s.b.w - 80), y: 60 + Math.random() * (s.b.h - 100) };
-		if (!vdDac(s, p.x, p.y) && !vdDac(s, p.x + 10, p.y) && !vdDac(s, p.x - 10, p.y) && Math.sqrt(Math.pow(p.x - s.b.dau[0], 2) + Math.pow(p.y - s.b.dau[1], 2)) > xa) return p;
+		if (s.toi(p.x, p.y) && !vdDac(s, p.x + 10, p.y) && !vdDac(s, p.x - 10, p.y) && Math.sqrt(Math.pow(p.x - s.b.dau[0], 2) + Math.pow(p.y - s.b.dau[1], 2)) > xa) return p;
 	}
 	return { x: s.b.dau[0], y: s.b.dau[1] };
 }
-function vdQuai(s, bac, k, cho, h) {      // bac 0 quai thuong, 1..3 boss
+function vdQuai(s, bac, k, cho, h, bo) {      // bac 0 quai thuong, 1..3 boss
 	k = k || s.b.quai[Math.floor(Math.random() * s.b.quai.length)];
-	var f = s.quaiB[k], c = s.V.cap + (bac ? 3 + bac : Math.floor(Math.random() * 5)), p = cho || vdTrong(s, 190);
+	var f = s.quaiB[k] || { hp: 100, dmg: 13, spd: 60, r: 16 }, c = s.V.cap + (bac ? 3 + bac : Math.floor(Math.random() * 5)), p = cho || vdTrong(s, 190);
 	var hp = Math.round((bac > 1 ? 100 : f.hp) * (0.8 + 0.07 * c) * VD_BMAU[bac]), i = s.tiep++;
 	s.q[i] = { i: i, k: k, h: h === undefined ? -1 : h, ch: s.t + 50, c: c, x: p.x, y: p.y, nx: p.x, ny: p.y, hp: hp, max: hp, don: (bac > 1 ? 13 : f.dmg) * (0.7 + 0.035 * c) * VD_BDON[bac],
-		spd: bac > 1 ? Math.max(48, f.spd) : f.spd, r: f.r * (bac === 1 ? 1.4 : 1), b: bac, th: 0, bao: 0, cd: 0, choang: 0, doi: true, cong: {} };
-	s.ev.push(["q", vdTheQ(s.q[i])]);
+		spd: bac > 1 ? Math.max(48, f.spd) : f.spd, r: f.r * (bac === 1 ? 1.4 : 1), b: bac, th: 0, bao: 0, cd: 0, choang: 0, doi: true, cong: {}, viec: [] };
+	if (bac > 1) {
+		var g = NGOAI[k];
+		bo = bo || { ten: f.ten, he: g[0], chieu: g[1], luat: "" };
+		s.q[i].ten = bo.ten; s.q[i].chieu = bo.chieu; s.q[i].luat = bo.luat; s.q[i].phu = bo.phu || "";
+		if (bo.hinh) { s.q[i].r = bo.r; s.q[i].spd = bo.luat === "cam" ? 0 : 62; s.q[i].bo = { ten: bo.ten, h: bo.hinh, to: bo.to, bong: bo.bong ? 1 : 0, he: bo.he, tich: bo.tich }; }
+		if (bo.luat === "khien") CHIEU.khien(s, s.q[i]);
+	}
+	if (bac < 2 || !bo.hinh) s.ev.push(["q", vdTheQ(s.q[i])]);
 	return s.q[i];
 }
 function vdHang(s) {           // chon cho dat hang: cho trong, xa cong va xa nhau nhat
-	var V = s.V, n = V.hang ? V.hang.length : 2, ds = [], ung = [], i;
+	var V = s.V, n = V.p >= 0 ? 3 : V.hang ? V.hang.length : 2, ds = [], ung = [], i;
 	for (i = 0; i < 60; i++) ung.push(vdTrong(s, 230));
 	for (var j = 0; j < n; j++) {
 		var tot = null, xa = -1;
@@ -853,33 +930,320 @@ function vdHang(s) {           // chon cho dat hang: cho trong, xa cong va xa nh
 		});
 		ds.push(tot);
 	}
+	if (V.p >= 0) {      // pho ban: ba cho, gan cong truoc xa cong sau
+		s.cho = ds.sort(function (x, y) { return vdXa(x, { x: s.b.dau[0], y: s.b.dau[1] }) - vdXa(y, { x: s.b.dau[0], y: s.b.dau[1] }); });
+		s.hang = [];
+		s.pb = { chang: 0, con: 0, boss: 0, dau: 0, het: 0, xong: 0 };
+		return;
+	}
 	s.hang = ds.map(function (p, j) { return { x: p.x, y: p.y, b: V.hang ? 2 : 1, k: V.hang ? V.hang[j] : s.b.quai[(j + 1) % s.b.quai.length], ra: (V.hang ? 10 + 15 * j : 15 + 20 * j) * VDN, q: 0 }; });
 }
 function vdTheH(s) { return s.hang.map(function (h) { return { k: h.k, x: Math.round(h.x), y: Math.round(h.y), con: h.q ? 0 : Math.max(1, Math.ceil((h.ra - s.t) / VDN)) }; }); }
-function vdVung(s, x, y, r, tre, don, q) {      // vong bao truoc: het tre moi trung, ne hoac chay ra la khoi
-	s.vg.push({ x: x, y: y, r: r, t: s.t + tre, don: don, q: q });
-	s.ev.push(["v", Math.round(x), Math.round(y), Math.round(r), tre / VDN]);
+// ---------- bo may chieu boss: dung chung cho chua hang, boss the gioi va 30 boss pho ban ----------
+// Moi chieu deu bao truoc (nguoi choi thay hinh do tren dat), het nhip moi trung; ne hoac chay ra la khoi.
+// Vung nguy hiem: {kd: v vong | t vach | k quat | o vanh khan | z ca san tru cho an toan, ...}. p: vung chay lai duoi dat.
+function vdTrongVung(v, p) {
+	var dx = p.x - v.x, dy = p.y - v.y, d = Math.sqrt(dx * dx + dy * dy);
+	if (v.kd === "v") return d < v.r;
+	if (v.kd === "o") return d > v.r1 && d < v.r;
+	if (v.kd === "z") return d < v.r && !v.an.some(function (a) { return vdXa({ x: a[0], y: a[1] }, p) < a[2]; });
+	if (v.kd === "t") { var doc_ = dx * Math.cos(v.g) + dy * Math.sin(v.g), ngang = Math.abs(dy * Math.cos(v.g) - dx * Math.sin(v.g)); return doc_ > -6 && doc_ < v.dai && ngang < v.rong; }
+	var l = Math.abs(Math.atan2(dy, dx) - v.g) % 6.2832;      // k: quat
+	return d < v.r && Math.min(l, 6.2832 - l) < v.nua;
 }
-function vdChieu(s, q, th) {   // chieu rieng cua boss, dan theo mau con lai
-	var ds = VD_CHIEU[q.k0 || q.k] || ["lao"], c = ds[Math.floor(Math.random() * ds.length)], gap = q.hp < q.max * 0.5, i;
-	q.ch = s.t + (gap ? 45 : 65);
-	if (c === "goi") {
-		if (Object.keys(s.q).length > s.V.n + 14) c = "mua";
-		else {
-			for (i = 0; i < (q.b === 3 ? 5 : 3); i++) { var m = vdQuai(s, 0, null, { x: q.x + Math.random() * 60 - 30, y: q.y + Math.random() * 60 - 30 }); m.th = q.th; m.con = q.i; }
-			return;
-		}
+function vdBay(s, v, cho, tre, don, q, them) {      // sau `cho` nhip thi hien, them `tre` nhip nua thi trung
+	v.bat = s.t + cho; v.t = v.bat + tre; v.tre = tre; v.don = don; v.q = q; v.them = them || null;
+	s.vg.push(v);
+}
+function vdHien(s, v) {
+	var R = Math.round, g = Math.round((v.g || 0) * 100) / 100, t = v.tre / VDN;
+	v.hien = true;
+	s.ev.push(v.kd === "v" ? ["v", R(v.x), R(v.y), R(v.r), t] : v.kd === "o" ? ["o", R(v.x), R(v.y), R(v.r1), R(v.r), t] : v.kd === "t" ? ["t", R(v.x), R(v.y), g, R(v.dai), R(v.rong), t] :
+		v.kd === "k" ? ["k", R(v.x), R(v.y), R(v.r), g, v.nua, t] : ["z", R(v.x), R(v.y), R(v.r), v.an.map(function (a) { return [R(a[0]), R(a[1]), R(a[2])]; }), t]);
+}
+function vdSan(s, x, y, r, giay, don, q) {      // vung chay lai duoi dat: dung trong thi moi nua giay mat mau
+	s.sa.push({ x: x, y: y, r: r, het: s.t + giay * VDN, don: don, q: q });
+	s.ev.push(["p", Math.round(x), Math.round(y), Math.round(r), giay]);
+}
+function vdNguoiGan(s, q, xa) {
+	var ds = [];
+	for (var i in s.ng) if (s.ng[i].hp > 0 && !vdLanh(s, s.ng[i]) && vdXa(q, s.ng[i]) < xa) ds.push(s.ng[i]);
+	return ds;
+}
+function vdDay(s, a, x, y, d) {      // day ra (d > 0) hoac hut vao (d < 0) so voi diem x, y; may khach phai theo
+	if (a.ne > s.t) return;
+	var g = Math.atan2(a.y - y, a.x - x), l = d < 0 ? Math.min(-d, Math.max(0, vdXa(a, { x: x, y: y }) - 16)) * -1 : d;
+	vdDi(s, a, a.x + Math.cos(g) * l, a.y + Math.sin(g) * l);
+	a.doi = a.lech = true;
+}
+function vdGoi(s, q, n, k, xa) {
+	var i, co = 0;
+	for (i in s.q) if (s.q[i].con === q.i) co++;
+	for (var j = 0; j < n && co < 8; j++, co++) {
+		var m = vdQuai(s, 0, k || q.phu || s.b.quai[0], { x: q.x + Math.random() * 2 * xa - xa, y: q.y + Math.random() * 2 * xa - xa });
+		if (vdDac(s, m.x, m.y)) { m.x = q.x; m.y = q.y; }
+		m.nx = m.x; m.ny = m.y; m.hp = m.max = Math.max(8, Math.round(m.hp * 0.45)); m.th = q.th; m.con = q.i;
 	}
-	if (c === "lao") {
-		q.lao = { x: th.x, y: th.y, t: s.t + 9 };
-		vdVung(s, th.x, th.y, 46, 9, q.don * 1.3, q);
-		q.choang = s.t + 9;
-	} else if (c === "mua") {
-		for (i in s.ng) if (vdXa(q, s.ng[i]) < 260 && !vdLanh(s, s.ng[i])) {
-			vdVung(s, s.ng[i].x, s.ng[i].y, 30, 10, q.don, q);
-			if (gap) vdVung(s, s.ng[i].x + Math.random() * 90 - 45, s.ng[i].y + Math.random() * 90 - 45, 30, 13, q.don, q);
+}
+// Moi ham: (s, q, th, n, D) -> so nhip boss ban ra chieu. D: don goc; th: nguoi dang bi nham.
+var CHIEU = {
+	giam: function (s, q, th, n, D) {      // nhay len roi giam xuong dung cho nguoi dung, n lan
+		for (var i = 0; i < (n || 1); i++) q.viec.push([s.t + i * 11, function () {
+			var x = s.ng[q.th] || th, o = vdLanh(s, x) ? q : x;
+			vdBay(s, { kd: "v", x: o.x, y: o.y, r: 44 }, 0, 10, D * 1.2, q, { nhay: 1 });
+		}]);
+		return (n || 1) * 11 + 4;
+	},
+	quet: function (s, q, th, n, D) { vdBay(s, { kd: "k", x: q.x, y: q.y, r: q.r + 62, g: Math.atan2(th.y - q.y, th.x - q.x), nua: 1.15 }, 0, 8, D * 1.2, q); return 12; },
+	lao: function (s, q, th, n, D) {       // lao theo vach thang, het vach thi dung o cuoi vach
+		for (var i = 0; i < (n || 1); i++) q.viec.push([s.t + i * 12, function () {
+			var x = s.ng[q.th] || th, g = Math.atan2(x.y - q.y, x.x - q.x), d = Math.min(230, vdXa(q, x) + 60);
+			vdBay(s, { kd: "t", x: q.x, y: q.y, g: g, dai: d, rong: q.r + 6 }, 0, 8, D * 1.3, q, { lao: 1 });
+		}]);
+		return (n || 1) * 12 + 3;
+	},
+	bien: function (s, q, th, n, D) {      // bien mat, hien ra sau lung
+		for (var i = 0; i < (n || 1); i++) q.viec.push([s.t + i * 14, function () {
+			var x = s.ng[q.th] || th, g = Math.random() * 6.283, p = { x: x.x + Math.cos(g) * 34, y: x.y + Math.sin(g) * 34 };
+			if (vdLanh(s, x) || vdDac(s, p.x, p.y)) p = { x: q.x, y: q.y };
+			s.ev.push(["y", q.i, "bien", 0.7]);
+			q.an = s.t + 7;
+			vdBay(s, { kd: "v", x: p.x, y: p.y, r: 40 }, 3, 9, D * 1.25, q, { nhay: 1 });
+		}]);
+		return (n || 1) * 14 + 3;
+	},
+	vong: function (s, q, th, n, D) {      // song lan ra: ba vanh, chen vao giua hai vanh
+		for (var i = 0; i < 3; i++) vdBay(s, { kd: "o", x: q.x, y: q.y, r1: 20 + i * 52, r: 58 + i * 52 }, i * 6, 9, D, q);
+		return 24;
+	},
+	hut: function (s, q, th, n, D) {       // keo ca san vao roi no quanh minh: phai chay nguoc
+		for (var i = 0; i < 12; i++) q.viec.push([s.t + i, function () { vdNguoiGan(s, q, 210).forEach(function (a) { vdDay(s, a, q.x, q.y, -6); }); }]);
+		s.ev.push(["y", q.i, "hut", 1.3]);
+		vdBay(s, { kd: "v", x: q.x, y: q.y, r: q.r + 46 }, 0, 14, D * 1.7, q);
+		return 18;
+	},
+	day: function (s, q, th, n, D) {       // thoi bay ra xa, dau nhe, dang so khi lung la vung chay
+		vdBay(s, { kd: "v", x: q.x, y: q.y, r: 130 }, 0, 10, D * 0.7, q, { day: 90 });
+		return 14;
+	},
+	mua: function (s, q, th, n, D) {       // roi dung cho tung nguoi dung, hai dot
+		for (var i = 0; i < 2; i++) q.viec.push([s.t + i * 9, function () {
+			vdNguoiGan(s, q, 260).forEach(function (a) {
+				vdBay(s, { kd: "v", x: a.x, y: a.y, r: 28 }, 0, 9, D, q);
+				vdBay(s, { kd: "v", x: a.x + Math.random() * 110 - 55, y: a.y + Math.random() * 110 - 55, r: 28 }, 2, 9, D, q);
+			});
+		}]);
+		return 16;
+	},
+	nem: function (s, q, th, n, D) {       // xoe quat thanh n vach manh, chen giua hai vach
+		var g = Math.atan2(th.y - q.y, th.x - q.x), lech = Math.min(0.34, 5.6 / n);
+		for (var i = 0; i < n; i++) vdBay(s, { kd: "t", x: q.x, y: q.y, g: g + (i - (n - 1) / 2) * lech, dai: 220, rong: 9 }, 0, 9, D, q);
+		return 13;
+	},
+	set: function (s, q, th, n, D) {       // ba vach day noi nhau nham vao nguoi
+		for (var i = 0; i < 3; i++) q.viec.push([s.t + i * 7, function () {
+			var x = s.ng[q.th] || th;
+			vdBay(s, { kd: "t", x: q.x, y: q.y, g: Math.atan2(x.y - q.y, x.x - q.x), dai: 200, rong: 17 }, 0, 9, D * 1.1, q);
+		}]);
+		return 26;
+	},
+	luoi: function (s, q, th, n, D) {      // luoi vach ngang roi doc, cho trong xen ke
+		var x0 = th.x - 160, y0 = th.y - 120;
+		for (var i = 0; i < 5; i++) {
+			vdBay(s, { kd: "t", x: x0, y: y0 + i * 60, g: 0, dai: 320, rong: 14 }, 0, 12, D, q);
+			vdBay(s, { kd: "t", x: x0 + 40 + i * 60, y: y0, g: 1.5708, dai: 240, rong: 14 }, 12, 12, D, q);
 		}
+		return 26;
+	},
+	xoay: function (s, q, th, n, D) {      // luoi quay tron mot vong: chay theo chieu quay
+		var g = Math.atan2(th.y - q.y, th.x - q.x) + 0.9;
+		for (var i = 0; i < 9; i++) [0, 3.1416].forEach(function (nua) { vdBay(s, { kd: "t", x: q.x, y: q.y, g: g + i * 0.36 + nua, dai: 105, rong: 13 }, i * 3, 8, D * 0.9, q); });
+		return 34;
+	},
+	vung: function (s, q, th, n, D) {      // n vung chay lai duoi dat
+		for (var i = 0; i < n; i++) {
+			var x = i ? q.x + Math.random() * 240 - 120 : th.x, y = i ? q.y + Math.random() * 200 - 100 : th.y;
+			vdBay(s, { kd: "v", x: x, y: y, r: 26 }, i, 9, D * 0.7, q, { san: 6 });
+		}
+		return 14;
+	},
+	troi: function (s, q, th, n, D) {      // trung thi dung yen giay ruoi, boss quat theo sau
+		vdNguoiGan(s, q, 230).slice(0, 2).forEach(function (a) { vdBay(s, { kd: "v", x: a.x, y: a.y, r: 24 }, 0, 8, D * 0.5, q, { troi: 1.5 }); });
+		q.viec.push([s.t + 13, function () { var x = s.ng[q.th]; if (x && !vdLanh(s, x)) vdBay(s, { kd: "v", x: x.x, y: x.y, r: 34 }, 0, 11, D * 1.2, q); }]);
+		return 20;
+	},
+	goi: function (s, q, th, n, D) { vdGoi(s, q, n + (q.b === 3 ? 1 : 0), null, 44); return 8; },
+	phan: function (s, q, th, n, D) {      // hoa ra n bong giong het, danh bong thi tan ngay; than that doi cho
+		vdTanBong(s, q);
+		for (var i = 0; i < n; i++) {
+			var g = 6.283 * i / n + Math.random(), p = { x: q.x, y: q.y };
+			vdDi(s, p, q.x + Math.cos(g) * 60, q.y + Math.sin(g) * 60);
+			var m = { i: s.tiep++, k: q.k, bo: q.bo, ten: q.ten, h: -1, c: q.c, x: p.x, y: p.y, nx: p.x, ny: p.y, hp: Math.round(q.max * 0.02) + 1, max: q.max, hienhp: q.hp, don: D * 0.4, spd: q.spd, r: q.r, b: 0, gia: q.i, con: q.i, th: q.th, bao: 0, cd: s.t + 10, choang: 0, doi: true, cong: {}, viec: [] };
+			s.q[m.i] = m;
+			s.ev.push(["q", vdTheQ(m)]);
+		}
+		s.ev.push(["y", q.i, "bien", 0.4]);
+		g = Math.random() * 6.283;
+		vdDi(s, q, q.x + Math.cos(g) * 60, q.y + Math.sin(g) * 60);
+		q.doi = true;
+		return 10;
+	},
+	khien: function (s, q, th, n, D) {     // khien: khong pha kip trong 6 giay thi no
+		q.khien = Math.round(q.max * 0.05);
+		q.khienHet = s.t + 6 * VDN;
+		s.ev.push(["y", q.i, "khien", 6]);
+		return 5;
+	},
+	hoi: function (s, q, th, n, D) {       // dung yen hoi mau, danh du 4% mau thi ngat
+		q.hoi = s.t + 4 * VDN;
+		q.ngat = q.max * 0.04;
+		s.ev.push(["y", q.i, "hoi", 4]);
+		return 40;
+	},
+	no: function (s, q, th, n, D) {        // ca san no, chi vai cho an toan
+		var an = [], so_ = Math.max(1, q.no3 ? 3 - q.no3 : 3);
+		for (var i = 0; i < so_; i++) { var g = 6.283 * (i + Math.random() * 0.6) / so_, p = { x: q.x, y: q.y }; vdDi(s, p, q.x + Math.cos(g) * 95, q.y + Math.sin(g) * 95); an.push([p.x, p.y, 34]); }
+		if (q.luat === "neu") q.no3 = Math.min(2, (q.no3 || 0) + 1);      // cho bong neu cu it dan
+		vdBay(s, { kd: "z", x: q.x, y: q.y, r: 240, an: an }, 0, 20, D * 2, q);
+		return 24;
 	}
+};
+function vdTanBong(s, q) { for (var i in s.q) if (s.q[i].gia === q.i) { delete s.q[i]; s.ev.push(["c", Number(i), 0]); } }
+// Net rieng cua tung boss, cong them vao chieu
+var LUAT_LOI = { giap: "Giáp dày. Chờ nó ra chiêu xong, lúc hở hãy đánh.", cuong: "Càng mất máu càng hung.", bay: "Có đàn đi cùng thì khó đau. Dọn đàn trước.", khien: "Có khiên. Phá khiên trước khi nó nổ.", ne: "Hay lách đòn. Đánh lúc nó đang ra chiêu.",
+	songlai: "Ngã rồi còn dậy một lần.", hutmau: "Đánh trúng ai là hút máu người đó.", hoi: "Không bị đánh thì tự lành.", bayluon: "Bay cao khó trúng. Ra chiêu xong nó đậu xuống.", chia: "Mất máu thì tách bóng.", tui: "Trúng đòn là bị nó lấy mất cơm.",
+	cam: "Mọc rễ một chỗ, đứng xa cũng bị vươn tới.", nong: "Đứng sát là bỏng.", doihe: "Lúc sáng đỏ thì đánh vào bị dội lại.", neu: "Chỗ trốn mỗi lần một ít đi." };
+function vdLuatNhip(s, q) {    // moi nhip cua boss co luat
+	var l = q.luat, ti = q.hp / q.max;
+	if (l === "chia" && (q.chia || 0) < (ti < 0.3 ? 2 : ti < 0.6 ? 1 : 0)) { q.chia = (q.chia || 0) + 1; CHIEU.phan(s, q, null, 2, q.don); }
+	if (l === "hoi" && s.t % VDN === 0 && s.t - (q.dau || 0) > 25 && q.hp < q.max) { q.hp = Math.min(q.max, q.hp + q.max * 0.01); q.doi = true; }
+	if (l === "nong" && s.t % VDN === 0) vdNguoiGan(s, q, q.r + 34).forEach(function (a) { vdTrung(s, a, q.don * 0.18, q, false); });
+	if (l === "doihe" && s.t >= (q.dh || 0)) { q.do_ = !q.do_; q.dh = s.t + (q.do_ ? 35 : 80); if (q.do_) s.ev.push(["y", q.i, "doi", 3.5]); }
+	if (q.hoi && s.t % 5 === 0) { if (s.t >= q.hoi) q.hoi = 0; else { q.hp = Math.min(q.max, q.hp + q.max * 0.01); q.doi = true; } }
+	if (q.khien > 0 && s.t >= q.khienHet) { q.khien = 0; s.ev.push(["y", q.i, "vo", 0]); vdBay(s, { kd: "v", x: q.x, y: q.y, r: 150 }, 0, 9, q.don * 1.6, q); }
+}
+function vdLuatDon(s, a, q, d) {     // sua sat thuong nguoi choi danh vao boss; 0 = khong an thua
+	var l = q.luat, dang = s.t < (q.ban || 0), ho = s.t < (q.ho || 0);
+	q.dau = s.t;
+	if (q.khien > 0) { q.khien -= d; if (q.khien <= 0) { q.khien = 0; q.ho = s.t + 30; q.choang = s.t + 20; s.ev.push(["y", q.i, "ho", 3]); } return 0; }
+	if (q.hoi) { q.ngat -= d; if (q.ngat <= 0) { q.hoi = 0; q.choang = s.t + 15; q.ban = 0; s.ev.push(["y", q.i, "ho", 1.5]); } }
+	if (l === "giap" && !ho) d *= 0.6;
+	if (l === "bayluon" && !ho) d *= 0.55;
+	if (l === "ne" && !dang && !ho && Math.random() < 0.25) { s.ev.push(["y", q.i, "ne", 0]); return 0; }
+	if (l === "bay") { var n = 0; for (var i in s.q) if (s.q[i].con === q.i) n++; d *= 1 - Math.min(0.6, n * 0.15); }
+	if (l === "doihe" && q.do_) { vdTrung(s, a, d * 0.12, q, false); d *= 0.5; }
+	return Math.max(1, Math.round(d * (ho ? 1.25 : 1)));
+}
+function vdLuatTrung(s, a, q, d) {   // boss vua danh trung nguoi
+	if (q.luat === "hutmau") { q.hp = Math.min(q.max, q.hp + q.max * 0.012); q.doi = true; }
+	if (q.luat === "tui" && a.com > 0 && Math.random() < 0.5) { a.com--; s.rieng = (s.rieng || []).concat([[a, "Bị móc mất một phần cơm!"]]); }
+}
+function vdChieu(s, q, th) {
+	var ti = q.hp / q.max, gap = ti < 0.5, hung = q.luat === "cuong" ? 0.55 + 0.45 * ti : 1, c;
+	do c = q.chieu[Math.floor(Math.random() * q.chieu.length)]; while (q.chieu.length > 1 && c === q.truoc);
+	q.truoc = c;
+	var bn = CHIEU[c[0]](s, q, th, c[2].n || 0, q.don * (q.dien ? 1.5 : 1));
+	s.ev.push(["f", q.i, c[1]]);
+	q.ban = s.t + bn;
+	q.ho = 0;
+	q.ch = q.ban + Math.round((gap ? 17 : 26) * hung);
+	q.cho_ho = q.luat === "giap" || q.luat === "bayluon";
+}
+function vdBossNhip(s, q) {          // tra ve true neu boss dang ban, khong di dau ca
+	vdLuatNhip(s, q);
+	q.viec = q.viec.filter(function (v) { if (s.t < v[0]) return true; if (q.hp > 0) v[1](); return false; });
+	if (q.cho_ho && s.t >= q.ban) { q.cho_ho = false; q.ho = s.t + 22; q.choang = s.t + 12; s.ev.push(["y", q.i, "ho", 2.2]); }
+	return s.t < (q.ban || 0);
+}
+function vdNguyHiem(s) {             // cac vong da bao: toi gio thi trung
+	s.vg = s.vg.filter(function (v) {
+		if (v.q.hp <= 0 || !s.q[v.q.i]) return false;
+		if (!v.hien && s.t >= v.bat) vdHien(s, v);
+		if (s.t < v.t) return true;
+		var q = v.q, t = v.them || {};
+		if (t.nhay) { vdDi(s, q, v.x, v.y); if (vdXa(q, v) > 12 && !vdDac(s, v.x, v.y)) { q.x = v.x; q.y = v.y; } q.doi = true; }
+		if (t.lao) { var p = { x: q.x, y: q.y }; vdDi(s, p, v.x + Math.cos(v.g) * v.dai, v.y + Math.sin(v.g) * v.dai); if (!vdLanh(s, p)) { q.x = p.x; q.y = p.y; } q.doi = true; }
+		for (var n in s.ng) {
+			var a = s.ng[n];
+			if (vdLanh(s, a) || a.hp <= 0 || !vdTrongVung(v, a)) continue;
+			var h0 = a.hp;
+			vdTrung(s, a, v.don, q, false);
+			if (a.hp >= h0) continue;
+			vdLuatTrung(s, a, q, h0 - a.hp);
+			if (t.day) vdDay(s, a, v.x, v.y, t.day);
+			if (t.troi) { a.troi = s.t + t.troi * VDN; a.lech = true; s.ev.push(["e", a.so, t.troi]); }
+		}
+		if (t.san) vdSan(s, v.x, v.y, v.r, t.san, v.don * 0.45, q);
+		return false;
+	});
+	s.sa = s.sa.filter(function (v) {
+		if (s.t >= v.het || !s.q[v.q.i]) return false;
+		if (s.t % 5 === 0) for (var n in s.ng) if (!vdLanh(s, s.ng[n]) && vdXa(v, s.ng[n]) < v.r) vdTrung(s, s.ng[n], v.don, v.q, false);
+		return true;
+	});
+}
+// ---------- pho ban: ba chang, moi chang don quai roi gap boss; khong danh nhau, khong mat do ----------
+var PB_MANG = 3, PB_NGUOI = 4, PB_GIAY = 900;
+function pbQuai(s) {
+	var c = s.cho[s.pb.chang];
+	s.pb.con = 0;
+	for (var i = 0; i < 7; i++) {
+		var g = 6.283 * i / 7, p = { x: c.x, y: c.y };
+		vdDi(s, p, c.x + Math.cos(g) * 60, c.y + Math.sin(g) * 50);
+		vdQuai(s, 0, null, p).pb = 1;
+		s.pb.con++;
+	}
+	pbTin(s);
+}
+function pbTin(s) { s.ev.push(["r", s.pb.chang, s.pb.con, Math.max(0, Math.ceil((s.pb.het - s.t) / VDN)), s.pb.xong ? 1 : 0]); }
+function pbBoss(s) {
+	var b = PHO[s.V.p].boss[s.pb.chang], n = Object.keys(s.ng).length || 1, c = s.V.cap + 2 + s.pb.chang * 2, o = s.cho[s.pb.chang];
+	var q = vdQuai(s, 2, b.hinh, { x: o.x, y: o.y }, -1, b);
+	q.c = c;
+	q.hp = q.max = Math.round(125 * (12 + 1.6 * c) * [1, 1.25, 1.7][s.pb.chang] * (1 + 0.75 * (n - 1)));
+	q.don = (11 + 0.75 * c) * [1, 1.1, 1.25][s.pb.chang];
+	s.pb.boss = q.i;
+	s.pb.dien = s.t + 240 * VDN;
+	s.ev.push(["q", vdTheQ(q)]);
+	s.nhan = (s.nhan || []).concat([b.ten + ": " + LUAT_LOI[b.luat]]);
+}
+function pbHa(s, q, a, nk) {          // boss nga: ai co mat cung co ruong rieng; luot dau trong ngay thi ruong day
+	var ch = s.pb.chang, c = s.V.cap, bac = c < 12 ? [2, 3] : c < 28 ? [3, 3] : [3, 4], ngay = Math.floor((Date.now() + 25200000) / 86400000), n = Object.keys(s.ng).length;
+	for (var id in s.ng) {
+		var e = s.ng[id], pb = e.v.pb && e.v.pb.ngay === ngay ? e.v.pb : { ngay: ngay, da: {} }, kh = s.V.p + ":" + ch, dau = !pb.da[kh];
+		if (!q.cong[id] || q.cong[id] < q.max * 0.1 / n) continue;
+		pb.da[kh] = (pb.da[kh] || 0) + 1;
+		e.v.pb = pb;
+		e.v.boss++;
+		vdCong(s, e, (8 + 3 * q.c) * 1.6 * (dau ? 14 : 7));
+		e.v.xu += Math.round((60 + 9 * q.c) * (dau ? 1 : 0.5));
+		var ds = [], u = Math.random();
+		if (dau || u < 0.5) ds.push(vdGieo(s.do, ch === 2 && c >= 28 && Math.random() * 100 < (dau ? 5 : 2) + (c - 28) * 0.15 ? 5 : ch === 2 || Math.random() < 0.3 ? bac[1] : bac[0]));
+		if (ch === 2 && dau) ds.push(vdGieo(s.do, bac[1]));
+		ds.forEach(function (k) { var m = vdMon(s, k); if (e.tui.length < VD_TUI) e.tui.push(m); else vdTha(s, e.x, e.y, m, 0, id); s.ev.push(["m", e.so, k]); });
+		if (ch === 2) {
+			var giay = Math.round((s.t - s.pb.dau) / VDN), k = e.v.pbk || [0, 0];      // ky luc: pho ban sau nhat, roi toi nhanh nhat
+			if (s.V.p + 1 > k[0] || s.V.p + 1 === k[0] && giay < k[1]) e.v.pbk = [s.V.p + 1, giay];
+		}
+		e.minh = true;
+	}
+	s.pb.boss = 0;
+	for (id in s.ng) { s.ng[id].hp = s.ng[id].cs.max; s.ng[id].com = Math.max(s.ng[id].com, 2); s.ng[id].nga = Math.max(0, s.ng[id].nga - 1); s.ng[id].doi = s.ng[id].minh = true; }      // qua chang: lanh het, them mot mang, co lai hai phan com
+	if (ch < 2) { s.pb.chang++; pbQuai(s); s.nhan = (s.nhan || []).concat(["Qua chặng " + (ch + 1) + "! Đi theo mũi tên."]); }
+	else { s.pb.xong = s.t + 20 * VDN; pbTin(s); s.nhan = (s.nhan || []).concat(["Phá xong " + s.V.ten + " trong " + Math.round((s.t - s.pb.dau) / VDN) + " giây!"]); }
+}
+function pbNhip(s) {
+	var pb = s.pb;
+	if (!pb.dau) { if (!Object.keys(s.ng).length) return; pb.dau = s.t; pb.het = s.t + PB_GIAY * VDN; pbQuai(s); }
+	if (pb.xong) return;
+	if (!pb.boss && s.t % 5 === 0) {
+		var n = 0;
+		for (var i in s.q) if (s.q[i].pb) n++;
+		if (n !== pb.con) { pb.con = n; pbTin(s); }
+		if (n === 0) pbBoss(s);
+	}
+	if (pb.boss && s.q[pb.boss] && !s.q[pb.boss].dien && s.t > pb.dien) { s.q[pb.boss].dien = 1; s.nhan = (s.nhan || []).concat([s.q[pb.boss].ten + " nổi điên! Đòn đau gấp rưỡi."]); }
+	if (s.t % 100 === 0) pbTin(s);
 }
 function vdHaBoss(s, q, a) {
 	var V = s.V, phan = [], id, e, i, bac = V.boss || [2, 3];
@@ -898,19 +1262,19 @@ function vdHaBoss(s, q, a) {
 		var g = [];
 		for (i = 0; i < q.b; i++) g.push(vdMon(s, vdGieo(s.do, Math.random() * 100 < V.tt * (q.b === 3 ? 4 : 1) ? 5 : bac[1])));
 		vdTha(s, q.x, q.y, null, 0, "", g);
-		s.nhan = (s.nhan || []).concat([a.ten + " hạ được " + s.quaiB[q.k0 || q.k].ten + "! Gùi Báu rơi xuống đất."]);
+		s.nhan = (s.nhan || []).concat([a.ten + " hạ được " + s.quaiB[q.k].ten + "! Gùi Báu rơi xuống đất."]);
 		if (q.b === 3) s.baoTo = a.ten + " vừa hạ được Phạm Nhan ở Núi Bất Chu!";
 	}
 	for (i in s.q) if (s.q[i].con === q.i) { delete s.q[i]; s.ev.push(["c", Number(i), 0]); }
 	if (q.h >= 0) { s.hang[q.h].q = 0; s.hang[q.h].ra = s.t + VD_BOSS[q.b] * VDN; s.ev.push(["g", vdTheH(s)]); }
 	if (q.b === 3) s.tgq = 0;
 }
-function vdTheQ(q) { return { i: q.i, k: q.k, c: q.c, x: Math.round(q.x), y: Math.round(q.y), hp: q.hp, max: q.max, b: q.b }; }
+function vdTheQ(q) { return { i: q.i, k: q.k, c: q.c, x: Math.round(q.x), y: Math.round(q.y), hp: q.hienhp || q.hp, max: q.max, b: q.gia ? 2 : q.b, bo: q.bo }; }
 function vdThe(a) { return { so: a.so, id: a.id, ten: a.ten, nv: a.nv, cap: a.cs.cap, x: Math.round(a.x), y: Math.round(a.y), h: a.h, di: a.di, hp: Math.ceil(a.hp), max: a.cs.max, chuoi: a.chuoi, gui: a.gui ? 1 : 0, tl: a.tl ? a.tl.ten : "" }; }
 function vdXin(ctx, logger, nk, dp, tick, st, p, meta) {
 	var s = VDG.lay(ctx);
 	if (s.ng[p.userId]) return { state: st, accept: true };                // quay lai than con dung trong tran
-	if (Object.keys(s.ng).length >= VD_NGUOI) return { state: st, accept: false, rejectMessage: "Kênh đầy." };
+	if (Object.keys(s.ng).length >= (s.pb ? PB_NGUOI : VD_NGUOI) || s.pb && s.pb.xong) return { state: st, accept: false, rejectMessage: "Kênh đầy." };
 	var x = docHt(nk, p.userId);
 	if (x.v.tran && x.v.tran !== ctx.matchId && dangTran(nk, x.v)) return { state: st, accept: false, rejectMessage: "Đang ở vùng khác." };
 	if (capTu(x.v.exp) < s.V.tu) return { state: st, accept: false, rejectMessage: "Chưa đủ cấp." };
@@ -925,7 +1289,7 @@ function vdVao(ctx, logger, nk, dp, tick, st, ps) {
 			x.v.tran = ctx.matchId;
 			if (!x.v.mac.vu) x.v.mac.vu = vdMon(s, "riu1");
 			var cs = chiSo(s.do, x.v), goc = Math.random() * 6.283;
-			a = { so: s.tiep++, id: p.userId, ten: tenCua(nk, p.userId), nv: t ? t.value.nv || "khoi" : "khoi", v: x.v, tl: tlCua(nk, p.userId), cs: cs, hp: cs.max, x: s.b.dau[0], y: s.b.dau[1], h: 0, di: 0, luc: 0, tui: [], com: 3, cd: {}, ne: 0, ve: 0, danh: 0, chuoi: 0, doi: true, minh: true, roi: 0, luu: s.t };
+			a = { so: s.tiep++, id: p.userId, ten: tenCua(nk, p.userId), nv: t ? t.value.nv || "khoi" : "khoi", v: x.v, tl: tlCua(nk, p.userId), cs: cs, hp: cs.max, x: s.b.dau[0], y: s.b.dau[1], h: 0, di: 0, luc: 0, tui: [], com: 3, cd: {}, ne: 0, ve: 0, danh: 0, chuoi: 0, nga: 0, troi: 0, doi: true, minh: true, roi: 0, luu: s.t };
 			vdDi(s, a, a.x + Math.cos(goc) * 24, a.y + Math.sin(goc) * 24);
 			try { a.ban = ghiHt(nk, p.userId, x.v, x.ban); } catch (e) { dp.matchKick([p]); return; }
 			s.ng[p.userId] = a;
@@ -938,7 +1302,7 @@ function vdVao(ctx, logger, nk, dp, tick, st, ps) {
 		for (var k in s.ng) if (k !== p.userId) { ds.push(vdThe(s.ng[k])); if (s.ng[k].p) khac.push(s.ng[k].p); }
 		for (var i in s.q) qs.push(vdTheQ(s.q[i]));
 		for (var j in s.dat) dat.push(vdTheD(s.dat[j]));
-		dp.broadcastMessage(20, JSON.stringify({ toi: vdThe(a), z: s.z, kenh: s.kenh, lanh: VD_LANH, ds: ds, q: qs, dat: dat, hang: vdTheH(s) }), [p], null, true);
+		dp.broadcastMessage(20, JSON.stringify({ toi: vdThe(a), z: s.z, kenh: s.kenh, lanh: VD_LANH, ma: s.ma, pho: s.pb ? { p: s.V.p, chang: s.pb.chang, con: s.pb.con, het: s.pb.dau ? Math.ceil((s.pb.het - s.t) / VDN) : PB_GIAY, cho: s.cho.map(function (c) { return [Math.round(c.x), Math.round(c.y)]; }) } : null, ds: ds, q: qs, dat: dat, hang: vdTheH(s) }), [p], null, true);
 		if (moi && khac.length) dp.broadcastMessage(21, JSON.stringify(vdThe(a)), khac, null, true);
 	});
 	return { state: st };
@@ -966,22 +1330,35 @@ function vdCong(s, a, exp) {
 }
 function vdDanhQuai(s, a, q, n) {
 	var chi = Math.random() < a.cs.chi, d = Math.max(1, Math.round(n * (0.9 + Math.random() * 0.2) * (chi ? 1.5 : 1)));
+	if (q.luat !== undefined) d = vdLuatDon(s, a, q, d);
+	if (!d) { q.th = a.id; s.ev.push(["d", "q", q.i, 0, 0, a.so]); return; }
 	q.hp -= d;
 	q.th = a.id;
 	q.doi = true;
 	q.cong[a.id] = (q.cong[a.id] || 0) + d;
 	s.ev.push(["d", "q", q.i, d, chi ? 1 : 0, a.so]);
 	if (q.hp > 0) return;
+	if (q.gia) { delete s.q[q.i]; s.ev.push(["c", q.i, 0]); return; }
+	if (q.luat === "songlai" && !q.day) {
+		q.day = 1;
+		q.hp = Math.round(q.max * 0.35);
+		q.choang = q.ch = s.t + 25;
+		s.ev.push(["y", q.i, "song", 2.5]);
+		return;
+	}
 	delete s.q[q.i];
 	s.ev.push(["c", q.i, a.so]);
 	for (var id in q.cong) {   // chia kinh nghiem theo cong danh
 		var e = s.ng[id];
 		if (!e) continue;
 		var l = e.cs.cap - q.c, he = l > 5 ? Math.max(0.1, 1 - 0.15 * (l - 5)) : 1;
-		vdCong(s, e, (8 + 3 * q.c) * 1.6 * VD_BEXP[q.b] * he * Math.min(1, q.cong[id] / q.max));
+		vdCong(s, e, (8 + 3 * q.c) * 1.6 * VD_BEXP[q.b] * he * (s.pb ? 0.7 : Math.min(1, q.cong[id] / q.max)));
 	}
 	vdTha(s, q.x, q.y, null, Math.round(s.V.xu * (0.6 + Math.random() * 0.8) * VD_BXU[q.b]), s.V.pk ? "" : a.id);
-	if (q.b) {
+	if (s.pb && q.b) {
+		for (var y in s.q) if (s.q[y].con === q.i) { delete s.q[y]; s.ev.push(["c", Number(y), 0]); }
+		pbHa(s, q, a);
+	} else if (q.b) {
 		vdHaBoss(s, q, a);
 	} else if (Math.random() < s.V.rd) {
 		var r = Math.random() * 100, c = 0;
@@ -997,7 +1374,7 @@ function vdTrung(s, a, n, ai, laNguoi) {      // nguoi choi trung don; ai = ke d
 	a.danh = s.t;
 	a.doi = a.minh = true;
 	s.ev.push(["d", "p", a.so, d, 0, laNguoi ? ai.so : -1]);
-	if (a.hp <= 0) { a.giet = laNguoi ? ai.id : ""; a.boi = laNguoi ? ai.ten : (s.quaiB[ai.k] || {}).ten || "?"; }
+	if (a.hp <= 0) { a.giet = laNguoi ? ai.id : ""; a.boi = laNguoi ? ai.ten : ai.ten || (s.quaiB[ai.k] || {}).ten || "?"; }
 }
 function vdNgon(s, a, op) {    // nguoi choi ra don
 	var g = Number(op.g), t = s.t;
@@ -1099,6 +1476,7 @@ function vdNhip(ctx, logger, nk, dp, tick, st, ms) {
 			if (a.luc > 0) {
 				var xa = Math.sqrt((x - a.x) * (x - a.x) + (y - a.y) * (y - a.y)), duoc = 130 * a.cs.toc * (a.gui ? 0.8 : 1) * (a.ne > s.t - 3 ? 2.6 : 1) * Math.min(0.6, (gio - a.luc) / 1000) + 10;
 				if (xa > duoc) { x = a.x + (x - a.x) * duoc / xa; y = a.y + (y - a.y) * duoc / xa; }
+				if (a.troi > s.t) { x = a.x; y = a.y; }
 				var ox = a.x, oy = a.y;
 				vdDi(s, a, x, y);
 				if (Math.abs(a.x - Number(d[0])) + Math.abs(a.y - Number(d[1])) > 40) a.lech = true;      // may khach di lac: keo ve
@@ -1119,11 +1497,11 @@ function vdNhip(ctx, logger, nk, dp, tick, st, ms) {
 	// quai
 	for (i in s.q) {
 		q = s.q[i];
+		if (q.chieu && vdBossNhip(s, q)) continue;
 		if (q.choang > s.t) continue;
 		var th = q.th ? s.ng[q.th] : null;
-		if (th && (th.hp <= 0 || vdLanh(s, th) || Math.sqrt(Math.pow(q.x - q.nx, 2) + Math.pow(q.y - q.ny, 2)) > (q.b ? 330 : 280))) { q.th = 0; th = null; }
-		if (!th && s.t % 5 === q.i % 5) for (var k in s.ng) if (s.ng[k].hp > 0 && !vdLanh(s, s.ng[k]) && vdXa(q, s.ng[k]) < (q.b ? 190 : 110)) { q.th = k; th = s.ng[k]; }
-		if (q.lao && s.t >= q.lao.t) { vdDi(s, q, q.lao.x, q.lao.y); q.lao = null; q.doi = true; }
+		if (th && (th.hp <= 0 || vdLanh(s, th) || Math.sqrt(Math.pow(q.x - q.nx, 2) + Math.pow(q.y - q.ny, 2)) > (s.pb ? 420 : q.b ? 330 : 280))) { q.th = 0; th = null; }
+		if (!th && s.t % 5 === q.i % 5) for (var k in s.ng) if (s.ng[k].hp > 0 && !vdLanh(s, s.ng[k]) && vdXa(q, s.ng[k]) < (s.pb && q.b ? 260 : q.b ? 190 : 110)) { q.th = k; th = s.ng[k]; }
 		if (q.b === 3 && !q.k0 && q.hp < q.max * 0.5) {      // hinh hai: nhanh hon, don dan hon
 			q.k0 = q.k;
 			q.spd *= 1.35;
@@ -1140,10 +1518,10 @@ function vdNhip(ctx, logger, nk, dp, tick, st, ms) {
 			continue;
 		}
 		var toi = th || (Math.abs(q.x - q.nx) + Math.abs(q.y - q.ny) > 30 ? { x: q.nx, y: q.ny } : null);
-		if (!th && q.hp < q.max && s.t % 10 === 0) { q.hp = Math.min(q.max, q.hp + q.max * 0.06); q.doi = true; }
+		if (!th && q.hp < q.max && s.t % 10 === 0) { q.hp = Math.min(q.max, q.hp + q.max * (s.pb && q.b ? 0.004 : 0.06)); q.doi = true; }
 		if (!toi) continue;
 		var xa2 = vdXa(q, toi);
-		if (th && q.b && s.t >= q.ch) { vdChieu(s, q, th); continue; }
+		if (th && q.chieu && s.t >= q.ch) { vdChieu(s, q, th); continue; }
 		if (th && xa2 < q.r + (q.b ? 34 : 18)) {
 			if (s.t >= q.cd) { q.bao = s.t + (q.b ? 8 : 5); s.ev.push(["w", q.i, Math.round(q.r + (q.b ? 44 : 26)), q.b ? 0.8 : 0.5]); }
 			continue;
@@ -1178,16 +1556,21 @@ function vdNhip(ctx, logger, nk, dp, tick, st, ms) {
 		}
 	}
 	if (s.baoTo) { bao(nk, s.baoTo, "do"); s.baoTo = ""; }
-	// vong bao truoc cua boss
-	s.vg = s.vg.filter(function (v) {
-		if (s.t < v.t) return true;
-		for (var n in s.ng) if (!vdLanh(s, s.ng[n]) && vdXa(v, s.ng[n]) < v.r) vdTrung(s, s.ng[n], v.don, v.q, false);
-		return false;
-	});
+	vdNguyHiem(s);
+	if (s.pb) pbNhip(s);
 	// nguoi
 	for (i in s.ng) {
 		a = s.ng[i];
+		if (a.hp <= 0 && s.pb && ++a.nga < PB_MANG) {      // pho ban: nga thi dung day o cong, het mang moi phai ve
+			a.hp = a.cs.max;
+			a.x = s.b.dau[0];
+			a.y = s.b.dau[1];
+			a.doi = a.minh = a.lech = true;
+			a.troi = 0;
+			s.rieng = (s.rieng || []).concat([[a, "Ngã rồi! Còn " + (PB_MANG - a.nga) + " mạng."]]);
+		}
 		if (a.hp <= 0) { vdKet(s, a, nk, dp, ra, vdChet(s, a), logger); continue; }
+		if (s.pb && s.pb.dau && (s.pb.xong ? s.t >= s.pb.xong : s.t >= s.pb.het)) { vdKet(s, a, nk, dp, ra, { ly: s.pb.xong ? "xong" : "het_gio", c0: a.cs.cap, c1: a.cs.cap }, logger); continue; }
 		if (vdLanh(s, a) && a.hp < a.cs.max && s.t % 10 === 0) { a.hp = Math.min(a.cs.max, a.hp + a.cs.max * 0.08); a.doi = a.minh = true; }
 		if (a.ve && s.t >= a.ve || !a.p && s.t >= a.roi) { vdKet(s, a, nk, dp, ra, { ly: "ve", c0: a.cs.cap, c1: a.cs.cap }, logger); continue; }
 		if (a.p) for (var j in s.dat) {
@@ -1225,7 +1608,7 @@ function vdNhip(ctx, logger, nk, dp, tick, st, ms) {
 			a = s.ng[i];
 			if (a.p && (a.minh || a.lech)) {
 				var c = a.cs.cap;
-				dp.broadcastMessage(25, JSON.stringify({ hp: Math.ceil(a.hp), max: a.cs.max, cap: c, exp: a.v.exp - tongExp(c), can: tongExp(c + 1) - tongExp(c), xu: a.v.xu, tui: a.tui, com: a.com, ve: a.ve ? (a.ve - s.t) / VDN : 0, toc: a.cs.toc * (a.gui ? 0.8 : 1), gui: a.gui ? 1 : 0, keo: a.lech ? [Math.round(a.x), Math.round(a.y)] : null }), [a.p], null, true);
+				dp.broadcastMessage(25, JSON.stringify({ hp: Math.ceil(a.hp), max: a.cs.max, cap: c, exp: a.v.exp - tongExp(c), can: tongExp(c + 1) - tongExp(c), xu: a.v.xu, tui: a.tui, com: a.com, mang: s.pb ? PB_MANG - a.nga : 0, ve: a.ve ? (a.ve - s.t) / VDN : 0, toc: a.cs.toc * (a.gui ? 0.8 : 1), gui: a.gui ? 1 : 0, keo: a.lech ? [Math.round(a.x), Math.round(a.y)] : null }), [a.p], null, true);
 				a.minh = a.lech = false;
 			}
 		}
