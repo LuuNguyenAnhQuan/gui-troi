@@ -127,4 +127,4 @@ cong_cu/kiem.sh -j 3
 
 Ảnh: `cong_cu/chup.sh pbx` chụp bảng và đủ 30 boss.
 
-**Kết quả lần chạy cuối:** 176/176 bài đạt (24/12/2026), chạy trên commit `79042ad`. Sau đó còn hai sửa nhỏ (báo khi mở phó bản, đồ rơi trong phó bản): đã chạy lại 12 bài liên quan và 8 bài online trên mã cuối, đều đạt; không chạy lại cả bộ.
+**Kết quả lần chạy cuối:** 176/176 bài đạt (24/12/2026), chạy trên commit `79042ad`. Sau đó còn hai sửa nhỏ (báo khi mở phó bản, đồ rơi trong phó bản): đã chạy lại 13 bài liên quan và 8 bài online trên mã cuối, đều đạt; không chạy lại cả bộ.
