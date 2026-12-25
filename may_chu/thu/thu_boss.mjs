@@ -1,4 +1,4 @@
-// node thu_boss.mjs [so nguoi=1] [phan tram tinh y ne don=80] [bat]: chay ca 30 boss pho ban trong bo nho, khong can Nakama.
+// node thu_boss.mjs [so nguoi=1] [phan tram tinh y ne don=80] [bat|may]  (may: co tro thu may vao thay cho du ba): chay ca 30 boss pho ban trong bo nho, khong can Nakama.
 // Nguoi may: cap bang cap pho ban + 2, mac do dung tam cap +4; thay vong bao thi cham 0,3 giay moi chay. Dem gio ha, so lan nga, chieu nao da ra.
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
@@ -18,7 +18,7 @@ const chieu = {}, dong = [];
 for (let p = 0; p < 10; p++) {
 	const z = 7 + p, V = cx.VD[z], cap = V.cap + 2, bac = cap < 9 ? 2 : cap < 30 ? 3 : 4;
 	ctx.matchId = "t" + p;
-	const st = cx.vdMo(ctx, log, nk, { z, kenh: 1, ma: "ABCD" }).state, s = cx.VDG.lay(ctx), ps = [];
+	const st = cx.vdMo(ctx, log, nk, { z, kenh: 1, ma: "ABCD", may: process.argv[4] === "may" ? 1 : 0 }).state, s = cx.VDG.lay(ctx), ps = [];
 	for (let i = 0; i < NG; i++) {
 		const u = "u" + p + "_" + i, mac = {};
 		for (const [o, k] of [["vu", "vu"], ["ao", "ao"], ["bua", "bua"], ["nhan", "nhan"], ["nhan2", "nhan"]]) { const ds = Object.keys(bang).filter((x) => bang[x].o === k && bang[x].cap === bac); mac[o] = { u: o, id: ds[(p + i) % ds.length], d: 4 }; }
@@ -80,6 +80,7 @@ for (let p = 0; p < 10; p++) {
 		}
 		if (bot.kinh) break;
 	}
+	if (process.argv[4] === "may") { const tk = Object.values(s.pb.tk), tg = tk.reduce((a, x) => a + x.st, 0); console.log(`   pho ban ${p + 1}: ` + tk.map((x) => `${x.ten} ${Math.round(100 * x.st / tg)}%`).join(", ") + `, tro thu het mang ${s.pb.may.het}, ${Math.round((s.t - s.pb.dau) / 10)}s`); dat(tk.length === Math.max(3, NG), "du ba bong nguoi"); }
 	dat(het?.ly === "xong" || !het, `pho ban ${p + 1} ket thuc: ${JSON.stringify(het).slice(0, 80)}`);
 	if (het?.ly !== "xong") console.log(`  pho ban ${p + 1}: dung o chang ${s.pb.chang + 1}, ${ten}, sau ${(gio - bd) / 10}s, ly do ${het?.ly}, ${het?.boi || ""}, con ${s.pb.con} quai`);
 }

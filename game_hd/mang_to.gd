@@ -127,9 +127,7 @@ func _chu_tim(gio: int) -> String:
 	if tim["ma"] != "":
 		return "Đã ghép xong, đang vào %s..." % tim["ten"]
 	var giay: int = (gio - int(tim["tu"])) / 1000
-	if giay >= 30 and tim["n"] < 2:
-		return "Chưa có ai tìm %s (%d giây). Bấm Đi trước: người tìm sau sẽ được đưa vào cùng." % [tim["ten"], giay]
-	return "Đang tìm bạn đi %s\nCó %d người, đã đợi %d giây" % [tim["ten"], int(tim["n"]), giay]
+	return "Đang tìm bạn đi %s\nCó %d người, đã đợi %d/30 giây. Thiếu người thì trợ thủ máy vào thay." % [tim["ten"], int(tim["n"]), giay]
 
 func _nhip_tim(gio: int) -> void:
 	if m.vd.trong() or m.vd.dang:      # da vao noi khac bang duong khac

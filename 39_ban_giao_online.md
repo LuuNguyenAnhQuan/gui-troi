@@ -14,6 +14,7 @@
 | Tổ đội tối đa 4 người: mời, vào cùng một nút, thấy máu và hướng, không đánh trúng nhau | chạy được |
 | Tìm bạn đánh: máy chủ ghép người lạ vào phó bản | chạy được |
 | Việc hôm nay (ba việc mỗi ngày), bảng tổng kết sau chuyến | chạy được |
+| Trợ thủ máy vào thay khi phòng Tìm bạn thiếu người | chạy được |
 | Đập đồ trên máy chủ | chạy được |
 | Thế lực 30 người, bảng xếp hạng lực chiến, cấp, thế lực, phó bản | chạy được |
 | Thế lực chiến, mùa giải | **chỉ có trên giấy**, `40_ke_hoach_phat_trien.md` |

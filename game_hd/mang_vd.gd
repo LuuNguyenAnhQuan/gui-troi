@@ -345,7 +345,7 @@ func _ve_luat(v0: VBoxContainer) -> void:
 		"Vừa đánh nhau xong thì phải đợi 5 giây mới về được. Tắt máy giữa chừng thì người còn đứng lại 15 giây.",
 		"Boss: hạ đầu đàn thì ai góp công cũng có phần. Chúa hang trên map PK thì nửa chia theo công, nửa rơi xuống đất.",
 		"Gùi Báu rơi từ chúa hang: gánh nó thì cả vùng thấy bạn và chạy chậm lại, về tới cổng mới mở được.",
-		"Chưa có bạn đi cùng thì bấm Tìm bạn ở phó bản: đủ bốn người đi ngay, có hai người thì đợi chừng nửa phút rồi đi.",
+		"Chưa có bạn đi cùng thì bấm Tìm bạn ở phó bản: đủ bốn người đi ngay, không thì đợi nửa phút rồi đi. Chưa đủ ba người thì trợ thủ máy vào giúp, có người thật tới thì nhường chỗ. Trợ thủ không lấy phần thưởng và không tính là đồng đội trong việc hôm nay.",
 		"Việc hôm nay ghi ở đầu mục Vùng, cả máy chủ giống nhau, sang ngày lúc nửa đêm. Làm xong tự nhận thưởng. Bỏ ngày nào cũng không mất gì.",
 		"Tổ đội tối đa bốn người: vào cùng bằng một nút, thấy máu và hướng của nhau. Cùng tổ hoặc cùng thế lực thì không đánh trúng nhau.",
 		"Khế hồn một món: món đó chết cũng không rơi.",

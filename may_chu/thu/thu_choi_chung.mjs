@@ -1,4 +1,4 @@
-// THU=1 RIENG=<thu muc> node thu_choi_chung.mjs <xahoi|cay|pho [so] [nguoi] [do]|pk|thegioi [le|to]|rot|mang|quaylai|to|tovang|tim|viec>: robot choi chung nhu nguoi that (may chu chay kem --runtime.env THU=1).
+// THU=1 RIENG=<thu muc> node thu_choi_chung.mjs <xahoi|cay|pho [so] [nguoi] [do]|pk|thegioi [le|to]|rot|mang|quaylai|to|tovang|tim|viec|may>: robot choi chung nhu nguoi that (may chu chay kem --runtime.env THU=1).
 import { Robot, cho, dat, doi, qt, kq, kiemTrung, VUNG, BANG, DAU, mon } from "./robot.mjs";
 const viec = process.argv[2] || "xahoi", TEN = ["Gióng", "Tấm", "Sơn", "Thủy", "Cuội", "Bờm", "Lang", "Mai"];
 const bay = async (n, kheo) => { const ds = []; for (let i = 0; i < n; i++) { const r = await new Robot(TEN[i], kheo).vao(); await r.noi(); ds.push(r); } return ds; };
@@ -168,6 +168,19 @@ const VIEC = {
 		if (dan) { dat(await a.vung(3) === "", "sang map thuong tim dau dan"); await caDan([a], () => a.nhoLoi.some((t) => t.includes("Đủ cả ba")), 100); await a.ve(50); dat(g(await a.ht(), 0).c === g(h1, 0).n, "xong: " + g(h1, 0).t); }
 		dat(a.nhoLoi.filter((t) => t.startsWith("Xong việc")).length === 3, "bao ba lan, moi viec mot lan"); dat(a.nhoLoi.some((t) => t.includes("Đủ cả ba việc")), "du ba viec thi co mon thuong");
 		const x1 = (await a.ht()).viec; await a.vung(7); await caDan([a], () => a.pb?.chang >= 1, 60); await a.ve(50); dat(a.nhoLoi.filter((t) => t.startsWith("Xong việc")).length === 3 && JSON.stringify((await a.ht()).viec.ds) === JSON.stringify(x1.ds), "lam nua khong duoc thuong lan hai"); await kiemTrung([a, b], "viec ngay");
+	},
+	async may() {      // tro thu may: vao thay khi thieu nguoi, nhuong cho nguoi that, vao lai khi nguoi that roi, khong an thuong, khong tinh la dong doi
+		const ds = await bay(3, 0.9), [a, b, c] = ds, T = async (r, x = {}) => { await cho(420); return (await r.rpc("tim", { z: 7, ...x })).j; }, may = (r) => Object.values(r.ng).filter((x) => x.id.startsWith("may:"));
+		for (const r of ds) await trangBi(r, 20, 3);
+		let k; const t0 = Date.now(); while (!(k = await T(a)).ma && Date.now() - t0 < 45000) await cho(1500); const gi = (Date.now() - t0) / 1000; dat(k.ma && gi > 28 && gi < 38, `mot minh: doi ${gi.toFixed(0)} giay roi di ${k.ma}`);
+		const v0 = (await a.ht()).viec; dat(await a.vung(7, k.ma) === "" && may(a).length === 0, "vao phong, chua co tro thu ngay"); dat(await doi(() => may(a).length === 2, 14), "hai tro thu vao: " + may(a).map((x) => x.ten)); 
+		k = await T(b); dat(k?.ma === a.maPhong && await b.vung(7, k.ma) === "", "nguoi that den sau vao cung phong"); dat(await doi(() => may(a).length === 1 && may(b).length === 1, 5), "mot tro thu nhuong cho");
+		k = await T(c); dat(k?.ma === a.maPhong && await c.vung(7, k.ma) === "" && await doi(() => may(a).length === 0, 5), "du ba nguoi that thi het tro thu");
+		await b.ve(40); await c.ve(40); dat(b.het?.ly === "ve" && c.het?.ly === "ve", "hai nguoi ve pho"); dat(await doi(() => may(a).length === 2, 15), "tro thu vao lai");
+		const p0 = may(a).map((x) => [x.x, x.y]); dat(await caDan([a], () => !a.toi_, 420), "danh xong"); console.log("   " + JSON.stringify(a.het)); dat(a.het?.ly === "xong", "pha xong cung tro thu"); const tk = a.het?.cong || []; dat(tk.filter((x) => x.ten.includes("(máy)") && x.st > 0).length === 2, "tong ket co hai tro thu"); dat(tk.find((x) => x.ten === a.ten)?.st > tk.filter((x) => x.ten.includes("(máy)")).reduce((m, x) => Math.max(m, x.st), 0), "nguoi that gop nhieu nhat");
+		const v1 = (await a.ht()).viec; v1.ds.forEach((x, i) => { if (x.t.startsWith("Cùng")) dat(x.c <= 14, `viec di chung khong tinh tro thu: ${v0.ds[i].c} -> ${x.c}`); });
+		dat((await a.ht()).kho.length > 0 && p0.length === 2, "do vao kho"); await kiemTrung(ds, "tro thu"); await cho(500);
+		await a.vung(7); await cho(11000); dat(may(a).length === 0, "phong tu lap thi khong co tro thu"); await a.ve(40);
 	},
 };
 await VIEC[viec](); console.log(`KET QUA ${viec} ${process.argv.slice(3).join(" ")}: ${kq.hong ? "HONG " + kq.hong : "DAT"} (${kq.dem} muc)`); process.exit(kq.hong ? 1 : 0);
