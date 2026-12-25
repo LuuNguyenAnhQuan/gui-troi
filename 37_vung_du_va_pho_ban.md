@@ -130,8 +130,8 @@ Máy chủ chỉ gửi hình của đòn và giờ nổ. Màu, hạt bay, khiên
 | Bài | Xem gì |
 |---|---|
 | `thu_boss.mjs` | 30 boss, chiêu, luật, không cần máy chủ |
-| `thu_choi_chung.mjs <việc>` | robot chơi chung như người: `xahoi` (phố, chat, kết bạn, thế lực), `cay`, `pho [số] [người] [đồ]` (phá trọn phó bản), `rot` (rớt mạng, phòng đầy, mã sai), `mang`, `quaylai` (hết mạng rồi vào lại), `pk`, `thegioi [le/to]`, `to` và `tovang` (tổ đội). Lớp robot ở `robot.mjs` |
-| `cong_cu/kiem_chung.sh` | hai máy game thật kết bạn, đi phó bản, rớt mạng giữa trận (mangL, mangM); lập tổ đội, vào cùng một nút, ra map PK (mangP, mangQ); một người làm nhiệm vụ khi online (mangN) |
+| `thu_choi_chung.mjs <việc>` | robot chơi chung như người: `xahoi` (phố, chat, kết bạn, thế lực), `cay`, `pho [số] [người] [đồ]` (phá trọn phó bản), `rot` (rớt mạng, phòng đầy, mã sai), `mang`, `quaylai` (hết mạng rồi vào lại), `pk`, `thegioi [le/to]`, `to` và `tovang` (tổ đội), `tim` (tìm bạn đánh). Lớp robot ở `robot.mjs` |
+| `cong_cu/kiem_chung.sh` | hai máy game thật kết bạn, đi phó bản, rớt mạng giữa trận (mangL, mangM); lập tổ đội, vào cùng một nút, ra map PK (mangP, mangQ); hai người lạ tìm bạn đánh (mangR, mangS); một người làm nhiệm vụ khi online (mangN) |
 | `thu_vd.mjs`, `thu_vd2.mjs` | luật PK, rơi đồ, đập đồ; 20 người một kênh |
 | `thu_tl.mjs` | thế lực, bảng xếp hạng |
 | `mangJ` trong game | bảng, đập đồ, lập phòng, hạ boss đầu, ảnh 30 boss. Cần `THU=1` và `THU_KHOA` là khoá http của máy chủ thử |
@@ -156,3 +156,12 @@ Máy chủ chỉ gửi hình của đòn và giờ nổ. Màu, hạt bay, khiên
 - **Phe chốt lúc vào trận.** Đang ở Vùng Dữ thì không vào, không rời tổ được, để không ai đổi phe giữa lúc đánh. Bị mời ra giữa trận thì hết trận mới thôi là đồng đội.
 - **Vắng mặt:** tổ trưởng vắng hơn một phút thì chức sang người đang chơi; vắng hơn mười phút thì tự ra khỏi tổ.
 - **Mã nguồn:** `game_hd/mang_to.gd`; `may_chu/mo_dun/index.js`, mục "to doi" (rpc `to`, thông báo 120 đến 124). Tổ lưu ở kho `to` của máy chủ, máy chủ mở lại vẫn còn.
+
+## Tìm bạn đánh (25/12/2026)
+
+- Nút **Tìm bạn** ở từng phó bản. Trong lúc đợi vẫn đi lại, mua bán, trò chuyện được; ghép xong thì tự vào phòng. Đang đánh dở trong truyện thì đợi tối đa 45 giây.
+- Đủ bốn người thì đi ngay. Có hai hoặc ba người thì đợi 30 giây kể từ người đầu tiên rồi đi. Một mình thì bấm **Đi trước**: người tìm sau được đưa vào cùng phòng, miễn phòng còn ở chặng đầu và còn chỗ.
+- Một người trong tổ bấm là giữ chỗ cho cả tổ (những ai đang chơi và chưa ở Vùng Dữ); cả tổ được gọi bằng thẻ Vào cùng.
+- Danh sách phó bản ghi chỗ nào đang có người tìm.
+- Chưa xét chênh lệch cấp và đồ, chưa có trợ thủ máy vào thay khi thiếu người.
+- **Mã nguồn:** `mang_to.gd`, phần "tim ban danh"; `index.js`, rpc `tim`. Mỗi phó bản một hàng chờ trong kho `to`, khóa `tim:<số vùng>`; máy khách hỏi lại 2,5 giây một lần, im 9 giây thì ra khỏi hàng.

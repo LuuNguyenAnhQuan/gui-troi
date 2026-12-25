@@ -172,6 +172,9 @@ func chay() -> void:
 	if p in ["P", "Q"]:
 		await to_doi(p == "P")
 		return
+	if p in ["R", "S"]:
+		await tim_ban(p == "R")
+		return
 	if p == "N":
 		await nhiem_vu()
 		return
@@ -702,6 +705,44 @@ func to_doi(chu: bool) -> void:
 		await bam("Rời tổ")
 		dat(await doi(func() -> bool: return m.to.to == null), "roi to")
 		await cho(2.0)
+	await cho(1.0)
+
+# ---------- tim ban danh (mangR, mangS): hai nguoi la bam Tim ban, may chu ghep vao mot phong ----------
+func tim_ban(dau: bool) -> void:
+	var m = g.mang
+	var v = m.vd
+	var toi: String = ("Rồng" if dau else "Sáo") + ma
+	await tao(("r" if dau else "s") + ma, toi)
+	await v.mo()
+	await qt({"lam": "ht_thu", "ten": toi, "cap": 40, "do": ["riu5", "rong5", "da5"]})
+	g._close_overlay()
+	await toi_pho(1050.0 if dau else 1300.0)
+	await cho(1.0)
+	if not dau:
+		await cho(6.0)
+	await v.mo("pho")
+	await cho(0.8)
+	await g._shot("m_bang" + str(int(dau)))
+	await bam("Tìm bạn")
+	dat(await doi(func() -> bool: return m.to._hop.is_visible_in_tree() and m.to._chu.text.begins_with("Đang tìm")), "the cho: " + m.to._chu.text)
+	await cho(1.0)
+	await g._shot("m_cho" + str(int(dau)))
+	if dau:                        # bo roi tim lai
+		await bam("Thôi")
+		dat(m.to.tim.is_empty(), "bam Thoi thi thoi tim")
+		await cho(0.5)
+		dat(not m.to._hop.visible, "the bien mat")
+		await v.mo("pho")
+		await bam("Tìm bạn")
+		m.bang.mo_chat("tg")       # vua cho vua mo bang khac
+	dat(await doi(func() -> bool: return m.to.tim.get("n", 0) == 2, 25.0), "thay co hai nguoi dang tim")
+	var t0 := Time.get_ticks_msec()
+	dat(await doi(func() -> bool: return v.trong(), 45.0), "tu vao phong %s sau %d giay" % [v.ma_phong, (Time.get_ticks_msec() - t0) / 1000])
+	dat(await doi(func() -> bool: return v.ng.size() == 1, 12.0), "hai nguoi la cung mot phong")
+	dat(m.to.tim.is_empty(), "vao roi thi thoi tim")
+	await danh_may(6.0, func() -> bool: return false)
+	await g._shot("m_vao" + str(int(dau)))
+	await ve_cong()
 	await cho(1.0)
 
 func nhiem_vu() -> void:           # nhan vat online lam nhiem vu cot truyen: may tu chay, tu danh, ban luu theo len may chu

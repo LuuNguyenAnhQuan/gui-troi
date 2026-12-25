@@ -14,6 +14,7 @@ var _chu: Label
 var _nut: Array = []
 var _t := 0.0
 var _hoi := false
+var tim := {}                      # dang tim ban danh: {z, ten, tu, n, hoi, ma, han}
 
 func dung() -> void:               # bang.dung goi
 	_hop = PanelContainer.new()
@@ -43,6 +44,7 @@ func dung() -> void:               # bang.dung goi
 func sach() -> void:
 	to = null
 	the.clear()
+	tim = {}
 	_t = 0.0
 
 func ranh() -> bool:
@@ -52,11 +54,14 @@ func nhip(dt: float) -> void:      # mang._process goi
 	var gio := Time.get_ticks_msec()
 	the = the.filter(func(x: Dictionary) -> bool: return x["han"] > gio)
 	if _hop != null:
-		_hop.visible = not the.is_empty() and ranh()
-		if _hop.visible and _chu.text != the[0]["chu"]:
-			_chu.text = the[0]["chu"]
-			_nut[1].text = "Vào tổ" if the[0]["k"] == "moi" else "Vào cùng"
+		_hop.visible = not (the.is_empty() and tim.is_empty()) and ranh()
+		var s: String = the[0]["chu"] if not the.is_empty() else _chu_tim(gio) if not tim.is_empty() else ""
+		if _hop.visible and _chu.text != s:
+			_chu.text = s
+			_nut[1].text = "Đi trước" if the.is_empty() else "Vào tổ" if the[0]["k"] == "moi" else "Vào cùng"
 			_hop.size.y = 0
+	if not tim.is_empty():
+		_nhip_tim(gio)
 	_t += dt
 	if to != null and _t > HOI_LAI and m.song and not m.vd.trong():
 		tai()
@@ -104,8 +109,64 @@ func lam_bao(viec: String, id := "") -> void:      # nut trong bang
 	if loi != "":
 		m.bang.bao_loi(loi)
 
+# ---------- tim ban danh: xep hang cho may chu ghep, trong luc cho van di lai duoc ----------
+func tim_ban(z: int, ten_pho: String) -> void:
+	thoi_tim()
+	tim = {"z": z, "ten": ten_pho, "tu": Time.get_ticks_msec(), "n": 1, "hoi": 0, "ma": "", "han": 0, "di": false}
+	if game.overlay != null:
+		game._close_overlay()
+
+func thoi_tim() -> void:
+	if tim.is_empty():
+		return
+	if m.song:
+		m.rpc_goi("tim", {"z": tim["z"], "thoi": 1})
+	tim = {}
+
+func _chu_tim(gio: int) -> String:
+	if tim["ma"] != "":
+		return "Đã ghép xong, đang vào %s..." % tim["ten"]
+	var giay: int = (gio - int(tim["tu"])) / 1000
+	if giay >= 30 and tim["n"] < 2:
+		return "Chưa có ai tìm %s (%d giây). Bấm Đi trước: người tìm sau sẽ được đưa vào cùng." % [tim["ten"], giay]
+	return "Đang tìm bạn đi %s\nCó %d người, đã đợi %d giây" % [tim["ten"], int(tim["n"]), giay]
+
+func _nhip_tim(gio: int) -> void:
+	if m.vd.trong() or m.vd.dang:      # da vao noi khac bang duong khac
+		thoi_tim()
+		return
+	if tim["ma"] != "":
+		if game.room != "" and not game.dlg.visible and not game.busy and not game.arena.fighting:
+			var x := tim
+			tim = {}
+			game.sfx("nhat")
+			m.vd.vao_ma(int(x["z"]), x["ma"])
+		elif gio > int(tim["han"]):    # dang danh do trong truyen qua lau
+			tim = {}
+			bao("Lỡ lượt ghép phòng vì đang bận tay. Tìm lại nhé.")
+		return
+	if gio < int(tim["hoi"]) or not m.song:
+		return
+	tim["hoi"] = gio + 2500
+	var t := tim
+	var d := {"z": t["z"]}
+	if t["di"]:
+		d["di"] = 1
+	var r: Dictionary = await m.rpc_goi("tim", d)
+	if not is_same(tim, t):            # da bam Thoi trong luc cho tra loi
+		return
+	if r["ma"] == 200 and r["d"].has("ma"):
+		tim["ma"] = str(r["d"]["ma"])
+		tim["han"] = Time.get_ticks_msec() + 45000
+	elif r["ma"] == 200:
+		tim["n"] = int(r["d"]["cho"])
+	elif not r["ma"] in [0, 429, 500, 503] and r["loi"] != "":
+		tim = {}
+		bao(r["loi"])
+
 func _bo() -> void:
 	if the.is_empty():
+		thoi_tim()
 		return
 	var x: Dictionary = the.pop_front()
 	if x["k"] == "moi":
@@ -113,6 +174,9 @@ func _bo() -> void:
 
 func _nhan() -> void:
 	if the.is_empty():
+		if not tim.is_empty():
+			tim["di"] = true
+			tim["hoi"] = 0
 		return
 	var x: Dictionary = the.pop_front()
 	if x["k"] == "vd":

@@ -1,4 +1,4 @@
-// THU=1 RIENG=<thu muc> node thu_choi_chung.mjs <xahoi|cay|pho [so] [nguoi] [do]|pk|thegioi [le|to]|rot|mang|quaylai|to|tovang>: robot choi chung nhu nguoi that (may chu chay kem --runtime.env THU=1).
+// THU=1 RIENG=<thu muc> node thu_choi_chung.mjs <xahoi|cay|pho [so] [nguoi] [do]|pk|thegioi [le|to]|rot|mang|quaylai|to|tovang|tim>: robot choi chung nhu nguoi that (may chu chay kem --runtime.env THU=1).
 import { Robot, cho, dat, doi, qt, kq, kiemTrung, VUNG, BANG, DAU, mon } from "./robot.mjs";
 const viec = process.argv[2] || "xahoi", TEN = ["Gióng", "Tấm", "Sơn", "Thủy", "Cuội", "Bờm", "Lang", "Mai"];
 const bay = async (n, kheo) => { const ds = []; for (let i = 0; i < n; i++) { const r = await new Robot(TEN[i], kheo).vao(); await r.noi(); ds.push(r); } return ds; };
@@ -133,6 +133,28 @@ const VIEC = {
 	async tovang() {      // to truong vang qua mot phut: chuc sang nguoi dang choi; to truong quay lai van o trong to
 		const [a, b, c] = await bay(3); for (const r of [b, c]) { await cho(420); await a.rpc("to", { lam: "moi", id: r.id }); await doi(() => r.bao.some((n) => n.code === 120)); await r.rpc("to", { lam: "nhan", id: JSON.parse(r.bao.find((n) => n.code === 120).content).id }); }
 		a.ws.close(); await cho(1500); let x = (await b.rpc("to")).j.to; dat(x.ds.length === 3 && !x.ds.find((y) => y.id === a.id).on && x.chu === a.id, "to truong vua vang: van giu chuc"); await cho(61000); x = (await b.rpc("to")).j.to; dat(x.chu === b.id && x.ds.length === 3, "vang hon mot phut: chuc sang nguoi dang choi"); await a.noi(); x = (await a.rpc("to")).j.to; dat(x?.ds.length === 3 && x.chu === b.id, "quay lai van o trong to");
+	},
+	async tim() {      // tim ban danh: du bon di ngay, hai nguoi thi doi 30 giay, den sau vao phong dang do, ca to mot suat, bo cuoc, di truoc
+		const ds = await bay(8, 0.9), [a, b, c, d, e, f, g, h] = ds, T = async (r, z, x = {}) => { await cho(420); const y = await r.rpc("tim", { z, ...x }); return y.ma === 200 ? y.j : { loi: y.loi }; };
+		const toi = async (r, z, x) => { const h = Date.now() + 45000; while (Date.now() < h) { const y = await T(r, z, x); if (y.ma || y.loi) return y; await cho(1500); } return { loi: "het gio" }; };
+		for (const r of ds.slice(0, 7)) await trangBi(r, 24, 4);
+		dat((await T(h, 8)).loi?.includes("Cần cấp"), "chua du cap thi khong tim duoc"); dat((await T(a, 0)).loi?.includes("Không có phó bản"), "map thuong khong co hang cho");
+		let x = await T(a, 7); dat(x.cho === 1 && !x.ma, "mot minh: vao hang cho"); dat((await a.rpc("tim")).j.dem[7] === 1, "dem dung mot nguoi dang tim"); await T(a, 7, { thoi: 1 }); dat(!(await a.rpc("tim")).j.dem[7], "bo cuoc thi ra khoi hang");
+		// bon nguoi bam cung luc
+		let t0 = Date.now(), k = await Promise.all([a, b, c, d].map((r) => toi(r, 7))); dat(k.every((y) => y.ma && y.ma === k[0].ma), `bon nguoi: cung mot phong ${k.map((y) => y.ma || y.loi)} sau ${((Date.now() - t0) / 1000).toFixed(1)} giay`);
+		const v = await Promise.all([a, b, c, d].map((r, i) => r.vung(7, k[i].ma))); dat(v.every((y) => y === "") && new Set([a, b, c, d].map((r) => r.tran)).size === 1, "ca bon vao duoc phong " + v.filter(Boolean)); dat((await T(a, 7)).loi?.includes("Vùng Dữ rồi"), "dang trong tran thi khong tim duoc");
+		x = await T(e, 7); dat(x.cho === 1, "phong da du bon: nguoi thu nam doi luot sau"); await T(e, 7, { thoi: 1 });
+		// song song: hai nguoi o pho ban khac, doi 30 giay; nguoi thu ba den sau
+		t0 = Date.now(); k = await Promise.all([e, f].map((r) => toi(r, 8))); const gi = (Date.now() - t0) / 1000; dat(k[0].ma && k[0].ma === k[1].ma && gi > 28 && gi < 38, `hai nguoi: doi ${gi.toFixed(0)} giay roi di ${k[0].ma || k[0].loi}`); for (const [r, y] of [[e, k[0]], [f, k[1]]]) await r.vung(8, y.ma);
+		x = await T(g, 8); dat(x.ma === k[0].ma, "nguoi den sau vao luon phong dang o chang dau"); dat(await g.vung(8, x.ma) === "" && g.tran === e.tran, "vao kip"); await Promise.all(ds.map((r) => r.toi_ && r.ve(50)));
+		// ca to: a, b, c mot to; d le. a bam tim
+		await cho(500); for (const r of [b, c]) { await cho(420); await a.rpc("to", { lam: "moi", id: r.id }); await doi(() => r.bao.some((n) => n.code === 120)); await r.rpc("to", { lam: "nhan", id: JSON.parse(r.bao.find((n) => n.code === 120).content).id }); }
+		x = await T(a, 9); dat(x.cho === 3 && x.minh === 3, "ca to ba nguoi mot suat"); x = await T(b, 9); dat(x.cho === 3, "dong doi cung bam thi khong dem hai lan (" + x.cho + ")"); x = await T(d, 9); dat(x.ma, "them mot nguoi le la du bon"); k = await T(a, 9); const k2 = await T(b, 9); dat(k.ma === x.ma && k2.ma === x.ma, "ca to nhan cung ma phong");
+		dat(await a.vung(9, k.ma) === "" && await d.vung(9, x.ma) === "" && await b.vung(9, k2.ma) === "", "vao phong"); dat(await doi(() => c.bao.some((n) => n.code === 121)), "dong doi khong bam cung duoc goi"); dat(await c.vung(0, "", 1) === "" && c.tran === d.tran, "dong doi bam Vao cung: con du cho");
+		// di truoc; qua chang dau thi khong nhan nua
+		await trangBi(e, 45, 5); x = await T(e, 7, { di: 1 }); dat(x.ma && await e.vung(7, x.ma) === "", "di truoc mot minh"); await caDan([e], () => e.pb?.chang === 1, 100); dat(e.pb?.chang === 1, "qua chang dau"); await cho(1500); x = await T(f, 7); dat(!x.ma && x.cho === 1, "phong da qua chang dau thi khong day nguoi moi vao");
+		f.ws.close(); await cho(9500); dat(!(await g.rpc("tim")).j.dem[7], "tat may giua luc tim: tu ra khoi hang");
+		await Promise.all(ds.map((r) => r.toi_ && r.ve(50)));
 	},
 };
 await VIEC[viec](); console.log(`KET QUA ${viec} ${process.argv.slice(3).join(" ")}: ${kq.hong ? "HONG " + kq.hong : "DAT"} (${kq.dem} muc)`); process.exit(kq.hong ? 1 : 0);

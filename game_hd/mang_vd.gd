@@ -156,6 +156,7 @@ func _ve_pho(v: VBoxContainer) -> void:
 	h0.add_child(ma_o)
 	var c := _cuon(v, 158 - _bot)
 	c.add_theme_constant_override("separation", 5)
+	var nhan_ := {}
 	for i in ht["vung"].size():
 		var x: Dictionary = ht["vung"][i]
 		if x["loai"] != "pho":
@@ -171,9 +172,10 @@ func _ve_pho(v: VBoxContainer) -> void:
 		var da := 0
 		for b in 3:
 			da += int(ht["pb"].has("%d:%d" % [_so_pho(i), b]))
-		t.add_child(m.bang._tho("%s   cấp %d%s" % [x["ten"], int(x["tu"]), "   rương hôm nay %d/3" % da if mo_ else ""], 10, VANG if mo_ else NHAT))
+		t.add_child(m.bang._tho("%s   cấp %d%s" % [x["ten"], int(x["tu"]), "   rương %d/3" % da if mo_ else ""], 10, VANG if mo_ else NHAT))
+		nhan_[str(i)] = t.get_child(0)
 		t.add_child(m.bang._tho(", ".join(x["boss"].map(func(b: Array) -> String: return b[0])), 8, Color.WHITE if mo_ else NHAT))
-		for y in [["Vào phòng", "phong%d" % i, func() -> void:
+		for y in [["Tìm bạn", "tim%d" % i, m.to.tim_ban.bind(i, x["ten"])], ["Vào phòng", "phong%d" % i, func() -> void:
 			if ma_o.text.strip_edges().length() != 4:
 				_bao.text = "Gõ mã phòng bốn chữ vào ô ở trên đã."
 				return
@@ -184,7 +186,15 @@ func _ve_pho(v: VBoxContainer) -> void:
 			var b: Button = game._button(y[0], y[2])
 			b.name = y[1]
 			b.disabled = not mo_
+			if y[0] == "Tìm bạn" and mo_:
+				game.gdn.nut(b, "sang")
 			h.add_child(b)
+	var r: Dictionary = await m.rpc_goi("tim")      # pho ban nao dang co nguoi tim thi ghi ra cho de gap nhau
+	if r["ma"] == 200:
+		for k in r["d"]["dem"]:
+			if nhan_.has(k) and is_instance_valid(nhan_[k]):
+				nhan_[k].text += "   %d đang tìm" % int(r["d"]["dem"][k])
+				nhan_[k].add_theme_color_override("font_color", XANH)
 
 func _pho_ds() -> Array:
 	return ht["vung"].filter(func(x: Dictionary) -> bool: return x["loai"] == "pho")
@@ -323,6 +333,7 @@ func _ve_luat(v0: VBoxContainer) -> void:
 		"Vừa đánh nhau xong thì phải đợi 5 giây mới về được. Tắt máy giữa chừng thì người còn đứng lại 15 giây.",
 		"Boss: hạ đầu đàn thì ai góp công cũng có phần. Chúa hang trên map PK thì nửa chia theo công, nửa rơi xuống đất.",
 		"Gùi Báu rơi từ chúa hang: gánh nó thì cả vùng thấy bạn và chạy chậm lại, về tới cổng mới mở được.",
+		"Chưa có bạn đi cùng thì bấm Tìm bạn ở phó bản: đủ bốn người đi ngay, có hai người thì đợi chừng nửa phút rồi đi.",
 		"Tổ đội tối đa bốn người: vào cùng bằng một nút, thấy máu và hướng của nhau. Cùng tổ hoặc cùng thế lực thì không đánh trúng nhau.",
 		"Khế hồn một món: món đó chết cũng không rơi.",
 		"Hạ người hơn mình thua mười cấp trở lên không được gì. Người bị kẻ mạnh hơn mười cấp hạ chỉ chịu phạt nhẹ.",
@@ -482,6 +493,12 @@ func vao_to() -> void:             # vao dung cho dong doi dang o, may chu biet 
 	_theo = true
 	_ma_vao = ""
 	vao(0)
+
+func vao_ma(vung: int, ma_: String) -> void:      # may chu da ghep xong: vao thang phong do
+	await mo("pho")
+	if not trong() and not dang and dang_mo():
+		_ma_vao = ma_
+		vao(vung)
 
 func dong_doi(a: Dictionary) -> bool:
 	return pho != null or a["to"] != "" and a["to"] == toi["to"]

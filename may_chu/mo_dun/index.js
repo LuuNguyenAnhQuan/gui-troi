@@ -42,6 +42,7 @@ function InitModule(ctx, logger, nk, initializer) {
 	initializer.registerRpc("vd", rpcVd);
 	initializer.registerRpc("tl", rpcTl);
 	initializer.registerRpc("to", rpcTo);
+	initializer.registerRpc("tim", rpcTim);
 	initializer.registerRpc("xh", rpcXh);
 	taoBang(nk);
 	initializer.registerMatch("vung_du", {
@@ -219,6 +220,7 @@ function rpcTk(ctx, logger, nk, payload) {
 	if (dangTran(nk, docHt(nk, u).v)) loi("Đang ở Vùng Dữ, về phố rồi hẵng xóa.", 9);
 	var g = tlCua(nk, u);
 	if (g) tlRoi(nk, g, u);
+	VD.forEach(function (V, z) { if (V.loai === "pho") timSua(nk, z, function (v) { timBo(v, u); }); });
 	var t = toCua(nk, u);
 	if (t) toRoi(nk, t.id, u);
 	nk.accountDeleteId(u, false);            // keo theo ban luu, hanh trang, ban be, diem xep hang
@@ -891,6 +893,92 @@ function rpcTo(ctx, logger, nk, payload) {
 		default: loi("Không biết việc này.");
 	}
 	return JSON.stringify({ to: toXem(nk, u), da: TO.nguoi });
+}
+// ---------- tim ban danh: ghep nguoi la vao pho ban ----------
+// Moi pho ban mot hang cho (kho "to", khoa "tim:<z>"). May khach hoi lai vai giay mot lan; im qua TIM.im thi coi nhu bo cuoc.
+// Du bon nguoi thi di ngay; qua TIM.doi ma co hai nguoi tro len thi cung di. Nguoi den sau duoc dua vao phong da ghep neu phong con o chang dau va con cho.
+// Ca to di chung mot suat: mot nguoi bam la giu cho cho ca to.
+var TIM = { im: 9000, doi: 30000, kq: 30000 };
+function timSua(nk, z, f) {
+	for (var i = 0; i < 8; i++) {
+		var x = nk.storageRead([{ collection: "to", key: "tim:" + z, userId: CHUNG }])[0], v = x ? JSON.parse(JSON.stringify(x.value)) : { ds: [], kq: {}, phong: [] };
+		var cu = JSON.stringify(v), ra = f(v);
+		if (JSON.stringify(v) === cu) return ra;
+		try { toGhi(nk, "tim:" + z, v, x ? x.version : "*"); return ra; } catch (e) { }
+	}
+	loi("Đông người tìm quá, đợi một nhịp.", 10);
+}
+function timBo(v, u) {
+	v.ds.forEach(function (e) { delete e.us[u]; });
+	v.ds = v.ds.filter(function (e) { return Object.keys(e.us).length; });
+	delete v.kq[u];
+}
+function rpcTim(ctx, logger, nk, payload) {
+	canNguoi(ctx);
+	var d = doc(payload), u = ctx.userId, gio = Date.now(), z = Number(d.z), V = VD[z];
+	if (d.z === undefined) {      // moi pho ban dang co may nguoi tim
+		var o = {};
+		nk.storageRead(VD.map(function (x, i) { return { collection: "to", key: "tim:" + i, userId: CHUNG }; })).forEach(function (x) {
+			var n = 0;
+			x.value.ds.forEach(function (e) { if (gio - e.hd < TIM.im) n += e.n; });
+			if (n) o[x.key.substr(4)] = n;
+		});
+		return JSON.stringify({ dem: o });
+	}
+	if (!V || Math.floor(z) !== z || V.loai !== "pho") loi("Không có phó bản này.");
+	if (d.thoi) { timSua(nk, z, function (v) { timBo(v, u); }); return "{}"; }
+	gioi(nk, "tim:" + u, 0.4, "Chậm lại một chút.");
+	var h = docHt(nk, u).v;
+	if (dangTran(nk, h)) loi("Đang ở Vùng Dữ rồi.", 9);
+	if (capTu(h.exp) < V.tu) loi("Cần cấp " + V.tu + " mới vào được " + V.ten + ".", 9);
+	var t = toCua(nk, u), k = t ? t.id : u, n = 1, moi = null;
+	if (t) n = nk.usersGetId(t.v.ds).filter(function (x) { var i = x.userId || x.id; return i === u || x.online && !dangTran(nk, docHt(nk, i).v); }).length;
+	var lap = function () {      // chi lap mot phong du co phai lam lai vi cham chan
+		if (!moi) {
+			moi = { ma: "" };
+			for (var j = 0; j < 4; j++) moi.ma += "ABCDEFGHKMNPQRSTUVXY".charAt(Math.floor(Math.random() * 20));
+			moi.id = nk.matchCreate("vung_du", { z: z, kenh: 1, ma: moi.ma });
+			nk.localcachePut("pb:" + z + ":" + moi.ma, moi.id, 1200);
+		}
+		return { id: moi.id, ma: moi.ma, n: 0, gio: gio };
+	};
+	return JSON.stringify(timSua(nk, z, function (v) {
+		for (var i in v.kq) if (gio - v.kq[i].gio > TIM.kq) delete v.kq[i];
+		if (v.kq[u]) { var r = v.kq[u]; delete v.kq[u]; return { ma: r.ma, n: r.n }; }
+		v.ds = v.ds.filter(function (e) {
+			for (var i in e.us) if (gio - e.us[i] > TIM.im) delete e.us[i];
+			return Object.keys(e.us).length;
+		});
+		v.phong = v.phong.filter(function (p) {
+			if (p.n >= PB_NGUOI || gio - p.gio > 600000) return false;
+			try { var m = nk.matchGet(p.id); return m && !JSON.parse(m.label).ch && (m.size > 0 || gio - p.gio < 20000); } catch (e) { return false; }
+		});
+		var e = v.ds.filter(function (x) { return x.k === k; })[0];
+		if (!e) {      // vua vao to hay vua roi to thi khoa doi: bo cho cu
+			v.ds.forEach(function (x) { delete x.us[u]; });
+			v.ds = v.ds.filter(function (x) { return Object.keys(x.us).length; });
+			v.ds.push(e = { k: k, us: {}, n: n, gio: gio });
+		}
+		e.us[u] = e.hd = gio;
+		e.n = Math.max(n, Object.keys(e.us).length);
+		var ghep = function (p, nhom) {
+			nhom.forEach(function (x) { p.n += x.n; });
+			nhom.forEach(function (x) { for (var i in x.us) if (i !== u) v.kq[i] = { ma: p.ma, n: p.n, gio: gio }; });
+			v.ds = v.ds.filter(function (x) { return nhom.indexOf(x) < 0; });
+			return nhom.indexOf(e) >= 0 ? { ma: p.ma, n: p.n } : null;
+		};
+		for (var j = 0; j < v.phong.length; j++) if (v.phong[j].n + e.n <= PB_NGUOI && !nk.localcacheGet("pbhet:" + v.phong[j].id + ":" + u, 0)) return ghep(v.phong[j], [e]);
+		var nhom = [], tong = 0, ds = d.di ? [e].concat(v.ds.filter(function (x) { return x !== e; })) : v.ds;
+		ds.forEach(function (x) { if (tong + x.n <= PB_NGUOI) { nhom.push(x); tong += x.n; } });
+		if (d.di || tong === PB_NGUOI || tong > 1 && nhom.length > 1 && gio - nhom[0].gio > TIM.doi) {
+			var p = lap(), kq = ghep(p, nhom);
+			v.phong.push(p);
+			if (kq) return kq;
+		}
+		var co = 0;
+		v.ds.forEach(function (x) { co += x.n; });
+		return { cho: co, giay: Math.round((gio - e.gio) / 1000), minh: e.n };
+	}));
 }
 function rpcXh(ctx, logger, nk, payload) {
 	canNguoi(ctx);
@@ -1800,6 +1888,10 @@ function vdNhip2(ctx, logger, nk, dp, tick, st, ms) {
 	if (s.baoTo) { bao(nk, s.baoTo, "do"); s.baoTo = ""; }
 	vdNguyHiem(s);
 	if (s.pb) pbNhip(s);
+	if (s.pb && s.pb.chang && !s.pb.nhan) {      // qua chang dau: thoi nhan nguoi tim ban vao giua chung
+		s.pb.nhan = 1;
+		dp.matchLabelUpdate(JSON.stringify({ vd: s.z, kenh: s.kenh, ch: 1 }));
+	}
 	(s.moLai || []).forEach(function (id) { nk.localcacheDelete("pbhet:" + s.id + ":" + id); });
 	s.moLai = null;
 	// nguoi
