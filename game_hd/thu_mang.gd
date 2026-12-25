@@ -5,6 +5,7 @@ extends RefCounted
 var g
 var ma := OS.get_environment("THU_MANG")
 const MK := "matkhau-thu-1"
+var CONG := OS.get_environment("THU_CONG") if OS.get_environment("THU_CONG") != "" else "127.0.0.1"      # "127.0.0.1:7450" khi may chu thu mo o cong khac
 
 func dat(b: bool, s: String) -> void:
 	g._check(b, s)
@@ -45,11 +46,11 @@ func go(goi_y: String, chu: String) -> void:
 func dien(dn: String, ten := "") -> void:
 	go("chữ thường", dn)
 	go("ít nhất", MK)
-	go("địa chỉ", "127.0.0.1")
+	go("địa chỉ", CONG)
 	if ten != "":
 		go("mọi người", ten)
 
-func tao(dn: String, ten: String) -> void:
+func tao(dn: String, ten: String, che := "Phiêu lưu") -> void:
 	g._title()
 	await cho(0.1)
 	await bam("Chơi online")
@@ -63,7 +64,7 @@ func tao(dn: String, ten: String) -> void:
 	dien(dn, ten)
 	await g._shot("tao")
 	await bam("Tạo và vào chơi")
-	await bam("Phiêu lưu")
+	await bam(che)
 	await doi(func() -> bool: return g.nv.man != null)
 	g.nv.man.xong.emit("khoi")
 	await doi(func() -> bool: return g.mang.on and not g.busy)
@@ -164,6 +165,12 @@ func chay() -> void:
 		return
 	if p == "J":
 		await vung_du()
+		return
+	if p in ["L", "M"]:
+		await choi_chung(p == "L", ten)
+		return
+	if p == "N":
+		await nhiem_vu()
 		return
 	if p in ["H", "I"]:          # hai cua so tren mot may (bo thu cho nguoi dung): --nguoi=2 cho cua so sau
 		if p == "H":
@@ -452,7 +459,7 @@ func chuot(p: Vector2) -> InputEventMouseButton:
 func qt(d: Dictionary) -> void:
 	var h := HTTPRequest.new()
 	g.add_child(h)
-	h.request("http://127.0.0.1:7350/v2/rpc/quan_tri?unwrap&http_key=" + OS.get_environment("THU_KHOA"), ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(d))
+	h.request(g.mang.goc() + "/v2/rpc/quan_tri?unwrap&http_key=" + OS.get_environment("THU_KHOA"), ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(d))
 	await h.request_completed
 	h.queue_free()
 
@@ -489,6 +496,109 @@ func danh_may(giay: float, xong: Callable) -> bool:      # may danh: ne vong bao
 		s.bot = di
 		await cho(0.1)
 	return xong.call()
+
+# ---------- hai may that choi chung (mangL lap phong, mangM theo): ket ban, nhan ma phong, vao pho ban, rot mang giua tran, chia thuong ----------
+func ma_trong(k: String, d: String) -> String:      # tim cau "ma ABCD" ban minh vua nhan
+	for c in g.mang.chat.get(k, []):
+		if str(c["t"]).begins_with(d):
+			return str(c["t"]).trim_prefix(d)
+	return ""
+
+func choi_chung(chu: bool, _t: Dictionary) -> void:
+	var m = g.mang
+	var v = m.vd
+	var toi: String = ("Lạc" if chu else "Mỵ") + ma
+	var kia: String = ("Mỵ" if chu else "Lạc") + ma
+	await tao(("l" if chu else "m") + ma, toi)
+	await v.mo()
+	await qt({"lam": "ht_thu", "ten": toi, "cap": 30, "do": ["riu5", "rong5", "da5"]})
+	for x in (await m.rpc_goi("ht"))["d"]["kho"]:
+		await m.rpc_goi("ht", {"lam": "mac", "u": x["u"]})
+		await cho(0.15)
+	g._close_overlay()
+	await toi_pho(1050.0 if chu else 1110.0)
+	dat(await doi(func() -> bool: return m.pho.ng.values().any(func(b: Dictionary) -> bool: return b["ten"] == kia), 40.0), "gap nhau o pho")
+	var id: String = m.pho.ng.values().filter(func(b: Dictionary) -> bool: return b["ten"] == kia)[0]["id"]
+	m.bang.mo_chat("ban")
+	if chu:
+		go("Tên", kia)
+		m.bang._o.text = kia
+		await bam("Mời")
+	else:
+		await bam("Nhận lời")
+	dat(await doi(func() -> bool: return m.tinh(id) == 0, 20.0), "thanh ban")
+	await cho(0.3)
+	await g._shot("c_ban" + str(int(chu)))
+	m.mo_rieng(id, kia)
+	await doi(func() -> bool: return m.kenh.has(id))
+	await v.mo("pho")
+	await doi(func() -> bool: return nut("Lập phòng") != null)
+	if chu:
+		await bam("Lập phòng")
+		dat(await doi(func() -> bool: return v.trong() and v.ma_phong.length() == 4, 15.0), "lap phong " + v.ma_phong)
+		m.noi_cau(id, "mã " + v.ma_phong, func(l: String) -> void: dat(l == "", "gui ma phong cho ban ngay trong pho ban " + l))
+	else:
+		dat(await doi(func() -> bool: return ma_trong(id, "mã ") != "", 25.0), "nhan ma phong: " + ma_trong(id, "mã "))
+		go("mã", ma_trong(id, "mã "))
+		await bam("Vào phòng")
+		dat(await doi(func() -> bool: return v.trong(), 15.0), "vao phong ban %s" % (v._bao.text if is_instance_valid(v._bao) else ""))
+	dat(await doi(func() -> bool: return v.ng.size() == 1, 25.0), "thay ban trong phong")
+	await g._shot("c_vao" + str(int(chu)))
+	dat(await danh_may(75.0, func() -> bool: return v.q.values().any(func(a: Dictionary) -> bool: return a["bo"])), "cung don quai, boss ra")
+	await danh_may(6.0, func() -> bool: return false)
+	await g._shot("c_boss" + str(int(chu)))
+	if not chu:
+		m.ws.close()
+		await doi(func() -> bool: return not m.song)
+		await g._shot("c_rot")
+		dat(await doi(func() -> bool: return m.song and v.ma != "" and v.trong(), 20.0), "rot mang giua tran: tu ve dung phong %s" % v.ma_phong)
+		dat(v.ng.size() == 1, "van thay ban trong phong")
+	dat(await danh_may(75.0, func() -> bool: return v.pho != null and int(v.pho["chang"]) >= 1), "ha boss dau cung nhau")
+	await cho(0.4)
+	await g._shot("c_chang2" + str(int(chu)))
+	dat(not v.minh.get("tui", []).is_empty(), "co ruong rieng: %s" % [v.minh.get("tui", []).map(func(x: Dictionary) -> String: return x["id"])])
+	if chu:
+		await cho(3.0)
+		v.thoat()                   # chu phong tat ngang ve phong cho
+		await cho(1.0)
+	else:
+		dat(await doi(func() -> bool: return v.ng.is_empty(), 25.0), "ban roi phong thi than bien mat")
+		dat(v.trong(), "con mot minh van choi tiep")
+		var c := Vector2(v.san.ban["start"][0], v.san.ban["start"][1])
+		v.san.bot = Vector2.ZERO
+		for i in 400:               # ve cong
+			if not v.trong(): break
+			var d: Vector2 = c - v.toi["p"]
+			v.san.bot = d.normalized() if d.length() > 30.0 else Vector2.ZERO
+			if d.length() <= 30.0 and i % 15 == 0: v.san.bam("ve")
+			await cho(0.1)
+		dat(await doi(func() -> bool: return not v.trong(), 5.0) and nut("Hành trang") != null, "ve pho, thay bang tong ket")
+		await g._shot("c_ket")
+	await cho(0.5)
+
+func nhiem_vu() -> void:           # nhan vat online lam nhiem vu cot truyen: may tu chay, tu danh, ban luu theo len may chu
+	var m = g.mang
+	await tao("n" + ma, "Nàng" + ma, "Cốt truyện")
+	var s0 := int(g.st["stage"])
+	g.auto = true
+	g.bot = true
+	Engine.time_scale = 6.0
+	for id in ["ba", "suoi", "manh", "ba", ">rung", "gia", ">dong", "chai", "coc", "cua"]:
+		var truoc := JSON.stringify(g.st)
+		for i in 4:
+			if JSON.stringify(g.st) == truoc:
+				await g._go(id)
+		print("  sau %s: giai doan %d, theo %s" % [id, int(g.st["stage"]), g.st["party"]])
+	Engine.time_scale = 1.0
+	dat(int(g.st["stage"]) > s0, "lam nhiem vu khi online: giai doan %d len %d" % [s0, int(g.st["stage"])])
+	g.auto = false
+	g.bot = false
+	g._save()
+	await m.day_het(8.0)            # may tu gui moi giay mot lan: cho den khi het no
+	dat(not m.chua, "tien do nhiem vu len may chu")
+	var x: int = int(g.st["stage"])
+	var r: Dictionary = await m.rpc_goi("xem", {"id": m.toi["id"]})
+	dat(r["ma"] == 200 and int(r["d"]["stage"]) == x, "nguoi khac xem the thay dung giai doan %d" % x)
 
 func _mo_dun() -> String:      # ban da xuat khong co thu muc may_chu canh ben: chi bang THU_MO_DUN
 	var d := OS.get_environment("THU_MO_DUN")

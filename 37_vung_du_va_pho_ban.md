@@ -130,6 +130,8 @@ Máy chủ chỉ gửi hình của đòn và giờ nổ. Màu, hạt bay, khiên
 | Bài | Xem gì |
 |---|---|
 | `thu_boss.mjs` | 30 boss, chiêu, luật, không cần máy chủ |
+| `thu_choi_chung.mjs <việc>` | robot chơi chung như người: `xahoi` (phố, chat, kết bạn, thế lực), `cay`, `pho [số] [người] [đồ]` (phá trọn phó bản), `rot` (rớt mạng, phòng đầy, mã sai), `mang`, `quaylai` (hết mạng rồi vào lại), `pk`, `thegioi`. Lớp robot ở `robot.mjs` |
+| `cong_cu/kiem_chung.sh` | hai máy game thật kết bạn, đi phó bản, rớt mạng giữa trận (mangL, mangM); một người làm nhiệm vụ khi online (mangN) |
 | `thu_vd.mjs`, `thu_vd2.mjs` | luật PK, rơi đồ, đập đồ; 20 người một kênh |
 | `thu_tl.mjs` | thế lực, bảng xếp hạng |
 | `mangJ` trong game | bảng, đập đồ, lập phòng, hạ boss đầu, ảnh 30 boss. Cần `THU=1` và `THU_KHOA` là khoá http của máy chủ thử |
@@ -137,3 +139,10 @@ Máy chủ chỉ gửi hình của đòn và giờ nổ. Màu, hạt bay, khiên
 ## Giới hạn
 - Không làm chợ mua bán giữa người chơi: vật phẩm đổi được giữa người chơi dễ vướng quy định về trò chơi trên mạng ở Việt Nam. Hỏi người rành luật trước khi làm.
 - Máy chủ thật **không** được đặt `THU=1`.
+
+## Sửa sau lần robot chơi chung (25/12/2026)
+
+- Mạng, cơm và máu nhớ theo phòng: rời phòng rồi gõ lại mã không được phát mạng mới. Hết mạng thì đợi bạn trong phòng qua chặng, lúc đó vào lại được với một mạng.
+- Máu boss phó bản đổi theo số người đang có trong phòng, giữ nguyên phần trăm (sự kiện `mm`).
+- Bảng xếp hạng bật `enableRanks`: trước đó hạng của chính mình luôn là 0. Máy chủ lập từ trước thì phải mở lại hai lần mới đủ hạng cho người ngoài top 50.
+- `vdNhip` có lớp bắt lỗi: lỗi lẻ thì bỏ qua một nhịp, lỗi liền 20 nhịp thì đưa mọi người về phố kèm đồ. Trước đó một lỗi là trận đóng ngang.

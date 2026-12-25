@@ -231,6 +231,9 @@ func su_kien(e: Array) -> void:
 				game.sfx("goi")
 				so_bay.append({"p": v.toi["p"] + Vector2(0, -34), "s": "Rương: " + game.DO.all[e[2]]["ten"], "c": game.DO.MAU[game.DO.all[e[2]]["cap"]], "t": 2.4})
 		"q": v.q[int(e[1]["i"])] = v._quai(e[1])
+		"mm":                      # co nguoi vao hay roi phong: mau boss doi theo so nguoi
+			if v.q.has(int(e[1])):
+				v.q[int(e[1])]["max"] = float(e[2])
 		"d":
 			var a: Dictionary = v.q.get(int(e[2]), {}) if e[1] == "q" else v.ai(int(e[2]))
 			if a.is_empty():
@@ -347,7 +350,7 @@ func _draw() -> void:
 			chu(Vector2(a["p"].x, y - 4.0), "%s  C%d" % [a["ten"], a["cap"]] if a["b"] else "C%d" % a["cap"], 8, Color("#ffb08a") if a["b"] else Color("#e8dcc8"), true)
 	for x in so_bay:
 		var al2: float = minf(1.0, x["t"] * 3.0)
-		chu(x["p"] - Vector2(0, (1.0 - x["t"]) * 16.0), x["s"], 9, Color(x["c"], al2), true)
+		chu(duoi_bang(x["p"] - Vector2(0, (1.0 - x["t"]) * 16.0), 76.0), x["s"], 9, Color(x["c"], al2), true)
 	draw_set_transform(Vector2.ZERO)
 	_ve_giao_dien(cong)
 
@@ -402,6 +405,11 @@ func _ve_nguoi(a: Dictionary) -> void:
 	var mau := Color(1, 1, 1, 0.5) if a["ne"] > t else (Color(1, 0.55, 0.5) if a["ch"] > 0.0 else Color.WHITE)
 	game.art.draw(self, game.nv.hinh_cua(a["nv"]), p + Vector2(0, 11), int(t * 9.0) % 4 if a["di"] or a.get("chay", false) else 0, 0 if hd == 0 else (2 if hd == 2 else 1), hd == 3, false, 1.0, mau)
 
+func duoi_bang(p: Vector2, cach := 64.0) -> Vector2:      # chu bay tren dau boss dung sat mep tren thi ha xuong duoi bang giua man
+	if v.pho != null and absf(p.x - cam.x - 240.0) < 130.0:
+		p.y = maxf(p.y, cam.y + cach)
+	return p
+
 func _ten(a: Dictionary) -> void:
 	if a["gui"]:
 		game.art.draw(self, "i_gui", a["p"] + Vector2(0, -24.0 + sin(t * 5.0)), 0)
@@ -421,12 +429,12 @@ func _mui(noi_do: Vector2, s: String, col: Color) -> void:      # mui ten chi ch
 func _ve_pho() -> void:            # chang, mang, gio con lai, thanh mau boss
 	var p: Dictionary = v.pho
 	var s := "Phòng %s   Chặng %d/3   %d:%02d   Mạng %d" % [v.ma_phong, int(p["chang"]) + 1, int(p["het"]) / 60, int(p["het"]) % 60, int(v.minh.get("mang", 3))]
-	chu(Vector2(240, 26), "Xong rồi! Sắp về phố..." if p["xong"] else s, 8, Color("#ffe9a8"), true)
+	chu(Vector2(240, 25), "Xong rồi! Sắp về phố..." if p["xong"] else s, 8, Color("#ffe9a8"), true)
 	for k in v.q:
 		var a: Dictionary = v.q[k]
 		if a["bo"]:
-			thanh(Vector2(140, 34), 200.0, a["hp"] / a["max"], Color("#ff9a3a") if a["tt"].has("ho") else Color("#d8402f"), 7.0)
-			chu(Vector2(240, 42), "%s   %d%%" % [a["ten"], ceili(100.0 * a["hp"] / a["max"])], 9, Color.WHITE, true)
+			thanh(Vector2(165, 30), 150.0, a["hp"] / a["max"], Color("#ff9a3a") if a["tt"].has("ho") else Color("#d8402f"), 7.0)
+			chu(Vector2(240, 47), "%s   %d%%" % [a["ten"], ceili(100.0 * a["hp"] / a["max"])], 9, Color.WHITE, true)
 			return
 	if not p["xong"]:
 		chu(Vector2(240, 40), "Còn %d quái" % int(p["con"]) if int(p["con"]) > 0 else "Boss sắp ra!", 10, Color("#ffb08a"), true)
@@ -453,6 +461,8 @@ func _ve_giao_dien(cong: Vector2) -> void:
 	for x in mi.get("tui", []).slice(-8):
 		draw_texture_rect(game.art.spr["vp_" + x["id"]]["tex"], Rect2(5 + i * 18, 47, 16, 16), false)
 		i += 1
+	if v.pho != null:              # nen toi cho cum chu o giua tren: ten chieu, hinh boss khong lan vao
+		draw_rect(Rect2(160, 3, 160, 48), Color(0.09, 0.07, 0.13, 0.62))
 	chu(Vector2(240, 14), v.vung()["ten"] + ("  ·  PK" if v.vung()["pk"] else "") + "  ·  %d người" % (v.ng.size() + 1), 9, Color("#ff9a7a") if v.vung()["pk"] else Color("#ffd86a"), true)
 	if yen() and v.vung()["pk"]:
 		chu(Vector2(240, 26), "Chỗ yên", 8, Color("#9ff0a8"), true)

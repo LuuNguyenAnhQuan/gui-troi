@@ -263,4 +263,4 @@ func tren(c: CanvasItem) -> void:             # sau khi ve nguoi
 	for x in ten_chieu:
 		var a: Dictionary = x["a"]
 		var al: float = minf(1.0, x["t"] * 2.0)
-		san.chu(a["p"] + Vector2(0, -san.cao_quai(a) - 28.0), x["s"], 10, Color(Color(MAU.get(a["he"], Color.WHITE)).lightened(0.35), al), true)
+		san.chu(san.duoi_bang(a["p"] + Vector2(0, -san.cao_quai(a) - 28.0)), x["s"], 10, Color(Color(MAU.get(a["he"], Color.WHITE)).lightened(0.35), al), true)
