@@ -13,9 +13,10 @@
 | 10 phó bản, 30 boss, tổ 1–4 người có mã phòng | chạy được. Trong game online thật mới đánh trọn boss đầu tiên; 29 con kia đã đánh ở bài kiểm máy chủ và chụp hình riêng |
 | Tổ đội tối đa 4 người: mời, vào cùng một nút, thấy máu và hướng, không đánh trúng nhau | chạy được |
 | Tìm bạn đánh: máy chủ ghép người lạ vào phó bản | chạy được |
+| Việc hôm nay (ba việc mỗi ngày), bảng tổng kết sau chuyến | chạy được |
 | Đập đồ trên máy chủ | chạy được |
 | Thế lực 30 người, bảng xếp hạng lực chiến, cấp, thế lực, phó bản | chạy được |
-| Thế lực chiến, mùa giải, nhiệm vụ ngày online | **chỉ có trên giấy**, `40_ke_hoach_phat_trien.md` |
+| Thế lực chiến, mùa giải | **chỉ có trên giấy**, `40_ke_hoach_phat_trien.md` |
 | Chợ mua bán giữa người chơi | **cố ý không làm** (mục 3) |
 | Giới hạn giờ chơi cho người dưới 18, xác thực số điện thoại | **chưa làm**, bắt buộc trước khi mở cho công chúng |
 

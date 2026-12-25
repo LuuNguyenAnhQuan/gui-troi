@@ -744,6 +744,18 @@ func tim_ban(dau: bool) -> void:
 	await g._shot("m_vao" + str(int(dau)))
 	await ve_cong()
 	await cho(1.0)
+	await g._shot("m_ket" + str(int(dau)))
+	await v.mo("vung")
+	await cho(0.8)
+	await g._shot("m_viec" + str(int(dau)))
+	if dau:      # bang tong ket dai nhat: bon nguoi, nhieu do
+		var it := {"id": "kiem3", "d": 0}
+		var ng4: Array = []
+		for i in 4:
+			ng4.append({"ten": m.toi["ten"] if i == 1 else "Đồng Đội Dài %d" % i, "st": 9000.0 - i * 1500.0, "ha": 20 - i})
+		v._ket({"ly": "xong", "c0": 40, "c1": 40, "xu": 2404, "exp": 14689, "giay": 394, "ha": 32, "thua": 3, "duoc": [it, it, it, it, it, it, it, it, it, it, it, it], "cong": ng4, "viec": v.ht["viec"]["ds"]})
+		await cho(0.6)
+		await g._shot("m_dai1")
 
 func nhiem_vu() -> void:           # nhan vat online lam nhiem vu cot truyen: may tu chay, tu danh, ban luu theo len may chu
 	var m = g.mang

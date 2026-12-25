@@ -112,6 +112,7 @@ func _ve_vung(v: VBoxContainer) -> void:
 	trong_cu.add_theme_constant_override("separation", 5)
 	trong_cu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cu.add_child(trong_cu)
+	_ve_viec(trong_cu, ht["viec"]["ds"], "VIỆC HÔM NAY: mỗi việc +%s xu, +%s kinh nghiệm. Đủ ba việc thêm một món đồ." % [game.bht.cham(int(ht["viec"]["xu"])), game.bht.cham(int(ht["viec"]["exp"]))])
 	var truoc := ""
 	for i in ht["vung"].size():
 		var x: Dictionary = ht["vung"][i]
@@ -138,6 +139,17 @@ func _ve_vung(v: VBoxContainer) -> void:
 		b.custom_minimum_size = Vector2(64, 22)
 		b.disabled = int(ht["cap"]) < int(x["tu"])
 		h.add_child(b)
+
+func _ve_viec(v: VBoxContainer, ds: Array, dau: String) -> void:      # viec trong ngay: xong la may chu tu tra thuong
+	v.add_child(m.bang._tho(dau, 9, m.to.NUOC))
+	for x in ds:
+		var xong: bool = int(x["c"]) >= int(x["n"])
+		var h := HBoxContainer.new()
+		v.add_child(h)
+		var l: Label = m.bang._tho(x["t"], 9, NHAT if xong else Color.WHITE)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l)
+		h.add_child(m.bang._tho("xong" if xong else "%d/%d" % [int(x["c"]), int(x["n"])], 9, XANH if xong else VANG))
 
 func ten_quai(k: String) -> String:
 	return game.arena.FOES[k]["name"] if game.arena.FOES.has(k) else SAN_SO.BOSS[k]["name"]
@@ -334,6 +346,7 @@ func _ve_luat(v0: VBoxContainer) -> void:
 		"Boss: hạ đầu đàn thì ai góp công cũng có phần. Chúa hang trên map PK thì nửa chia theo công, nửa rơi xuống đất.",
 		"Gùi Báu rơi từ chúa hang: gánh nó thì cả vùng thấy bạn và chạy chậm lại, về tới cổng mới mở được.",
 		"Chưa có bạn đi cùng thì bấm Tìm bạn ở phó bản: đủ bốn người đi ngay, có hai người thì đợi chừng nửa phút rồi đi.",
+		"Việc hôm nay ghi ở đầu mục Vùng, cả máy chủ giống nhau, sang ngày lúc nửa đêm. Làm xong tự nhận thưởng. Bỏ ngày nào cũng không mất gì.",
 		"Tổ đội tối đa bốn người: vào cùng bằng một nút, thấy máu và hướng của nhau. Cùng tổ hoặc cùng thế lực thì không đánh trúng nhau.",
 		"Khế hồn một món: món đó chết cũng không rơi.",
 		"Hạ người hơn mình thua mười cấp trở lên không được gì. Người bị kẻ mạnh hơn mười cấp hạ chỉ chịu phạt nhẹ.",
@@ -678,11 +691,32 @@ func _ket(d: Dictionary) -> void:
 			ds.append(["Rơi mất: %s." % ten.call(d["mat"]), DO_])
 		if int(d["c1"]) == int(d["c0"]) and d["mat"].is_empty():
 			ds.append(["Map này chết không mất gì. Đồ nhặt được vẫn vào kho.", XANH])
+	var o := _cuon(v, 172)      # do nhieu, dong doi dong thi cuon, hai nut duoi luon thay
+	var an: Array = []
+	if int(d.get("xu", 0)) > 0:
+		an.append("+%s xu" % game.bht.cham(int(d["xu"])))
+	if int(d.get("exp", 0)) > 0:
+		an.append("+%s kinh nghiệm" % game.bht.cham(int(d["exp"])))
+	an.append("hạ %d quái" % int(d["ha"]))
+	an.append("%d phút %02d giây" % [int(d["giay"]) / 60, int(d["giay"]) % 60])
+	ds.append(["  ·  ".join(an), Color.WHITE])
 	for x in ds:
 		var l: Label = m.bang._tho(x[0], 10, x[1])
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = 440
-		v.add_child(l)
+		l.custom_minimum_size.x = 424
+		o.add_child(l)
+	if d.has("cong") and d["cong"].size() > 1:      # di chung: ai gop bao nhieu suc
+		var tong := 0.0
+		for x in d["cong"]:
+			tong += float(x["st"])
+		d["cong"].sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["st"] > b["st"])
+		var g := GridContainer.new()
+		g.columns = 2
+		g.add_theme_constant_override("h_separation", 14)
+		o.add_child(g)
+		for x in d["cong"]:
+			g.add_child(m.bang._tho("%s: góp %d%% sức, hạ %d quái" % [x["ten"], roundi(100.0 * float(x["st"]) / maxf(1.0, tong)), int(x["ha"])], 9, m.to.NUOC if x["ten"] == m.toi["ten"] else NHAT))
+	_ve_viec(o, d["viec"], "VIỆC HÔM NAY")
 	var h := HBoxContainer.new()
 	v.add_child(h)
 	h.add_child(game._button("Vùng Dữ", mo))

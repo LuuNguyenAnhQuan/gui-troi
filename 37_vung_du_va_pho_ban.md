@@ -130,7 +130,7 @@ Máy chủ chỉ gửi hình của đòn và giờ nổ. Màu, hạt bay, khiên
 | Bài | Xem gì |
 |---|---|
 | `thu_boss.mjs` | 30 boss, chiêu, luật, không cần máy chủ |
-| `thu_choi_chung.mjs <việc>` | robot chơi chung như người: `xahoi` (phố, chat, kết bạn, thế lực), `cay`, `pho [số] [người] [đồ]` (phá trọn phó bản), `rot` (rớt mạng, phòng đầy, mã sai), `mang`, `quaylai` (hết mạng rồi vào lại), `pk`, `thegioi [le/to]`, `to` và `tovang` (tổ đội), `tim` (tìm bạn đánh). Lớp robot ở `robot.mjs` |
+| `thu_choi_chung.mjs <việc>` | robot chơi chung như người: `xahoi` (phố, chat, kết bạn, thế lực), `cay`, `pho [số] [người] [đồ]` (phá trọn phó bản), `rot` (rớt mạng, phòng đầy, mã sai), `mang`, `quaylai` (hết mạng rồi vào lại), `pk`, `thegioi [le/to]`, `to` và `tovang` (tổ đội), `tim` (tìm bạn đánh), `viec` (việc hôm nay). Lớp robot ở `robot.mjs` |
 | `cong_cu/kiem_chung.sh` | hai máy game thật kết bạn, đi phó bản, rớt mạng giữa trận (mangL, mangM); lập tổ đội, vào cùng một nút, ra map PK (mangP, mangQ); hai người lạ tìm bạn đánh (mangR, mangS); một người làm nhiệm vụ khi online (mangN) |
 | `thu_vd.mjs`, `thu_vd2.mjs` | luật PK, rơi đồ, đập đồ; 20 người một kênh |
 | `thu_tl.mjs` | thế lực, bảng xếp hạng |
@@ -165,3 +165,12 @@ Máy chủ chỉ gửi hình của đòn và giờ nổ. Màu, hạt bay, khiên
 - Danh sách phó bản ghi chỗ nào đang có người tìm.
 - Chưa xét chênh lệch cấp và đồ, chưa có trợ thủ máy vào thay khi thiếu người.
 - **Mã nguồn:** `mang_to.gd`, phần "tim ban danh"; `index.js`, rpc `tim`. Mỗi phó bản một hàng chờ trong kho `to`, khóa `tim:<số vùng>`; máy khách hỏi lại 2,5 giây một lần, im 9 giây thì ra khỏi hàng.
+
+## Việc hôm nay, đi hai người, bảng tổng kết (25/12/2026)
+
+- **Việc hôm nay:** ba việc mỗi ngày, cả máy chủ giống nhau, một việc luôn cần đi cùng người khác. Đổi lúc nửa đêm giờ Việt Nam. Xong là tự nhận thưởng: mỗi việc 100 + 12 × cấp xu và 12% kinh nghiệm của cấp hiện tại; đủ ba việc thêm một món đồ vào kho (kho đầy thì đổi ra xu). Không có chuỗi điểm danh, bỏ ngày nào cũng không mất gì.
+- Đồng đội đứng gần (400 điểm) lúc quái ngã cũng được tính. Boss thì phải góp công.
+- **Máu boss phó bản theo số người:** 1 người × 1; 2 người × 1,55 (trước là 1,75); 3 người × 2,4 (trước 2,5); 4 người × 3,25 (như cũ). Mô phỏng 30 boss với người chơi khéo 85%: đi 2, 3, 4 người đều hạ đủ 30; đi một mình hạ 28.
+- **Bảng tổng kết** sau mỗi chuyến: xu, kinh nghiệm, số quái, thời gian, phần sức từng người trong phó bản, tiến độ ba việc.
+- **Mã nguồn:** `index.js`, phần "viec trong ngay" và `PB_MAU`; `mang_vd.gd`, `_ve_viec`, `_ket`. Bài thử `thu_viec.mjs` chạy trong bộ nhớ, không cần Nakama.
+- **Khi thử:** đừng chạy `tim` cùng lúc với mangR, mangS trên chung một kho dữ liệu, kể cả khác máy chủ: chúng dùng chung hàng chờ nên bị ghép lẫn.

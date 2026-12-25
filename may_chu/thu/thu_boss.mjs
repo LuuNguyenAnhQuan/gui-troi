@@ -12,7 +12,7 @@ const nk = new Proxy({ fileRead: (f) => readFileSync(new URL(f, md), "utf8"), bi
 	storageWrite: (ds) => ds.map((d) => { kho[d.userId + d.key] = JSON.parse(JSON.stringify(d.value)); return { version: "1" }; }), accountGetId: (u) => ({ user: { userId: u, displayName: u, username: u } }), usersGetId: (us) => us.map((u) => ({ userId: u, displayName: u, username: u })), userGroupsList: () => ({ userGroups: [] }) }, { get: (o, k) => k in o ? o[k] : () => ({}) });
 const cx = vm.createContext({ Date: D, console, JSON, Math });
 vm.runInContext(readFileSync(new URL("index.js", md), "utf8"), cx);
-const dp = { broadcastMessage: (op, d, ai) => tin.push([op, JSON.parse(d), ai]), matchKick: () => { throw Error("bi da ra"); } }, ctx = { matchId: "t" }, log = { error: (...a) => { throw Error(a.join(" ")); }, warn() {}, info() {} };
+const dp = { matchLabelUpdate() {}, broadcastMessage: (op, d, ai) => tin.push([op, JSON.parse(d), ai]), matchKick: () => { throw Error("bi da ra"); } }, ctx = { matchId: "t" }, log = { error: (...a) => { throw Error(a.join(" ")); }, warn() {}, info() {} };
 const bang = JSON.parse(nk.fileRead("vung_du.json")).do, xa = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const chieu = {}, dong = [];
 for (let p = 0; p < 10; p++) {

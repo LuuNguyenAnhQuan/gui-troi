@@ -55,7 +55,7 @@ export class Robot {
 		if (op === 24) d.forEach((e) => this.suKien(e, t));
 		if (op === 25) { this.minh = d; this.hp = d.hp; if (d.keo) { [this.x, this.y] = d.keo; this.duong = null; } }
 		if (op === 26) { if (this.tran) this.ws.send(JSON.stringify({ match_leave: { match_id: this.tran } })); this.het = d; this.toi_ = null; this.tran = ""; }
-		if (op === 27) this.loi.push(d.t);
+		if (op === 27) { this.loi.push(d.t); (this.nhoLoi ||= []).push(d.t); }      // loi: tran nay; nhoLoi: tu dau
 	}
 	suKien(e, t) {
 		const k = e[0], V = (o, tre) => this.vong.push({ k, toi: t + tre * 1000, het: t + tre * 1000 + 120, ne: Math.random() < this.kheo, ...o });
