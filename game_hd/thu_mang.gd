@@ -490,6 +490,10 @@ func danh_may(giay: float, xong: Callable) -> bool:      # may danh: ne vong bao
 		await cho(0.1)
 	return xong.call()
 
+func _mo_dun() -> String:      # ban da xuat khong co thu muc may_chu canh ben: chi bang THU_MO_DUN
+	var d := OS.get_environment("THU_MO_DUN")
+	return d if d != "" else "res://../may_chu/mo_dun"
+
 func vung_du() -> void:
 	var m = g.mang
 	var v = m.vd
@@ -527,11 +531,11 @@ func vung_du() -> void:
 	v.san.bot = Vector2.ZERO
 	# xem tung boss: nhoi su kien gia, khong qua may chu
 	v.ma = ""
-	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../may_chu/mo_dun/pho_ban.json"))
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_mo_dun() + "/pho_ban.json"))
 	var hinh := [["v", 0, 0, 44, 1.0], ["o", 0, 0, 40, 92, 1.0], ["t", 0, 0, 0.5, 170, 17, 1.0], ["k", 0, 0, 80, 2.6, 1.15, 1.0], ["z", 0, 0, 200, [[90, 20, 34], [-80, 40, 34]], 1.0], ["p", 0, 0, 30, 5.0]]
 	var n := 0
 	var s = v.san
-	var bang: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../may_chu/mo_dun/vung_du.json"))["vung"]
+	var bang: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_mo_dun() + "/vung_du.json"))["vung"]
 	var so := -1
 	for pb in f["ds"]:
 		so += 1

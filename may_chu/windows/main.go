@@ -253,6 +253,8 @@ Gõ lệnh ở đây rồi Enter:
   cam_noi Tên = 5                           cấm chat 5 phút
   khoa Tên    /   mo_khoa Tên               khóa, mở tài khoản
   bao_xau     /   tinh_hinh                 xem báo xấu, xem ai đang ở phố
+  manh Tên                                  Vùng Dữ, phó bản: cấp 50, 9 triệu xu, đồ Thần Thoại
+  boss                                      gọi boss lớn ở Núi Bất Chu ra ngay
   game                                      mở lại hai cửa sổ game
   tat                                       tắt máy chủ
 `)
@@ -286,6 +288,10 @@ Gõ lệnh ở đây rồi Enter:
 			quanTri(map[string]any{"lam": lam, "ten": strings.TrimSpace(t), "phut": n})
 		case "khoa", "mo_khoa":
 			quanTri(map[string]any{"lam": lam, "ten": a})
+		case "manh":
+			quanTri(map[string]any{"lam": "ht_thu", "ten": a, "cap": 50, "xu": 9000000, "do": []string{"riu5", "rong5", "trong5", "nhat5", "nguyet5"}})
+		case "boss":
+			quanTri(map[string]any{"lam": "gio_thu"})
 		case "bao_xau", "tinh_hinh":
 			quanTri(map[string]any{"lam": lam})
 		default:
