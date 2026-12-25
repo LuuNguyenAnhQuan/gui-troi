@@ -20,7 +20,7 @@ d.update({
     "items": it, "wear": dict(deo, an="yen4"), "bo": bo,
     "dap": {i: 10 for i in mac}, "kham": {i: ["kim4", "hoa4", "moc4"] for i in mac},
     "da": {h + str(b): 99 for h in HE for b in range(1, 5)},
-    "vl": dict({k: 999 for k in "go dong da nep hon dava keo mai thit ca rau nam tieu mat sen".split()}, loi=300, giu=99, may=99, ho=99, luc=99),
+    "vl": dict({k: 999 for k in "go dong da nep hon dava keo mai thit ca rau nam tieu mat sen".split()}, loi=300, manh=99, giu=99, may=99, ho=99, luc=99),
     "xu": 9999999, "trang": {h: 99 for h in HE}, "hung": {k: 10 for k in d["hung"]}, "du": 1, "thap": 24, "hut": {}, "ruong": [],
     "room": "baohoang", "x": 1100, "y": 1196})
 d["bht"].pop("hang", None)
