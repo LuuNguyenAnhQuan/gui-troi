@@ -37,9 +37,9 @@ export class Robot {
 	async vaoPho() { await cho(720); const r = await this.rpc("pho"); if (r.ma !== 200) return r.loi; const m = await this.gui({ match_join: { match_id: r.j.id } }); this.tran = m.match?.match_id; this.kenhPho = r.j.kenh; return this.tran ? "" : JSON.stringify(m); }
 	async roi() { if (this.tran) await this.gui({ match_leave: { match_id: this.tran } }); this.tran = ""; }
 	// ---- vung du ----
-	async vung(z, ma = "") {
+	async vung(z, ma = "", to) {
 		await this.roi(); await cho(760);
-		const r = await this.rpc("vd", { z, ma }); if (r.ma !== 200) return r.loi;
+		const r = await this.rpc("vd", { z, ma, to }); if (r.ma !== 200) return r.loi;
 		this.xoa(); this.z = z; const m = await this.gui({ match_join: { match_id: r.j.id } });
 		if (!m.match) return "khong vao duoc: " + JSON.stringify(m.error); this.tran = m.match.match_id;
 		return await doi(() => this.toi_, 4) ? "" : "khong nhan duoc tin vao";

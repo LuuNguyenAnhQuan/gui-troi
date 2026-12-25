@@ -11,6 +11,7 @@
 | Chỉ PK ở map boss và map farm | chạy được, máy chủ giữ luật |
 | Boss ba bậc, boss lớn phút 00 và 30, Gùi Báu | chạy được |
 | 10 phó bản, 30 boss, tổ 1–4 người có mã phòng | chạy được. Trong game online thật mới đánh trọn boss đầu tiên; 29 con kia đã đánh ở bài kiểm máy chủ và chụp hình riêng |
+| Tổ đội tối đa 4 người: mời, vào cùng một nút, thấy máu và hướng, không đánh trúng nhau | chạy được |
 | Đập đồ trên máy chủ | chạy được |
 | Thế lực 30 người, bảng xếp hạng lực chiến, cấp, thế lực, phó bản | chạy được |
 | Thế lực chiến, mùa giải, nhiệm vụ ngày online | **chỉ có trên giấy**, `40_ke_hoach_phat_trien.md` |

@@ -20,6 +20,7 @@ var game
 var pho                            # mang_pho.gd
 var bang                           # mang_bang.gd
 var vd                             # mang_vd.gd: Vung Du
+var to                             # mang_to.gd: to doi
 var FILE := "user://tai_khoan.json"      # --nguoi=2: cua so thu hai tren cung mot may, tai khoan rieng
 var thu := false                   # may chu thu: cho nhan vat manh san
 var on := false                    # dang choi nhan vat online
@@ -73,6 +74,9 @@ func _ready() -> void:
 	vd = load("res://mang_vd.gd").new()
 	vd.game = game
 	vd.m = self
+	to = load("res://mang_to.gd").new()
+	to.game = game
+	to.m = self
 	_doc_file()
 
 # ---------- file nho ----------
@@ -326,6 +330,7 @@ func bat_dau(chao := "") -> void:       # nhan vat online vua vao game
 	on = true
 	_nghi = false
 	_noi_lai = 0.0
+	to.sach()
 	if chao != "":
 		tin.append({"t": chao, "loai": "chu"})
 
@@ -386,6 +391,7 @@ func _process(_dt: float) -> void:
 			_noi()
 	pho.nhip(dt)
 	vd.nhip(dt)
+	to.nhip(dt)
 
 func _mat_giu(d: Dictionary) -> bool:      # may khac da vao nhan vat nay: lui ra
 	if str(d.get("giu", _giu)) == _giu:
@@ -437,6 +443,7 @@ func _vua_noi() -> void:
 			kenh["tg"] = r["channel"]["id"]
 			_cau_cu("tg"))
 	tai_ban()
+	to.tai()
 
 func _tin(d: Dictionary) -> void:
 	var c := str(d.get("cid", ""))
@@ -460,6 +467,10 @@ func _thong_bao(n: Dictionary) -> void:
 			tin.append({"t": str(n.get("subject", "")), "loai": str(j.get("loai", "chu")) if typeof(j) == TYPE_DICTIONARY else "chu"})
 			if tin.size() > 6:
 				tin.remove_at(1)
+		120, 121, 122, 123, 124:
+			var t = JSON.parse_string(str(n.get("content", "{}")))
+			if typeof(t) == TYPE_DICTIONARY:
+				to.tin(int(n["code"]), t)
 		-2:
 			game.tu.bao("Có người mời kết bạn. Mở Trò chuyện, mục Bạn bè.", 5.0)
 			tai_ban()

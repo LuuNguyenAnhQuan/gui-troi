@@ -169,6 +169,9 @@ func chay() -> void:
 	if p in ["L", "M"]:
 		await choi_chung(p == "L", ten)
 		return
+	if p in ["P", "Q"]:
+		await to_doi(p == "P")
+		return
 	if p == "N":
 		await nhiem_vu()
 		return
@@ -575,6 +578,131 @@ func choi_chung(chu: bool, _t: Dictionary) -> void:
 		dat(await doi(func() -> bool: return not v.trong(), 5.0) and nut("Hành trang") != null, "ve pho, thay bang tong ket")
 		await g._shot("c_ket")
 	await cho(0.5)
+
+# ---------- to doi (mangP to truong, mangQ nguoi duoc moi): cham vao nguoi trong pho de moi, the moi, vao cung mot nut, map PK khong danh trung nhau ----------
+func ve_cong(giay := 40.0) -> void:
+	var v = g.mang.vd
+	var han := Time.get_ticks_msec() + int(giay * 1000)
+	var i := 0
+	while v.trong() and Time.get_ticks_msec() < han:
+		var d: Vector2 = Vector2(v.san.ban["start"][0], v.san.ban["start"][1]) - v.toi["p"]
+		v.san.bot = d.normalized() if d.length() > 30.0 else Vector2.ZERO
+		if d.length() <= 30.0 and i % 15 == 0:
+			v.san.bam("ve")
+		i += 1
+		await cho(0.1)
+
+func to_doi(chu: bool) -> void:
+	var m = g.mang
+	var v = m.vd
+	var toi: String = ("Âu" if chu else "Lân") + ma
+	var kia: String = ("Lân" if chu else "Âu") + ma
+	await tao(("p" if chu else "q") + ma, toi)
+	await v.mo()
+	await qt({"lam": "ht_thu", "ten": toi, "cap": 40, "do": ["riu5", "rong5", "da5"]})
+	for x in (await m.rpc_goi("ht"))["d"]["kho"]:
+		await m.rpc_goi("ht", {"lam": "mac", "u": x["u"]})
+		await cho(0.15)
+	g._close_overlay()
+	await toi_pho(1050.0 if chu else 1110.0)
+	var thay := func() -> Array: return m.pho.ng.values().filter(func(b: Dictionary) -> bool: return b["ten"] == kia)
+	dat(await doi(func() -> bool: return not thay.call().is_empty(), 40.0), "gap nhau o pho")
+	var id: String = thay.call()[0]["id"]
+	await cho(1.0)
+	if chu:
+		m.bang.mo_chat("to")
+		await cho(0.8)
+		await g._shot("t_trong")
+		m.bang.mo_the(id, kia)
+		await bam("Mời vào tổ")
+		await cho(0.6)
+		await g._shot("t_the")
+		dat(await doi(func() -> bool: return m.to.to != null and m.to.to["ds"].size() == 2, 25.0), "ban nhan loi, to hai nguoi")
+	else:
+		dat(await doi(func() -> bool: return m.to._hop.is_visible_in_tree(), 25.0), "the moi hien len: " + m.to._chu.text)
+		await cho(0.3)
+		await g._shot("t_moi")
+		g._open_bag()
+		await cho(0.1)
+		dat(not m.to._hop.is_visible_in_tree(), "dang mo tui thi the moi nhuong cho")
+		g._close_overlay()
+		await cho(0.1)
+		await bam("Vào tổ")
+		dat(await doi(func() -> bool: return m.to.to != null and m.to.to["ds"].size() == 2), "vao to")
+	m.bang.mo_chat("to")
+	await cho(1.0)
+	await g._shot("t_to" + str(int(chu)))
+	g._close_overlay()
+	await cho(1.5 if chu else 0.3)
+	await g._shot("t_pho" + str(int(chu)))
+	if chu:
+		await cho(1.5)
+		await v.mo("pho")
+		await bam("Lập phòng")
+	else:
+		dat(await doi(func() -> bool: return m.to._hop.is_visible_in_tree(), 30.0), "ban vao pho ban, hien the: " + m.to._chu.text)
+		await cho(0.8)
+		await g._shot("t_cung")
+		await v.mo("pho")
+		await cho(0.5)
+		await g._shot("t_bang")
+		g._close_overlay()
+		await cho(0.1)
+		await bam("Vào cùng")
+	dat(await doi(func() -> bool: return v.trong() and v.ng.size() == 1, 30.0), "cung mot phong, khong go ma: " + v.ma_phong)
+	dat(v.ng.values().all(v.dong_doi), "nhan ra dong doi")
+	await danh_may(9.0, func() -> bool: return false)
+	await g._shot("t_danh" + str(int(chu)))
+	if chu:                        # chay ra xa cho ban thay mui ten
+		await cho(4.0)
+	else:
+		for i in 28:
+			v.san.bot = (Vector2(v.san.ban["start"][0], v.san.ban["start"][1]) - v.toi["p"]).normalized()
+			await cho(0.1)
+		await g._shot("t_xa")
+	await ve_cong()
+	dat(await doi(func() -> bool: return not v.trong(), 5.0), "ve pho")
+	g._close_overlay()
+	# map PK: vao cung kenh, dung sat nhau chem
+	if chu:
+		await cho(2.5)
+		await v.mo("vung")
+		await v.vao(5)
+	else:
+		await bam("Vào cùng")
+	dat(await doi(func() -> bool: return v.trong() and v.ng.values().any(func(a: Dictionary) -> bool: return a["ten"] == kia), 30.0), "cung kenh o map PK")
+	await cho(1.0)
+	var c := Vector2(v.san.ban["start"][0], v.san.ban["start"][1])
+	var dich := c
+	for i in 40:
+		dich = c + Vector2.from_angle(i * 0.5) * (v.lanh + 26.0)
+		if not v.san.chan(dich) and not v.san.chan(c.lerp(dich, 0.5)):
+			break
+	var don := 0
+	for i in 110:
+		if not v.trong(): break
+		var d: Vector2 = dich - v.toi["p"]
+		v.san.bot = d.normalized() if d.length() > 8.0 else Vector2.ZERO
+		if d.length() <= 12.0:
+			v.san.danh(Vector2.from_angle(i * 0.7))
+			v.san.bam("chieu")
+			don += 1
+		if i == 90: await g._shot("t_pk" + str(int(chu)))
+		await cho(0.1)
+	dat(don > 20 and v.trong(), "chem canh nhau %d nhip o map PK, van dung: %d/%d mau" % [don, int(v.toi["hp"]), int(v.toi["max"])])
+	await ve_cong()
+	dat(await doi(func() -> bool: return not v.trong(), 5.0) and v.ht != {}, "ve pho sau map PK")
+	g._close_overlay()
+	await cho(1.0)
+	m.bang.mo_chat("to")
+	if chu:
+		dat(await doi(func() -> bool: return m.to.to == null or m.to.to["ds"].size() == 1, 60.0), "ban roi to thi bang tu doi")
+	else:
+		await cho(6.0)
+		await bam("Rời tổ")
+		dat(await doi(func() -> bool: return m.to.to == null), "roi to")
+		await cho(2.0)
+	await cho(1.0)
 
 func nhiem_vu() -> void:           # nhan vat online lam nhiem vu cot truyen: may tu chay, tu danh, ban luu theo len may chu
 	var m = g.mang

@@ -130,8 +130,8 @@ Máy chủ chỉ gửi hình của đòn và giờ nổ. Màu, hạt bay, khiên
 | Bài | Xem gì |
 |---|---|
 | `thu_boss.mjs` | 30 boss, chiêu, luật, không cần máy chủ |
-| `thu_choi_chung.mjs <việc>` | robot chơi chung như người: `xahoi` (phố, chat, kết bạn, thế lực), `cay`, `pho [số] [người] [đồ]` (phá trọn phó bản), `rot` (rớt mạng, phòng đầy, mã sai), `mang`, `quaylai` (hết mạng rồi vào lại), `pk`, `thegioi`. Lớp robot ở `robot.mjs` |
-| `cong_cu/kiem_chung.sh` | hai máy game thật kết bạn, đi phó bản, rớt mạng giữa trận (mangL, mangM); một người làm nhiệm vụ khi online (mangN) |
+| `thu_choi_chung.mjs <việc>` | robot chơi chung như người: `xahoi` (phố, chat, kết bạn, thế lực), `cay`, `pho [số] [người] [đồ]` (phá trọn phó bản), `rot` (rớt mạng, phòng đầy, mã sai), `mang`, `quaylai` (hết mạng rồi vào lại), `pk`, `thegioi [le/to]`, `to` và `tovang` (tổ đội). Lớp robot ở `robot.mjs` |
+| `cong_cu/kiem_chung.sh` | hai máy game thật kết bạn, đi phó bản, rớt mạng giữa trận (mangL, mangM); lập tổ đội, vào cùng một nút, ra map PK (mangP, mangQ); một người làm nhiệm vụ khi online (mangN) |
 | `thu_vd.mjs`, `thu_vd2.mjs` | luật PK, rơi đồ, đập đồ; 20 người một kênh |
 | `thu_tl.mjs` | thế lực, bảng xếp hạng |
 | `mangJ` trong game | bảng, đập đồ, lập phòng, hạ boss đầu, ảnh 30 boss. Cần `THU=1` và `THU_KHOA` là khoá http của máy chủ thử |
@@ -146,3 +146,13 @@ Máy chủ chỉ gửi hình của đòn và giờ nổ. Màu, hạt bay, khiên
 - Máu boss phó bản đổi theo số người đang có trong phòng, giữ nguyên phần trăm (sự kiện `mm`).
 - Bảng xếp hạng bật `enableRanks`: trước đó hạng của chính mình luôn là 0. Máy chủ lập từ trước thì phải mở lại hai lần mới đủ hạng cho người ngoài top 50.
 - `vdNhip` có lớp bắt lỗi: lỗi lẻ thì bỏ qua một nhịp, lỗi liền 20 nhịp thì đưa mọi người về phố kèm đồ. Trước đó một lỗi là trận đóng ngang.
+
+## Tổ đội (25/12/2026)
+
+- **Mời:** chạm vào người trong phố, hoặc Trò chuyện, mục Bạn bè hay Tổ đội. Lời mời sống hai phút; người được mời thấy thẻ có nút Vào tổ và Thôi. Người lập tổ là tổ trưởng, chỉ tổ trưởng mới trao chức và mời ra được.
+- **Vào cùng:** một người vào phó bản hay một vùng thì cả tổ thấy thẻ có nút Vào cùng, bấm là tới đúng phòng, đúng kênh. Bấm Lập phòng ở phó bản mà tổ đang có phòng thì cũng về phòng đó. Mã phòng bốn chữ vẫn dùng được cho người ngoài tổ.
+- **Trong trận:** tên, vòng chân và mũi tên đồng đội màu xanh nước; thanh máu từng người nằm bên trái. Ở phó bản, ai trong phòng cũng là đồng đội.
+- **Map PK:** cùng tổ thì không đánh trúng nhau. Hai tổ khác nhau vẫn đánh nhau: đi săn boss thế giới đông hơn bốn người thì nên cùng một thế lực.
+- **Phe chốt lúc vào trận.** Đang ở Vùng Dữ thì không vào, không rời tổ được, để không ai đổi phe giữa lúc đánh. Bị mời ra giữa trận thì hết trận mới thôi là đồng đội.
+- **Vắng mặt:** tổ trưởng vắng hơn một phút thì chức sang người đang chơi; vắng hơn mười phút thì tự ra khỏi tổ.
+- **Mã nguồn:** `game_hd/mang_to.gd`; `may_chu/mo_dun/index.js`, mục "to doi" (rpc `to`, thông báo 120 đến 124). Tổ lưu ở kho `to` của máy chủ, máy chủ mở lại vẫn còn.

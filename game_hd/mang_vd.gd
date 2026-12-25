@@ -24,6 +24,8 @@ var lanh := 96.0
 var pho = null                     # dang o pho ban: {p, chang, con, het, cho}
 var ma_phong := ""
 var _ma_vao := ""
+var _bot := 0                      # hang "dong doi dang o" an bot chieu cao cua danh sach
+var _theo := false                 # lan xin nay la di theo dong doi
 var hang: Array = []               # hang boss tren map: {k, x, y, con}
 var san: Control                   # man choi (la game.overlay khi dang choi)
 var _bao: Label
@@ -76,6 +78,18 @@ func _ve_bang(loi := "") -> void:
 	var v := _sach()
 	var cs: Dictionary = ht["cs"]
 	v.add_child(m.bang._tho("Cấp %d  ·  Lực chiến %d  ·  %s xu  ·  Máu %d, đòn %d, giảm %d%%, chí mạng %d%%  ·  Hạ %d, ngã %d" % [int(ht["cap"]), int(ht["luc"]), game.bht.cham(int(ht["xu"])), int(cs["max"]), int(cs["don"]), int(cs["giam"] * 100), int(cs["chi"] * 100), int(ht["ha"]), int(ht["chet"])], 8, NHAT))
+	var t = m.to.to
+	_bot = 0
+	if _tab in ["vung", "pho"] and t != null and t["vd"] != null and t["vd"]["ai"] != m.toi["id"]:
+		_bot = 36
+		var h := HBoxContainer.new()
+		v.add_child(h)
+		var l: Label = m.bang._tho("%s đang ở %s." % [m.to.ten(t["vd"]["ai"]), t["vd"]["ten"]], 10, m.to.NUOC)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l)
+		var b: Button = game._button("Vào cùng", vao_to)
+		b.custom_minimum_size = Vector2(76, 22)
+		h.add_child(b)
 	match _tab:
 		"vung": _ve_vung(v)
 		"pho": _ve_pho(v)
@@ -91,7 +105,7 @@ func vung() -> Dictionary:
 
 func _ve_vung(v: VBoxContainer) -> void:
 	var cu := ScrollContainer.new()
-	cu.custom_minimum_size = Vector2(440, 172)
+	cu.custom_minimum_size = Vector2(440, 172 - _bot)
 	cu.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(cu)
 	var trong_cu := VBoxContainer.new()
@@ -140,7 +154,7 @@ func _ve_pho(v: VBoxContainer) -> void:
 	ma_o.custom_minimum_size.x = 64
 	ma_o.size_flags_horizontal = Control.SIZE_SHRINK_END
 	h0.add_child(ma_o)
-	var c := _cuon(v, 158)
+	var c := _cuon(v, 158 - _bot)
 	c.add_theme_constant_override("separation", 5)
 	for i in ht["vung"].size():
 		var x: Dictionary = ht["vung"][i]
@@ -309,6 +323,7 @@ func _ve_luat(v0: VBoxContainer) -> void:
 		"Vừa đánh nhau xong thì phải đợi 5 giây mới về được. Tắt máy giữa chừng thì người còn đứng lại 15 giây.",
 		"Boss: hạ đầu đàn thì ai góp công cũng có phần. Chúa hang trên map PK thì nửa chia theo công, nửa rơi xuống đất.",
 		"Gùi Báu rơi từ chúa hang: gánh nó thì cả vùng thấy bạn và chạy chậm lại, về tới cổng mới mở được.",
+		"Tổ đội tối đa bốn người: vào cùng bằng một nút, thấy máu và hướng của nhau. Cùng tổ hoặc cùng thế lực thì không đánh trúng nhau.",
 		"Khế hồn một món: món đó chết cũng không rơi.",
 		"Hạ người hơn mình thua mười cấp trở lên không được gì. Người bị kẻ mạnh hơn mười cấp hạ chỉ chịu phạt nhẹ.",
 		"Hạ ba người liền thì bị treo thưởng: cả vùng nghe tên, ai hạ được có xu.",
@@ -460,13 +475,25 @@ func vao(vung: int) -> void:
 			else:
 				_ve_bang(loi)
 
+func dang_mo() -> bool:            # bang Vung Du dang mo, da co du lieu
+	return not ht.is_empty() and _bao != null and is_instance_valid(_bao) and game.overlay != null and game.overlay.is_ancestor_of(_bao)
+
+func vao_to() -> void:             # vao dung cho dong doi dang o, may chu biet la phong nao
+	_theo = true
+	_ma_vao = ""
+	vao(0)
+
+func dong_doi(a: Dictionary) -> bool:
+	return pho != null or a["to"] != "" and a["to"] == toi["to"]
+
 func _xin() -> String:
 	if not m.song:
 		return "Đang mất mạng, chờ chút nhé."
 	if m.pho.ma != "":
 		m.gui({"match_leave": {"match_id": m.pho.ma}})
 		m.pho.dut()
-	var r: Dictionary = await m.rpc_goi("vd", {"z": z, "ma": _ma_vao})
+	var r: Dictionary = await m.rpc_goi("vd", {"z": z, "ma": _ma_vao, "to": 1} if _theo else {"z": z, "ma": _ma_vao})
+	_theo = false
 	if r["ma"] != 200:
 		return r["loi"] if r["loi"] != "" else "Chưa vào được."
 	if r["d"].has("ma"):
@@ -523,7 +550,7 @@ func nhip(dt: float) -> void:      # mang._process goi
 func _nguoi(d: Dictionary) -> Dictionary:
 	var nv: String = d["nv"] if game.nv.DS.has(d["nv"]) else "khoi"
 	var p := Vector2(float(d["x"]), float(d["y"]))
-	return {"so": int(d["so"]), "ten": str(d["ten"]), "nv": nv, "cap": int(d["cap"]), "p": p, "toi": p, "h": int(d["h"]), "di": bool(d["di"]), "hp": float(d["hp"]), "max": float(d["max"]), "chuoi": int(d["chuoi"]), "tl": str(d.get("tl", "")), "ch": 0.0, "ne": 0.0, "gui": bool(d.get("gui", 0))}
+	return {"so": int(d["so"]), "ten": str(d["ten"]), "nv": nv, "cap": int(d["cap"]), "p": p, "toi": p, "h": int(d["h"]), "di": bool(d["di"]), "hp": float(d["hp"]), "max": float(d["max"]), "chuoi": int(d["chuoi"]), "tl": str(d.get("tl", "")), "to": str(d.get("to", "")), "ch": 0.0, "ne": 0.0, "gui": bool(d.get("gui", 0))}
 
 func _quai(d: Dictionary) -> Dictionary:
 	var p := Vector2(float(d["x"]), float(d["y"]))

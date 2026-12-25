@@ -41,6 +41,7 @@ function InitModule(ctx, logger, nk, initializer) {
 	initializer.registerRpc("ht", rpcHt);
 	initializer.registerRpc("vd", rpcVd);
 	initializer.registerRpc("tl", rpcTl);
+	initializer.registerRpc("to", rpcTo);
 	initializer.registerRpc("xh", rpcXh);
 	taoBang(nk);
 	initializer.registerMatch("vung_du", {
@@ -218,6 +219,8 @@ function rpcTk(ctx, logger, nk, payload) {
 	if (dangTran(nk, docHt(nk, u).v)) loi("Đang ở Vùng Dữ, về phố rồi hẵng xóa.", 9);
 	var g = tlCua(nk, u);
 	if (g) tlRoi(nk, g, u);
+	var t = toCua(nk, u);
+	if (t) toRoi(nk, t.id, u);
 	nk.accountDeleteId(u, false);            // keo theo ban luu, hanh trang, ban be, diem xep hang
 	nk.localcacheDelete("ten:" + u);
 	return "{}";
@@ -733,6 +736,162 @@ function rpcTl(ctx, logger, nk, payload) {
 function tlTrao(nk, id, ai, bac) {
 	for (; bac > 0; bac--) nk.groupUsersPromote(id, [ai]);
 }
+// ---------- to doi: toi da 4 nguoi, bang mot phong pho ban ----------
+// Luu o kho "to": moi to mot ban cua may chu (khoa = ma to), moi nguoi mot con tro "cua". O trong to = co ten trong ban VA con tro chi dung to do.
+// Loi moi chi nho tam hai phut. Dang o Vung Du thi khong vao, khong roi to: khoi co canh dang danh thi doi phe. Bi moi ra giua tran thi het tran moi thoi la ban.
+var TO = { nguoi: 4, moi: 120, lai: 12, vang: 600000, chu: 60000 };
+function toDoc(nk, id) {
+	var x = nk.storageRead([{ collection: "to", key: id, userId: CHUNG }])[0];
+	return x ? { id: id, v: JSON.parse(JSON.stringify(x.value)), ban: x.version } : null;
+}
+function toTro(nk, uids) {      // moi nguoi dang tro vao to nao
+	var o = {};
+	nk.storageRead(uids.map(function (u) { return { collection: "to", key: "cua", userId: u }; })).forEach(function (x) { o[x.userId] = x.value.id; });
+	return o;
+}
+function toCua(nk, uid) {
+	var id = toTro(nk, [uid])[uid], t = id ? toDoc(nk, id) : null;
+	return t && t.v.ds.indexOf(uid) >= 0 ? t : null;
+}
+function toGhi(nk, id, v, ban) { nk.storageWrite([{ collection: "to", key: id, userId: CHUNG, value: v, version: ban, permissionRead: 0, permissionWrite: 0 }]); }
+function toSua(nk, id, f) {      // nhieu nguoi sua cung luc: ai cham chan thi doc lai roi lam lai
+	for (var i = 0; i < 6; i++) {
+		var t = toDoc(nk, id);
+		if (!t) return null;
+		if (f(t.v) === false) return t;
+		try {
+			if (t.v.ds.length) toGhi(nk, id, t.v, t.ban); else nk.storageDelete([{ collection: "to", key: id, userId: CHUNG, version: t.ban }]);
+			return t;
+		} catch (e) { if (i === 5) loi("Tổ đang có thay đổi khác, thử lại nhé.", 10); }
+	}
+}
+function toChi(nk, uid, id) {
+	if (id) nk.storageWrite([{ collection: "to", key: "cua", userId: uid, value: { id: id }, permissionRead: 0, permissionWrite: 0 }]);
+	else nk.storageDelete([{ collection: "to", key: "cua", userId: uid }]);
+}
+function toBot(v, uid) {
+	v.ds = v.ds.filter(function (x) { return x !== uid; });
+	delete v.vang[uid];
+	if (v.chu === uid) v.chu = v.ds[0] || "";
+}
+function toRoi(nk, id, uid) {
+	var t = toSua(nk, id, function (v) { toBot(v, uid); });
+	if (toTro(nk, [uid])[uid] === id) toChi(nk, uid, "");
+	return t;
+}
+function toBao(nk, ds, ma, d) { ds.forEach(function (u) { try { nk.notificationSend(u, "to", d, ma, null, false); } catch (e) { } }); }      // 120 loi moi  121 dong doi vao vung  122 to thay doi  123 bi tu choi  124 bi moi ra
+function toTran(nk, v) {      // cho dong doi vua vao, neu con vao duoc
+	var x = v.vd, m = null;
+	if (!x) return null;
+	try { m = nk.matchGet(x.id); } catch (e) { }
+	if (Date.now() - x.gio > 10000 && !v.ds.some(function (u) { return docHt(nk, u).v.tran === x.id; })) return null;      // ca to da ve: khong ru vao phong trong
+	return m && m.size < (VD[x.z].loai === "pho" ? PB_NGUOI : VD_NGUOI) ? x : null;
+}
+function toVao(nk, t, uid, z, id, ma) {      // ghi lai cho minh vua vao, goi ca to
+	if (!t || t.v.vd && t.v.vd.id === id || t.v.ds.length < 2) return;
+	var x = { z: z, id: id, ma: ma || "", ai: uid, gio: Date.now() };
+	try { toSua(nk, t.id, function (v) { v.vd = x; }); } catch (e) { return; }
+	toBao(nk, t.v.ds.filter(function (u) { return u !== uid; }), 121, { ten: tenCua(nk, uid), v: VD[z].ten, tu: VD[z].tu, pho: VD[z].loai === "pho" });
+}
+function toXem(nk, uid) {      // tra ve to cua minh; nhan tien don nguoi vang lau, giao chuc neu to truong vang
+	var t = toCua(nk, uid), gio = Date.now();
+	if (!t) return null;
+	var on = {}, ten = {}, tro = toTro(nk, t.v.ds);
+	nk.usersGetId(t.v.ds).forEach(function (u) { on[u.userId || u.id] = !!u.online; ten[u.userId || u.id] = u.displayName || u.username; });
+	on[uid] = true;
+	var don = function (v) {
+		var cu = JSON.stringify(v);
+		v.ds.slice().forEach(function (u) {
+			if (on[u]) delete v.vang[u]; else if (!v.vang[u]) v.vang[u] = gio;
+			if (u in tro ? tro[u] !== t.id || v.vang[u] && gio - v.vang[u] > TO.vang : true) toBot(v, u);
+		});
+		if (v.vang[v.chu] && gio - v.vang[v.chu] > TO.chu) v.chu = v.ds.filter(function (u) { return on[u]; })[0];
+		return JSON.stringify(v) !== cu;
+	};
+	if (don(JSON.parse(JSON.stringify(t.v)))) t = toSua(nk, t.id, don) || t;
+	var x = toTran(nk, t.v);
+	return { chu: t.v.chu, vd: x && t.v.ds.indexOf(x.ai) >= 0 ? { z: x.z, ten: VD[x.z].ten, tu: VD[x.z].tu, ai: x.ai, pho: VD[x.z].loai === "pho" } : null, ds: t.v.ds.map(function (u) {
+		var h = docHt(nk, u).v, o = "";
+		if (h.tran) try { o = VD[JSON.parse(nk.matchGet(h.tran).label).vd].ten; } catch (e) { }
+		return { id: u, ten: ten[u] || "?", cap: capTu(h.exp), on: !!on[u], o: o };
+	}) };
+}
+function rpcTo(ctx, logger, nk, payload) {
+	canNguoi(ctx);
+	var d = doc(payload), u = ctx.userId, id = String(d.id || ""), t, tr = function () { return dangTran(nk, docHt(nk, u).v); };
+	if (d.lam) {
+		gioi(nk, "to:" + u, 0.4, "Chậm lại một chút.");
+		t = toCua(nk, u);
+		if (d.lam !== "roi" && !/^[0-9a-f-]{36}$/.test(id)) loi("Không thấy người này.", 5);
+	}
+	switch (d.lam) {
+		case undefined: break;
+		case "moi":
+			if (id === u) loi("Không tự mời mình được.");
+			var k = nk.usersGetId([id])[0];
+			if (!k) loi("Không thấy người này.", 5);
+			var ten = k.displayName || k.username;
+			if (!k.online) loi(ten + " đang vắng mặt.", 9);
+			if (t && t.v.ds.indexOf(id) >= 0) loi(ten + " ở trong tổ rồi.");
+			if (t && t.v.ds.length >= TO.nguoi) loi("Tổ đủ " + TO.nguoi + " người rồi.", 9);
+			if ((nk.friendsList(id, 100, 3, "").friends || []).some(function (f) { return (f.user.userId || f.user.id) === u; })) loi("Không mời được người này.", 7);
+			var kia = toCua(nk, id);
+			if (kia && kia.v.ds.length > 1) loi(ten + " đang ở tổ khác.", 9);
+			if (!t && tr()) loi("Đang ở Vùng Dữ, về phố rồi hẵng lập tổ.", 9);
+			gioi(nk, "tolai:" + u + ":" + id, TO.lai, "Vừa mời " + ten + " rồi, chờ trả lời nhé.");
+			if (!t) {
+				var moi = nk.uuidv4();
+				toGhi(nk, moi, { chu: u, ds: [u], vang: {}, vd: null }, "*");
+				toChi(nk, u, moi);
+				t = { id: moi };
+			}
+			nk.localcachePut("tomoi:" + t.id + ":" + id, u, TO.moi);
+			toBao(nk, [id], 120, { id: t.id, ten: tenCua(nk, u) });
+			break;
+		case "nhan":
+			var ai = nk.localcacheGet("tomoi:" + id + ":" + u, "");
+			if (!ai) loi("Lời mời này hết hạn rồi.", 9);
+			if (tr()) loi("Đang ở Vùng Dữ, về phố rồi hẵng vào tổ.", 9);
+			if (t && t.id === id) break;
+			if (t && t.v.ds.length > 1) loi("Đang ở một tổ rồi, rời tổ cũ đã.", 9);
+			toChi(nk, u, id);      // con tro truoc, ten trong to sau: nguoi khac mo to dung luc nay khong don nham minh ra
+			var day = false, n = toSua(nk, id, function (v) {
+				day = v.ds.length >= TO.nguoi;
+				if (day || !v.ds.length || v.ds.indexOf(u) >= 0) return false;
+				v.ds.push(u);
+			});
+			if (day || !n || !n.v.ds.length) {
+				toChi(nk, u, t ? t.id : "");
+				loi(day ? "Tổ đủ người rồi." : "Tổ này tan rồi.", 9);
+			}
+			if (t) toRoi(nk, t.id, u);
+			nk.localcacheDelete("tomoi:" + id + ":" + u);
+			toBao(nk, n.v.ds.filter(function (x) { return x !== u; }), 122, { t: tenCua(nk, u) + " vừa vào tổ." });
+			break;
+		case "tu":
+			var m = nk.localcacheGet("tomoi:" + id + ":" + u, "");
+			nk.localcacheDelete("tomoi:" + id + ":" + u);
+			if (m) toBao(nk, [m], 123, { t: tenCua(nk, u) + " chưa vào tổ được." });
+			break;
+		case "roi":
+			if (!t) break;
+			if (tr()) loi("Đang ở Vùng Dữ, về phố rồi hẵng rời tổ.", 9);
+			var c = toRoi(nk, t.id, u);
+			if (c) toBao(nk, c.v.ds, 122, { t: tenCua(nk, u) + " đã rời tổ." });
+			break;
+		case "duoi": case "trao":
+			if (!t || t.v.chu !== u) loi("Chỉ tổ trưởng làm được việc này.", 7);
+			if (id === u || t.v.ds.indexOf(id) < 0) loi("Người này không ở trong tổ.", 5);
+			if (d.lam === "duoi") {
+				t = toRoi(nk, t.id, id);
+				toBao(nk, [id], 124, { t: "Bạn không còn ở trong tổ nữa." });
+			} else t = toSua(nk, t.id, function (v) { if (v.ds.indexOf(id) < 0) return false; v.chu = id; });
+			if (t) toBao(nk, t.v.ds.filter(function (x) { return x !== u; }), 122, { t: d.lam === "duoi" ? tenCua(nk, id) + " không còn ở trong tổ." : tenCua(nk, id) + " làm tổ trưởng." });
+			break;
+		default: loi("Không biết việc này.");
+	}
+	return JSON.stringify({ to: toXem(nk, u), da: TO.nguoi });
+}
 function rpcXh(ctx, logger, nk, payload) {
 	canNguoi(ctx);
 	var b = String(doc(payload).bang), g = null, chu = ctx.userId;
@@ -850,13 +1009,21 @@ function vdGieo(bang, cap) {
 function rpcVd(ctx, logger, nk, payload) {
 	canNguoi(ctx);
 	gioi(nk, "vd:" + ctx.userId, 0.7, "Chờ một nhịp.");
-	var z = Number(doc(payload).z), V = VD[z];
-	if (!V || Math.floor(z) !== z) loi("Không có vùng này.");
-	var x = docHt(nk, ctx.userId);
+	var u = ctx.userId, x = docHt(nk, u), dp = doc(payload);
 	if (dangTran(nk, x.v)) return JSON.stringify({ id: x.v.tran });      // vua rot mang: quay lai dung tran cu
+	var t = toCua(nk, u), cung = t ? toTran(nk, t.v) : null, z = Number(dp.z);      // cung: cho dong doi dang o, con cho trong
+	if (dp.to) {
+		if (!t) loi("Chưa ở tổ nào.", 9);
+		if (!cung) loi("Chỗ đó đóng hoặc đủ người rồi.", 5);
+		z = cung.z;
+	}
+	var V = VD[z];
+	if (!V || Math.floor(z) !== z) loi("Không có vùng này.");
+	if (cung && cung.z !== z) cung = null;
 	if (capTu(x.v.exp) < V.tu) loi("Cần cấp " + V.tu + " mới vào được " + V.ten + ".", 9);
 	if (V.loai === "pho") {
-		var ma = String(doc(payload).ma || "").toUpperCase(), idp = "";
+		var ma = String(dp.ma || "").toUpperCase(), idp = "";
+		if (dp.to || !ma && cung && !nk.localcacheGet("pbhet:" + cung.id + ":" + u, 0)) ma = cung.ma;      // dong doi da lap phong o day: vao cung, khoi go ma
 		if (ma) {
 			idp = nk.localcacheGet("pb:" + z + ":" + ma, "");
 			if (!idp) loi("Không có phòng " + ma + " ở phó bản này.", 5);
@@ -864,22 +1031,26 @@ function rpcVd(ctx, logger, nk, payload) {
 			if (!m) loi("Phòng này đóng rồi.", 5);
 			if (m.size >= PB_NGUOI) loi("Phòng đủ người rồi.", 8);
 			if (nk.localcacheGet("pbhet:" + idp + ":" + ctx.userId, 0)) loi("Bạn hết mạng ở phòng này rồi. Đợi bạn trong phòng qua chặng, hoặc lập phòng mới.", 9);
+			toVao(nk, t, u, z, idp, ma);
 			return JSON.stringify({ id: idp, ma: ma });
 		}
 		for (var j = 0; j < 4; j++) ma += "ABCDEFGHKMNPQRSTUVXY".charAt(Math.floor(Math.random() * 20));
 		idp = nk.matchCreate("vung_du", { z: z, kenh: 1, ma: ma });
 		nk.localcachePut("pb:" + z + ":" + ma, idp, 1200);
+		toVao(nk, t, u, z, idp, ma);
 		return JSON.stringify({ id: idp, ma: ma });
 	}
+	if (cung) return JSON.stringify({ id: cung.id });      // vao dung kenh cua dong doi
 	for (var k = 1; k <= 100; k++) {
 		var kh = "vd:" + z + ":" + k, id = nk.localcacheGet(kh, ""), m = null;
 		if (id) try { m = nk.matchGet(id); } catch (e) { m = null; }
 		if (!m) {
 			id = nk.matchCreate("vung_du", { z: z, kenh: k });
 			nk.localcachePut(kh, id, 0);
+			toVao(nk, t, u, z, id, "");
 			return JSON.stringify({ id: id });
 		}
-		if (m.size < VD_NGUOI) return JSON.stringify({ id: id });
+		if (m.size < VD_NGUOI) { toVao(nk, t, u, z, id, ""); return JSON.stringify({ id: id }); }
 	}
 	loi("Vùng này đông quá, lát nữa quay lại.", 8);
 }
@@ -1316,7 +1487,7 @@ function vdHaBoss(s, q, a) {
 	if (q.b === 3) s.tgq = 0;
 }
 function vdTheQ(q) { return { i: q.i, k: q.k, c: q.c, x: Math.round(q.x), y: Math.round(q.y), hp: q.hienhp || q.hp, max: q.max, b: q.gia ? 2 : q.b, bo: q.bo, he: q.he, h2: q.h2 || 0, kh: q.khien > 0 ? 1 : 0 }; }
-function vdThe(a) { return { so: a.so, id: a.id, ten: a.ten, nv: a.nv, cap: a.cs.cap, x: Math.round(a.x), y: Math.round(a.y), h: a.h, di: a.di, hp: Math.ceil(a.hp), max: a.cs.max, chuoi: a.chuoi, gui: a.gui ? 1 : 0, tl: a.tl ? a.tl.ten : "" }; }
+function vdThe(a) { return { so: a.so, id: a.id, ten: a.ten, nv: a.nv, cap: a.cs.cap, x: Math.round(a.x), y: Math.round(a.y), h: a.h, di: a.di, hp: Math.ceil(a.hp), max: a.cs.max, chuoi: a.chuoi, gui: a.gui ? 1 : 0, tl: a.tl ? a.tl.ten : "", to: a.to }; }
 function vdXin(ctx, logger, nk, dp, tick, st, p, meta) {
 	var s = VDG.lay(ctx);
 	if (s.ng[p.userId]) return { state: st, accept: true };                // quay lai than con dung trong tran
@@ -1336,7 +1507,7 @@ function vdVao(ctx, logger, nk, dp, tick, st, ps) {
 			x.v.tran = ctx.matchId;
 			if (!x.v.mac.vu) x.v.mac.vu = vdMon(s, "riu1");
 			var cs = chiSo(s.do, x.v), goc = Math.random() * 6.283;
-			a = { so: s.tiep++, id: p.userId, ten: tenCua(nk, p.userId), nv: t ? t.value.nv || "khoi" : "khoi", v: x.v, tl: tlCua(nk, p.userId), cs: cs, hp: cs.max, x: s.b.dau[0], y: s.b.dau[1], h: 0, di: 0, luc: 0, tui: [], com: 3, cd: {}, ne: 0, ve: 0, danh: 0, chuoi: 0, nga: 0, troi: 0, doi: true, minh: true, roi: 0, luu: s.t };
+			a = { so: s.tiep++, id: p.userId, ten: tenCua(nk, p.userId), nv: t ? t.value.nv || "khoi" : "khoi", v: x.v, tl: tlCua(nk, p.userId), to: ((toCua(nk, p.userId) || {}).id || "").substr(0, 8), cs: cs, hp: cs.max, x: s.b.dau[0], y: s.b.dau[1], h: 0, di: 0, luc: 0, tui: [], com: 3, cd: {}, ne: 0, ve: 0, danh: 0, chuoi: 0, nga: 0, troi: 0, doi: true, minh: true, roi: 0, luu: s.t };
 			if (s.pb && s.pb.cu[p.userId]) { a.nga = s.pb.cu[p.userId].nga; a.com = s.pb.cu[p.userId].com; a.hp = Math.min(a.hp, Math.max(1, s.pb.cu[p.userId].hp)); }
 			vdDi(s, a, a.x + Math.cos(goc) * 24, a.y + Math.sin(goc) * 24);
 			try { a.ban = ghiHt(nk, p.userId, x.v, x.ban); } catch (e) { dp.matchKick([p]); return; }
@@ -1459,7 +1630,7 @@ function vdNgon(s, a, op) {    // nguoi choi ra don
 	if (!s.V.pk || vdLanh(s, a)) return;       // map thuong khong ai danh duoc ai; dung trong vong yen thi khong danh nguoi duoc
 	for (i in s.ng) {
 		x = s.ng[i];
-		if (x === a || x.hp <= 0 || vdLanh(s, x) || !trung(x, 8) || a.tl && x.tl && a.tl.id === x.tl.id) continue;      // cung the luc thi khong danh trung nhau
+		if (x === a || x.hp <= 0 || vdLanh(s, x) || !trung(x, 8) || a.tl && x.tl && a.tl.id === x.tl.id || a.to && a.to === x.to) continue;      // cung the luc, cung to thi khong danh trung nhau
 		a.danh = t;
 		vdTrung(s, x, n * 0.55, a, true);      // nguoi danh nguoi nhe tay hon: kip chay, kip do
 	}

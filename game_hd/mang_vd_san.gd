@@ -402,6 +402,8 @@ func _ve_nguoi(a: Dictionary) -> void:
 	game.shadow(self, p + Vector2(0, 9), 0.9)
 	if a == v.toi:
 		draw_arc(p + Vector2(0, 9), 11.0, 0, TAU, 24, Color(0.6, 1, 0.65, 0.7), 1.0)
+	elif v.dong_doi(a):
+		draw_arc(p + Vector2(0, 9), 11.0, 0, TAU, 24, Color(v.m.to.NUOC, 0.6), 1.0)
 	var mau := Color(1, 1, 1, 0.5) if a["ne"] > t else (Color(1, 0.55, 0.5) if a["ch"] > 0.0 else Color.WHITE)
 	game.art.draw(self, game.nv.hinh_cua(a["nv"]), p + Vector2(0, 11), int(t * 9.0) % 4 if a["di"] or a.get("chay", false) else 0, 0 if hd == 0 else (2 if hd == 2 else 1), hd == 3, false, 1.0, mau)
 
@@ -415,7 +417,7 @@ func _ten(a: Dictionary) -> void:
 		game.art.draw(self, "i_gui", a["p"] + Vector2(0, -24.0 + sin(t * 5.0)), 0)
 	var p: Vector2 = a["p"] + Vector2(0, -20.0 - (float(game.art.spr[game.nv.hinh_cua(a["nv"])]["h"]) - 28.0))
 	thanh(p - Vector2(14, 0), 28.0, a["hp"] / maxf(1.0, a["max"]), Color("#e0573f"))
-	chu(p - Vector2(0, 4), "%s%s  C%d%s" % ["[%s] " % a["tl"] if a["tl"] != "" else "", a["ten"], a["cap"], "  hạ %d" % a["chuoi"] if a["chuoi"] >= 3 else ""], 8, Color("#ff7a5a") if a["chuoi"] >= 3 else Color("#9ff0a8") if a["tl"] != "" and a["tl"] == v.toi["tl"] else Color.WHITE, true)
+	chu(p - Vector2(0, 4), "%s%s  C%d%s" % ["[%s] " % a["tl"] if a["tl"] != "" else "", a["ten"], a["cap"], "  hạ %d" % a["chuoi"] if a["chuoi"] >= 3 else ""], 8, Color("#ff7a5a") if a["chuoi"] >= 3 else v.m.to.NUOC if v.dong_doi(a) else Color("#9ff0a8") if a["tl"] != "" and a["tl"] == v.toi["tl"] else Color.WHITE, true)
 
 func _mui(noi_do: Vector2, s: String, col: Color) -> void:      # mui ten chi cho ngoai man hinh
 	var d: Vector2 = noi_do - v.toi["p"]
@@ -440,6 +442,23 @@ func _ve_pho() -> void:            # chang, mang, gio con lai, thanh mau boss
 		chu(Vector2(240, 40), "Còn %d quái" % int(p["con"]) if int(p["con"]) > 0 else "Boss sắp ra!", 10, Color("#ffb08a"), true)
 		var c: Array = p["cho"][int(p["chang"])]
 		_mui(Vector2(float(c[0]), float(c[1])), "Đi hướng này", Color("#ff8a5a"))
+
+func _ve_dong_doi() -> void:       # ten, thanh mau ben trai; ai o ngoai man thi co mui ten
+	var ds: Array = v.ng.values().filter(v.dong_doi)
+	if ds.is_empty():
+		return
+	var y := 124.0
+	draw_rect(Rect2(4, y, 128, 13.0 * ds.size() + 3.0), Color(0.09, 0.07, 0.13, 0.55))
+	for a in ds:
+		var f: float = clampf(a["hp"] / maxf(1.0, a["max"]), 0.0, 1.0)
+		var s: String = a["ten"]
+		while s != "" and game.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x > 66.0:
+			s = s.left(-1)
+		chu(Vector2(8, y + 11), s, 8, v.m.to.NUOC if f > 0.3 else Color("#ff9a7a"))
+		thanh(Vector2(78, y + 5), 50.0, f, Color("#7fd86a") if f > 0.3 else Color("#e0573f"), 5.0)
+		y += 13.0
+		if not a["gui"]:           # nguoi ganh Gui Bau da co mui ten rieng
+			_mui(a["p"], s, v.m.to.NUOC)
 
 func _ve_hang() -> void:           # hang boss tren map PK: con nao dang o hang, con nao may giay nua
 	var y := 52.0
@@ -474,6 +493,7 @@ func _ve_giao_dien(cong: Vector2) -> void:
 	if v.pho != null:
 		_ve_pho()
 	_ve_hang()
+	_ve_dong_doi()
 	for k in v.ng:
 		if v.ng[k]["gui"]:
 			_mui(v.ng[k]["p"], "Gùi Báu", Color("#ffd86a"))

@@ -9,7 +9,7 @@ const NHAT := Color("#c8bca4")
 const DO := Color("#ff9a7a")
 var game
 var m                              # mang.gd
-var kenh := "tg"                   # kenh dang xem; "ban" la muc ban be
+var kenh := "tg"                   # kenh dang xem; "ban" la muc ban be, "to" la to doi
 var _hop: Control                  # bang tro chuyen dang mo
 var _chu: RichTextLabel
 var _o: LineEdit
@@ -270,11 +270,11 @@ func _co_cau(k: String) -> void:
 func _co_ban() -> void:
 	if mo():
 		_ve_tab()
-		if kenh == "ban":
+		if kenh in ["ban", "to"] and is_instance_valid(_ds):
 			_do_ban()
 
 func _doi_kenh(k: String) -> void:
-	if is_instance_valid(_o):
+	if kenh != "to" and is_instance_valid(_o):
 		_nhap[kenh] = _o.text
 	kenh = k
 	_ve_chat()
@@ -284,17 +284,17 @@ func _ve_tab() -> void:
 	for c in tab.get_children():
 		tab.remove_child(c)
 		c.queue_free()
-	var ds := [["tg", "Thế giới"], ["khu", "Phố chợ"], ["ban", "Bạn bè"]]
+	var ds := [["tg", "Thế giới"], ["khu", "Phố chợ"], ["ban", "Bạn bè"], ["to", "Tổ đội"]]
 	var rieng: Array = m.chat.keys().filter(func(k: String) -> bool: return not k in ["tg", "khu"] and (k == kenh or int(m.chua_doc.get(k, 0)) > 0 or not m.chat[k].is_empty()))
 	rieng.sort_custom(func(a: String, b: String) -> bool: return int(a == kenh) * 100 + int(m.chua_doc.get(a, 0)) > int(b == kenh) * 100 + int(m.chua_doc.get(b, 0)))
 	for k in rieng.slice(0, 2):
 		ds.append([k, m.ten_kenh.get(k, m.ten_ban(k))])
 	for d in ds:
-		var n: int = int(m.chua_doc.get(d[0], 0)) if d[0] != "ban" else m.ban_be.filter(func(b: Dictionary) -> bool: return b["tt"] == 2).size()
+		var n: int = (m.to.to["ds"].size() if m.to.to != null else 0) if d[0] == "to" else int(m.chua_doc.get(d[0], 0)) if d[0] != "ban" else m.ban_be.filter(func(b: Dictionary) -> bool: return b["tt"] == 2).size()
 		var b: Button = game._button("", _doi_kenh.bind(d[0]))
 		b.text = String(d[1]).left(12) + (" (%d)" % n if n > 0 else "")
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(76, 22)
+		b.custom_minimum_size = Vector2(66, 22)
 		if d[0] == kenh:
 			game.gdn.nut(b, "go" if game.art.spr.has("gd_nut_go") else "xanh")
 			b.add_theme_color_override("font_color", VANG)
@@ -308,6 +308,14 @@ func _ve_chat() -> void:
 		than.remove_child(c)
 		c.queue_free()
 	# o go nam tren cung: ban phim dien thoai che nua duoi man hinh
+	if kenh == "to":
+		_bao = _tho("" if m.song else "Đang mất mạng, tự nối lại...", 8, DO)
+		than.add_child(_bao)
+		_cuon_ds(than, 166)
+		_do_ban()
+		m.tai_ban()
+		m.to.tai()
+		return
 	var h := HBoxContainer.new()
 	than.add_child(h)
 	_o = _o_chu("Tên người muốn kết bạn" if kenh == "ban" else "Nói gì đó... (mọi người trong game đều thấy)" if kenh == "tg" else "Nói với người trong phố..." if kenh == "khu" else "Nhắn riêng...", _nhap.get(kenh, ""), false, 20 if kenh == "ban" else 120)
@@ -322,15 +330,7 @@ func _ve_chat() -> void:
 	_bao = _tho("" if m.song else "Đang mất mạng, tự nối lại...", 8, DO)
 	than.add_child(_bao)
 	if kenh == "ban":
-		var sc := ScrollContainer.new()
-		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		sc.custom_minimum_size = Vector2(440, 138)
-		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		than.add_child(sc)
-		_ds = VBoxContainer.new()
-		_ds.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_ds.add_theme_constant_override("separation", 2)
-		sc.add_child(_ds)
+		_cuon_ds(than, 138)
 		_do_ban()
 		m.tai_ban()
 		return
@@ -348,6 +348,17 @@ func _ve_chat() -> void:
 			mo_the(_cau_cua[i]["id"], _cau_cua[i]["n"], _cau_cua[i]["t"]))
 	than.add_child(_chu)
 	_do_cau()
+
+func _cuon_ds(than: VBoxContainer, cao: float) -> void:
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.custom_minimum_size = Vector2(440, cao)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	than.add_child(sc)
+	_ds = VBoxContainer.new()
+	_ds.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ds.add_theme_constant_override("separation", 2)
+	sc.add_child(_ds)
 
 func _do_cau() -> void:
 	m.chua_doc.erase(kenh)
@@ -391,11 +402,14 @@ func _do_ban() -> void:
 	for c in _ds.get_children():
 		_ds.remove_child(c)
 		c.queue_free()
+	if kenh == "to":
+		m.to.ve(_ds)
+		return
 	for b in m.ban_be:
 		var id: String = b["id"]
 		var nut: Array = []
 		match b["tt"]:
-			0: nut = [["Nhắn", _nhan_rieng.bind(id, b["ten"])], ["Xem", mo_the.bind(id, b["ten"])]]
+			0: nut = [["Nhắn", _nhan_rieng.bind(id, b["ten"])], ["Xem", mo_the.bind(id, b["ten"])]] + ([["Mời vào tổ", m.to.moi.bind(id)]] if b["on"] and m.to.moi_duoc(id) else [])
 			1: nut = [["Rút lời mời", m.bo_ban.bind(id)]]
 			2: nut = [["Nhận lời", m.ket_ban.bind(id)], ["Từ chối", m.bo_ban.bind(id)]]
 			3: nut = [["Bỏ chặn", m.bo_ban.bind(id)]]
@@ -444,11 +458,16 @@ func mo_the(id: String, ten: String, cau := "") -> void:
 	var l := _tho("", 9, DO)
 	v.add_child(l)
 	var g := GridContainer.new()
-	g.columns = 3
+	g.columns = 4
 	g.add_theme_constant_override("h_separation", 6)
 	v.add_child(g)
 	var tt: int = m.tinh(id)
 	var ds := [["Nhắn riêng", _nhan_rieng.bind(id, ten)]]
+	if tt != 3 and m.to.moi_duoc(id):
+		ds.append(["Mời vào tổ", func() -> void:
+			var loi: String = await m.to.lam("moi", id)
+			if is_instance_valid(l):
+				l.text = loi if loi != "" else "Đã mời vào tổ."])
 	if tt < 0:
 		ds.append(["Kết bạn", func() -> void:
 			var loi: String = await m.ket_ban(id)
@@ -475,7 +494,7 @@ func mo_the(id: String, ten: String, cau := "") -> void:
 				l.text = "Đã gửi cho người quản trị. Cảm ơn nhé." if r["ma"] == 200 else r["loi"]])
 	for x in ds:
 		var b: Button = game._button(x[0], x[1])
-		b.custom_minimum_size = Vector2(144, 24)
+		b.custom_minimum_size = Vector2(106, 24)
 		g.add_child(b)
 	v.add_child(game._button("Về trò chuyện", func() -> void: mo_chat()))
 	var r: Dictionary = await m.rpc_goi("xem", {"id": id})
@@ -562,3 +581,4 @@ func dung() -> void:               # main goi cuoi _build_ui
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	game.ui.add_child(l)
 	game.ui.move_child(l, game.hud.get_index() + 1)
+	m.to.dung()

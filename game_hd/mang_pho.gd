@@ -194,7 +194,7 @@ func ve_ten(c: CanvasItem) -> void:       # goi sau khi ve het nguoi, vat
 		var s := "%s  C%d" % [a["ten"], a["cap"]]
 		var w: float = game.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 		c.draw_string_outline(game.font, p - Vector2(w / 2.0, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 4, Color("#14202e"))
-		c.draw_string(game.font, p - Vector2(w / 2.0, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#9ff0a8") if m.tinh(a["id"]) == 0 else Color.WHITE)
+		c.draw_string(game.font, p - Vector2(w / 2.0, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, m.to.NUOC if m.to.o_to(a["id"]) else Color("#9ff0a8") if m.tinh(a["id"]) == 0 else Color.WHITE)
 		if a["loi_t"] > 0.0:
 			_bong(c, p, a["loi"], minf(1.0, a["loi_t"] * 3.0))
 	if ma != "" and Time.get_ticks_msec() < loi_minh_den:
